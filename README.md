@@ -4,6 +4,13 @@ A clean-room, native Android (Kotlin + Jetpack Compose + Material 3) application
 
 ---
 
+## Direct APK Download (For Clients)
+
+- **Download Latest Release APK:** https://github.com/Malaviya24/Form-pdf/releases/latest
+- Open the Releases page above, tap the `.apk` file under **Assets**, and install on any Android 7.0+ phone (~`7.87 MB`, works 100% offline with all 28 official Gujarat Govt blank PDFs included).
+
+---
+
 ## Project Structure
 
 - `backend/` — Python FastAPI + SQLAlchemy + SQLite headless API, blank PDF template generator (`reportlab`), seed script, and `pytest` suite.
