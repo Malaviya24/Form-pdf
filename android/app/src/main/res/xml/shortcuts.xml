@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut
+        android:enabled="true"
+        android:icon="@android:drawable/ic_menu_agenda"
+        android:shortcutId="all_forms"
+        android:shortcutLongLabel="@string/shortcut_all_forms"
+        android:shortcutShortLabel="@string/shortcut_all_forms">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:data="gujaratforms://app/all-forms"
+            android:targetClass="com.example.gujaratforms.MainActivity"
+            android:targetPackage="com.example.gujaratforms" />
+    </shortcut>
+    <shortcut
+        android:enabled="true"
+        android:icon="@android:drawable/ic_menu_manage"
+        android:shortcutId="tools"
+        android:shortcutLongLabel="@string/shortcut_tools"
+        android:shortcutShortLabel="@string/shortcut_tools">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:data="gujaratforms://app/tools"
+            android:targetClass="com.example.gujaratforms.MainActivity"
+            android:targetPackage="com.example.gujaratforms" />
+    </shortcut>
+</shortcuts>

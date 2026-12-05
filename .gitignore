@@ -1,0 +1,34 @@
+# Android / Gradle build outputs
+.gradle/
+android/.gradle/
+android/build/
+android/app/build/
+android/local.properties
+*.apk
+*.aab
+*.jks
+*.keystore
+
+# Python / Backend
+.venv/
+backend/.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+*.db
+*.sqlite3
+backend/uploads/
+
+# IDE & OS
+.idea/
+.vscode/
+*.iml
+.DS_Store
+Thumbs.db
+
+# Local inspection / scratch / test artifacts
+unpacked_apk/
+gujarat_pdf_fetcher/
+all_28_qa_pngs/
+filled_*.pdf
+WhatsApp Image *.jpeg

@@ -1,0 +1,4 @@
+-keep class com.example.gujaratforms.data.** { *; }
+-dontwarn okhttp3.**
+-dontwarn okio.**
+-dontwarn com.google.zxing.**

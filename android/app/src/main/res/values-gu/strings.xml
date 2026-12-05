@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">ગુજરાત ફોર્મ્સ સહાયક</string>
+    <string name="shortcut_all_forms">બધા ફોર્મ</string>
+    <string name="shortcut_tools">ટૂલ્સ</string>
+
+    <string name="tab_home">હોમ</string>
+    <string name="tab_all_forms">બધા ફોર્મ</string>
+    <string name="tab_tools">ટૂલ્સ</string>
+    <string name="tab_library">સાચવેલ</string>
+    <string name="tab_settings">સેટિંગ્સ</string>
+
+    <string name="hero_title">ફોર્મ ભરો. તૈયાર PDF મેળવો.</string>
+    <string name="hero_subtitle">જરૂરી ફોર્મ પસંદ કરો, પ્રોફાઇલથી ઓટો-ફિલ કરો અને ઓફલાઇન તૈયાર PDF મેળવો.</string>
+    <string name="search_forms_hint">ફોર્મ શોધો (ગુજરાતી, English, કે aavak...)</string>
+    <string name="create_pdf">PDF બનાવો</string>
+    <string name="fill_form">ફોર્મ ભરો</string>
+    <string name="view_blank_pdf">ખાલી PDF જુઓ</string>
+    <string name="download_offline">ઓફલાઇન સાચવો</string>
+    <string name="open_official_portal">સત્તાવાર પોર્ટલ</string>
+    <string name="auto_fill_profile">પ્રોફાઇલથી ઓટો-ફિલ કરો</string>
+    <string name="generate_pdf">PDF બનાવો અને જુઓ</string>
+    <string name="save_downloads">ડાઉનલોડમાં સાચવો</string>
+    <string name="print_pdf">પ્રિન્ટ કરો</string>
+    <string name="share_pdf">શેર કરો</string>
+    <string name="required_docs">જરૂરી દસ્તાવેજોની યાદી</string>
+    <string name="how_it_works">પ્રક્રિયા કેવી રીતે કામ કરે છે</string>
+    <string name="settings_language">ભાષા / Language</string>
+    <string name="settings_theme">ડાર્ક થીમ</string>
+    <string name="settings_server_url">બેકએન્ડ API URL</string>
+    <string name="settings_sync_now">હમણાં સિંક કરો</string>
+    <string name="disclaimer_title">મહત્વપૂર્ણ સૂચના</string>
+    <string name="disclaimer_body">આ એપ સ્વતંત્ર ફોર્મ તૈયારી સહાયક છે અને કોઈ સરકારી સંસ્થા સાથે જોડાયેલ નથી. સબમિટ કરતા પહેલાં PDF તપાસો.</string>
+</resources>

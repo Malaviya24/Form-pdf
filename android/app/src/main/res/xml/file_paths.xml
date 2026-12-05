@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<paths>
+    <files-path name="forms_cache" path="forms_cache/" />
+    <files-path name="generated_pdfs" path="generated_pdfs/" />
+    <files-path name="tool_outputs" path="tool_outputs/" />
+    <files-path name="profiles_media" path="profiles_media/" />
+    <cache-path name="share_cache" path="." />
+</paths>

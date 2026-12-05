@@ -1,0 +1,704 @@
+================================================================================
+GUJARAT FORMS APK - COMPLETE FORM PDF CHECKLIST
+================================================================================
+Total Forms in APK            : 141
+Already Have Official PDF     : 21
+Still Need Official Blank PDF : 120
+
+HOW TO USE THIS LIST:
+- Collect blank PDFs for [ ] items below.
+- Place collected PDFs in: android/app/src/main/assets/official_pdfs/
+- Naming each file using the "Save As" name below makes auto-mapping instant.
+
+================================================================================
+SECTION 1: FORMS THAT STILL NEED BLANK PDF (120 forms)
+================================================================================
+
+--- CATEGORY: Land (Jamin) | જમીન (17 forms) ---
+001. [ ] ID=005 | Agricultural Land Consolidation Application
+     Gujarati : ખેતીની જમીન એકત્ર કરવા અંગેની અરજી
+     Slug     : agri-land-consolidation-application
+     Save As  : official_agri_land_consolidation_application.pdf
+     Dept/Src : Revenue / e-Dhara Kendra | https://iora.gujarat.gov.in/
+002. [ ] ID=014 | Hayati Ma Hakk Dakhal (Co-Share Addition)
+     Gujarati : હયાતીમાં હક્ક દાખલ કરવાની અરજી
+     Slug     : hayati-ma-hakk-dakhal-land
+     Save As  : official_hayati_ma_hakk_dakhal_land.pdf
+     Dept/Src : Revenue / e-Dhara Kendra | https://iora.gujarat.gov.in/
+003. [ ] ID=015 | Varsai (Inheritance) Mutation Entry Form
+     Gujarati : વારસાઈ નોંધ દાખલ કરવાની અરજી
+     Slug     : varsai-mutation-entry-edhara
+     Save As  : official_varsai_mutation_entry_edhara.pdf
+     Dept/Src : Revenue / e-Dhara Kendra | https://anyror.gujarat.gov.in/
+004. [ ] ID=033 | Application for Revenue Certified Copy
+     Gujarati : મહેસૂલી રેકર્ડની પ્રમાણિત નકલ મેળવવા અરજી
+     Slug     : revenue-certified-copy-application
+     Save As  : official_revenue_certified_copy_application.pdf
+     Dept/Src : Collectorate / Revenue Record Room | https://rajkot.nic.in/en/forms/
+005. [ ] ID=035 | NA Land Conversion Permission (Section 65)
+     Gujarati : ખેતીથી બિનખેતી (NA) પરવાનગી અરજી (કલમ ૬૫)
+     Slug     : na-permission-section-65-bharuch
+     Save As  : official_na_permission_section_65_bharuch.pdf
+     Dept/Src : Collectorate / Revenue Dept | https://bharuch.nic.in/en/forms/
+006. [ ] ID=036 | Crop Sowing (Pak Vavetar) Register
+     Gujarati : પાક વાવેતર નોંધણી રજીસ્ટર
+     Slug     : pak-vavetar-nondhni-register
+     Save As  : official_pak_vavetar_nondhni_register.pdf
+     Dept/Src : Gujarat Citizen / Panchayat Format | https://www.digitalgujarat.gov.in/
+007. [ ] ID=037 | IORA Non-Agricultural (NA) File Closure
+     Gujarati : IORA બિનખેતી અરજી દફતરે
+     Slug     : iora-bin-kheti-dafatare
+     Save As  : official_iora_bin_kheti_dafatare.pdf
+     Dept/Src : Gujarat Citizen / Panchayat Format | https://www.digitalgujarat.gov.in/
+008. [ ] ID=038 | Farmer Account Holder Affidavit for NA
+     Gujarati : બિનખેતી અરજી માટે ખેડૂત ખાતેદારનું નિર્ધારિત સોગંદનામું
+     Slug     : bin-kheti-khedut-affidavit
+     Save As  : official_bin_kheti_khedut_affidavit.pdf
+     Dept/Src : Gujarat Citizen / Panchayat Format | https://www.digitalgujarat.gov.in/
+009. [ ] ID=039 | Farmer Status Affidavit for Sale Mutation
+     Gujarati : વેચાણ નોંધના કિસ્સામાં રજૂ કરવાનું ખેડૂત ખાતેદારનું સોગંદનામું
+     Slug     : vechan-nondh-khedut-affidavit
+     Save As  : official_vechan_nondh_khedut_affidavit.pdf
+     Dept/Src : Gujarat Citizen / Panchayat Format | https://www.digitalgujarat.gov.in/
+010. [ ] ID=040 | Objection Application Against Mutation Entry (135D)
+     Gujarati : નોંધના સામે વાંધા અરજી
+     Slug     : nondh-samne-vandha-arji
+     Save As  : official_nondh_samne_vandha_arji.pdf
+     Dept/Src : Gujarat Citizen / Panchayat Format | https://www.digitalgujarat.gov.in/
+011. [ ] ID=041 | Hakk Kami (Relinquishment) Form - e-Dhara
+     Gujarati : હકકમી અરજીફોર્મ (ઈ-ધરા કેન્દ્ર)
+     Slug     : hakk-kami-edhara-form
+     Save As  : official_hakk_kami_edhara_form.pdf
+     Dept/Src : Gujarat Citizen / Panchayat Format | https://www.digitalgujarat.gov.in/
+012. [ ] ID=042 | Agricultural Land Sale Agreement (Banakhat)
+     Gujarati : ખેતીની જમીન માટે બાનાખત
+     Slug     : kheti-jamin-banakhat
+     Save As  : official_kheti_jamin_banakhat.pdf
+     Dept/Src : Gujarat Citizen / Panchayat Format | https://www.digitalgujarat.gov.in/
+013. [ ] ID=043 | Charge / Mortgage Entry (Boja Dakhal)
+     Gujarati : બોજા દાખલ
+     Slug     : boja-dakhal-edhara
+     Save As  : official_boja_dakhal_edhara.pdf
+     Dept/Src : Gujarat Citizen / Panchayat Format | https://www.digitalgujarat.gov.in/
+014. [ ] ID=044 | Charge / Mortgage Release (Boja Mukti)
+     Gujarati : બોજા મુક્તિ
+     Slug     : boja-mukti-edhara
+     Save As  : official_boja_mukti_edhara.pdf
+     Dept/Src : Gujarat Citizen / Panchayat Format | https://www.digitalgujarat.gov.in/
+015. [ ] ID=045 | Relinquishment After Death Affidavit & Application
+     Gujarati : મરણ હકકમી અંગેનું સોગંદનામું
+     Slug     : maran-hakk-kami-affidavit
+     Save As  : official_maran_hakk_kami_affidavit.pdf
+     Dept/Src : Gujarat Citizen / Panchayat Format | https://www.digitalgujarat.gov.in/
+016. [ ] ID=046 | Certified Copy of Mutation Papers (Hakpatrak)
+     Gujarati : નોંધના કાગળ(હકપત્રક) નકલ માટેની અરજી
+     Slug     : nondh-na-kagad-nakal-arji
+     Save As  : official_nondh_na_kagad_nakal_arji.pdf
+     Dept/Src : Gujarat Citizen / Panchayat Format | https://www.digitalgujarat.gov.in/
+017. [ ] ID=047 | Crop Sowing Certificate (Talati)
+     Gujarati : પાક વાવેતર અંગેના દાખલા
+     Slug     : pak-vavetar-dakhla
+     Save As  : official_pak_vavetar_dakhla.pdf
+     Dept/Src : Gujarat Citizen / Panchayat Format | https://www.digitalgujarat.gov.in/
+
+--- CATEGORY: Revenue | રેવન્યુ (9 forms) ---
+018. [ ] ID=048 | Mutation Register (Gam Namuno No. 2)
+     Gujarati : ફેરફાર પત્રક (ગામ નમૂના નંબર - ૨)ની નોંધોનું રજીસ્ટર
+     Slug     : ferfar-patrak-gam-namuno-2-register
+     Save As  : official_ferfar_patrak_gam_namuno_2_register.pdf
+     Dept/Src : Gujarat Citizen / Panchayat Format | https://www.digitalgujarat.gov.in/
+019. [ ] ID=049 | Village Government Land Register
+     Gujarati : મહેસુલી રેકર્ડ – ગામની સરકારી જમીનોનું રજીસ્ટર
+     Slug     : sarkari-jamin-register
+     Save As  : official_sarkari_jamin_register.pdf
+     Dept/Src : Gujarat Citizen / Panchayat Format | https://www.digitalgujarat.gov.in/
+020. [ ] ID=050 | Blank Revenue Maintenance Registers
+     Gujarati : મહેસુલી રેકર્ડ નિભાવણીના કોરા રજીસ્ટર
+     Slug     : mahesuli-record-kora-register
+     Save As  : official_mahesuli_record_kora_register.pdf
+     Dept/Src : Gujarat Citizen / Panchayat Format | https://www.digitalgujarat.gov.in/
+021. [ ] ID=051 | Revenue Record Fine Register (Form 6)
+     Gujarati : મહેસુલી રેકોર્ડ રેકર્ડદંડ રજીસ્ટર
+     Slug     : mahesuli-record-dand-register
+     Save As  : official_mahesuli_record_dand_register.pdf
+     Dept/Src : Gujarat Citizen / Panchayat Format | https://www.digitalgujarat.gov.in/
+022. [ ] ID=052 | Revenue Varsai Register (Form 6)
+     Gujarati : મહેસુલી રેકોર્ડ વારસાઈ રજીસ્ટર
+     Slug     : mahesuli-record-varsai-register
+     Save As  : official_mahesuli_record_varsai_register.pdf
+     Dept/Src : Gujarat Citizen / Panchayat Format | https://www.digitalgujarat.gov.in/
+023. [ ] ID=053 | Village Revenue Inspection (Appendix-A 10 Extracts)
+     Gujarati : ગામની મહેસુલી તપાસણી (પરિશિષ્ટ-અ) – ૧૦ ઉતારાની ચકાસણી યાદી
+     Slug     : gam-mahesuli-tapasni-10-utara
+     Save As  : official_gam_mahesuli_tapasni_10_utara.pdf
+     Dept/Src : Gujarat Citizen / Panchayat Format | https://www.digitalgujarat.gov.in/
+024. [ ] ID=054 | Village Revenue Accounts Inspection Form
+     Gujarati : ગામના મહેસુલી હિસાબો અને રેકર્ડ તપાસણી ફોર્મ –(પરિશિષ્ટ-અ)
+     Slug     : gam-mahesuli-hisab-tapasni
+     Save As  : official_gam_mahesuli_hisab_tapasni.pdf
+     Dept/Src : Gujarat Citizen / Panchayat Format | https://www.digitalgujarat.gov.in/
+025. [ ] ID=055 | Revenue Talati Mutation Tracking Register
+     Gujarati : તલાટી નોંધોનું રજીસ્ટર
+     Slug     : talati-nondho-register
+     Save As  : official_talati_nondho_register.pdf
+     Dept/Src : Gujarat Citizen / Panchayat Format | https://www.digitalgujarat.gov.in/
+026. [ ] ID=056 | Village Form No. 10 (Land Revenue Challan)
+     Gujarati : ગા.ન.નંબર ૧૦ (જમીન મહેસૂલ ચલણ)
+     Slug     : gam-namuno-10-jamin-mahesul-challan
+     Save As  : official_gam_namuno_10_jamin_mahesul_challan.pdf
+     Dept/Src : Gujarat Citizen / Panchayat Format | https://www.digitalgujarat.gov.in/
+
+--- CATEGORY: GP Election Forms | ગ્રામ પંચાયત ચૂંટણી ફોર્મ (1 forms) ---
+027. [ ] ID=057 | Sarpanch & Ward Member Nomination Form
+     Gujarati : સરપંચ અને સભ્ય માટે ઉમેદવારીપત્ર
+     Slug     : sarpanch-member-nomination-form
+     Save As  : official_sarpanch_member_nomination_form.pdf
+     Dept/Src : Gujarat Citizen / Panchayat Format | https://www.digitalgujarat.gov.in/
+
+--- CATEGORY: Other Applications | અન્ય અરજી (21 forms) ---
+028. [ ] ID=016 | RTO Form 2 (Learner / Driving Licence Prep)
+     Gujarati : RTO ફોર્મ નં. ૨ (લર્નિંગ / ડ્રાઇવિંગ લાઇસન્સ)
+     Slug     : rto-learning-driving-license-prep
+     Save As  : official_rto_learning_driving_license_prep.pdf
+     Dept/Src : Regional Transport Office (RTO) | https://sarathi.parivahan.gov.in/
+029. [ ] ID=121 | Permanent Fireworks Sale License / Renewal
+     Gujarati : દારૂખાનાના વેચાણનો કાયમી પરવાનો | રિન્યુ અરજી
+     Slug     : fireworks-permanent-license
+     Save As  : official_fireworks_permanent_license.pdf
+     Dept/Src : Gujarat Citizen / Panchayat Format | https://www.digitalgujarat.gov.in/
+030. [ ] ID=122 | Temporary Fireworks Sale License
+     Gujarati : દારૂખાનાના વેચાણ માટે હંગામી પરવાનો અરજી
+     Slug     : fireworks-temporary-license
+     Save As  : official_fireworks_temporary_license.pdf
+     Dept/Src : Gujarat Citizen / Panchayat Format | https://www.digitalgujarat.gov.in/
+031. [ ] ID=123 | GSRTC Concessional Bus Booking for Marriage
+     Gujarati : લગ્નપ્રસંગ માટે રાહતદરે GSRTC બસ મેળવવાની અરજી
+     Slug     : gsrtc-bus-marriage-concession
+     Save As  : official_gsrtc_bus_marriage_concession.pdf
+     Dept/Src : Gujarat Citizen / Panchayat Format | https://www.digitalgujarat.gov.in/
+032. [ ] ID=124 | Swachh Bharat Toilet Subsidy Proposal
+     Gujarati : સ્વચ્છ ભારત મિશન (ગ્રામિણ) હેઠળ શૌચાલય સહાય દરખાસ્ત
+     Slug     : swachh-bharat-toilet-subsidy
+     Save As  : official_swachh_bharat_toilet_subsidy.pdf
+     Dept/Src : Gujarat Citizen / Panchayat Format | https://www.digitalgujarat.gov.in/
+033. [ ] ID=125 | Anganwadi e-HRMS Self-Declaration
+     Gujarati : આંગણવાડી કાર્યકર/તેડાગર ભરતી સ્વઘોષણા (પરિશિષ્ટ-૨)
+     Slug     : anganwadi-worker-self-declaration
+     Save As  : official_anganwadi_worker_self_declaration.pdf
+     Dept/Src : Gujarat Citizen / Panchayat Format | https://www.digitalgujarat.gov.in/
+034. [ ] ID=126 | Electricity Meter Name Transfer Affidavit
+     Gujarati : વીજ કનેક્શનમાં નામફેર કરવા માટે સોગંધનામું
+     Slug     : electricity-name-change-affidavit
+     Save As  : official_electricity_name_change_affidavit.pdf
+     Dept/Src : Gujarat Citizen / Panchayat Format | https://www.digitalgujarat.gov.in/
+035. [ ] ID=127 | City Survey - Inheritance (Varsai) Entry
+     Gujarati : સીટી સર્વે - વારસાઈ નોંધ અરજી
+     Slug     : city-survey-varsai-arji
+     Save As  : official_city_survey_varsai_arji.pdf
+     Dept/Src : Gujarat Citizen / Panchayat Format | https://www.digitalgujarat.gov.in/
+036. [ ] ID=128 | City Survey - Relinquishment / Partition Entry
+     Gujarati : સીટી સર્વે - હકકમી/વહેંચણી નોંધ અરજી
+     Slug     : city-survey-hakk-kami-arji
+     Save As  : official_city_survey_hakk_kami_arji.pdf
+     Dept/Src : Gujarat Citizen / Panchayat Format | https://www.digitalgujarat.gov.in/
+037. [ ] ID=129 | City Survey - Sale / Will / Gift Entry
+     Gujarati : સીટી સર્વે - વેચાણ/વસિયત/ભેટ નોંધ અરજી
+     Slug     : city-survey-sale-will-gift
+     Save As  : official_city_survey_sale_will_gift.pdf
+     Dept/Src : Gujarat Citizen / Panchayat Format | https://www.digitalgujarat.gov.in/
+038. [ ] ID=130 | CM Relief Fund Medical Aid Application
+     Gujarati : માન. મુખ્યમંત્રીશ્રીના રાહતફંડમાંથી બીમારી સહાય અરજી
+     Slug     : cm-relief-fund-medical-aid
+     Save As  : official_cm_relief_fund_medical_aid.pdf
+     Dept/Src : Gujarat Citizen / Panchayat Format | https://www.digitalgujarat.gov.in/
+039. [ ] ID=131 | Profession Tax Registration / Amendment
+     Gujarati : વ્યવસાય વેરા રજીસ્ટ્રેશન (નવી નોંધણી | સુધારા)
+     Slug     : profession-tax-registration-form
+     Save As  : official_profession_tax_registration_form.pdf
+     Dept/Src : Gujarat Citizen / Panchayat Format | https://www.digitalgujarat.gov.in/
+040. [ ] ID=132 | Profession Tax Monthly Return (Form 5)
+     Gujarati : કામદારોના માસિક પગાર ઉપર વ્યવસાય વેરા પત્રક નમૂનો-૫
+     Slug     : profession-tax-monthly-return-5
+     Save As  : official_profession_tax_monthly_return_5.pdf
+     Dept/Src : Gujarat Citizen / Panchayat Format | https://www.digitalgujarat.gov.in/
+041. [ ] ID=133 | Collectorate Certified Copy Request
+     Gujarati : કલેક્ટર કચેરીથી નકલ મેળવવાની અરજી
+     Slug     : collector-copy-request
+     Save As  : official_collector_copy_request.pdf
+     Dept/Src : Gujarat Citizen / Panchayat Format | https://www.digitalgujarat.gov.in/
+042. [ ] ID=134 | Senior Citizen Maintenance Claim (Prant)
+     Gujarati : પ્રાંત કચેરીએ ભરણપોષણ માટે દાવા અરજી નમુનો-૧
+     Slug     : senior-citizen-maintenance-claim
+     Save As  : official_senior_citizen_maintenance_claim.pdf
+     Dept/Src : Gujarat Citizen / Panchayat Format | https://www.digitalgujarat.gov.in/
+043. [ ] ID=135 | Hit & Run Victim Compensation Application
+     Gujarati : હિટ એન્ડ રન કેસમાં વળતર અરજી ફોર્મ
+     Slug     : hit-and-run-compensation
+     Save As  : official_hit_and_run_compensation.pdf
+     Dept/Src : Gujarat Citizen / Panchayat Format | https://www.digitalgujarat.gov.in/
+044. [ ] ID=136 | Khedut Akasmik Vima Sahay (Farmer Accident Insurance)
+     Gujarati : ખેડૂત ખાતેદાર અકસ્માત વીમા સહાય યોજના
+     Slug     : khedut-akasmik-bima-yojana
+     Save As  : official_khedut_akasmik_bima_yojana.pdf
+     Dept/Src : Gujarat Citizen / Panchayat Format | https://www.digitalgujarat.gov.in/
+045. [ ] ID=137 | i-Khedut Approved Subsidy Proposal
+     Gujarati : I-ખેડૂત મંજૂર થયેલ સહાયની દરખાસ્તનો નમૂનો
+     Slug     : ikhedut-approved-subsidy-proposal
+     Save As  : official_ikhedut_approved_subsidy_proposal.pdf
+     Dept/Src : Gujarat Citizen / Panchayat Format | https://www.digitalgujarat.gov.in/
+046. [ ] ID=138 | Ganga Swarupa (Widow Assistance) Info Form
+     Gujarati : ગંગા સ્વરૂપા આર્થિક સહાય યોજના માહિતી ફોર્મ
+     Slug     : ganga-swarupa-widow-pension-info
+     Save As  : official_ganga_swarupa_widow_pension_info.pdf
+     Dept/Src : Gujarat Citizen / Panchayat Format | https://www.digitalgujarat.gov.in/
+047. [ ] ID=139 | Solvency Certificate Application
+     Gujarati : સોલવન્સી પ્રમાણપત્ર - સધ્ધરતાનો દાખલો
+     Slug     : solvency-certificate-application
+     Save As  : official_solvency_certificate_application.pdf
+     Dept/Src : Gujarat Citizen / Panchayat Format | https://www.digitalgujarat.gov.in/
+048. [ ] ID=140 | e-Stamping Application (Form No. 3)
+     Gujarati : સ્ટેમ્પ મેળવવાની અરજી (ફોર્મ નં. ૩)
+     Slug     : e-stamping-form-3
+     Save As  : official_e_stamping_form_3.pdf
+     Dept/Src : Gujarat Citizen / Panchayat Format | https://www.digitalgujarat.gov.in/
+
+--- CATEGORY: Panchayat | પંચાયત (25 forms) ---
+049. [ ] ID=004 | Pedhinamu / Family Lineage Tree
+     Gujarati : પેઢીનામું / વારસાઈ આંબો (ગ્રામ પંચાયત)
+     Slug     : pedhinamu-varsai-gram-panchayat
+     Save As  : official_pedhinamu_varsai_gram_panchayat.pdf
+     Dept/Src : Talati-cum-Mantri / Gram Panchayat | https://anyror.gujarat.gov.in/
+050. [ ] ID=013 | Namuno 15 (Gram Panchayat Voucher Form)
+     Gujarati : નમુનો - ૧૫ (ગ્રામ પંચાયત વાઉચર ફોર્મ)
+     Slug     : gram-panchayat-voucher-form-15
+     Save As  : official_gram_panchayat_voucher_form_15.pdf
+     Dept/Src : Gram Panchayat Accounts | -
+051. [ ] ID=058 | Gram Panchayat Annual Budget 2027-28
+     Gujarati : ગ્રામ પંચાયત વાર્ષિક બજેટ – ૨૦૨૭-૨૮
+     Slug     : gram-panchayat-budget-2027-28
+     Save As  : official_gram_panchayat_budget_2027_28.pdf
+     Dept/Src : Gujarat Citizen / Panchayat Format | https://www.digitalgujarat.gov.in/
+052. [ ] ID=059 | Pedhinamu Issue Register
+     Gujarati : પેઢીનામાનું રજીસ્ટર
+     Slug     : pedhinamu-register-panchayat
+     Save As  : official_pedhinamu_register_panchayat.pdf
+     Dept/Src : Gujarat Citizen / Panchayat Format | https://www.digitalgujarat.gov.in/
+053. [ ] ID=060 | Village Profile Booklet
+     Gujarati : વિલેજ પ્રોફાઈલ – ગામ પરિચય પુસ્તિકા
+     Slug     : village-profile-parichay-pustika
+     Save As  : official_village_profile_parichay_pustika.pdf
+     Dept/Src : Gujarat Citizen / Panchayat Format | https://www.digitalgujarat.gov.in/
+054. [ ] ID=061 | Panchayat Record & File Label Stickers
+     Gujarati : પંચાયત અન્ય દફતર અને રજીસ્ટર સ્ટીકર
+     Slug     : panchayat-other-dafter-stickers
+     Save As  : official_panchayat_other_dafter_stickers.pdf
+     Dept/Src : Gujarat Citizen / Panchayat Format | https://www.digitalgujarat.gov.in/
+055. [ ] ID=062 | Panchayat Accounting Form 1-32 Stickers
+     Gujarati : પંચાયત હિસાબી નમૂના નં. ૧ થી ૩૨ સ્ટીકર
+     Slug     : panchayat-hisabi-namuna-1-32-stickers
+     Save As  : official_panchayat_hisabi_namuna_1_32_stickers.pdf
+     Dept/Src : Gujarat Citizen / Panchayat Format | https://www.digitalgujarat.gov.in/
+056. [ ] ID=063 | Revenue Record File Stickers
+     Gujarati : મહેસૂલી રેકર્ડ ફાઈલ સ્ટીકર
+     Slug     : mahesuli-record-file-sticker
+     Save As  : official_mahesuli_record_file_sticker.pdf
+     Dept/Src : Gujarat Citizen / Panchayat Format | https://www.digitalgujarat.gov.in/
+057. [ ] ID=064 | Daily Wage Attendance & Pay Sheet (Form 27)
+     Gujarati : દહાડિયા હાજરી તથા પગાર પત્રક – નમૂના નં. ૨૭
+     Slug     : dahadiya-hajri-pagar-namuno-27
+     Save As  : official_dahadiya_hajri_pagar_namuno_27.pdf
+     Dept/Src : Gujarat Citizen / Panchayat Format | https://www.digitalgujarat.gov.in/
+058. [ ] ID=065 | General Financial Transaction Voucher
+     Gujarati : જનરલ લેવડદેવડ વાઉચર
+     Slug     : general-transaction-voucher
+     Save As  : official_general_transaction_voucher.pdf
+     Dept/Src : Gujarat Citizen / Panchayat Format | https://www.digitalgujarat.gov.in/
+059. [ ] ID=066 | Pedhinamu / Lineage Tree (Revenue Talati)
+     Gujarati : પેઢીનામું/વારસાઇ આંબો (મહેસુલી તલાટી)
+     Slug     : pedhinamu-varsai-mahesuli-talati
+     Save As  : official_pedhinamu_varsai_mahesuli_talati.pdf
+     Dept/Src : Gujarat Citizen / Panchayat Format | https://www.digitalgujarat.gov.in/
+060. [ ] ID=067 | Property Assessment Register Name Transfer
+     Gujarati : આકારણી પત્રકમાં નામફેર કરવા અંગેની અરજી
+     Slug     : aakarni-patrak-naamfer-arji
+     Save As  : official_aakarni_patrak_naamfer_arji.pdf
+     Dept/Src : Gujarat Citizen / Panchayat Format | https://www.digitalgujarat.gov.in/
+061. [ ] ID=068 | Development Works Approval Checklist
+     Gujarati : વિકાસના કામોની વહીવટી મંજૂરી માટે ભરવાનું ચેક લિસ્ટ
+     Slug     : vikas-kamo-manjuri-checklist
+     Save As  : official_vikas_kamo_manjuri_checklist.pdf
+     Dept/Src : Gujarat Citizen / Panchayat Format | https://www.digitalgujarat.gov.in/
+062. [ ] ID=069 | Gram Panchayat General Record Inspection Form
+     Gujarati : ગ્રામ પંચાયત સામાન્ય દફતર ચકાસણી ફોર્મ
+     Slug     : gp-samanya-dafter-tapasni
+     Save As  : official_gp_samanya_dafter_tapasni.pdf
+     Dept/Src : Gujarat Citizen / Panchayat Format | https://www.digitalgujarat.gov.in/
+063. [ ] ID=070 | Profession Tax Demand Notice
+     Gujarati : વ્યવસાય વેરા માંગણા નોટીસ
+     Slug     : vyavsay-vera-mangna-notice
+     Save As  : official_vyavsay_vera_mangna_notice.pdf
+     Dept/Src : Gujarat Citizen / Panchayat Format | https://www.digitalgujarat.gov.in/
+064. [ ] ID=071 | Profession Tax Recovery List
+     Gujarati : વ્યવસાય વેરા વસુલાત યાદી
+     Slug     : vyavsay-vera-vasulat-yadi
+     Save As  : official_vyavsay_vera_vasulat_yadi.pdf
+     Dept/Src : Gujarat Citizen / Panchayat Format | https://www.digitalgujarat.gov.in/
+065. [ ] ID=072 | Gram Panchayat Labour & Cash Voucher
+     Gujarati : ગ્રામ પંચાયત ખર્ચના વાઉચર
+     Slug     : gram-panchayat-kharch-voucher
+     Save As  : official_gram_panchayat_kharch_voucher.pdf
+     Dept/Src : Gujarat Citizen / Panchayat Format | https://www.digitalgujarat.gov.in/
+066. [ ] ID=073 | Miscellaneous Income (Form 4) Report
+     Gujarati : પરચૂરણ ઉપજ લાગુ કરવાનો રિપોર્ટ
+     Slug     : parchuran-upaj-report
+     Save As  : official_parchuran_upaj_report.pdf
+     Dept/Src : Gujarat Citizen / Panchayat Format | https://www.digitalgujarat.gov.in/
+067. [ ] ID=074 | Village Form No. 10 (Education Cess Challan)
+     Gujarati : ગા.ન.નંબર ૧૦ (શિક્ષણ ઉપકર ચલણ)
+     Slug     : gam-namuno-10-shikshan-upkar
+     Save As  : official_gam_namuno_10_shikshan_upkar.pdf
+     Dept/Src : Gujarat Citizen / Panchayat Format | https://www.digitalgujarat.gov.in/
+068. [ ] ID=075 | Village Form No. 17 (Inward-Outward Register)
+     Gujarati : ગામ નમૂના નંબર ૧૭-આવક જાવક રજીસ્ટર
+     Slug     : gam-namuno-17-aavak-javak
+     Save As  : official_gam_namuno_17_aavak_javak.pdf
+     Dept/Src : Gujarat Citizen / Panchayat Format | https://www.digitalgujarat.gov.in/
+069. [ ] ID=076 | Gram Panchayat General Meeting Agenda Notice
+     Gujarati : ગ્રામ પંચાયત સામાન્ય સભા એજન્ડા નોટિસ
+     Slug     : gp-samanya-sabha-agenda-notice
+     Save As  : official_gp_samanya_sabha_agenda_notice.pdf
+     Dept/Src : Gujarat Citizen / Panchayat Format | https://www.digitalgujarat.gov.in/
+070. [ ] ID=077 | New Property Assessment Application
+     Gujarati : આકારણી કરવા અંગેની અરજી
+     Slug     : aakarni-karva-arji
+     Save As  : official_aakarni_karva_arji.pdf
+     Dept/Src : Gujarat Citizen / Panchayat Format | https://www.digitalgujarat.gov.in/
+071. [ ] ID=078 | Gram Panchayat Agenda Book (2026-27)
+     Gujarati : ગ્રામ પંચાયત સામાન્ય સભા એજન્ડા બુક (વર્ષ -૨૦૨૬/૨૭)
+     Slug     : gp-samanya-sabha-agenda-book
+     Save As  : official_gp_samanya_sabha_agenda_book.pdf
+     Dept/Src : Gujarat Citizen / Panchayat Format | https://www.digitalgujarat.gov.in/
+072. [ ] ID=079 | Construction Permission (Raja Chitthi)
+     Gujarati : બાંધકામ રજાચિઠ્ઠી
+     Slug     : bandhkam-raja-chitthi
+     Save As  : official_bandhkam_raja_chitthi.pdf
+     Dept/Src : Gujarat Citizen / Panchayat Format | https://www.digitalgujarat.gov.in/
+073. [ ] ID=080 | Village Form No. 16 (Irrigation & Borewell Register)
+     Gujarati : ગા. નમૂનો-૧૬ (પિયતના સાધનોનું પત્રક)
+     Slug     : gam-namuno-16-piyat-patrak
+     Save As  : official_gam_namuno_16_piyat_patrak.pdf
+     Dept/Src : Gujarat Citizen / Panchayat Format | https://www.digitalgujarat.gov.in/
+
+--- CATEGORY: Jan Seva | જનસેવા (15 forms) ---
+074. [ ] ID=081 | Deceased Pensioner Heirship Application
+     Gujarati : પેન્શનર/સરકારી કર્મચારીના મરણના કિસ્સામાં વારસાઈ પ્રમાણપત્ર
+     Slug     : pensioner-death-varsai-certificate
+     Save As  : official_pensioner_death_varsai_certificate.pdf
+     Dept/Src : Gujarat Citizen / Panchayat Format | https://www.digitalgujarat.gov.in/
+075. [ ] ID=082 | Birth Certificate Name Addition / Correction
+     Gujarati : જન્મના પ્રમાણપત્રમાં નામ લખવા | સુધારો કરવાની અરજી
+     Slug     : janma-certificate-name-sudharo
+     Save As  : official_janma_certificate_name_sudharo.pdf
+     Dept/Src : Gujarat Citizen / Panchayat Format | https://www.digitalgujarat.gov.in/
+076. [ ] ID=083 | Delayed Birth Registration Application (1-2 Yrs)
+     Gujarati : જન્મ નોંધણીના કિસ્સામાં વિલંબ બાબતે દાખલ કરવાની અરજી
+     Slug     : janma-nondhni-vilamb-arji
+     Save As  : official_janma_nondhni_vilamb_arji.pdf
+     Dept/Src : Gujarat Citizen / Panchayat Format | https://www.digitalgujarat.gov.in/
+077. [ ] ID=084 | Delayed Death Registration Application (1-2 Yrs)
+     Gujarati : મરણ નોંધણીના કિસ્સામાં વિલંબ બાબતે દાખલ કરવાની અરજી
+     Slug     : maran-nondhni-vilamb-arji
+     Save As  : official_maran_nondhni_vilamb_arji.pdf
+     Dept/Src : Gujarat Citizen / Panchayat Format | https://www.digitalgujarat.gov.in/
+078. [ ] ID=085 | Form 14 Delayed Birth/Death Self-Declaration
+     Gujarati : ફોર્મ નંબર 14-જન્મ મરણના વિલંબિત અહેવાલ માટે સ્વ-ઘોષણા
+     Slug     : form-14-delayed-birth-death-declaration
+     Save As  : official_form_14_delayed_birth_death_declaration.pdf
+     Dept/Src : Gujarat Citizen / Panchayat Format | https://www.digitalgujarat.gov.in/
+079. [ ] ID=086 | Nomadic & Denotified Tribes (NT/DNT) Certificate
+     Gujarati : વિચરતી વિમુક્ત જાતિ પ્રમાણપત્ર અરજી
+     Slug     : vicharti-vimukt-jati-certificate
+     Save As  : official_vicharti_vimukt_jati_certificate.pdf
+     Dept/Src : Gujarat Citizen / Panchayat Format | https://www.digitalgujarat.gov.in/
+080. [ ] ID=087 | Digitize Old Birth/Death Certificate
+     Gujarati : જુના જન્મ મરણ દાખલાને ઑનલાઇન કરતી વખતે જરૂરી અરજી
+     Slug     : juno-janma-maran-online-barcode
+     Save As  : official_juno_janma_maran_online_barcode.pdf
+     Dept/Src : Gujarat Citizen / Panchayat Format | https://www.digitalgujarat.gov.in/
+081. [ ] ID=088 | EWS Certificate (Central Govt Jobs / Admissions)
+     Gujarati : EWS (કેન્દ્ર સરકાર માટે)
+     Slug     : ews-certificate-central-govt
+     Save As  : official_ews_certificate_central_govt.pdf
+     Dept/Src : Gujarat Citizen / Panchayat Format | https://www.digitalgujarat.gov.in/
+082. [ ] ID=089 | Unreserved (General) Category Certificate
+     Gujarati : બિનઅનામત જાતિ પ્રમાણપત્ર
+     Slug     : bin-anamat-jati-pramanpatra
+     Save As  : official_bin_anamat_jati_pramanpatra.pdf
+     Dept/Src : Gujarat Citizen / Panchayat Format | https://www.digitalgujarat.gov.in/
+083. [ ] ID=090 | Income Certificate Online Data Sheet (2026 Circular)
+     Gujarati : આવકના દાખલાની ઓનલાઇન અરજી માહિતી ફોર્મ
+     Slug     : income-certificate-online-info-2026
+     Save As  : official_income_certificate_online_info_2026.pdf
+     Dept/Src : Gujarat Citizen / Panchayat Format | https://www.digitalgujarat.gov.in/
+084. [ ] ID=091 | Scheduled Tribe (ST) Caste Certificate
+     Gujarati : અનુસૂચિત આદિજાતિ (ST) પ્રમાણપત્ર
+     Slug     : st-caste-certificate-form
+     Save As  : official_st_caste_certificate_form.pdf
+     Dept/Src : Gujarat Citizen / Panchayat Format | https://www.digitalgujarat.gov.in/
+085. [ ] ID=092 | Scheduled Caste (SC) Caste Certificate
+     Gujarati : અનુસૂચિત (SC) જાતિ પ્રમાણપત્ર
+     Slug     : sc-caste-certificate-form
+     Save As  : official_sc_caste_certificate_form.pdf
+     Dept/Src : Gujarat Citizen / Panchayat Format | https://www.digitalgujarat.gov.in/
+086. [ ] ID=093 | CRS Portal Death Registration Pre-Form
+     Gujarati : CSR Portal મરણ નોંધણી પૂર્વ માહિતી ફોર્મ
+     Slug     : csr-portal-death-preform
+     Save As  : official_csr_portal_death_preform.pdf
+     Dept/Src : Gujarat Citizen / Panchayat Format | https://www.digitalgujarat.gov.in/
+087. [ ] ID=094 | Death Non-Availability Certificate (Form 10/17)
+     Gujarati : મરણ અપ્રાપ્ય પ્રમાણપત્ર (ફોર્મ ૧૦/૧૭)
+     Slug     : maran-aprapya-form-10-17
+     Save As  : official_maran_aprapya_form_10_17.pdf
+     Dept/Src : Gujarat Citizen / Panchayat Format | https://www.digitalgujarat.gov.in/
+088. [ ] ID=095 | Birth Non-Availability Certificate (Form 10/17)
+     Gujarati : જન્મ અપ્રાપ્ય પ્રમાણપત્ર (ફોર્મ ૧૦/૧૭)
+     Slug     : janma-aprapya-form-10-17
+     Save As  : official_janma_aprapya_form_10_17.pdf
+     Dept/Src : Gujarat Citizen / Panchayat Format | https://www.digitalgujarat.gov.in/
+
+--- CATEGORY: Civil Supplies (Ration) | પુરવઠા (1 forms) ---
+089. [ ] ID=141 | NFSA Ration Supply Activation (APL-1)
+     Gujarati : NFSA-પુરવઠો ચાલુ કરાવવાની અરજી
+     Slug     : nfsa-ration-activation
+     Save As  : official_nfsa_ration_activation.pdf
+     Dept/Src : Gujarat Citizen / Panchayat Format | https://www.digitalgujarat.gov.in/
+
+--- CATEGORY: Affidavits | સોગંધનામુ (12 forms) ---
+090. [ ] ID=007 | General Self-Declaration (Swa-Ghoshana)
+     Gujarati : સામાન્ય સ્વ-ઘોષણાપત્ર (Self-Declaration)
+     Slug     : self-declaration-affidavit-flow
+     Save As  : official_self_declaration_affidavit_flow.pdf
+     Dept/Src : Self-Attested Document | -
+091. [ ] ID=008 | RTI Application (Right to Information)
+     Gujarati : માહિતી અધિકાર અરજી (RTI - ૨૦૦૫)
+     Slug     : rti-information-request-gujarat
+     Save As  : official_rti_information_request_gujarat.pdf
+     Dept/Src : Public Information Officer (Any Dept) | https://onlinerti.gujarat.gov.in/
+092. [ ] ID=032 | RTI First Appeal (Prescribed Format)
+     Gujarati : RTI પ્રથમ અપીલ અરજીનું સત્તાવાર ફોર્મેટ
+     Slug     : rti-first-appeal-prescribed-format
+     Save As  : official_rti_first_appeal_prescribed_format.pdf
+     Dept/Src : First Appellate Authority | https://vadodara.nic.in/en/forms/
+093. [ ] ID=034 | Apostille / Document Verification Form
+     Gujarati : એપોસ્ટિલ / દસ્તાવેજ ચકાસણી અરજી ફોર્મ
+     Slug     : apostille-document-verification
+     Save As  : official_apostille_document_verification.pdf
+     Dept/Src : District Administration / Home Dept | https://vadodara.nic.in/en/forms/
+094. [ ] ID=113 | Universal Affidavit (Annexure-A English)
+     Gujarati : Universal Affidavit (English)
+     Slug     : universal-affidavit-english
+     Save As  : official_universal_affidavit_english.pdf
+     Dept/Src : Gujarat Citizen / Panchayat Format | https://www.digitalgujarat.gov.in/
+095. [ ] ID=114 | Universal Affidavit (Annexure-A Gujarati)
+     Gujarati : યુનિવર્સલ સોગંદનામું
+     Slug     : universal-sogandnamu-gujarati
+     Save As  : official_universal_sogandnamu_gujarati.pdf
+     Dept/Src : Gujarat Citizen / Panchayat Format | https://www.digitalgujarat.gov.in/
+096. [ ] ID=115 | Non-Creamy Layer Appendix-3 Affidavit
+     Gujarati : નોન-ક્રિમિલિયર પ્રમાણપત્ર માટે પરિશિષ્ટ ૩ (સોગંદનામુ | પંચનામું)
+     Slug     : ncl-parishisht-3-affidavit
+     Save As  : official_ncl_parishisht_3_affidavit.pdf
+     Dept/Src : Gujarat Citizen / Panchayat Format | https://www.digitalgujarat.gov.in/
+097. [ ] ID=116 | Income Verification Statement / Panchnamu
+     Gujarati : આવક અંગેનું જવાબ/પંચનામું
+     Slug     : aavak-jawab-panchnamu
+     Save As  : official_aavak_jawab_panchnamu.pdf
+     Dept/Src : Gujarat Citizen / Panchayat Format | https://www.digitalgujarat.gov.in/
+098. [ ] ID=117 | Post-Marriage Name Change Affidavit
+     Gujarati : લગ્નના કિસ્સામાં નામફેર અંગેનું સોગંદનામું
+     Slug     : marriage-name-change-affidavit
+     Save As  : official_marriage_name_change_affidavit.pdf
+     Dept/Src : Gujarat Citizen / Panchayat Format | https://www.digitalgujarat.gov.in/
+099. [ ] ID=118 | RTE Admission Income Self-Declaration
+     Gujarati : RTE Act મુજબ અરજી સાથે રજૂ કરવાનું આવક અંગેનું સ્વઘોષણા
+     Slug     : rte-income-self-declaration
+     Save As  : official_rte_income_self_declaration.pdf
+     Dept/Src : Gujarat Citizen / Panchayat Format | https://www.digitalgujarat.gov.in/
+100. [ ] ID=119 | General Scheme Self-Declaration (Annexure-A)
+     Gujarati : કોઈપણ યોજનામાં માહિતી સાચી હોવા બાબતે સ્વ-ઘોષણા (Self-Declaration)
+     Slug     : general-scheme-self-declaration
+     Save As  : official_general_scheme_self_declaration.pdf
+     Dept/Src : Gujarat Citizen / Panchayat Format | https://www.digitalgujarat.gov.in/
+101. [ ] ID=120 | Local Election Toilet & Two-Child Declaration
+     Gujarati : સ્થાનિક સ્વરાજની ચૂંટણીઓ માટે શૌચાલય અને બાળકોનું સ્વ-ઘોષણા
+     Slug     : local-election-toilet-child-declaration
+     Save As  : official_local_election_toilet_child_declaration.pdf
+     Dept/Src : Gujarat Citizen / Panchayat Format | https://www.digitalgujarat.gov.in/
+
+--- CATEGORY: GP Certificates | ગ્રા.પં. દાખલા (15 forms) ---
+102. [ ] ID=003 | Sarpanch Address Certificate for Aadhaar
+     Gujarati : આધારકાર્ડ સરનામું સુધારવા સરપંચ દાખલો
+     Slug     : aadhaar-address-sarpanch-certificate
+     Save As  : official_aadhaar_address_sarpanch_certificate.pdf
+     Dept/Src : Gram Panchayat | https://uidai.gov.in/
+103. [ ] ID=012 | Character Certificate (Sarpanch)
+     Gujarati : ચારિત્ર્ય અંગેનો દાખલો (ગ્રામ પંચાયત)
+     Slug     : sarpanch-character-certificate
+     Save As  : official_sarpanch_character_certificate.pdf
+     Dept/Src : Gram Panchayat | -
+104. [ ] ID=096 | Three-Year Income Certificate (Panchayat)
+     Gujarati : ત્રિવાર્ષિક આવકનો દાખલો
+     Slug     : trivarshik-aavak-dakhlo
+     Save As  : official_trivarshik_aavak_dakhlo.pdf
+     Dept/Src : Gujarat Citizen / Panchayat Format | https://www.digitalgujarat.gov.in/
+105. [ ] ID=097 | Anganwadi Worker/Helper Residence Certificate
+     Gujarati : આંગણવાડી કાર્યકર/તેડાગર રહેઠાણ પ્રમાણપત્ર
+     Slug     : anganwadi-residence-certificate
+     Save As  : official_anganwadi_residence_certificate.pdf
+     Dept/Src : Gujarat Citizen / Panchayat Format | https://www.digitalgujarat.gov.in/
+106. [ ] ID=098 | Farm House Residence Certificate
+     Gujarati : ફાર્મ હાઉસ ખાતે વસવાટ કરતા હોવાનો દાખલો
+     Slug     : farm-house-residence-certificate
+     Save As  : official_farm_house_residence_certificate.pdf
+     Dept/Src : Gujarat Citizen / Panchayat Format | https://www.digitalgujarat.gov.in/
+107. [ ] ID=099 | Post-Marriage Name Change Certificate (Panchayat)
+     Gujarati : લગ્નના કિસ્સામાં નામફેર બાબતે ગ્રામ પંચાયત દાખલો
+     Slug     : marriage-name-change-panchayat-cert
+     Save As  : official_marriage_name_change_panchayat_cert.pdf
+     Dept/Src : Gujarat Citizen / Panchayat Format | https://www.digitalgujarat.gov.in/
+108. [ ] ID=100 | Permanent Resident & Spouse Certificate
+     Gujarati : કાયમી રહેવાસી અને પતિ/પત્ની દાખલો
+     Slug     : kayami-rahevasi-pati-patni-dakhlo
+     Save As  : official_kayami_rahevasi_pati_patni_dakhlo.pdf
+     Dept/Src : Gujarat Citizen / Panchayat Format | https://www.digitalgujarat.gov.in/
+109. [ ] ID=101 | Income Certificate (Gram Panchayat)
+     Gujarati : આવક અંગેનું પ્રમાણપત્ર (ગ્રામ પંચાયત)
+     Slug     : gp-aavak-pramanpatra
+     Save As  : official_gp_aavak_pramanpatra.pdf
+     Dept/Src : Gujarat Citizen / Panchayat Format | https://www.digitalgujarat.gov.in/
+110. [ ] ID=102 | Occupation / Trade Certificate (Panchayat)
+     Gujarati : વ્યવસાય અંગેનો દાખલો
+     Slug     : vyavsay-dakhlo-panchayat
+     Save As  : official_vyavsay_dakhlo_panchayat.pdf
+     Dept/Src : Gujarat Citizen / Panchayat Format | https://www.digitalgujarat.gov.in/
+111. [ ] ID=103 | Native Resident (Mul Rahevasi) Certificate
+     Gujarati : મૂળના રહેવાસી અંગેનો દાખલો
+     Slug     : mul-rahevasi-dakhlo
+     Save As  : official_mul_rahevasi_dakhlo.pdf
+     Dept/Src : Gujarat Citizen / Panchayat Format | https://www.digitalgujarat.gov.in/
+112. [ ] ID=104 | Household Toilet Facility Certificate (Sec 107)
+     Gujarati : શૌચાલય ધરાવતા હોવાનો દાખલો
+     Slug     : shauchalay-dharavta-dakhlo
+     Save As  : official_shauchalay_dharavta_dakhlo.pdf
+     Dept/Src : Gujarat Citizen / Panchayat Format | https://www.digitalgujarat.gov.in/
+113. [ ] ID=105 | No Tax / Dues Certificate (Panchayat)
+     Gujarati : બાકી લ્હેણુ નથી તેનો દાખલો (No Due Certificate)
+     Slug     : baki-lehnun-nathi-dakhlo
+     Save As  : official_baki_lehnun_nathi_dakhlo.pdf
+     Dept/Src : Gujarat Citizen / Panchayat Format | https://www.digitalgujarat.gov.in/
+114. [ ] ID=106 | Widow & Non-Remarriage Certificate
+     Gujarati : વિધવા- પુન:લગ્ન ન કરેલ હોવાનો દાખલો
+     Slug     : vidhva-punah-lagna-nathi-dakhlo
+     Save As  : official_vidhva_punah_lagna_nathi_dakhlo.pdf
+     Dept/Src : Gujarat Citizen / Panchayat Format | https://www.digitalgujarat.gov.in/
+115. [ ] ID=107 | Village Residence Certificate
+     Gujarati : ગામના રહેવાસી અંગેનો દાખલો
+     Slug     : gam-rahevasi-dakhlo
+     Save As  : official_gam_rahevasi_dakhlo.pdf
+     Dept/Src : Gujarat Citizen / Panchayat Format | https://www.digitalgujarat.gov.in/
+116. [ ] ID=108 | BPL List Inclusion Certificate
+     Gujarati : બી.પી.એલ. દાખલો
+     Slug     : bpl-list-dakhlo
+     Save As  : official_bpl_list_dakhlo.pdf
+     Dept/Src : Gujarat Citizen / Panchayat Format | https://www.digitalgujarat.gov.in/
+
+--- CATEGORY: DILR (Survey & Maps) | DILR (3 forms) ---
+117. [ ] ID=109 | Re-Survey Promulgation Error Correction (DILR)
+     Gujarati : રી-સર્વે પ્રમોલગેશન ક્ષતિસુધારા અરજી
+     Slug     : resurvey-promulgation-kshatisudhara
+     Save As  : official_resurvey_promulgation_kshatisudhara.pdf
+     Dept/Src : Gujarat Citizen / Panchayat Format | https://www.digitalgujarat.gov.in/
+118. [ ] ID=110 | Tippan, Measurement Sheet & Plot Book Request
+     Gujarati : ટીપ્પણ, માપણી શીટ , પ્લોટ બુક મેળવવા માટેની અરજી
+     Slug     : dilr-tippan-mapni-plotbook
+     Save As  : official_dilr_tippan_mapni_plotbook.pdf
+     Dept/Src : Gujarat Citizen / Panchayat Format | https://www.digitalgujarat.gov.in/
+119. [ ] ID=111 | Village Map (Old/New) Certified Copy Request
+     Gujarati : ગામના નવા/જુના નકશા માટેની અરજી
+     Slug     : gam-naksha-copy-dilr
+     Save As  : official_gam_naksha_copy_dilr.pdf
+     Dept/Src : Gujarat Citizen / Panchayat Format | https://www.digitalgujarat.gov.in/
+
+--- CATEGORY: Labour Welfare | શ્રમયોગી (1 forms) ---
+120. [ ] ID=112 | Unorganized Worker Funeral Assistance (Shramyogi)
+     Gujarati : શ્રમયોગી મરણોત્તર સહાય
+     Slug     : shramyogi-maranottar-sahay
+     Save As  : official_shramyogi_maranottar_sahay.pdf
+     Dept/Src : Gujarat Citizen / Panchayat Format | https://www.digitalgujarat.gov.in/
+
+================================================================================
+SECTION 2: FORMS ALREADY HAVING OFFICIAL PDF IN APK (21 forms)
+================================================================================
+01. [DONE] ID=001 | Income Certificate Application (આવકના દાખલા માટેની અરજી)
+     Category : Jan Seva
+     PDF File : android/app/src/main/assets/official_pdfs/official_income_certificate_form36.pdf
+02. [DONE] ID=002 | EWS Certificate (State Govt) (EWS પ્રમાણપત્ર (રાજ્ય સરકાર માટે))
+     Category : Jan Seva
+     PDF File : android/app/src/main/assets/official_pdfs/official_ews_certificate_gog.pdf
+03. [DONE] ID=006 | Ration Card Member Addition Form (રેશન કાર્ડમાં નવું નામ ઉમેરવા માટેનું ફોર્મ)
+     Category : Civil Supplies (Ration)
+     PDF File : android/app/src/main/assets/official_pdfs/official_ration_card_form3.pdf
+04. [DONE] ID=009 | Non-Creamy Layer Certificate (SEBC/OBC) (નોન-ક્રીમી લેયર પ્રમાણપત્ર (SEBC/OBC))
+     Category : Jan Seva
+     PDF File : android/app/src/main/assets/official_pdfs/official_non_creamy_layer_form37.pdf
+05. [DONE] ID=010 | Caste Certificate (SC / ST / SEBC) (જાતિ અંગેનો દાખલો (SC / ST / SEBC))
+     Category : Jan Seva
+     PDF File : android/app/src/main/assets/official_pdfs/official_caste_certificate_form40.pdf
+06. [DONE] ID=011 | Domicile Certificate (Gujarat Residence) (ડોમિસાઇલ / રહેઠાણ પ્રમાણપત્ર)
+     Category : Jan Seva
+     PDF File : android/app/src/main/assets/official_pdfs/official_domicile_certificate_form42.pdf
+07. [DONE] ID=017 | SEBC Certificate (Form No. 39) (સામાજિક અને શૈક્ષણિક પછાત વર્ગ (SEBC) પ્રમાણપત્ર - ફોર્મ ૩૯)
+     Category : Jan Seva
+     PDF File : android/app/src/main/assets/official_pdfs/official_sebc_form39.pdf
+08. [DONE] ID=018 | Senior Citizen Certificate (Form No. 96) (સીનીયર સીટીઝન પ્રમાણપત્ર (ફોર્મ નં. ૯૬))
+     Category : Jan Seva
+     PDF File : android/app/src/main/assets/official_pdfs/official_senior_citizen_form96.pdf
+09. [DONE] ID=019 | Nationality Certificate Application (રાષ્ટ્રીયતા (નેશનાલિટી) પ્રમાણપત્ર ફોર્મ)
+     Category : Jan Seva
+     PDF File : android/app/src/main/assets/official_pdfs/official_nationality_certificate.pdf
+10. [DONE] ID=020 | EWS 10% Income & Asset Certificate (Central/GoG) (EWS ૧૦% અનામત આવક અને મિલકત પ્રમાણપત્ર)
+     Category : Jan Seva
+     PDF File : android/app/src/main/assets/official_pdfs/official_ews_10pct_income_asset.pdf
+11. [DONE] ID=021 | New Barcoded Ration Card (Form No. 2) (નવું બારકોડેડ રેશન કાર્ડ મેળવવાનું ફોર્મ (નમુનો નં. ૨))
+     Category : Civil Supplies (Ration)
+     PDF File : android/app/src/main/assets/official_pdfs/official_ration_form2.pdf
+12. [DONE] ID=022 | Ration Card Member Deletion (Form No. 4) (રેશન કાર્ડમાંથી નામ કમી કરવાનું ફોર્મ (નમુનો નં. ૪))
+     Category : Civil Supplies (Ration)
+     PDF File : android/app/src/main/assets/official_pdfs/official_ration_form4.pdf
+13. [DONE] ID=023 | Separate / Division of Ration Card (Form No. 5) (અલગ રેશન કાર્ડ / વિભાજન કરવાનું ફોર્મ (નમુનો નં. ૫))
+     Category : Civil Supplies (Ration)
+     PDF File : android/app/src/main/assets/official_pdfs/official_ration_form5.pdf
+14. [DONE] ID=024 | Ration Card Name / Details Correction (Form No. 6-A) (રેશન કાર્ડમાં નામ/વિગત સુધારા ફોર્મ (નમુનો નં. ૬-અ))
+     Category : Civil Supplies (Ration)
+     PDF File : android/app/src/main/assets/official_pdfs/official_ration_form6a.pdf
+15. [DONE] ID=025 | Ration Card Taluka / District Transfer (Form No. 6-B) (રેશન કાર્ડ તાલુકા/જિલ્લા ટ્રાન્સફર ફોર્મ (નમુનો નં. ૬-બ))
+     Category : Civil Supplies (Ration)
+     PDF File : android/app/src/main/assets/official_pdfs/official_ration_form6b.pdf
+16. [DONE] ID=026 | Ration Card Guardian Appointment (Form No. 7) (રેશન કાર્ડ વાલી નિમણૂંક ફોર્મ (નમુનો નં. ૭))
+     Category : Civil Supplies (Ration)
+     PDF File : android/app/src/main/assets/official_pdfs/official_ration_form7.pdf
+17. [DONE] ID=027 | Cancellation of Ration Card (Form No. 8) (રેશન કાર્ડ રદ કરવાનું ફોર્મ (નમુનો નં. ૮))
+     Category : Civil Supplies (Ration)
+     PDF File : android/app/src/main/assets/official_pdfs/official_ration_form8.pdf
+18. [DONE] ID=028 | Duplicate Ration Card Application (Form No. 9) (ડુપ્લિકેટ રેશન કાર્ડ મેળવવાનું ફોર્મ (નમુનો નં. ૯))
+     Category : Civil Supplies (Ration)
+     PDF File : android/app/src/main/assets/official_pdfs/official_ration_form9.pdf
+19. [DONE] ID=029 | Marriage Registration Application (EN & GU) (લગ્ન નોંધણી અરજી ફોર્મ (અંગ્રેજી અને ગુજરાતી))
+     Category : Marriage Registration
+     PDF File : android/app/src/main/assets/official_pdfs/official_marriage_registration.pdf
+20. [DONE] ID=030 | Marriage Declaration by Bride & Groom (Gujarati) (વર અને કન્યાનું લગ્ન અંગેનું જાહેરનામું (ગુજરાતી))
+     Category : Marriage Registration
+     PDF File : android/app/src/main/assets/official_pdfs/official_marriage_declaration_gu.pdf
+21. [DONE] ID=031 | Official General Affidavit Proforma (સત્તાવાર સોગંદનામું / એફિડેવિટ ફોર્મ)
+     Category : Affidavits
+     PDF File : android/app/src/main/assets/official_pdfs/official_affidavit_gandhinagar.pdf
