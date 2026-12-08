@@ -1,0 +1,20 @@
+# Dependencies & build outputs
+node_modules/
+dist/
+.wrangler/
+.xdg/
+*.tsbuildinfo
+
+# Local secrets & env
+.env
+.env.*
+!.env.production.example
+.dev.vars
+
+# Android local config & build artifacts
+android-app/.gradle/
+android-app/build/
+android-app/app/build/
+android-app/local.properties
+*.apk
+!web/public/downloads/CourtForms.apk

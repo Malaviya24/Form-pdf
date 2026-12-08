@@ -1,0 +1,22 @@
+name = "court-forms-web"
+pages_build_output_dir = "dist"
+compatibility_date = "2025-03-01"
+compatibility_flags = ["nodejs_compat"]
+
+[vars]
+APP_NAME = "Court Forms"
+ENVIRONMENT = "production"
+JWT_ISSUER = "court-forms"
+CORS_ORIGIN = "*"
+ADMIN_API_PREFIX = "/api/cf-ctrl-8f4k9m2x7p"
+DEV_ALLOW_BYPASS_TURNSTILE = "true"
+DEV_ADMIN_BYPASS = "false"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "court_forms_db"
+database_id = "794decd2-c811-4c67-be7c-71b0fa0f0b5c"
+
+[[r2_buckets]]
+binding = "PDF_BUCKET"
+bucket_name = "court-forms-pdfs"

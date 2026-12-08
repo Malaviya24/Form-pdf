@@ -1,0 +1,87 @@
+@import "tailwindcss";
+
+@theme {
+  --color-brand-blue: #0f4ba1;
+  --color-brand-orange: #ff6200;
+  --color-footer: #00244d;
+  --color-app-bg: #f8f9fa;
+  --color-peach-header: #ffad7a;
+  --color-peach-text: #572905;
+  --font-display: "Exo", "Noto Sans Gujarati", system-ui, sans-serif;
+  --font-sans: "Noto Sans Gujarati", "Exo", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-guj-serif: "Noto Serif Gujarati", "Noto Sans Gujarati", serif;
+}
+
+:root {
+  --color-brand-blue: #0f4ba1;
+  --color-brand-orange: #ff6200;
+  --color-footer: #00244d;
+  --color-app-bg: #f8f9fa;
+}
+
+body {
+  font-family: var(--font-sans);
+  background-color: var(--color-app-bg);
+  color: #1e293b;
+  -webkit-tap-highlight-color: transparent;
+}
+
+button, a {
+  touch-action: manipulation;
+}
+
+.safe-top {
+  padding-top: env(safe-area-inset-top, 0px);
+}
+
+.safe-bottom {
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.font-exo {
+  font-family: var(--font-display);
+}
+
+.container-app {
+  width: 100%;
+  max-width: 1200px;
+  margin-left: auto;
+  margin-right: auto;
+  padding-left: 1rem;
+  padding-right: 1rem;
+}
+
+@keyframes rotateSlow {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes floatY {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-10px);
+  }
+}
+
+.animate-rotateSlow {
+  animation: rotateSlow 18s linear infinite;
+}
+
+.animate-floatY {
+  animation: floatY 5s ease-in-out infinite;
+}

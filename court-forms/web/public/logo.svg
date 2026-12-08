@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 50" fill="none">
+  <!-- Official Court Seal Crest (Scales of Justice inside classic shield/seal) -->
+  <circle cx="24" cy="25" r="20" fill="#0f4ba1"/>
+  <circle cx="24" cy="25" r="17" stroke="#ffffff" stroke-opacity="0.35" stroke-width="1"/>
+  <!-- Balance Pillar -->
+  <line x1="24" y1="13" x2="24" y2="35" stroke="#ffffff" stroke-width="2" stroke-linecap="round"/>
+  <line x1="18" y1="35" x2="30" y2="35" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round"/>
+  <line x1="13" y1="17" x2="35" y2="17" stroke="#ff6200" stroke-width="2" stroke-linecap="round"/>
+  <!-- Left & Right Scales -->
+  <path d="M14 17l-3.5 8h7L14 17Z" stroke="#ffffff" stroke-width="1.3" stroke-linejoin="round" fill="none"/>
+  <path d="M10.5 25c0 2 1.6 3.2 3.5 3.2s3.5-1.2 3.5-3.2" stroke="#ffffff" stroke-width="1.4" fill="none"/>
+  <path d="M34 17l-3.5 8h7L34 17Z" stroke="#ffffff" stroke-width="1.3" stroke-linejoin="round" fill="none"/>
+  <path d="M30.5 25c0 2 1.6 3.2 3.5 3.2s3.5-1.2 3.5-3.2" stroke="#ffffff" stroke-width="1.4" fill="none"/>
+  <!-- Wordmark -->
+  <text x="53" y="24" font-family="Exo, Arial, sans-serif" font-weight="800" font-size="20" letter-spacing="0.5" fill="#0f4ba1">COURT</text>
+  <text x="128" y="24" font-family="Exo, Arial, sans-serif" font-weight="800" font-size="20" letter-spacing="0.5" fill="#ff6200">FORMS</text>
+  <text x="53" y="39" font-family="Noto Sans Gujarati, Segoe UI, sans-serif" font-weight="600" font-size="11.5" fill="#334155">કોર્ટ • જનસેવા • મહેસૂલ ફોર્મ પોર્ટલ</text>
+</svg>

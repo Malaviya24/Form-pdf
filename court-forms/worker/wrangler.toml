@@ -1,0 +1,48 @@
+name = "court-forms-api"
+main = "src/index.ts"
+compatibility_date = "2025-03-01"
+compatibility_flags = ["nodejs_compat"]
+
+[vars]
+APP_NAME = "Court Forms"
+ENVIRONMENT = "development"
+JWT_ISSUER = "court-forms"
+CORS_ORIGIN = "http://localhost:5173"
+ADMIN_API_PREFIX = "/api/cf-ctrl-8f4k9m2x7p"
+DEV_ALLOW_BYPASS_TURNSTILE = "true"
+DEV_ADMIN_BYPASS = "true"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "court_forms_db"
+database_id = "794decd2-c811-4c67-be7c-71b0fa0f0b5c"
+migrations_dir = "migrations"
+
+[[r2_buckets]]
+binding = "PDF_BUCKET"
+bucket_name = "court-forms-pdfs"
+
+[triggers]
+crons = ["0 2 * * *"]
+
+[env.production]
+name = "court-forms-api"
+
+[env.production.vars]
+APP_NAME = "Court Forms"
+ENVIRONMENT = "production"
+JWT_ISSUER = "court-forms"
+CORS_ORIGIN = "*"
+ADMIN_API_PREFIX = "/api/cf-ctrl-8f4k9m2x7p"
+DEV_ALLOW_BYPASS_TURNSTILE = "true"
+DEV_ADMIN_BYPASS = "false"
+
+[[env.production.d1_databases]]
+binding = "DB"
+database_name = "court_forms_db"
+database_id = "794decd2-c811-4c67-be7c-71b0fa0f0b5c"
+migrations_dir = "migrations"
+
+[[env.production.r2_buckets]]
+binding = "PDF_BUCKET"
+bucket_name = "court-forms-pdfs"

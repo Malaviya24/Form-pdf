@@ -132,11 +132,12 @@
           "placement": {
             "page": 1,
             "x_pct": 0.148,
-            "y_pct": 0.332,
+            "y_pct": 0.329,
             "w_pct": 0.155,
-            "h_pct": 0.02,
+            "h_pct": 0.0165,
             "font_size_pt": 11.5,
-            "align": "left"
+            "align": "left",
+            "v_align": "bottom"
           },
           "id": 2,
           "sort_order": 1
@@ -166,30 +167,33 @@
             "extra_placements": [
               {
                 "page": 1,
-                "x_pct": 0.625,
-                "y_pct": 0.216,
-                "w_pct": 0.27,
-                "h_pct": 0.018,
+                "x_pct": 0.6268,
+                "y_pct": 0.2134,
+                "w_pct": 0.2682,
+                "h_pct": 0.0165,
                 "font_size_pt": 11.5,
-                "align": "left"
+                "align": "left",
+                "v_align": "bottom"
               },
               {
                 "page": 4,
                 "x_pct": 0.295,
-                "y_pct": 0.193,
+                "y_pct": 0.1893,
                 "w_pct": 0.46,
-                "h_pct": 0.017,
+                "h_pct": 0.0165,
                 "font_size_pt": 10.5,
-                "align": "left"
+                "align": "left",
+                "v_align": "bottom"
               },
               {
                 "page": 5,
-                "x_pct": 0.268,
-                "y_pct": 0.292,
-                "w_pct": 0.445,
-                "h_pct": 0.017,
+                "x_pct": 0.2732,
+                "y_pct": 0.2884,
+                "w_pct": 0.4398,
+                "h_pct": 0.0165,
                 "font_size_pt": 10.5,
-                "align": "left"
+                "align": "left",
+                "v_align": "bottom"
               }
             ]
           },
@@ -212,12 +216,13 @@
           "validation_regex": "",
           "placement": {
             "page": 4,
-            "x_pct": 0.205,
-            "y_pct": 0.21,
-            "w_pct": 0.12,
-            "h_pct": 0.017,
+            "x_pct": 0.2054,
+            "y_pct": 0.2059,
+            "w_pct": 0.1196,
+            "h_pct": 0.0165,
             "font_size_pt": 11.5,
-            "align": "left"
+            "align": "left",
+            "v_align": "bottom"
           },
           "id": 4,
           "sort_order": 3
@@ -239,7 +244,7 @@
           "placement": {
             "page": 1,
             "x_pct": 0.548,
-            "y_pct": 0.497,
+            "y_pct": 0.4977,
             "w_pct": 0.37,
             "h_pct": 0.044,
             "font_size_pt": 11.5,
@@ -248,31 +253,35 @@
               {
                 "page": 1,
                 "x_pct": 0.63,
-                "y_pct": 0.233,
+                "y_pct": 0.234,
                 "w_pct": 0.27,
                 "h_pct": 0.032,
                 "font_size_pt": 10.5,
-                "align": "left"
+                "align": "left",
+                "v_align": "top"
               },
               {
                 "page": 4,
                 "x_pct": 0.655,
-                "y_pct": 0.21,
+                "y_pct": 0.2059,
                 "w_pct": 0.215,
-                "h_pct": 0.017,
+                "h_pct": 0.0165,
                 "font_size_pt": 10.0,
-                "align": "left"
+                "align": "left",
+                "v_align": "bottom"
               },
               {
                 "page": 5,
                 "x_pct": 0.15,
-                "y_pct": 0.275,
+                "y_pct": 0.2719,
                 "w_pct": 0.26,
-                "h_pct": 0.017,
+                "h_pct": 0.0165,
                 "font_size_pt": 10.0,
-                "align": "left"
+                "align": "left",
+                "v_align": "bottom"
               }
-            ]
+            ],
+            "v_align": "top"
           },
           "id": 5,
           "sort_order": 4
@@ -294,11 +303,12 @@
           "placement": {
             "page": 1,
             "x_pct": 0.548,
-            "y_pct": 0.546,
+            "y_pct": 0.5473,
             "w_pct": 0.37,
             "h_pct": 0.044,
             "font_size_pt": 11.5,
-            "align": "left"
+            "align": "left",
+            "v_align": "top"
           },
           "id": 6,
           "sort_order": 5
@@ -329,11 +339,12 @@
               {
                 "page": 4,
                 "x_pct": 0.432,
-                "y_pct": 0.21,
-                "w_pct": 0.145,
-                "h_pct": 0.017,
+                "y_pct": 0.2059,
+                "w_pct": 0.1306,
+                "h_pct": 0.0165,
                 "font_size_pt": 10.0,
-                "align": "left"
+                "align": "left",
+                "v_align": "bottom"
               }
             ]
           },
@@ -357,11 +368,12 @@
           "placement": {
             "page": 1,
             "x_pct": 0.548,
-            "y_pct": 0.612,
+            "y_pct": 0.6132,
             "w_pct": 0.37,
             "h_pct": 0.044,
             "font_size_pt": 11.5,
-            "align": "left"
+            "align": "left",
+            "v_align": "top"
           },
           "id": 8,
           "sort_order": 7
@@ -383,7 +395,7 @@
           "placement": {
             "page": 1,
             "x_pct": 0.548,
-            "y_pct": 0.662,
+            "y_pct": 0.6629,
             "w_pct": 0.37,
             "h_pct": 0.03,
             "font_size_pt": 11.5,
@@ -392,22 +404,25 @@
               {
                 "page": 4,
                 "x_pct": 0.355,
-                "y_pct": 0.276,
-                "w_pct": 0.08,
-                "h_pct": 0.017,
+                "y_pct": 0.2719,
+                "w_pct": 0.0597,
+                "h_pct": 0.0165,
                 "font_size_pt": 10.5,
-                "align": "left"
+                "align": "left",
+                "v_align": "bottom"
               },
               {
                 "page": 5,
                 "x_pct": 0.565,
-                "y_pct": 0.309,
-                "w_pct": 0.075,
-                "h_pct": 0.017,
+                "y_pct": 0.3049,
+                "w_pct": 0.062,
+                "h_pct": 0.0165,
                 "font_size_pt": 10.5,
-                "align": "left"
+                "align": "left",
+                "v_align": "bottom"
               }
-            ]
+            ],
+            "v_align": "top"
           },
           "id": 9,
           "sort_order": 8
@@ -438,20 +453,22 @@
               {
                 "page": 4,
                 "x_pct": 0.735,
-                "y_pct": 0.276,
+                "y_pct": 0.2719,
                 "w_pct": 0.085,
-                "h_pct": 0.017,
+                "h_pct": 0.0165,
                 "font_size_pt": 10.5,
-                "align": "left"
+                "align": "left",
+                "v_align": "bottom"
               },
               {
                 "page": 5,
                 "x_pct": 0.148,
-                "y_pct": 0.326,
-                "w_pct": 0.088,
-                "h_pct": 0.017,
+                "y_pct": 0.3213,
+                "w_pct": 0.08,
+                "h_pct": 0.0165,
                 "font_size_pt": 10.5,
-                "align": "left"
+                "align": "left",
+                "v_align": "bottom"
               }
             ]
           },
@@ -484,20 +501,22 @@
               {
                 "page": 4,
                 "x_pct": 0.642,
-                "y_pct": 0.425,
+                "y_pct": 0.4205,
                 "w_pct": 0.12,
-                "h_pct": 0.017,
+                "h_pct": 0.0165,
                 "font_size_pt": 10.5,
-                "align": "left"
+                "align": "left",
+                "v_align": "bottom"
               },
               {
                 "page": 5,
                 "x_pct": 0.442,
-                "y_pct": 0.441,
+                "y_pct": 0.4371,
                 "w_pct": 0.265,
-                "h_pct": 0.017,
+                "h_pct": 0.0165,
                 "font_size_pt": 10.5,
-                "align": "left"
+                "align": "left",
+                "v_align": "bottom"
               }
             ]
           },
@@ -556,11 +575,12 @@
               {
                 "page": 4,
                 "x_pct": 0.618,
-                "y_pct": 0.309,
-                "w_pct": 0.16,
-                "h_pct": 0.017,
+                "y_pct": 0.3049,
+                "w_pct": 0.1486,
+                "h_pct": 0.0165,
                 "font_size_pt": 10.0,
-                "align": "left"
+                "align": "left",
+                "v_align": "bottom"
               }
             ]
           },
@@ -592,12 +612,13 @@
             "extra_placements": [
               {
                 "page": 4,
-                "x_pct": 0.285,
-                "y_pct": 0.342,
-                "w_pct": 0.175,
-                "h_pct": 0.017,
+                "x_pct": 0.2942,
+                "y_pct": 0.338,
+                "w_pct": 0.1658,
+                "h_pct": 0.0165,
                 "font_size_pt": 10.0,
-                "align": "left"
+                "align": "left",
+                "v_align": "bottom"
               }
             ]
           },
@@ -621,7 +642,7 @@
           "placement": {
             "page": 2,
             "x_pct": 0.548,
-            "y_pct": 0.148,
+            "y_pct": 0.1487,
             "w_pct": 0.37,
             "h_pct": 0.032,
             "font_size_pt": 11.5,
@@ -630,22 +651,25 @@
               {
                 "page": 4,
                 "x_pct": 0.372,
-                "y_pct": 0.359,
-                "w_pct": 0.125,
-                "h_pct": 0.017,
+                "y_pct": 0.3545,
+                "w_pct": 0.1152,
+                "h_pct": 0.0165,
                 "font_size_pt": 10.0,
-                "align": "left"
+                "align": "left",
+                "v_align": "bottom"
               },
               {
                 "page": 5,
                 "x_pct": 0.558,
-                "y_pct": 0.375,
+                "y_pct": 0.3711,
                 "w_pct": 0.115,
-                "h_pct": 0.017,
+                "h_pct": 0.0165,
                 "font_size_pt": 10.0,
-                "align": "left"
+                "align": "left",
+                "v_align": "bottom"
               }
-            ]
+            ],
+            "v_align": "top"
           },
           "id": 15,
           "sort_order": 14
@@ -667,11 +691,12 @@
           "placement": {
             "page": 2,
             "x_pct": 0.548,
-            "y_pct": 0.198,
+            "y_pct": 0.1985,
             "w_pct": 0.37,
             "h_pct": 0.028,
             "font_size_pt": 11.5,
-            "align": "left"
+            "align": "left",
+            "v_align": "top"
           },
           "id": 16,
           "sort_order": 15
@@ -927,11 +952,12 @@
           "placement": {
             "page": 5,
             "x_pct": 0.658,
-            "y_pct": 0.326,
+            "y_pct": 0.3213,
             "w_pct": 0.205,
-            "h_pct": 0.017,
+            "h_pct": 0.0165,
             "font_size_pt": 10.0,
-            "align": "left"
+            "align": "left",
+            "v_align": "bottom"
           },
           "id": 26,
           "sort_order": 25
@@ -1025,12 +1051,13 @@
             "extra_placements": [
               {
                 "page": 1,
-                "x_pct": 0.625,
-                "y_pct": 0.266,
-                "w_pct": 0.22,
-                "h_pct": 0.018,
+                "x_pct": 0.6268,
+                "y_pct": 0.263,
+                "w_pct": 0.2182,
+                "h_pct": 0.0165,
                 "font_size_pt": 11.5,
-                "align": "left"
+                "align": "left",
+                "v_align": "bottom"
               },
               {
                 "page": 3,
@@ -1053,11 +1080,12 @@
               {
                 "page": 5,
                 "x_pct": 0.715,
-                "y_pct": 0.243,
-                "w_pct": 0.16,
-                "h_pct": 0.017,
+                "y_pct": 0.2388,
+                "w_pct": 0.1343,
+                "h_pct": 0.0165,
                 "font_size_pt": 10.5,
-                "align": "left"
+                "align": "left",
+                "v_align": "bottom"
               },
               {
                 "page": 5,
@@ -2170,12 +2198,13 @@
           "validation_regex": "",
           "placement": {
             "page": 0,
-            "x_pct": 0.195,
-            "y_pct": 0.178,
-            "w_pct": 0.2,
-            "h_pct": 0.022,
+            "x_pct": 0.2008,
+            "y_pct": 0.1794,
+            "w_pct": 0.1942,
+            "h_pct": 0.0197,
             "font_size_pt": 11.5,
-            "align": "left"
+            "align": "left",
+            "v_align": "bottom"
           },
           "id": 64,
           "sort_order": 1
@@ -2196,12 +2225,13 @@
           "validation_regex": "",
           "placement": {
             "page": 0,
-            "x_pct": 0.46,
-            "y_pct": 0.178,
-            "w_pct": 0.22,
-            "h_pct": 0.022,
+            "x_pct": 0.4767,
+            "y_pct": 0.1794,
+            "w_pct": 0.2033,
+            "h_pct": 0.0197,
             "font_size_pt": 11.5,
-            "align": "left"
+            "align": "left",
+            "v_align": "bottom"
           },
           "id": 65,
           "sort_order": 2
@@ -2223,22 +2253,24 @@
           "placement": {
             "page": 0,
             "x_pct": 0.195,
-            "y_pct": 0.2,
+            "y_pct": 0.1981,
             "w_pct": 0.39,
-            "h_pct": 0.022,
+            "h_pct": 0.016,
             "font_size_pt": 11.5,
             "align": "left",
             "extra_placements": [
               {
                 "page": 1,
                 "x_pct": 0.6,
-                "y_pct": 0.533,
-                "w_pct": 0.24,
-                "h_pct": 0.022,
+                "y_pct": 0.5364,
+                "w_pct": 0.1694,
+                "h_pct": 0.02,
                 "font_size_pt": 11.5,
-                "align": "left"
+                "align": "left",
+                "v_align": "bottom"
               }
-            ]
+            ],
+            "v_align": "bottom"
           },
           "id": 66,
           "sort_order": 3
@@ -2259,12 +2291,13 @@
           "validation_regex": "",
           "placement": {
             "page": 0,
-            "x_pct": 0.335,
-            "y_pct": 0.235,
-            "w_pct": 0.43,
-            "h_pct": 0.022,
+            "x_pct": 0.345,
+            "y_pct": 0.2359,
+            "w_pct": 0.42,
+            "h_pct": 0.0172,
             "font_size_pt": 11.5,
-            "align": "left"
+            "align": "left",
+            "v_align": "bottom"
           },
           "id": 67,
           "sort_order": 4
@@ -2285,12 +2318,13 @@
           "validation_regex": "",
           "placement": {
             "page": 0,
-            "x_pct": 0.405,
-            "y_pct": 0.26,
-            "w_pct": 0.4,
-            "h_pct": 0.022,
+            "x_pct": 0.4087,
+            "y_pct": 0.2625,
+            "w_pct": 0.3963,
+            "h_pct": 0.0172,
             "font_size_pt": 11.5,
-            "align": "left"
+            "align": "left",
+            "v_align": "bottom"
           },
           "id": 68,
           "sort_order": 5
@@ -2311,12 +2345,13 @@
           "validation_regex": "",
           "placement": {
             "page": 0,
-            "x_pct": 0.205,
-            "y_pct": 0.285,
-            "w_pct": 0.135,
-            "h_pct": 0.022,
+            "x_pct": 0.2202,
+            "y_pct": 0.2875,
+            "w_pct": 0.1198,
+            "h_pct": 0.0172,
             "font_size_pt": 11.5,
-            "align": "left"
+            "align": "left",
+            "v_align": "bottom"
           },
           "id": 69,
           "sort_order": 6
@@ -2337,12 +2372,13 @@
           "validation_regex": "",
           "placement": {
             "page": 0,
-            "x_pct": 0.525,
-            "y_pct": 0.285,
-            "w_pct": 0.27,
-            "h_pct": 0.022,
+            "x_pct": 0.5353,
+            "y_pct": 0.2875,
+            "w_pct": 0.2597,
+            "h_pct": 0.0172,
             "font_size_pt": 11.5,
-            "align": "left"
+            "align": "left",
+            "v_align": "bottom"
           },
           "id": 70,
           "sort_order": 7
@@ -2364,11 +2400,12 @@
           "placement": {
             "page": 0,
             "x_pct": 0.228,
-            "y_pct": 0.312,
-            "w_pct": 0.088,
-            "h_pct": 0.018,
+            "y_pct": 0.3162,
+            "w_pct": 0.0525,
+            "h_pct": 0.02,
             "font_size_pt": 8.0,
-            "align": "left"
+            "align": "left",
+            "v_align": "bottom"
           },
           "id": 71,
           "sort_order": 8
@@ -2390,11 +2427,12 @@
           "placement": {
             "page": 0,
             "x_pct": 0.392,
-            "y_pct": 0.312,
-            "w_pct": 0.1,
-            "h_pct": 0.018,
+            "y_pct": 0.3162,
+            "w_pct": 0.0691,
+            "h_pct": 0.02,
             "font_size_pt": 8.0,
-            "align": "left"
+            "align": "left",
+            "v_align": "bottom"
           },
           "id": 72,
           "sort_order": 9
@@ -2416,11 +2454,12 @@
           "placement": {
             "page": 0,
             "x_pct": 0.668,
-            "y_pct": 0.308,
+            "y_pct": 0.3195,
             "w_pct": 0.175,
-            "h_pct": 0.024,
+            "h_pct": 0.0172,
             "font_size_pt": 11.5,
-            "align": "left"
+            "align": "left",
+            "v_align": "middle"
           },
           "id": 73,
           "sort_order": 10
@@ -2441,12 +2480,13 @@
           "validation_regex": "",
           "placement": {
             "page": 0,
-            "x_pct": 0.258,
-            "y_pct": 0.341,
-            "w_pct": 0.145,
+            "x_pct": 0.2786,
+            "y_pct": 0.3413,
+            "w_pct": 0.1087,
             "h_pct": 0.02,
             "font_size_pt": 8.5,
-            "align": "left"
+            "align": "left",
+            "v_align": "bottom"
           },
           "id": 74,
           "sort_order": 11
@@ -2468,11 +2508,12 @@
           "placement": {
             "page": 0,
             "x_pct": 0.585,
-            "y_pct": 0.341,
+            "y_pct": 0.3413,
             "w_pct": 0.26,
             "h_pct": 0.02,
             "font_size_pt": 9.5,
-            "align": "left"
+            "align": "left",
+            "v_align": "bottom"
           },
           "id": 75,
           "sort_order": 12
@@ -2494,11 +2535,12 @@
           "placement": {
             "page": 0,
             "x_pct": 0.185,
-            "y_pct": 0.363,
-            "w_pct": 0.075,
-            "h_pct": 0.022,
+            "y_pct": 0.3664,
+            "w_pct": 0.0533,
+            "h_pct": 0.02,
             "font_size_pt": 11.5,
-            "align": "left"
+            "align": "left",
+            "v_align": "bottom"
           },
           "id": 76,
           "sort_order": 13
@@ -2779,12 +2821,13 @@
           "validation_regex": "",
           "placement": {
             "page": 0,
-            "x_pct": 0.34,
-            "y_pct": 0.76,
-            "w_pct": 0.35,
-            "h_pct": 0.02,
+            "x_pct": 0.3716,
+            "y_pct": 0.7565,
+            "w_pct": 0.3184,
+            "h_pct": 0.0172,
             "font_size_pt": 9.5,
-            "align": "left"
+            "align": "left",
+            "v_align": "bottom"
           },
           "id": 87,
           "sort_order": 24
@@ -2805,12 +2848,13 @@
           "validation_regex": "",
           "placement": {
             "page": 0,
-            "x_pct": 0.43,
-            "y_pct": 0.792,
-            "w_pct": 0.25,
-            "h_pct": 0.018,
+            "x_pct": 0.4359,
+            "y_pct": 0.7892,
+            "w_pct": 0.2441,
+            "h_pct": 0.0172,
             "font_size_pt": 9.5,
-            "align": "left"
+            "align": "left",
+            "v_align": "bottom"
           },
           "id": 88,
           "sort_order": 25
@@ -2831,12 +2875,13 @@
           "validation_regex": "",
           "placement": {
             "page": 0,
-            "x_pct": 0.24,
-            "y_pct": 0.824,
-            "w_pct": 0.135,
-            "h_pct": 0.018,
+            "x_pct": 0.247,
+            "y_pct": 0.8219,
+            "w_pct": 0.128,
+            "h_pct": 0.0172,
             "font_size_pt": 9.5,
-            "align": "left"
+            "align": "left",
+            "v_align": "bottom"
           },
           "id": 89,
           "sort_order": 26
@@ -2857,12 +2902,13 @@
           "validation_regex": "",
           "placement": {
             "page": 0,
-            "x_pct": 0.555,
-            "y_pct": 0.824,
-            "w_pct": 0.145,
-            "h_pct": 0.018,
+            "x_pct": 0.5623,
+            "y_pct": 0.8219,
+            "w_pct": 0.1377,
+            "h_pct": 0.0172,
             "font_size_pt": 9.5,
-            "align": "left"
+            "align": "left",
+            "v_align": "bottom"
           },
           "id": 90,
           "sort_order": 27
@@ -2883,12 +2929,13 @@
           "validation_regex": "",
           "placement": {
             "page": 0,
-            "x_pct": 0.235,
-            "y_pct": 0.856,
-            "w_pct": 0.075,
-            "h_pct": 0.018,
+            "x_pct": 0.2465,
+            "y_pct": 0.858,
+            "w_pct": 0.0635,
+            "h_pct": 0.02,
             "font_size_pt": 8.5,
-            "align": "left"
+            "align": "left",
+            "v_align": "bottom"
           },
           "id": 91,
           "sort_order": 28
@@ -2909,12 +2956,13 @@
           "validation_regex": "",
           "placement": {
             "page": 0,
-            "x_pct": 0.395,
-            "y_pct": 0.856,
-            "w_pct": 0.1,
-            "h_pct": 0.018,
+            "x_pct": 0.4024,
+            "y_pct": 0.858,
+            "w_pct": 0.0914,
+            "h_pct": 0.02,
             "font_size_pt": 8.5,
-            "align": "left"
+            "align": "left",
+            "v_align": "bottom"
           },
           "id": 92,
           "sort_order": 29
@@ -2936,11 +2984,12 @@
           "placement": {
             "page": 0,
             "x_pct": 0.668,
-            "y_pct": 0.856,
+            "y_pct": 0.8595,
             "w_pct": 0.175,
             "h_pct": 0.022,
             "font_size_pt": 9.5,
-            "align": "left"
+            "align": "left",
+            "v_align": "middle"
           },
           "id": 93,
           "sort_order": 30
@@ -2962,11 +3011,12 @@
           "placement": {
             "page": 0,
             "x_pct": 0.665,
-            "y_pct": 0.892,
-            "w_pct": 0.22,
+            "y_pct": 0.8939,
+            "w_pct": 0.1796,
             "h_pct": 0.02,
             "font_size_pt": 9.5,
-            "align": "left"
+            "align": "left",
+            "v_align": "bottom"
           },
           "id": 94,
           "sort_order": 31
@@ -3063,11 +3113,12 @@
           "placement": {
             "page": 2,
             "x_pct": 0.095,
-            "y_pct": 0.328,
+            "y_pct": 0.3253,
             "w_pct": 0.305,
-            "h_pct": 0.022,
+            "h_pct": 0.0184,
             "font_size_pt": 11.5,
-            "align": "left"
+            "align": "left",
+            "v_align": "bottom"
           },
           "id": 96,
           "sort_order": 1
@@ -3088,12 +3139,13 @@
           "validation_regex": "",
           "placement": {
             "page": 2,
-            "x_pct": 0.145,
-            "y_pct": 0.353,
-            "w_pct": 0.305,
-            "h_pct": 0.022,
+            "x_pct": 0.1458,
+            "y_pct": 0.3495,
+            "w_pct": 0.3042,
+            "h_pct": 0.0184,
             "font_size_pt": 11.5,
-            "align": "left"
+            "align": "left",
+            "v_align": "bottom"
           },
           "id": 97,
           "sort_order": 2
@@ -3196,11 +3248,12 @@
               {
                 "page": 7,
                 "x_pct": 0.155,
-                "y_pct": 0.404,
+                "y_pct": 0.4013,
                 "w_pct": 0.32,
-                "h_pct": 0.019,
+                "h_pct": 0.0163,
                 "font_size_pt": 10.0,
-                "align": "left"
+                "align": "left",
+                "v_align": "middle"
               },
               {
                 "page": 8,
@@ -3233,11 +3286,12 @@
           "placement": {
             "page": 2,
             "x_pct": 0.25,
-            "y_pct": 0.62,
+            "y_pct": 0.6229,
             "w_pct": 0.63,
             "h_pct": 0.022,
             "font_size_pt": 11.5,
-            "align": "left"
+            "align": "left",
+            "v_align": "middle"
           },
           "id": 101,
           "sort_order": 6
@@ -3259,11 +3313,12 @@
           "placement": {
             "page": 2,
             "x_pct": 0.355,
-            "y_pct": 0.652,
+            "y_pct": 0.6559,
             "w_pct": 0.5,
             "h_pct": 0.022,
             "font_size_pt": 11.5,
-            "align": "left"
+            "align": "left",
+            "v_align": "middle"
           },
           "id": 102,
           "sort_order": 7
@@ -3285,11 +3340,12 @@
           "placement": {
             "page": 2,
             "x_pct": 0.32,
-            "y_pct": 0.684,
+            "y_pct": 0.6885,
             "w_pct": 0.56,
             "h_pct": 0.022,
             "font_size_pt": 11.5,
-            "align": "left"
+            "align": "left",
+            "v_align": "middle"
           },
           "id": 103,
           "sort_order": 8
@@ -3311,11 +3367,12 @@
           "placement": {
             "page": 2,
             "x_pct": 0.265,
-            "y_pct": 0.716,
+            "y_pct": 0.7215,
             "w_pct": 0.6,
             "h_pct": 0.022,
             "font_size_pt": 11.5,
-            "align": "left"
+            "align": "left",
+            "v_align": "middle"
           },
           "id": 104,
           "sort_order": 9
@@ -3337,7 +3394,7 @@
           "placement": {
             "page": 2,
             "x_pct": 0.3,
-            "y_pct": 0.748,
+            "y_pct": 0.7542,
             "w_pct": 0.58,
             "h_pct": 0.022,
             "font_size_pt": 11.5,
@@ -3352,7 +3409,8 @@
                 "font_size_pt": 10.5,
                 "align": "left"
               }
-            ]
+            ],
+            "v_align": "middle"
           },
           "id": 105,
           "sort_order": 10
@@ -3374,11 +3432,12 @@
           "placement": {
             "page": 2,
             "x_pct": 0.3,
-            "y_pct": 0.78,
+            "y_pct": 0.7872,
             "w_pct": 0.58,
             "h_pct": 0.022,
             "font_size_pt": 11.5,
-            "align": "left"
+            "align": "left",
+            "v_align": "middle"
           },
           "id": 106,
           "sort_order": 11
@@ -3400,11 +3459,12 @@
           "placement": {
             "page": 2,
             "x_pct": 0.27,
-            "y_pct": 0.812,
+            "y_pct": 0.8199,
             "w_pct": 0.6,
             "h_pct": 0.022,
             "font_size_pt": 11.5,
-            "align": "left"
+            "align": "left",
+            "v_align": "middle"
           },
           "id": 107,
           "sort_order": 12
@@ -3426,11 +3486,12 @@
           "placement": {
             "page": 2,
             "x_pct": 0.625,
-            "y_pct": 0.844,
+            "y_pct": 0.8529,
             "w_pct": 0.28,
             "h_pct": 0.022,
             "font_size_pt": 11.5,
-            "align": "left"
+            "align": "left",
+            "v_align": "middle"
           },
           "id": 108,
           "sort_order": 13
@@ -3452,11 +3513,12 @@
           "placement": {
             "page": 3,
             "x_pct": 0.44,
-            "y_pct": 0.235,
+            "y_pct": 0.2323,
             "w_pct": 0.42,
             "h_pct": 0.022,
             "font_size_pt": 11.5,
-            "align": "left"
+            "align": "left",
+            "v_align": "middle"
           },
           "id": 109,
           "sort_order": 14
@@ -3478,11 +3540,12 @@
           "placement": {
             "page": 4,
             "x_pct": 0.44,
-            "y_pct": 0.494,
+            "y_pct": 0.5014,
             "w_pct": 0.44,
             "h_pct": 0.024,
             "font_size_pt": 11.5,
-            "align": "left"
+            "align": "left",
+            "v_align": "middle"
           },
           "id": 110,
           "sort_order": 15
@@ -3504,11 +3567,12 @@
           "placement": {
             "page": 4,
             "x_pct": 0.44,
-            "y_pct": 0.72,
+            "y_pct": 0.7285,
             "w_pct": 0.44,
             "h_pct": 0.024,
             "font_size_pt": 11.5,
-            "align": "left"
+            "align": "left",
+            "v_align": "middle"
           },
           "id": 111,
           "sort_order": 16
@@ -3530,11 +3594,12 @@
           "placement": {
             "page": 5,
             "x_pct": 0.51,
-            "y_pct": 0.825,
+            "y_pct": 0.8235,
             "w_pct": 0.37,
             "h_pct": 0.03,
             "font_size_pt": 11.5,
-            "align": "left"
+            "align": "left",
+            "v_align": "top"
           },
           "id": 112,
           "sort_order": 17
@@ -3556,11 +3621,12 @@
           "placement": {
             "page": 6,
             "x_pct": 0.56,
-            "y_pct": 0.12,
+            "y_pct": 0.1119,
             "w_pct": 0.3,
             "h_pct": 0.024,
             "font_size_pt": 11.5,
-            "align": "left"
+            "align": "left",
+            "v_align": "middle"
           },
           "id": 113,
           "sort_order": 18
@@ -3582,7 +3648,7 @@
           "placement": {
             "page": 6,
             "x_pct": 0.215,
-            "y_pct": 0.6,
+            "y_pct": 0.6031,
             "w_pct": 0.26,
             "h_pct": 0.024,
             "font_size_pt": 11.5,
@@ -3591,11 +3657,12 @@
               {
                 "page": 7,
                 "x_pct": 0.165,
-                "y_pct": 0.808,
+                "y_pct": 0.8143,
                 "w_pct": 0.22,
                 "h_pct": 0.02,
                 "font_size_pt": 11.5,
-                "align": "left"
+                "align": "left",
+                "v_align": "middle"
               },
               {
                 "page": 10,
@@ -3606,7 +3673,8 @@
                 "font_size_pt": 11.5,
                 "align": "left"
               }
-            ]
+            ],
+            "v_align": "middle"
           },
           "id": 114,
           "sort_order": 19
@@ -3637,20 +3705,22 @@
               {
                 "page": 7,
                 "x_pct": 0.165,
-                "y_pct": 0.766,
+                "y_pct": 0.7632,
                 "w_pct": 0.22,
                 "h_pct": 0.02,
                 "font_size_pt": 11.5,
-                "align": "left"
+                "align": "left",
+                "v_align": "middle"
               },
               {
                 "page": 10,
                 "x_pct": 0.165,
-                "y_pct": 0.415,
+                "y_pct": 0.4056,
                 "w_pct": 0.22,
                 "h_pct": 0.02,
                 "font_size_pt": 11.5,
-                "align": "left"
+                "align": "left",
+                "v_align": "middle"
               }
             ]
           },
@@ -3749,11 +3819,12 @@
           "placement": {
             "page": 1,
             "x_pct": 0.145,
-            "y_pct": 0.278,
-            "w_pct": 0.12,
-            "h_pct": 0.02,
+            "y_pct": 0.2781,
+            "w_pct": 0.1183,
+            "h_pct": 0.0165,
             "font_size_pt": 8.5,
-            "align": "left"
+            "align": "left",
+            "v_align": "bottom"
           },
           "id": 117,
           "sort_order": 1
@@ -3775,22 +3846,24 @@
           "placement": {
             "page": 1,
             "x_pct": 0.305,
-            "y_pct": 0.329,
+            "y_pct": 0.3294,
             "w_pct": 0.56,
-            "h_pct": 0.022,
+            "h_pct": 0.0165,
             "font_size_pt": 11.5,
             "align": "left",
             "extra_placements": [
               {
                 "page": 1,
                 "x_pct": 0.665,
-                "y_pct": 0.16,
+                "y_pct": 0.1625,
                 "w_pct": 0.25,
-                "h_pct": 0.02,
+                "h_pct": 0.0165,
                 "font_size_pt": 11.5,
-                "align": "left"
+                "align": "left",
+                "v_align": "bottom"
               }
-            ]
+            ],
+            "v_align": "bottom"
           },
           "id": 118,
           "sort_order": 2
@@ -3812,22 +3885,24 @@
           "placement": {
             "page": 1,
             "x_pct": 0.295,
-            "y_pct": 0.354,
-            "w_pct": 0.24,
-            "h_pct": 0.022,
+            "y_pct": 0.3543,
+            "w_pct": 0.2358,
+            "h_pct": 0.0165,
             "font_size_pt": 11.5,
             "align": "left",
             "extra_placements": [
               {
                 "page": 1,
                 "x_pct": 0.675,
-                "y_pct": 0.181,
+                "y_pct": 0.1831,
                 "w_pct": 0.24,
                 "h_pct": 0.033,
                 "font_size_pt": 10.5,
-                "align": "left"
+                "align": "left",
+                "v_align": "top"
               }
-            ]
+            ],
+            "v_align": "bottom"
           },
           "id": 119,
           "sort_order": 3
@@ -3849,11 +3924,12 @@
           "placement": {
             "page": 1,
             "x_pct": 0.605,
-            "y_pct": 0.354,
-            "w_pct": 0.085,
-            "h_pct": 0.022,
+            "y_pct": 0.3543,
+            "w_pct": 0.0824,
+            "h_pct": 0.0165,
             "font_size_pt": 10.5,
-            "align": "left"
+            "align": "left",
+            "v_align": "bottom"
           },
           "id": 120,
           "sort_order": 4
@@ -3874,12 +3950,13 @@
           "validation_regex": "",
           "placement": {
             "page": 1,
-            "x_pct": 0.768,
-            "y_pct": 0.354,
-            "w_pct": 0.13,
-            "h_pct": 0.022,
+            "x_pct": 0.7708,
+            "y_pct": 0.3543,
+            "w_pct": 0.1272,
+            "h_pct": 0.0165,
             "font_size_pt": 10.5,
-            "align": "left"
+            "align": "left",
+            "v_align": "bottom"
           },
           "id": 121,
           "sort_order": 5
@@ -3901,11 +3978,12 @@
           "placement": {
             "page": 1,
             "x_pct": 0.295,
-            "y_pct": 0.379,
-            "w_pct": 0.24,
-            "h_pct": 0.022,
+            "y_pct": 0.3789,
+            "w_pct": 0.2346,
+            "h_pct": 0.0165,
             "font_size_pt": 11.5,
-            "align": "left"
+            "align": "left",
+            "v_align": "bottom"
           },
           "id": 122,
           "sort_order": 6
@@ -3927,11 +4005,12 @@
           "placement": {
             "page": 1,
             "x_pct": 0.605,
-            "y_pct": 0.379,
+            "y_pct": 0.3789,
             "w_pct": 0.08,
-            "h_pct": 0.02,
+            "h_pct": 0.0165,
             "font_size_pt": 8.0,
-            "align": "left"
+            "align": "left",
+            "v_align": "bottom"
           },
           "id": 123,
           "sort_order": 7
@@ -3952,12 +4031,13 @@
           "validation_regex": "",
           "placement": {
             "page": 1,
-            "x_pct": 0.768,
-            "y_pct": 0.379,
-            "w_pct": 0.13,
-            "h_pct": 0.022,
+            "x_pct": 0.77,
+            "y_pct": 0.3789,
+            "w_pct": 0.128,
+            "h_pct": 0.0165,
             "font_size_pt": 10.5,
-            "align": "left"
+            "align": "left",
+            "v_align": "bottom"
           },
           "id": 124,
           "sort_order": 8
@@ -3979,11 +4059,12 @@
           "placement": {
             "page": 1,
             "x_pct": 0.295,
-            "y_pct": 0.405,
+            "y_pct": 0.4038,
             "w_pct": 0.56,
-            "h_pct": 0.022,
+            "h_pct": 0.0165,
             "font_size_pt": 11.5,
-            "align": "left"
+            "align": "left",
+            "v_align": "bottom"
           },
           "id": 125,
           "sort_order": 9
@@ -4005,11 +4086,12 @@
           "placement": {
             "page": 1,
             "x_pct": 0.305,
-            "y_pct": 0.431,
+            "y_pct": 0.4285,
             "w_pct": 0.55,
-            "h_pct": 0.022,
+            "h_pct": 0.0165,
             "font_size_pt": 11.5,
-            "align": "left"
+            "align": "left",
+            "v_align": "bottom"
           },
           "id": 126,
           "sort_order": 10
@@ -4030,12 +4112,13 @@
           "validation_regex": "",
           "placement": {
             "page": 1,
-            "x_pct": 0.325,
-            "y_pct": 0.456,
-            "w_pct": 0.53,
-            "h_pct": 0.022,
+            "x_pct": 0.3282,
+            "y_pct": 0.4533,
+            "w_pct": 0.5268,
+            "h_pct": 0.0165,
             "font_size_pt": 11.5,
-            "align": "left"
+            "align": "left",
+            "v_align": "bottom"
           },
           "id": 127,
           "sort_order": 11
@@ -4057,11 +4140,12 @@
           "placement": {
             "page": 1,
             "x_pct": 0.595,
-            "y_pct": 0.481,
+            "y_pct": 0.4781,
             "w_pct": 0.295,
-            "h_pct": 0.022,
+            "h_pct": 0.0165,
             "font_size_pt": 11.5,
-            "align": "left"
+            "align": "left",
+            "v_align": "bottom"
           },
           "id": 128,
           "sort_order": 12
@@ -4083,11 +4167,12 @@
           "placement": {
             "page": 1,
             "x_pct": 0.72,
-            "y_pct": 0.514,
+            "y_pct": 0.5258,
             "w_pct": 0.16,
-            "h_pct": 0.02,
+            "h_pct": 0.0132,
             "font_size_pt": 11.5,
-            "align": "left"
+            "align": "left",
+            "v_align": "middle"
           },
           "id": 129,
           "sort_order": 13
@@ -4109,11 +4194,12 @@
           "placement": {
             "page": 1,
             "x_pct": 0.72,
-            "y_pct": 0.537,
+            "y_pct": 0.5429,
             "w_pct": 0.16,
-            "h_pct": 0.02,
+            "h_pct": 0.0178,
             "font_size_pt": 11.5,
-            "align": "left"
+            "align": "left",
+            "v_align": "middle"
           },
           "id": 130,
           "sort_order": 14
@@ -4135,11 +4221,12 @@
           "placement": {
             "page": 1,
             "x_pct": 0.72,
-            "y_pct": 0.56,
+            "y_pct": 0.5647,
             "w_pct": 0.16,
-            "h_pct": 0.02,
+            "h_pct": 0.018,
             "font_size_pt": 11.5,
-            "align": "left"
+            "align": "left",
+            "v_align": "middle"
           },
           "id": 131,
           "sort_order": 15
@@ -4161,11 +4248,12 @@
           "placement": {
             "page": 1,
             "x_pct": 0.72,
-            "y_pct": 0.583,
+            "y_pct": 0.5867,
             "w_pct": 0.16,
-            "h_pct": 0.02,
+            "h_pct": 0.0178,
             "font_size_pt": 11.5,
-            "align": "left"
+            "align": "left",
+            "v_align": "middle"
           },
           "id": 132,
           "sort_order": 16
@@ -4187,11 +4275,12 @@
           "placement": {
             "page": 1,
             "x_pct": 0.72,
-            "y_pct": 0.606,
+            "y_pct": 0.6085,
             "w_pct": 0.16,
-            "h_pct": 0.02,
+            "h_pct": 0.0178,
             "font_size_pt": 11.5,
-            "align": "left"
+            "align": "left",
+            "v_align": "middle"
           },
           "id": 133,
           "sort_order": 17
@@ -4258,12 +4347,13 @@
             "extra_placements": [
               {
                 "page": 1,
-                "x_pct": 0.685,
-                "y_pct": 0.217,
-                "w_pct": 0.22,
-                "h_pct": 0.02,
+                "x_pct": 0.6966,
+                "y_pct": 0.212,
+                "w_pct": 0.2084,
+                "h_pct": 0.0165,
                 "font_size_pt": 11.5,
-                "align": "left"
+                "align": "left",
+                "v_align": "bottom"
               },
               {
                 "page": 1,
@@ -4370,50 +4460,55 @@
           "validation_regex": "",
           "placement": {
             "page": 1,
-            "x_pct": 0.618,
-            "y_pct": 0.19,
-            "w_pct": 0.29,
-            "h_pct": 0.022,
+            "x_pct": 0.62,
+            "y_pct": 0.1927,
+            "w_pct": 0.285,
+            "h_pct": 0.0169,
             "font_size_pt": 11.5,
             "align": "left",
             "extra_placements": [
               {
                 "page": 2,
                 "x_pct": 0.635,
-                "y_pct": 0.238,
+                "y_pct": 0.2415,
                 "w_pct": 0.3,
                 "h_pct": 0.022,
                 "font_size_pt": 10.5,
-                "align": "left"
+                "align": "left",
+                "v_align": "middle"
               },
               {
                 "page": 4,
                 "x_pct": 0.365,
-                "y_pct": 0.144,
-                "w_pct": 0.275,
-                "h_pct": 0.018,
+                "y_pct": 0.1428,
+                "w_pct": 0.273,
+                "h_pct": 0.0169,
                 "font_size_pt": 10.0,
-                "align": "left"
+                "align": "left",
+                "v_align": "bottom"
               },
               {
                 "page": 6,
-                "x_pct": 0.405,
-                "y_pct": 0.143,
-                "w_pct": 0.35,
-                "h_pct": 0.019,
+                "x_pct": 0.4184,
+                "y_pct": 0.1428,
+                "w_pct": 0.3886,
+                "h_pct": 0.0169,
                 "font_size_pt": 10.5,
-                "align": "left"
+                "align": "left",
+                "v_align": "bottom"
               },
               {
                 "page": 6,
                 "x_pct": 0.635,
-                "y_pct": 0.522,
+                "y_pct": 0.5253,
                 "w_pct": 0.175,
-                "h_pct": 0.019,
+                "h_pct": 0.0169,
                 "font_size_pt": 10.0,
-                "align": "left"
+                "align": "left",
+                "v_align": "bottom"
               }
-            ]
+            ],
+            "v_align": "bottom"
           },
           "id": 137,
           "sort_order": 1
@@ -4434,11 +4529,11 @@
           "validation_regex": "",
           "placement": {
             "page": 1,
-            "x_pct": 0.618,
-            "y_pct": 0.212,
-            "w_pct": 0.29,
-            "h_pct": 0.036,
-            "font_size_pt": 10.5,
+            "x_pct": 0.62,
+            "y_pct": 0.2133,
+            "w_pct": 0.285,
+            "h_pct": 0.032,
+            "font_size_pt": 9.5,
             "align": "left",
             "extra_placements": [
               {
@@ -4453,22 +4548,25 @@
               {
                 "page": 4,
                 "x_pct": 0.315,
-                "y_pct": 0.161,
-                "w_pct": 0.34,
-                "h_pct": 0.018,
-                "font_size_pt": 9.5,
-                "align": "left"
+                "y_pct": 0.1594,
+                "w_pct": 0.2567,
+                "h_pct": 0.0169,
+                "font_size_pt": 8.0,
+                "align": "left",
+                "v_align": "bottom"
               },
               {
                 "page": 6,
-                "x_pct": 0.448,
-                "y_pct": 0.16,
-                "w_pct": 0.235,
-                "h_pct": 0.019,
-                "font_size_pt": 8.0,
-                "align": "left"
+                "x_pct": 0.488,
+                "y_pct": 0.1594,
+                "w_pct": 0.1724,
+                "h_pct": 0.0169,
+                "font_size_pt": 7.5,
+                "align": "left",
+                "v_align": "bottom"
               }
-            ]
+            ],
+            "v_align": "top"
           },
           "id": 138,
           "sort_order": 2
@@ -4490,22 +4588,23 @@
           "placement": {
             "page": 4,
             "x_pct": 0.675,
-            "y_pct": 0.144,
+            "y_pct": 0.1428,
             "w_pct": 0.05,
-            "h_pct": 0.018,
+            "h_pct": 0.0169,
             "font_size_pt": 10.0,
             "align": "left",
             "extra_placements": [
               {
                 "page": 6,
-                "x_pct": 0.18,
-                "y_pct": 0.159,
-                "w_pct": 0.045,
+                "x_pct": 0.182,
+                "y_pct": 0.162,
+                "w_pct": 0.042,
                 "h_pct": 0.018,
                 "font_size_pt": 9.5,
                 "align": "left"
               }
-            ]
+            ],
+            "v_align": "bottom"
           },
           "id": 139,
           "sort_order": 3
@@ -4526,23 +4625,25 @@
           "validation_regex": "",
           "placement": {
             "page": 4,
-            "x_pct": 0.785,
-            "y_pct": 0.144,
-            "w_pct": 0.09,
-            "h_pct": 0.018,
-            "font_size_pt": 8.5,
+            "x_pct": 0.772,
+            "y_pct": 0.1428,
+            "w_pct": 0.075,
+            "h_pct": 0.0169,
+            "font_size_pt": 8.0,
             "align": "left",
             "extra_placements": [
               {
                 "page": 6,
-                "x_pct": 0.255,
-                "y_pct": 0.161,
-                "w_pct": 0.135,
-                "h_pct": 0.018,
-                "font_size_pt": 9.5,
-                "align": "left"
+                "x_pct": 0.256,
+                "y_pct": 0.1594,
+                "w_pct": 0.1273,
+                "h_pct": 0.0169,
+                "font_size_pt": 8.5,
+                "align": "left",
+                "v_align": "bottom"
               }
-            ]
+            ],
+            "v_align": "bottom"
           },
           "id": 140,
           "sort_order": 4
@@ -4564,11 +4665,12 @@
           "placement": {
             "page": 1,
             "x_pct": 0.125,
-            "y_pct": 0.345,
-            "w_pct": 0.13,
-            "h_pct": 0.022,
+            "y_pct": 0.3424,
+            "w_pct": 0.0835,
+            "h_pct": 0.0169,
             "font_size_pt": 11.5,
-            "align": "left"
+            "align": "left",
+            "v_align": "bottom"
           },
           "id": 141,
           "sort_order": 5
@@ -4589,10 +4691,10 @@
           "validation_regex": "",
           "placement": {
             "page": 1,
-            "x_pct": 0.542,
-            "y_pct": 0.432,
-            "w_pct": 0.095,
-            "h_pct": 0.022,
+            "x_pct": 0.53,
+            "y_pct": 0.4293,
+            "w_pct": 0.085,
+            "h_pct": 0.0169,
             "font_size_pt": 11.5,
             "align": "left",
             "extra_placements": [
@@ -4607,32 +4709,36 @@
               },
               {
                 "page": 4,
-                "x_pct": 0.325,
-                "y_pct": 0.211,
-                "w_pct": 0.07,
-                "h_pct": 0.018,
+                "x_pct": 0.3251,
+                "y_pct": 0.2093,
+                "w_pct": 0.0512,
+                "h_pct": 0.0169,
                 "font_size_pt": 10.0,
-                "align": "left"
+                "align": "left",
+                "v_align": "bottom"
               },
               {
                 "page": 4,
-                "x_pct": 0.455,
-                "y_pct": 0.313,
-                "w_pct": 0.115,
-                "h_pct": 0.018,
+                "x_pct": 0.4589,
+                "y_pct": 0.3092,
+                "w_pct": 0.1111,
+                "h_pct": 0.0169,
                 "font_size_pt": 10.0,
-                "align": "left"
+                "align": "left",
+                "v_align": "bottom"
               },
               {
                 "page": 6,
-                "x_pct": 0.408,
-                "y_pct": 0.227,
-                "w_pct": 0.07,
-                "h_pct": 0.019,
+                "x_pct": 0.4161,
+                "y_pct": 0.2259,
+                "w_pct": 0.0619,
+                "h_pct": 0.0169,
                 "font_size_pt": 10.0,
-                "align": "left"
+                "align": "left",
+                "v_align": "bottom"
               }
-            ]
+            ],
+            "v_align": "bottom"
           },
           "id": 142,
           "sort_order": 6
@@ -4653,23 +4759,25 @@
           "validation_regex": "",
           "placement": {
             "page": 1,
-            "x_pct": 0.695,
-            "y_pct": 0.432,
-            "w_pct": 0.088,
-            "h_pct": 0.022,
-            "font_size_pt": 10.5,
+            "x_pct": 0.6906,
+            "y_pct": 0.4293,
+            "w_pct": 0.0972,
+            "h_pct": 0.0169,
+            "font_size_pt": 10.0,
             "align": "left",
             "extra_placements": [
               {
                 "page": 6,
                 "x_pct": 0.568,
-                "y_pct": 0.227,
-                "w_pct": 0.195,
-                "h_pct": 0.019,
+                "y_pct": 0.2259,
+                "w_pct": 0.1728,
+                "h_pct": 0.0169,
                 "font_size_pt": 10.0,
-                "align": "left"
+                "align": "left",
+                "v_align": "bottom"
               }
-            ]
+            ],
+            "v_align": "bottom"
           },
           "id": 143,
           "sort_order": 7
@@ -4690,12 +4798,13 @@
           "validation_regex": "",
           "placement": {
             "page": 1,
-            "x_pct": 0.135,
-            "y_pct": 0.45,
-            "w_pct": 0.105,
-            "h_pct": 0.02,
+            "x_pct": 0.1424,
+            "y_pct": 0.446,
+            "w_pct": 0.0781,
+            "h_pct": 0.0169,
             "font_size_pt": 10.0,
-            "align": "left"
+            "align": "left",
+            "v_align": "bottom"
           },
           "id": 144,
           "sort_order": 8
@@ -4706,7 +4815,7 @@
           "section_title_gu": "કચેરી અને વસવાટની વિગત",
           "field_key": "residing_place_note",
           "label_en": "Residing Locality / Area",
-          "label_gu": "વિસ્તાર / સરનામું (ખાતે)",
+          "label_gu": "રહેઠાણ વિસ્તાર / ખાતે",
           "placeholder_en": "",
           "placeholder_gu": "",
           "field_type": "text",
@@ -4716,12 +4825,13 @@
           "validation_regex": "",
           "placement": {
             "page": 1,
-            "x_pct": 0.265,
-            "y_pct": 0.45,
-            "w_pct": 0.11,
-            "h_pct": 0.02,
-            "font_size_pt": 10.0,
-            "align": "left"
+            "x_pct": 0.255,
+            "y_pct": 0.446,
+            "w_pct": 0.0777,
+            "h_pct": 0.0169,
+            "font_size_pt": 8.5,
+            "align": "left",
+            "v_align": "bottom"
           },
           "id": 145,
           "sort_order": 9
@@ -4769,11 +4879,12 @@
           "placement": {
             "page": 2,
             "x_pct": 0.635,
-            "y_pct": 0.312,
+            "y_pct": 0.3092,
             "w_pct": 0.29,
             "h_pct": 0.02,
             "font_size_pt": 10.5,
-            "align": "left"
+            "align": "left",
+            "v_align": "middle"
           },
           "id": 147,
           "sort_order": 11
@@ -4795,11 +4906,12 @@
           "placement": {
             "page": 2,
             "x_pct": 0.635,
-            "y_pct": 0.335,
+            "y_pct": 0.3417,
             "w_pct": 0.29,
             "h_pct": 0.022,
             "font_size_pt": 10.0,
-            "align": "left"
+            "align": "left",
+            "v_align": "middle"
           },
           "id": 148,
           "sort_order": 12
@@ -4821,11 +4933,12 @@
           "placement": {
             "page": 2,
             "x_pct": 0.635,
-            "y_pct": 0.515,
+            "y_pct": 0.5109,
             "w_pct": 0.29,
             "h_pct": 0.022,
             "font_size_pt": 10.0,
-            "align": "left"
+            "align": "left",
+            "v_align": "middle"
           },
           "id": 149,
           "sort_order": 13
@@ -4847,11 +4960,12 @@
           "placement": {
             "page": 2,
             "x_pct": 0.635,
-            "y_pct": 0.778,
+            "y_pct": 0.768,
             "w_pct": 0.29,
-            "h_pct": 0.036,
-            "font_size_pt": 10.0,
-            "align": "left"
+            "h_pct": 0.044,
+            "font_size_pt": 9.5,
+            "align": "left",
+            "v_align": "top"
           },
           "id": 150,
           "sort_order": 14
@@ -4899,11 +5013,12 @@
           "placement": {
             "page": 3,
             "x_pct": 0.635,
-            "y_pct": 0.408,
+            "y_pct": 0.4151,
             "w_pct": 0.29,
             "h_pct": 0.024,
             "font_size_pt": 10.0,
-            "align": "left"
+            "align": "left",
+            "v_align": "middle"
           },
           "id": 152,
           "sort_order": 16
@@ -4924,21 +5039,22 @@
           "validation_regex": "",
           "placement": {
             "page": 3,
-            "x_pct": 0.64,
-            "y_pct": 0.542,
-            "w_pct": 0.285,
-            "h_pct": 0.019,
+            "x_pct": 0.65,
+            "y_pct": 0.534,
+            "w_pct": 0.275,
+            "h_pct": 0.018,
             "font_size_pt": 10.5,
             "align": "left",
             "extra_placements": [
               {
                 "page": 4,
-                "x_pct": 0.125,
-                "y_pct": 0.343,
-                "w_pct": 0.115,
-                "h_pct": 0.018,
-                "font_size_pt": 7.5,
-                "align": "left"
+                "x_pct": 0.121,
+                "y_pct": 0.3424,
+                "w_pct": 0.0786,
+                "h_pct": 0.0169,
+                "font_size_pt": 7.0,
+                "align": "left",
+                "v_align": "bottom"
               }
             ]
           },
@@ -4961,10 +5077,10 @@
           "validation_regex": "",
           "placement": {
             "page": 3,
-            "x_pct": 0.64,
-            "y_pct": 0.562,
-            "w_pct": 0.285,
-            "h_pct": 0.019,
+            "x_pct": 0.65,
+            "y_pct": 0.551,
+            "w_pct": 0.275,
+            "h_pct": 0.018,
             "font_size_pt": 10.5,
             "align": "left"
           },
@@ -4987,10 +5103,10 @@
           "validation_regex": "",
           "placement": {
             "page": 3,
-            "x_pct": 0.64,
-            "y_pct": 0.581,
-            "w_pct": 0.285,
-            "h_pct": 0.019,
+            "x_pct": 0.65,
+            "y_pct": 0.569,
+            "w_pct": 0.275,
+            "h_pct": 0.018,
             "font_size_pt": 10.5,
             "align": "left"
           },
@@ -5013,10 +5129,10 @@
           "validation_regex": "",
           "placement": {
             "page": 3,
-            "x_pct": 0.64,
-            "y_pct": 0.65,
-            "w_pct": 0.285,
-            "h_pct": 0.019,
+            "x_pct": 0.65,
+            "y_pct": 0.635,
+            "w_pct": 0.275,
+            "h_pct": 0.018,
             "font_size_pt": 10.5,
             "align": "left"
           },
@@ -5040,22 +5156,24 @@
           "placement": {
             "page": 4,
             "x_pct": 0.125,
-            "y_pct": 0.228,
-            "w_pct": 0.45,
-            "h_pct": 0.018,
+            "y_pct": 0.2259,
+            "w_pct": 0.4175,
+            "h_pct": 0.0169,
             "font_size_pt": 9.5,
             "align": "left",
             "extra_placements": [
               {
                 "page": 6,
                 "x_pct": 0.34,
-                "y_pct": 0.259,
-                "w_pct": 0.23,
-                "h_pct": 0.018,
+                "y_pct": 0.2593,
+                "w_pct": 0.1541,
+                "h_pct": 0.0169,
                 "font_size_pt": 9.5,
-                "align": "left"
+                "align": "left",
+                "v_align": "bottom"
               }
-            ]
+            ],
+            "v_align": "bottom"
           },
           "id": 157,
           "sort_order": 21
@@ -5077,22 +5195,24 @@
           "placement": {
             "page": 4,
             "x_pct": 0.125,
-            "y_pct": 0.294,
-            "w_pct": 0.21,
-            "h_pct": 0.018,
+            "y_pct": 0.2925,
+            "w_pct": 0.1915,
+            "h_pct": 0.0169,
             "font_size_pt": 9.5,
             "align": "left",
             "extra_placements": [
               {
                 "page": 6,
-                "x_pct": 0.585,
-                "y_pct": 0.194,
-                "w_pct": 0.175,
-                "h_pct": 0.018,
+                "x_pct": 0.5892,
+                "y_pct": 0.1927,
+                "w_pct": 0.1708,
+                "h_pct": 0.0169,
                 "font_size_pt": 9.5,
-                "align": "left"
+                "align": "left",
+                "v_align": "bottom"
               }
-            ]
+            ],
+            "v_align": "bottom"
           },
           "id": 158,
           "sort_order": 22
@@ -5113,12 +5233,13 @@
           "validation_regex": "",
           "placement": {
             "page": 6,
-            "x_pct": 0.32,
-            "y_pct": 0.391,
-            "w_pct": 0.14,
-            "h_pct": 0.018,
+            "x_pct": 0.3283,
+            "y_pct": 0.3923,
+            "w_pct": 0.1261,
+            "h_pct": 0.0169,
             "font_size_pt": 8.5,
-            "align": "left"
+            "align": "left",
+            "v_align": "bottom"
           },
           "id": 159,
           "sort_order": 23
@@ -5139,57 +5260,59 @@
           "validation_regex": "",
           "placement": {
             "page": 1,
-            "x_pct": 0.18,
-            "y_pct": 0.5,
-            "w_pct": 0.24,
-            "h_pct": 0.02,
+            "x_pct": 0.195,
+            "y_pct": 0.499,
+            "w_pct": 0.23,
+            "h_pct": 0.019,
             "font_size_pt": 11.5,
             "align": "left",
             "extra_placements": [
               {
                 "page": 1,
-                "x_pct": 0.18,
+                "x_pct": 0.195,
                 "y_pct": 0.718,
-                "w_pct": 0.24,
-                "h_pct": 0.02,
+                "w_pct": 0.23,
+                "h_pct": 0.019,
                 "font_size_pt": 11.5,
                 "align": "left"
               },
               {
                 "page": 3,
-                "x_pct": 0.18,
-                "y_pct": 0.686,
-                "w_pct": 0.24,
-                "h_pct": 0.02,
+                "x_pct": 0.195,
+                "y_pct": 0.685,
+                "w_pct": 0.23,
+                "h_pct": 0.019,
                 "font_size_pt": 11.5,
                 "align": "left"
               },
               {
                 "page": 4,
-                "x_pct": 0.18,
-                "y_pct": 0.432,
-                "w_pct": 0.22,
+                "x_pct": 0.195,
+                "y_pct": 0.431,
+                "w_pct": 0.21,
                 "h_pct": 0.019,
                 "font_size_pt": 11.5,
                 "align": "left"
               },
               {
                 "page": 6,
-                "x_pct": 0.18,
-                "y_pct": 0.502,
-                "w_pct": 0.22,
+                "x_pct": 0.195,
+                "y_pct": 0.4952,
+                "w_pct": 0.21,
                 "h_pct": 0.019,
                 "font_size_pt": 11.5,
-                "align": "left"
+                "align": "left",
+                "v_align": "middle"
               },
               {
                 "page": 7,
-                "x_pct": 0.18,
-                "y_pct": 0.542,
-                "w_pct": 0.22,
+                "x_pct": 0.195,
+                "y_pct": 0.5386,
+                "w_pct": 0.21,
                 "h_pct": 0.019,
                 "font_size_pt": 11.5,
-                "align": "left"
+                "align": "left",
+                "v_align": "middle"
               }
             ]
           },
@@ -5212,66 +5335,69 @@
           "validation_regex": "",
           "placement": {
             "page": 1,
-            "x_pct": 0.18,
-            "y_pct": 0.517,
-            "w_pct": 0.24,
-            "h_pct": 0.02,
+            "x_pct": 0.195,
+            "y_pct": 0.516,
+            "w_pct": 0.23,
+            "h_pct": 0.019,
             "font_size_pt": 11.5,
             "align": "left",
             "extra_placements": [
               {
                 "page": 1,
                 "x_pct": 0.665,
-                "y_pct": 0.246,
+                "y_pct": 0.2426,
                 "w_pct": 0.21,
-                "h_pct": 0.02,
+                "h_pct": 0.0169,
                 "font_size_pt": 11.5,
-                "align": "left"
+                "align": "left",
+                "v_align": "bottom"
               },
               {
                 "page": 1,
-                "x_pct": 0.18,
+                "x_pct": 0.195,
                 "y_pct": 0.735,
-                "w_pct": 0.24,
-                "h_pct": 0.02,
-                "font_size_pt": 11.5,
-                "align": "left"
-              },
-              {
-                "page": 3,
-                "x_pct": 0.18,
-                "y_pct": 0.703,
-                "w_pct": 0.24,
-                "h_pct": 0.02,
-                "font_size_pt": 11.5,
-                "align": "left"
-              },
-              {
-                "page": 4,
-                "x_pct": 0.18,
-                "y_pct": 0.449,
-                "w_pct": 0.22,
+                "w_pct": 0.23,
                 "h_pct": 0.019,
                 "font_size_pt": 11.5,
                 "align": "left"
               },
               {
+                "page": 3,
+                "x_pct": 0.195,
+                "y_pct": 0.702,
+                "w_pct": 0.23,
+                "h_pct": 0.019,
+                "font_size_pt": 11.5,
+                "align": "left"
+              },
+              {
+                "page": 4,
+                "x_pct": 0.195,
+                "y_pct": 0.4454,
+                "w_pct": 0.21,
+                "h_pct": 0.019,
+                "font_size_pt": 11.5,
+                "align": "left",
+                "v_align": "middle"
+              },
+              {
                 "page": 6,
-                "x_pct": 0.18,
-                "y_pct": 0.519,
-                "w_pct": 0.22,
+                "x_pct": 0.195,
+                "y_pct": 0.514,
+                "w_pct": 0.21,
                 "h_pct": 0.019,
                 "font_size_pt": 11.5,
                 "align": "left"
               },
               {
                 "page": 7,
-                "x_pct": 0.18,
-                "y_pct": 0.559,
-                "w_pct": 0.22,
+                "x_pct": 0.195,
+                "y_pct": 0.5553,
+                "w_pct": 0.21,
                 "h_pct": 0.019,
                 "font_size_pt": 11.5,
-                "align": "left"
+                "align": "left",
+                "v_align": "middle"
               }
             ]
           },
@@ -5370,11 +5496,12 @@
           "placement": {
             "page": 1,
             "x_pct": 0.148,
-            "y_pct": 0.281,
+            "y_pct": 0.2787,
             "w_pct": 0.145,
-            "h_pct": 0.022,
+            "h_pct": 0.0165,
             "font_size_pt": 11.5,
-            "align": "left"
+            "align": "left",
+            "v_align": "bottom"
           },
           "id": 163,
           "sort_order": 1
@@ -5405,29 +5532,32 @@
               {
                 "page": 1,
                 "x_pct": 0.605,
-                "y_pct": 0.162,
+                "y_pct": 0.163,
                 "w_pct": 0.3,
-                "h_pct": 0.02,
+                "h_pct": 0.0165,
                 "font_size_pt": 11.5,
-                "align": "left"
+                "align": "left",
+                "v_align": "bottom"
               },
               {
                 "page": 2,
                 "x_pct": 0.2,
-                "y_pct": 0.204,
+                "y_pct": 0.1999,
                 "w_pct": 0.45,
-                "h_pct": 0.02,
+                "h_pct": 0.0165,
                 "font_size_pt": 11.5,
-                "align": "left"
+                "align": "left",
+                "v_align": "bottom"
               },
               {
                 "page": 4,
-                "x_pct": 0.45,
-                "y_pct": 0.198,
-                "w_pct": 0.35,
-                "h_pct": 0.02,
+                "x_pct": 0.4684,
+                "y_pct": 0.1966,
+                "w_pct": 0.3316,
+                "h_pct": 0.0165,
                 "font_size_pt": 11.5,
-                "align": "left"
+                "align": "left",
+                "v_align": "bottom"
               }
             ]
           },
@@ -5477,7 +5607,7 @@
           "placement": {
             "page": 1,
             "x_pct": 0.515,
-            "y_pct": 0.404,
+            "y_pct": 0.4022,
             "w_pct": 0.38,
             "h_pct": 0.03,
             "font_size_pt": 11.5,
@@ -5486,31 +5616,35 @@
               {
                 "page": 1,
                 "x_pct": 0.605,
-                "y_pct": 0.182,
+                "y_pct": 0.1835,
                 "w_pct": 0.3,
-                "h_pct": 0.034,
+                "h_pct": 0.031,
                 "font_size_pt": 10.5,
-                "align": "left"
+                "align": "left",
+                "v_align": "top"
               },
               {
                 "page": 2,
                 "x_pct": 0.58,
-                "y_pct": 0.221,
+                "y_pct": 0.2164,
                 "w_pct": 0.27,
-                "h_pct": 0.02,
+                "h_pct": 0.0165,
                 "font_size_pt": 10.0,
-                "align": "left"
+                "align": "left",
+                "v_align": "bottom"
               },
               {
                 "page": 4,
-                "x_pct": 0.625,
-                "y_pct": 0.218,
-                "w_pct": 0.24,
-                "h_pct": 0.02,
+                "x_pct": 0.6375,
+                "y_pct": 0.2131,
+                "w_pct": 0.2275,
+                "h_pct": 0.0165,
                 "font_size_pt": 10.0,
-                "align": "left"
+                "align": "left",
+                "v_align": "bottom"
               }
-            ]
+            ],
+            "v_align": "top"
           },
           "id": 166,
           "sort_order": 4
@@ -5532,9 +5666,9 @@
           "placement": {
             "page": 1,
             "x_pct": 0.515,
-            "y_pct": 0.435,
+            "y_pct": 0.434,
             "w_pct": 0.38,
-            "h_pct": 0.02,
+            "h_pct": 0.015,
             "font_size_pt": 11.5,
             "align": "left"
           },
@@ -5558,29 +5692,31 @@
           "placement": {
             "page": 1,
             "x_pct": 0.515,
-            "y_pct": 0.45,
+            "y_pct": 0.451,
             "w_pct": 0.38,
-            "h_pct": 0.02,
+            "h_pct": 0.015,
             "font_size_pt": 11.5,
             "align": "left",
             "extra_placements": [
               {
                 "page": 2,
-                "x_pct": 0.195,
-                "y_pct": 0.221,
-                "w_pct": 0.095,
-                "h_pct": 0.02,
+                "x_pct": 0.2054,
+                "y_pct": 0.2164,
+                "w_pct": 0.0846,
+                "h_pct": 0.0165,
                 "font_size_pt": 11.5,
-                "align": "left"
+                "align": "left",
+                "v_align": "bottom"
               },
               {
                 "page": 4,
-                "x_pct": 0.215,
-                "y_pct": 0.218,
-                "w_pct": 0.105,
-                "h_pct": 0.02,
+                "x_pct": 0.2174,
+                "y_pct": 0.2131,
+                "w_pct": 0.1026,
+                "h_pct": 0.0165,
                 "font_size_pt": 11.5,
-                "align": "left"
+                "align": "left",
+                "v_align": "bottom"
               }
             ]
           },
@@ -5612,21 +5748,23 @@
             "extra_placements": [
               {
                 "page": 2,
-                "x_pct": 0.345,
-                "y_pct": 0.221,
-                "w_pct": 0.145,
-                "h_pct": 0.02,
+                "x_pct": 0.3518,
+                "y_pct": 0.2164,
+                "w_pct": 0.1382,
+                "h_pct": 0.0165,
                 "font_size_pt": 11.5,
-                "align": "left"
+                "align": "left",
+                "v_align": "bottom"
               },
               {
                 "page": 4,
                 "x_pct": 0.405,
-                "y_pct": 0.218,
+                "y_pct": 0.2131,
                 "w_pct": 0.145,
-                "h_pct": 0.02,
+                "h_pct": 0.0165,
                 "font_size_pt": 11.5,
-                "align": "left"
+                "align": "left",
+                "v_align": "bottom"
               }
             ]
           },
@@ -5650,11 +5788,12 @@
           "placement": {
             "page": 1,
             "x_pct": 0.515,
-            "y_pct": 0.482,
+            "y_pct": 0.4847,
             "w_pct": 0.38,
             "h_pct": 0.032,
             "font_size_pt": 11.5,
-            "align": "left"
+            "align": "left",
+            "v_align": "top"
           },
           "id": 170,
           "sort_order": 8
@@ -5685,38 +5824,42 @@
               {
                 "page": 2,
                 "x_pct": 0.215,
-                "y_pct": 0.353,
+                "y_pct": 0.3484,
                 "w_pct": 0.175,
-                "h_pct": 0.02,
+                "h_pct": 0.0165,
                 "font_size_pt": 11.5,
-                "align": "left"
+                "align": "left",
+                "v_align": "bottom"
               },
               {
                 "page": 2,
                 "x_pct": 0.43,
-                "y_pct": 0.371,
-                "w_pct": 0.13,
-                "h_pct": 0.02,
+                "y_pct": 0.3649,
+                "w_pct": 0.1266,
+                "h_pct": 0.0165,
                 "font_size_pt": 11.5,
-                "align": "left"
+                "align": "left",
+                "v_align": "bottom"
               },
               {
                 "page": 4,
                 "x_pct": 0.148,
-                "y_pct": 0.298,
+                "y_pct": 0.2957,
                 "w_pct": 0.145,
-                "h_pct": 0.019,
+                "h_pct": 0.0165,
                 "font_size_pt": 10.0,
-                "align": "left"
+                "align": "left",
+                "v_align": "bottom"
               },
               {
                 "page": 4,
                 "x_pct": 0.355,
-                "y_pct": 0.349,
+                "y_pct": 0.3467,
                 "w_pct": 0.145,
-                "h_pct": 0.019,
+                "h_pct": 0.0165,
                 "font_size_pt": 10.0,
-                "align": "left"
+                "align": "left",
+                "v_align": "bottom"
               }
             ]
           },
@@ -5792,11 +5935,12 @@
           "placement": {
             "page": 2,
             "x_pct": 0.175,
-            "y_pct": 0.387,
-            "w_pct": 0.125,
-            "h_pct": 0.02,
+            "y_pct": 0.3816,
+            "w_pct": 0.1248,
+            "h_pct": 0.0165,
             "font_size_pt": 10.0,
-            "align": "left"
+            "align": "left",
+            "v_align": "bottom"
           },
           "id": 174,
           "sort_order": 12
@@ -5818,22 +5962,24 @@
           "placement": {
             "page": 2,
             "x_pct": 0.215,
-            "y_pct": 0.404,
+            "y_pct": 0.3982,
             "w_pct": 0.34,
-            "h_pct": 0.02,
+            "h_pct": 0.0165,
             "font_size_pt": 10.0,
             "align": "left",
             "extra_placements": [
               {
                 "page": 4,
-                "x_pct": 0.278,
-                "y_pct": 0.332,
-                "w_pct": 0.41,
-                "h_pct": 0.019,
+                "x_pct": 0.282,
+                "y_pct": 0.3302,
+                "w_pct": 0.3826,
+                "h_pct": 0.0165,
                 "font_size_pt": 10.0,
-                "align": "left"
+                "align": "left",
+                "v_align": "bottom"
               }
-            ]
+            ],
+            "v_align": "bottom"
           },
           "id": 175,
           "sort_order": 13
@@ -5855,22 +6001,24 @@
           "placement": {
             "page": 2,
             "x_pct": 0.175,
-            "y_pct": 0.42,
+            "y_pct": 0.4145,
             "w_pct": 0.195,
-            "h_pct": 0.02,
+            "h_pct": 0.0165,
             "font_size_pt": 10.0,
             "align": "left",
             "extra_placements": [
               {
                 "page": 4,
                 "x_pct": 0.53,
-                "y_pct": 0.315,
+                "y_pct": 0.3135,
                 "w_pct": 0.34,
-                "h_pct": 0.019,
+                "h_pct": 0.0165,
                 "font_size_pt": 10.0,
-                "align": "left"
+                "align": "left",
+                "v_align": "bottom"
               }
-            ]
+            ],
+            "v_align": "bottom"
           },
           "id": 176,
           "sort_order": 14
@@ -5892,22 +6040,24 @@
           "placement": {
             "page": 2,
             "x_pct": 0.42,
-            "y_pct": 0.42,
+            "y_pct": 0.4145,
             "w_pct": 0.13,
-            "h_pct": 0.02,
+            "h_pct": 0.0165,
             "font_size_pt": 10.0,
             "align": "left",
             "extra_placements": [
               {
                 "page": 4,
                 "x_pct": 0.72,
-                "y_pct": 0.332,
+                "y_pct": 0.3302,
                 "w_pct": 0.125,
-                "h_pct": 0.019,
+                "h_pct": 0.0165,
                 "font_size_pt": 10.0,
-                "align": "left"
+                "align": "left",
+                "v_align": "bottom"
               }
-            ]
+            ],
+            "v_align": "bottom"
           },
           "id": 177,
           "sort_order": 15
@@ -5929,22 +6079,24 @@
           "placement": {
             "page": 2,
             "x_pct": 0.245,
-            "y_pct": 0.451,
-            "w_pct": 0.16,
-            "h_pct": 0.02,
+            "y_pct": 0.4476,
+            "w_pct": 0.1583,
+            "h_pct": 0.0165,
             "font_size_pt": 10.0,
             "align": "left",
             "extra_placements": [
               {
                 "page": 4,
                 "x_pct": 0.46,
-                "y_pct": 0.365,
+                "y_pct": 0.3631,
                 "w_pct": 0.215,
-                "h_pct": 0.019,
+                "h_pct": 0.0165,
                 "font_size_pt": 10.0,
-                "align": "left"
+                "align": "left",
+                "v_align": "bottom"
               }
-            ]
+            ],
+            "v_align": "bottom"
           },
           "id": 178,
           "sort_order": 16
@@ -5993,11 +6145,12 @@
               {
                 "page": 4,
                 "x_pct": 0.215,
-                "y_pct": 0.47,
+                "y_pct": 0.4647,
                 "w_pct": 0.24,
                 "h_pct": 0.02,
                 "font_size_pt": 11.5,
-                "align": "left"
+                "align": "left",
+                "v_align": "middle"
               },
               {
                 "page": 5,
@@ -6039,11 +6192,12 @@
               {
                 "page": 1,
                 "x_pct": 0.68,
-                "y_pct": 0.219,
+                "y_pct": 0.2124,
                 "w_pct": 0.22,
-                "h_pct": 0.02,
+                "h_pct": 0.0165,
                 "font_size_pt": 11.5,
-                "align": "left"
+                "align": "left",
+                "v_align": "bottom"
               },
               {
                 "page": 1,
@@ -6152,11 +6306,12 @@
           "placement": {
             "page": 1,
             "x_pct": 0.148,
-            "y_pct": 0.328,
-            "w_pct": 0.145,
-            "h_pct": 0.022,
+            "y_pct": 0.325,
+            "w_pct": 0.1365,
+            "h_pct": 0.0165,
             "font_size_pt": 11.5,
-            "align": "left"
+            "align": "left",
+            "v_align": "bottom"
           },
           "id": 181,
           "sort_order": 0
@@ -6178,11 +6333,12 @@
           "placement": {
             "page": 1,
             "x_pct": 0.215,
-            "y_pct": 0.346,
+            "y_pct": 0.3429,
             "w_pct": 0.22,
-            "h_pct": 0.022,
+            "h_pct": 0.0165,
             "font_size_pt": 11.5,
-            "align": "left"
+            "align": "left",
+            "v_align": "bottom"
           },
           "id": 182,
           "sort_order": 1
@@ -6204,7 +6360,7 @@
           "placement": {
             "page": 1,
             "x_pct": 0.545,
-            "y_pct": 0.481,
+            "y_pct": 0.4773,
             "w_pct": 0.36,
             "h_pct": 0.022,
             "font_size_pt": 11.5,
@@ -6212,14 +6368,16 @@
             "extra_placements": [
               {
                 "page": 1,
-                "x_pct": 0.685,
-                "y_pct": 0.21,
-                "w_pct": 0.24,
-                "h_pct": 0.02,
+                "x_pct": 0.6861,
+                "y_pct": 0.2117,
+                "w_pct": 0.2389,
+                "h_pct": 0.0165,
                 "font_size_pt": 11.5,
-                "align": "left"
+                "align": "left",
+                "v_align": "bottom"
               }
-            ]
+            ],
+            "v_align": "middle"
           },
           "id": 183,
           "sort_order": 2
@@ -6241,7 +6399,7 @@
           "placement": {
             "page": 1,
             "x_pct": 0.545,
-            "y_pct": 0.509,
+            "y_pct": 0.5121,
             "w_pct": 0.36,
             "h_pct": 0.028,
             "font_size_pt": 11.5,
@@ -6250,13 +6408,15 @@
               {
                 "page": 1,
                 "x_pct": 0.685,
-                "y_pct": 0.23,
+                "y_pct": 0.2318,
                 "w_pct": 0.24,
                 "h_pct": 0.032,
                 "font_size_pt": 10.5,
-                "align": "left"
+                "align": "left",
+                "v_align": "top"
               }
-            ]
+            ],
+            "v_align": "top"
           },
           "id": 184,
           "sort_order": 3
@@ -6278,11 +6438,12 @@
           "placement": {
             "page": 1,
             "x_pct": 0.545,
-            "y_pct": 0.538,
+            "y_pct": 0.5444,
             "w_pct": 0.36,
             "h_pct": 0.032,
             "font_size_pt": 11.5,
-            "align": "left"
+            "align": "left",
+            "v_align": "top"
           },
           "id": 185,
           "sort_order": 4
@@ -6304,11 +6465,12 @@
           "placement": {
             "page": 1,
             "x_pct": 0.545,
-            "y_pct": 0.577,
+            "y_pct": 0.5734,
             "w_pct": 0.36,
             "h_pct": 0.024,
             "font_size_pt": 11.5,
-            "align": "left"
+            "align": "left",
+            "v_align": "middle"
           },
           "id": 186,
           "sort_order": 5
@@ -6364,12 +6526,13 @@
             "extra_placements": [
               {
                 "page": 1,
-                "x_pct": 0.685,
-                "y_pct": 0.262,
-                "w_pct": 0.22,
-                "h_pct": 0.02,
+                "x_pct": 0.6861,
+                "y_pct": 0.2603,
+                "w_pct": 0.2189,
+                "h_pct": 0.0165,
                 "font_size_pt": 11.5,
-                "align": "left"
+                "align": "left",
+                "v_align": "bottom"
               }
             ]
           },
@@ -6488,7 +6651,7 @@
           "placement": {
             "page": 0,
             "x_pct": 0.635,
-            "y_pct": 0.077,
+            "y_pct": 0.0732,
             "w_pct": 0.315,
             "h_pct": 0.052,
             "font_size_pt": 10.5,
@@ -6503,7 +6666,8 @@
                 "font_size_pt": 10.5,
                 "align": "left"
               }
-            ]
+            ],
+            "v_align": "top"
           },
           "id": 190,
           "sort_order": 1
@@ -6577,11 +6741,12 @@
           "placement": {
             "page": 0,
             "x_pct": 0.31,
-            "y_pct": 0.487,
+            "y_pct": 0.4964,
             "w_pct": 0.28,
-            "h_pct": 0.024,
+            "h_pct": 0.02,
             "font_size_pt": 11.5,
-            "align": "left"
+            "align": "left",
+            "v_align": "bottom"
           },
           "id": 193,
           "sort_order": 4
@@ -7084,11 +7249,12 @@
           "placement": {
             "page": 2,
             "x_pct": 0.355,
-            "y_pct": 0.742,
+            "y_pct": 0.72,
             "w_pct": 0.52,
-            "h_pct": 0.028,
+            "h_pct": 0.032,
             "font_size_pt": 10.0,
-            "align": "left"
+            "align": "left",
+            "v_align": "middle"
           },
           "id": 209,
           "sort_order": 15
@@ -7387,11 +7553,12 @@
           "placement": {
             "page": 0,
             "x_pct": 0.15,
-            "y_pct": 0.114,
-            "w_pct": 0.155,
-            "h_pct": 0.022,
+            "y_pct": 0.1086,
+            "w_pct": 0.1547,
+            "h_pct": 0.02,
             "font_size_pt": 11.5,
-            "align": "left"
+            "align": "left",
+            "v_align": "bottom"
           },
           "id": 218,
           "sort_order": 2
@@ -7413,11 +7580,12 @@
           "placement": {
             "page": 0,
             "x_pct": 0.365,
-            "y_pct": 0.114,
+            "y_pct": 0.1086,
             "w_pct": 0.165,
-            "h_pct": 0.022,
+            "h_pct": 0.02,
             "font_size_pt": 11.5,
-            "align": "left"
+            "align": "left",
+            "v_align": "bottom"
           },
           "id": 219,
           "sort_order": 3
@@ -7439,11 +7607,12 @@
           "placement": {
             "page": 0,
             "x_pct": 0.258,
-            "y_pct": 0.135,
+            "y_pct": 0.1288,
             "w_pct": 0.53,
-            "h_pct": 0.022,
+            "h_pct": 0.02,
             "font_size_pt": 11.5,
-            "align": "left"
+            "align": "left",
+            "v_align": "bottom"
           },
           "id": 220,
           "sort_order": 4
@@ -7465,11 +7634,12 @@
           "placement": {
             "page": 0,
             "x_pct": 0.305,
-            "y_pct": 0.175,
+            "y_pct": 0.1691,
             "w_pct": 0.53,
-            "h_pct": 0.022,
+            "h_pct": 0.02,
             "font_size_pt": 11.5,
-            "align": "left"
+            "align": "left",
+            "v_align": "bottom"
           },
           "id": 221,
           "sort_order": 5
@@ -7491,11 +7661,12 @@
           "placement": {
             "page": 0,
             "x_pct": 0.365,
-            "y_pct": 0.196,
+            "y_pct": 0.1893,
             "w_pct": 0.47,
-            "h_pct": 0.022,
+            "h_pct": 0.02,
             "font_size_pt": 11.5,
-            "align": "left"
+            "align": "left",
+            "v_align": "bottom"
           },
           "id": 222,
           "sort_order": 6
@@ -7517,11 +7688,12 @@
           "placement": {
             "page": 0,
             "x_pct": 0.16,
-            "y_pct": 0.218,
-            "w_pct": 0.09,
-            "h_pct": 0.022,
+            "y_pct": 0.2094,
+            "w_pct": 0.0674,
+            "h_pct": 0.02,
             "font_size_pt": 11.5,
-            "align": "left"
+            "align": "left",
+            "v_align": "bottom"
           },
           "id": 223,
           "sort_order": 7
@@ -7543,11 +7715,12 @@
           "placement": {
             "page": 0,
             "x_pct": 0.418,
-            "y_pct": 0.218,
+            "y_pct": 0.2094,
             "w_pct": 0.285,
-            "h_pct": 0.022,
+            "h_pct": 0.02,
             "font_size_pt": 11.5,
-            "align": "left"
+            "align": "left",
+            "v_align": "bottom"
           },
           "id": 224,
           "sort_order": 8
@@ -7569,11 +7742,12 @@
           "placement": {
             "page": 0,
             "x_pct": 0.148,
-            "y_pct": 0.239,
-            "w_pct": 0.102,
-            "h_pct": 0.022,
+            "y_pct": 0.2297,
+            "w_pct": 0.0859,
+            "h_pct": 0.02,
             "font_size_pt": 10.5,
-            "align": "left"
+            "align": "left",
+            "v_align": "bottom"
           },
           "id": 225,
           "sort_order": 9
@@ -7594,12 +7768,13 @@
           "validation_regex": "",
           "placement": {
             "page": 0,
-            "x_pct": 0.32,
-            "y_pct": 0.239,
-            "w_pct": 0.15,
-            "h_pct": 0.022,
+            "x_pct": 0.3203,
+            "y_pct": 0.2297,
+            "w_pct": 0.1497,
+            "h_pct": 0.02,
             "font_size_pt": 10.5,
-            "align": "left"
+            "align": "left",
+            "v_align": "bottom"
           },
           "id": 226,
           "sort_order": 10
@@ -7621,11 +7796,12 @@
           "placement": {
             "page": 0,
             "x_pct": 0.635,
-            "y_pct": 0.239,
+            "y_pct": 0.2297,
             "w_pct": 0.165,
-            "h_pct": 0.022,
+            "h_pct": 0.02,
             "font_size_pt": 11.5,
-            "align": "left"
+            "align": "left",
+            "v_align": "bottom"
           },
           "id": 227,
           "sort_order": 11
@@ -7647,11 +7823,12 @@
           "placement": {
             "page": 0,
             "x_pct": 0.228,
-            "y_pct": 0.26,
+            "y_pct": 0.2499,
             "w_pct": 0.23,
-            "h_pct": 0.022,
+            "h_pct": 0.02,
             "font_size_pt": 11.5,
-            "align": "left"
+            "align": "left",
+            "v_align": "bottom"
           },
           "id": 228,
           "sort_order": 12
@@ -7673,11 +7850,12 @@
           "placement": {
             "page": 0,
             "x_pct": 0.225,
-            "y_pct": 0.278,
+            "y_pct": 0.2763,
             "w_pct": 0.12,
-            "h_pct": 0.02,
+            "h_pct": 0.0168,
             "font_size_pt": 11.5,
-            "align": "left"
+            "align": "left",
+            "v_align": "middle"
           },
           "id": 229,
           "sort_order": 13
@@ -7699,11 +7877,12 @@
           "placement": {
             "page": 0,
             "x_pct": 0.545,
-            "y_pct": 0.278,
+            "y_pct": 0.2763,
             "w_pct": 0.115,
-            "h_pct": 0.02,
+            "h_pct": 0.0168,
             "font_size_pt": 11.5,
-            "align": "left"
+            "align": "left",
+            "v_align": "middle"
           },
           "id": 230,
           "sort_order": 14
@@ -7725,11 +7904,12 @@
           "placement": {
             "page": 0,
             "x_pct": 0.355,
-            "y_pct": 0.296,
+            "y_pct": 0.297,
             "w_pct": 0.135,
-            "h_pct": 0.02,
+            "h_pct": 0.0168,
             "font_size_pt": 11.5,
-            "align": "left"
+            "align": "left",
+            "v_align": "middle"
           },
           "id": 231,
           "sort_order": 15
@@ -7751,11 +7931,12 @@
           "placement": {
             "page": 0,
             "x_pct": 0.045,
-            "y_pct": 0.314,
-            "w_pct": 0.22,
-            "h_pct": 0.018,
+            "y_pct": 0.3122,
+            "w_pct": 0.1746,
+            "h_pct": 0.02,
             "font_size_pt": 8.5,
-            "align": "left"
+            "align": "left",
+            "v_align": "bottom"
           },
           "id": 232,
           "sort_order": 16
@@ -7777,11 +7958,12 @@
           "placement": {
             "page": 0,
             "x_pct": 0.18,
-            "y_pct": 0.36,
-            "w_pct": 0.165,
-            "h_pct": 0.022,
+            "y_pct": 0.3525,
+            "w_pct": 0.1571,
+            "h_pct": 0.02,
             "font_size_pt": 11.5,
-            "align": "left"
+            "align": "left",
+            "v_align": "bottom"
           },
           "id": 233,
           "sort_order": 17
@@ -7803,11 +7985,12 @@
           "placement": {
             "page": 0,
             "x_pct": 0.515,
-            "y_pct": 0.36,
+            "y_pct": 0.3525,
             "w_pct": 0.27,
-            "h_pct": 0.022,
+            "h_pct": 0.02,
             "font_size_pt": 11.5,
-            "align": "left"
+            "align": "left",
+            "v_align": "bottom"
           },
           "id": 234,
           "sort_order": 18
@@ -7829,11 +8012,12 @@
           "placement": {
             "page": 0,
             "x_pct": 0.22,
-            "y_pct": 0.382,
+            "y_pct": 0.3726,
             "w_pct": 0.215,
-            "h_pct": 0.022,
+            "h_pct": 0.02,
             "font_size_pt": 11.5,
-            "align": "left"
+            "align": "left",
+            "v_align": "bottom"
           },
           "id": 235,
           "sort_order": 19
@@ -7855,11 +8039,12 @@
           "placement": {
             "page": 0,
             "x_pct": 0.165,
-            "y_pct": 0.402,
+            "y_pct": 0.3928,
             "w_pct": 0.25,
-            "h_pct": 0.022,
+            "h_pct": 0.02,
             "font_size_pt": 11.5,
-            "align": "left"
+            "align": "left",
+            "v_align": "bottom"
           },
           "id": 236,
           "sort_order": 20
@@ -7881,11 +8066,12 @@
           "placement": {
             "page": 0,
             "x_pct": 0.505,
-            "y_pct": 0.42,
+            "y_pct": 0.4192,
             "w_pct": 0.105,
-            "h_pct": 0.02,
+            "h_pct": 0.0168,
             "font_size_pt": 11.5,
-            "align": "left"
+            "align": "left",
+            "v_align": "middle"
           },
           "id": 237,
           "sort_order": 21
@@ -8265,12 +8451,13 @@
           "validation_regex": "",
           "placement": {
             "page": 0,
-            "x_pct": 0.195,
-            "y_pct": 0.178,
-            "w_pct": 0.2,
-            "h_pct": 0.022,
+            "x_pct": 0.2008,
+            "y_pct": 0.1794,
+            "w_pct": 0.1942,
+            "h_pct": 0.0197,
             "font_size_pt": 11.5,
-            "align": "left"
+            "align": "left",
+            "v_align": "bottom"
           },
           "id": 250,
           "sort_order": 1
@@ -8291,12 +8478,13 @@
           "validation_regex": "",
           "placement": {
             "page": 0,
-            "x_pct": 0.46,
-            "y_pct": 0.178,
-            "w_pct": 0.22,
-            "h_pct": 0.022,
+            "x_pct": 0.4767,
+            "y_pct": 0.1794,
+            "w_pct": 0.2033,
+            "h_pct": 0.0197,
             "font_size_pt": 11.5,
-            "align": "left"
+            "align": "left",
+            "v_align": "bottom"
           },
           "id": 251,
           "sort_order": 2
@@ -8318,22 +8506,24 @@
           "placement": {
             "page": 0,
             "x_pct": 0.195,
-            "y_pct": 0.2,
+            "y_pct": 0.1981,
             "w_pct": 0.39,
-            "h_pct": 0.022,
+            "h_pct": 0.016,
             "font_size_pt": 11.5,
             "align": "left",
             "extra_placements": [
               {
                 "page": 1,
                 "x_pct": 0.6,
-                "y_pct": 0.533,
-                "w_pct": 0.24,
-                "h_pct": 0.022,
+                "y_pct": 0.5364,
+                "w_pct": 0.1694,
+                "h_pct": 0.02,
                 "font_size_pt": 11.5,
-                "align": "left"
+                "align": "left",
+                "v_align": "bottom"
               }
-            ]
+            ],
+            "v_align": "bottom"
           },
           "id": 252,
           "sort_order": 3
@@ -8354,12 +8544,13 @@
           "validation_regex": "",
           "placement": {
             "page": 0,
-            "x_pct": 0.335,
-            "y_pct": 0.235,
-            "w_pct": 0.43,
-            "h_pct": 0.022,
+            "x_pct": 0.345,
+            "y_pct": 0.2359,
+            "w_pct": 0.42,
+            "h_pct": 0.0172,
             "font_size_pt": 11.5,
-            "align": "left"
+            "align": "left",
+            "v_align": "bottom"
           },
           "id": 253,
           "sort_order": 4
@@ -8380,12 +8571,13 @@
           "validation_regex": "",
           "placement": {
             "page": 0,
-            "x_pct": 0.405,
-            "y_pct": 0.26,
-            "w_pct": 0.4,
-            "h_pct": 0.022,
+            "x_pct": 0.4087,
+            "y_pct": 0.2625,
+            "w_pct": 0.3963,
+            "h_pct": 0.0172,
             "font_size_pt": 11.5,
-            "align": "left"
+            "align": "left",
+            "v_align": "bottom"
           },
           "id": 254,
           "sort_order": 5
@@ -8406,12 +8598,13 @@
           "validation_regex": "",
           "placement": {
             "page": 0,
-            "x_pct": 0.205,
-            "y_pct": 0.285,
-            "w_pct": 0.135,
-            "h_pct": 0.022,
+            "x_pct": 0.2202,
+            "y_pct": 0.2875,
+            "w_pct": 0.1198,
+            "h_pct": 0.0172,
             "font_size_pt": 11.5,
-            "align": "left"
+            "align": "left",
+            "v_align": "bottom"
           },
           "id": 255,
           "sort_order": 6
@@ -8432,12 +8625,13 @@
           "validation_regex": "",
           "placement": {
             "page": 0,
-            "x_pct": 0.525,
-            "y_pct": 0.285,
-            "w_pct": 0.27,
-            "h_pct": 0.022,
+            "x_pct": 0.5353,
+            "y_pct": 0.2875,
+            "w_pct": 0.2597,
+            "h_pct": 0.0172,
             "font_size_pt": 11.5,
-            "align": "left"
+            "align": "left",
+            "v_align": "bottom"
           },
           "id": 256,
           "sort_order": 7
@@ -8459,11 +8653,12 @@
           "placement": {
             "page": 0,
             "x_pct": 0.228,
-            "y_pct": 0.312,
-            "w_pct": 0.088,
-            "h_pct": 0.018,
+            "y_pct": 0.3162,
+            "w_pct": 0.0525,
+            "h_pct": 0.02,
             "font_size_pt": 8.0,
-            "align": "left"
+            "align": "left",
+            "v_align": "bottom"
           },
           "id": 257,
           "sort_order": 8
@@ -8485,11 +8680,12 @@
           "placement": {
             "page": 0,
             "x_pct": 0.392,
-            "y_pct": 0.312,
-            "w_pct": 0.1,
-            "h_pct": 0.018,
+            "y_pct": 0.3162,
+            "w_pct": 0.0691,
+            "h_pct": 0.02,
             "font_size_pt": 8.0,
-            "align": "left"
+            "align": "left",
+            "v_align": "bottom"
           },
           "id": 258,
           "sort_order": 9
@@ -8511,11 +8707,12 @@
           "placement": {
             "page": 0,
             "x_pct": 0.668,
-            "y_pct": 0.308,
+            "y_pct": 0.3195,
             "w_pct": 0.175,
-            "h_pct": 0.024,
+            "h_pct": 0.0172,
             "font_size_pt": 11.5,
-            "align": "left"
+            "align": "left",
+            "v_align": "middle"
           },
           "id": 259,
           "sort_order": 10
@@ -8536,12 +8733,13 @@
           "validation_regex": "",
           "placement": {
             "page": 0,
-            "x_pct": 0.258,
-            "y_pct": 0.341,
-            "w_pct": 0.145,
+            "x_pct": 0.2786,
+            "y_pct": 0.3413,
+            "w_pct": 0.1087,
             "h_pct": 0.02,
             "font_size_pt": 8.5,
-            "align": "left"
+            "align": "left",
+            "v_align": "bottom"
           },
           "id": 260,
           "sort_order": 11
@@ -8563,11 +8761,12 @@
           "placement": {
             "page": 0,
             "x_pct": 0.585,
-            "y_pct": 0.341,
+            "y_pct": 0.3413,
             "w_pct": 0.26,
             "h_pct": 0.02,
             "font_size_pt": 9.5,
-            "align": "left"
+            "align": "left",
+            "v_align": "bottom"
           },
           "id": 261,
           "sort_order": 12
@@ -8589,11 +8788,12 @@
           "placement": {
             "page": 0,
             "x_pct": 0.185,
-            "y_pct": 0.363,
-            "w_pct": 0.075,
-            "h_pct": 0.022,
+            "y_pct": 0.3664,
+            "w_pct": 0.0533,
+            "h_pct": 0.02,
             "font_size_pt": 11.5,
-            "align": "left"
+            "align": "left",
+            "v_align": "bottom"
           },
           "id": 262,
           "sort_order": 13
@@ -8874,12 +9074,13 @@
           "validation_regex": "",
           "placement": {
             "page": 0,
-            "x_pct": 0.34,
-            "y_pct": 0.76,
-            "w_pct": 0.35,
-            "h_pct": 0.02,
+            "x_pct": 0.3716,
+            "y_pct": 0.7565,
+            "w_pct": 0.3184,
+            "h_pct": 0.0172,
             "font_size_pt": 9.5,
-            "align": "left"
+            "align": "left",
+            "v_align": "bottom"
           },
           "id": 273,
           "sort_order": 24
@@ -8900,12 +9101,13 @@
           "validation_regex": "",
           "placement": {
             "page": 0,
-            "x_pct": 0.43,
-            "y_pct": 0.792,
-            "w_pct": 0.25,
-            "h_pct": 0.018,
+            "x_pct": 0.4359,
+            "y_pct": 0.7892,
+            "w_pct": 0.2441,
+            "h_pct": 0.0172,
             "font_size_pt": 9.5,
-            "align": "left"
+            "align": "left",
+            "v_align": "bottom"
           },
           "id": 274,
           "sort_order": 25
@@ -8926,12 +9128,13 @@
           "validation_regex": "",
           "placement": {
             "page": 0,
-            "x_pct": 0.24,
-            "y_pct": 0.824,
-            "w_pct": 0.135,
-            "h_pct": 0.018,
+            "x_pct": 0.247,
+            "y_pct": 0.8219,
+            "w_pct": 0.128,
+            "h_pct": 0.0172,
             "font_size_pt": 9.5,
-            "align": "left"
+            "align": "left",
+            "v_align": "bottom"
           },
           "id": 275,
           "sort_order": 26
@@ -8952,12 +9155,13 @@
           "validation_regex": "",
           "placement": {
             "page": 0,
-            "x_pct": 0.555,
-            "y_pct": 0.824,
-            "w_pct": 0.145,
-            "h_pct": 0.018,
+            "x_pct": 0.5623,
+            "y_pct": 0.8219,
+            "w_pct": 0.1377,
+            "h_pct": 0.0172,
             "font_size_pt": 9.5,
-            "align": "left"
+            "align": "left",
+            "v_align": "bottom"
           },
           "id": 276,
           "sort_order": 27
@@ -8978,12 +9182,13 @@
           "validation_regex": "",
           "placement": {
             "page": 0,
-            "x_pct": 0.235,
-            "y_pct": 0.856,
-            "w_pct": 0.075,
-            "h_pct": 0.018,
+            "x_pct": 0.2465,
+            "y_pct": 0.858,
+            "w_pct": 0.0635,
+            "h_pct": 0.02,
             "font_size_pt": 8.5,
-            "align": "left"
+            "align": "left",
+            "v_align": "bottom"
           },
           "id": 277,
           "sort_order": 28
@@ -9004,12 +9209,13 @@
           "validation_regex": "",
           "placement": {
             "page": 0,
-            "x_pct": 0.395,
-            "y_pct": 0.856,
-            "w_pct": 0.1,
-            "h_pct": 0.018,
+            "x_pct": 0.4024,
+            "y_pct": 0.858,
+            "w_pct": 0.0914,
+            "h_pct": 0.02,
             "font_size_pt": 8.5,
-            "align": "left"
+            "align": "left",
+            "v_align": "bottom"
           },
           "id": 278,
           "sort_order": 29
@@ -9031,11 +9237,12 @@
           "placement": {
             "page": 0,
             "x_pct": 0.668,
-            "y_pct": 0.856,
+            "y_pct": 0.8595,
             "w_pct": 0.175,
             "h_pct": 0.022,
             "font_size_pt": 9.5,
-            "align": "left"
+            "align": "left",
+            "v_align": "middle"
           },
           "id": 279,
           "sort_order": 30
@@ -9057,11 +9264,12 @@
           "placement": {
             "page": 0,
             "x_pct": 0.665,
-            "y_pct": 0.892,
-            "w_pct": 0.22,
+            "y_pct": 0.8939,
+            "w_pct": 0.1796,
             "h_pct": 0.02,
             "font_size_pt": 9.5,
-            "align": "left"
+            "align": "left",
+            "v_align": "bottom"
           },
           "id": 280,
           "sort_order": 31
@@ -9174,11 +9382,12 @@
               {
                 "page": 3,
                 "x_pct": 0.14,
-                "y_pct": 0.008,
+                "y_pct": 0.002,
                 "w_pct": 0.11,
-                "h_pct": 0.018,
+                "h_pct": 0.02,
                 "font_size_pt": 10.0,
-                "align": "left"
+                "align": "left",
+                "v_align": "bottom"
               }
             ]
           },
@@ -9202,11 +9411,12 @@
           "placement": {
             "page": 0,
             "x_pct": 0.175,
-            "y_pct": 0.084,
+            "y_pct": 0.0803,
             "w_pct": 0.23,
             "h_pct": 0.02,
             "font_size_pt": 10.0,
-            "align": "left"
+            "align": "left",
+            "v_align": "bottom"
           },
           "id": 283,
           "sort_order": 2
@@ -9228,11 +9438,12 @@
           "placement": {
             "page": 0,
             "x_pct": 0.125,
-            "y_pct": 0.104,
+            "y_pct": 0.1005,
             "w_pct": 0.215,
             "h_pct": 0.02,
             "font_size_pt": 10.0,
-            "align": "left"
+            "align": "left",
+            "v_align": "bottom"
           },
           "id": 284,
           "sort_order": 3
@@ -9254,22 +9465,24 @@
           "placement": {
             "page": 0,
             "x_pct": 0.18,
-            "y_pct": 0.124,
-            "w_pct": 0.135,
-            "h_pct": 0.018,
+            "y_pct": 0.1206,
+            "w_pct": 0.1079,
+            "h_pct": 0.02,
             "font_size_pt": 8.5,
             "align": "left",
             "extra_placements": [
               {
                 "page": 0,
-                "x_pct": 0.575,
-                "y_pct": 0.124,
-                "w_pct": 0.135,
-                "h_pct": 0.018,
+                "x_pct": 0.5849,
+                "y_pct": 0.1206,
+                "w_pct": 0.1251,
+                "h_pct": 0.02,
                 "font_size_pt": 8.5,
-                "align": "left"
+                "align": "left",
+                "v_align": "bottom"
               }
-            ]
+            ],
+            "v_align": "bottom"
           },
           "id": 285,
           "sort_order": 4
@@ -9291,11 +9504,12 @@
           "placement": {
             "page": 0,
             "x_pct": 0.28,
-            "y_pct": 0.144,
-            "w_pct": 0.13,
-            "h_pct": 0.018,
+            "y_pct": 0.1408,
+            "w_pct": 0.1135,
+            "h_pct": 0.02,
             "font_size_pt": 9.0,
-            "align": "left"
+            "align": "left",
+            "v_align": "bottom"
           },
           "id": 286,
           "sort_order": 5
@@ -9317,11 +9531,12 @@
           "placement": {
             "page": 0,
             "x_pct": 0.58,
-            "y_pct": 0.144,
+            "y_pct": 0.1408,
             "w_pct": 0.045,
-            "h_pct": 0.018,
+            "h_pct": 0.02,
             "font_size_pt": 9.5,
-            "align": "left"
+            "align": "left",
+            "v_align": "bottom"
           },
           "id": 287,
           "sort_order": 6
@@ -9343,11 +9558,12 @@
           "placement": {
             "page": 0,
             "x_pct": 0.232,
-            "y_pct": 0.165,
-            "w_pct": 0.175,
-            "h_pct": 0.018,
+            "y_pct": 0.1609,
+            "w_pct": 0.1201,
+            "h_pct": 0.02,
             "font_size_pt": 9.0,
-            "align": "left"
+            "align": "left",
+            "v_align": "bottom"
           },
           "id": 288,
           "sort_order": 7
@@ -9369,11 +9585,12 @@
           "placement": {
             "page": 0,
             "x_pct": 0.345,
-            "y_pct": 0.205,
+            "y_pct": 0.2076,
             "w_pct": 0.265,
-            "h_pct": 0.02,
+            "h_pct": 0.0178,
             "font_size_pt": 10.5,
-            "align": "left"
+            "align": "left",
+            "v_align": "middle"
           },
           "id": 289,
           "sort_order": 8
@@ -9395,11 +9612,12 @@
           "placement": {
             "page": 0,
             "x_pct": 0.625,
-            "y_pct": 0.205,
+            "y_pct": 0.2076,
             "w_pct": 0.195,
-            "h_pct": 0.02,
+            "h_pct": 0.0178,
             "font_size_pt": 10.5,
-            "align": "left"
+            "align": "left",
+            "v_align": "middle"
           },
           "id": 290,
           "sort_order": 9
@@ -9473,11 +9691,12 @@
           "placement": {
             "page": 0,
             "x_pct": 0.165,
-            "y_pct": 0.328,
+            "y_pct": 0.3174,
             "w_pct": 0.675,
-            "h_pct": 0.024,
+            "h_pct": 0.0198,
             "font_size_pt": 11.5,
-            "align": "left"
+            "align": "left",
+            "v_align": "bottom"
           },
           "id": 293,
           "sort_order": 12
@@ -9499,11 +9718,12 @@
           "placement": {
             "page": 0,
             "x_pct": 0.24,
-            "y_pct": 0.358,
+            "y_pct": 0.359,
             "w_pct": 0.085,
-            "h_pct": 0.022,
+            "h_pct": 0.0168,
             "font_size_pt": 11.5,
-            "align": "left"
+            "align": "left",
+            "v_align": "middle"
           },
           "id": 294,
           "sort_order": 13
@@ -9525,11 +9745,12 @@
           "placement": {
             "page": 0,
             "x_pct": 0.515,
-            "y_pct": 0.358,
+            "y_pct": 0.359,
             "w_pct": 0.085,
-            "h_pct": 0.022,
+            "h_pct": 0.0168,
             "font_size_pt": 11.5,
-            "align": "left"
+            "align": "left",
+            "v_align": "middle"
           },
           "id": 295,
           "sort_order": 14
@@ -9551,11 +9772,12 @@
           "placement": {
             "page": 0,
             "x_pct": 0.53,
-            "y_pct": 0.382,
+            "y_pct": 0.3798,
             "w_pct": 0.09,
-            "h_pct": 0.02,
+            "h_pct": 0.0168,
             "font_size_pt": 11.5,
-            "align": "left"
+            "align": "left",
+            "v_align": "middle"
           },
           "id": 296,
           "sort_order": 15
@@ -9577,11 +9799,12 @@
           "placement": {
             "page": 0,
             "x_pct": 0.185,
-            "y_pct": 0.418,
+            "y_pct": 0.415,
             "w_pct": 0.18,
             "h_pct": 0.02,
             "font_size_pt": 9.5,
-            "align": "left"
+            "align": "left",
+            "v_align": "bottom"
           },
           "id": 297,
           "sort_order": 16
@@ -9603,11 +9826,12 @@
           "placement": {
             "page": 0,
             "x_pct": 0.555,
-            "y_pct": 0.418,
+            "y_pct": 0.415,
             "w_pct": 0.26,
             "h_pct": 0.02,
             "font_size_pt": 9.5,
-            "align": "left"
+            "align": "left",
+            "v_align": "bottom"
           },
           "id": 298,
           "sort_order": 17
@@ -9628,12 +9852,13 @@
           "validation_regex": "",
           "placement": {
             "page": 0,
-            "x_pct": 0.245,
-            "y_pct": 0.438,
-            "w_pct": 0.2,
+            "x_pct": 0.2463,
+            "y_pct": 0.4352,
+            "w_pct": 0.1987,
             "h_pct": 0.02,
             "font_size_pt": 9.5,
-            "align": "left"
+            "align": "left",
+            "v_align": "bottom"
           },
           "id": 299,
           "sort_order": 18
@@ -9655,11 +9880,12 @@
           "placement": {
             "page": 0,
             "x_pct": 0.185,
-            "y_pct": 0.458,
+            "y_pct": 0.4554,
             "w_pct": 0.24,
             "h_pct": 0.02,
             "font_size_pt": 9.5,
-            "align": "left"
+            "align": "left",
+            "v_align": "bottom"
           },
           "id": 300,
           "sort_order": 19
@@ -9681,11 +9907,12 @@
           "placement": {
             "page": 0,
             "x_pct": 0.595,
-            "y_pct": 0.858,
+            "y_pct": 0.8522,
             "w_pct": 0.28,
-            "h_pct": 0.022,
+            "h_pct": 0.02,
             "font_size_pt": 11.5,
-            "align": "left"
+            "align": "left",
+            "v_align": "bottom"
           },
           "id": 301,
           "sort_order": 20
@@ -9753,11 +9980,12 @@
           "placement": {
             "page": 0,
             "x_pct": 0.305,
-            "y_pct": 0.156,
+            "y_pct": 0.1524,
             "w_pct": 0.18,
-            "h_pct": 0.022,
+            "h_pct": 0.02,
             "font_size_pt": 11.5,
-            "align": "left"
+            "align": "left",
+            "v_align": "bottom"
           },
           "id": 302,
           "sort_order": 0
@@ -9779,11 +10007,12 @@
           "placement": {
             "page": 0,
             "x_pct": 0.585,
-            "y_pct": 0.156,
+            "y_pct": 0.1524,
             "w_pct": 0.21,
-            "h_pct": 0.022,
+            "h_pct": 0.02,
             "font_size_pt": 11.5,
-            "align": "left"
+            "align": "left",
+            "v_align": "bottom"
           },
           "id": 303,
           "sort_order": 1
@@ -9804,23 +10033,25 @@
           "validation_regex": "",
           "placement": {
             "page": 0,
-            "x_pct": 0.415,
-            "y_pct": 0.18,
-            "w_pct": 0.42,
-            "h_pct": 0.022,
+            "x_pct": 0.4212,
+            "y_pct": 0.1742,
+            "w_pct": 0.4138,
+            "h_pct": 0.02,
             "font_size_pt": 11.5,
             "align": "left",
             "extra_placements": [
               {
                 "page": 0,
-                "x_pct": 0.705,
-                "y_pct": 0.892,
-                "w_pct": 0.21,
+                "x_pct": 0.7119,
+                "y_pct": 0.8825,
+                "w_pct": 0.2031,
                 "h_pct": 0.02,
                 "font_size_pt": 11.5,
-                "align": "left"
+                "align": "left",
+                "v_align": "bottom"
               }
-            ]
+            ],
+            "v_align": "bottom"
           },
           "id": 304,
           "sort_order": 2
@@ -9842,11 +10073,12 @@
           "placement": {
             "page": 0,
             "x_pct": 0.335,
-            "y_pct": 0.204,
-            "w_pct": 0.24,
-            "h_pct": 0.022,
+            "y_pct": 0.196,
+            "w_pct": 0.2207,
+            "h_pct": 0.02,
             "font_size_pt": 11.5,
-            "align": "left"
+            "align": "left",
+            "v_align": "bottom"
           },
           "id": 305,
           "sort_order": 3
@@ -9868,11 +10100,12 @@
           "placement": {
             "page": 0,
             "x_pct": 0.402,
-            "y_pct": 0.365,
+            "y_pct": 0.3684,
             "w_pct": 0.142,
-            "h_pct": 0.024,
+            "h_pct": 0.0194,
             "font_size_pt": 9.5,
-            "align": "left"
+            "align": "left",
+            "v_align": "middle"
           },
           "id": 306,
           "sort_order": 4
@@ -9894,11 +10127,12 @@
           "placement": {
             "page": 0,
             "x_pct": 0.555,
-            "y_pct": 0.365,
+            "y_pct": 0.3684,
             "w_pct": 0.142,
-            "h_pct": 0.024,
+            "h_pct": 0.0194,
             "font_size_pt": 9.5,
-            "align": "left"
+            "align": "left",
+            "v_align": "middle"
           },
           "id": 307,
           "sort_order": 5
@@ -9920,11 +10154,12 @@
           "placement": {
             "page": 0,
             "x_pct": 0.705,
-            "y_pct": 0.365,
+            "y_pct": 0.3684,
             "w_pct": 0.115,
-            "h_pct": 0.024,
+            "h_pct": 0.0194,
             "font_size_pt": 9.5,
-            "align": "left"
+            "align": "left",
+            "v_align": "middle"
           },
           "id": 308,
           "sort_order": 6
@@ -9946,11 +10181,12 @@
           "placement": {
             "page": 0,
             "x_pct": 0.828,
-            "y_pct": 0.365,
+            "y_pct": 0.3684,
             "w_pct": 0.12,
-            "h_pct": 0.024,
+            "h_pct": 0.0194,
             "font_size_pt": 9.5,
-            "align": "left"
+            "align": "left",
+            "v_align": "middle"
           },
           "id": 309,
           "sort_order": 7
@@ -10076,11 +10312,12 @@
           "placement": {
             "page": 0,
             "x_pct": 0.402,
-            "y_pct": 0.44,
+            "y_pct": 0.4379,
             "w_pct": 0.142,
             "h_pct": 0.105,
             "font_size_pt": 9.5,
-            "align": "left"
+            "align": "left",
+            "v_align": "top"
           },
           "id": 314,
           "sort_order": 12
@@ -10102,11 +10339,12 @@
           "placement": {
             "page": 0,
             "x_pct": 0.555,
-            "y_pct": 0.44,
+            "y_pct": 0.4379,
             "w_pct": 0.142,
             "h_pct": 0.105,
             "font_size_pt": 9.5,
-            "align": "left"
+            "align": "left",
+            "v_align": "top"
           },
           "id": 315,
           "sort_order": 13
@@ -10154,11 +10392,12 @@
           "placement": {
             "page": 0,
             "x_pct": 0.24,
-            "y_pct": 0.892,
+            "y_pct": 0.8851,
             "w_pct": 0.18,
-            "h_pct": 0.022,
+            "h_pct": 0.02,
             "font_size_pt": 11.5,
-            "align": "left"
+            "align": "left",
+            "v_align": "bottom"
           },
           "id": 317,
           "sort_order": 15
@@ -10226,12 +10465,13 @@
           "validation_regex": "",
           "placement": {
             "page": 0,
-            "x_pct": 0.305,
-            "y_pct": 0.18,
-            "w_pct": 0.205,
-            "h_pct": 0.022,
+            "x_pct": 0.3074,
+            "y_pct": 0.1766,
+            "w_pct": 0.2026,
+            "h_pct": 0.02,
             "font_size_pt": 11.5,
-            "align": "left"
+            "align": "left",
+            "v_align": "bottom"
           },
           "id": 318,
           "sort_order": 0
@@ -10253,11 +10493,12 @@
           "placement": {
             "page": 0,
             "x_pct": 0.585,
-            "y_pct": 0.18,
+            "y_pct": 0.1766,
             "w_pct": 0.21,
-            "h_pct": 0.022,
+            "h_pct": 0.02,
             "font_size_pt": 11.5,
-            "align": "left"
+            "align": "left",
+            "v_align": "bottom"
           },
           "id": 319,
           "sort_order": 1
@@ -10279,22 +10520,24 @@
           "placement": {
             "page": 0,
             "x_pct": 0.44,
-            "y_pct": 0.218,
-            "w_pct": 0.34,
-            "h_pct": 0.022,
+            "y_pct": 0.2165,
+            "w_pct": 0.3317,
+            "h_pct": 0.02,
             "font_size_pt": 11.5,
             "align": "left",
             "extra_placements": [
               {
                 "page": 0,
-                "x_pct": 0.705,
-                "y_pct": 0.88,
-                "w_pct": 0.205,
+                "x_pct": 0.7177,
+                "y_pct": 0.8709,
+                "w_pct": 0.1923,
                 "h_pct": 0.02,
                 "font_size_pt": 11.5,
-                "align": "left"
+                "align": "left",
+                "v_align": "bottom"
               }
-            ]
+            ],
+            "v_align": "bottom"
           },
           "id": 320,
           "sort_order": 2
@@ -10316,11 +10559,12 @@
           "placement": {
             "page": 0,
             "x_pct": 0.265,
-            "y_pct": 0.244,
-            "w_pct": 0.4,
-            "h_pct": 0.022,
+            "y_pct": 0.2405,
+            "w_pct": 0.2483,
+            "h_pct": 0.02,
             "font_size_pt": 11.5,
-            "align": "left"
+            "align": "left",
+            "v_align": "bottom"
           },
           "id": 321,
           "sort_order": 3
@@ -10341,12 +10585,13 @@
           "validation_regex": "",
           "placement": {
             "page": 0,
-            "x_pct": 0.44,
-            "y_pct": 0.31,
-            "w_pct": 0.15,
+            "x_pct": 0.4422,
+            "y_pct": 0.3123,
+            "w_pct": 0.1478,
             "h_pct": 0.02,
             "font_size_pt": 9.5,
-            "align": "left"
+            "align": "left",
+            "v_align": "bottom"
           },
           "id": 322,
           "sort_order": 4
@@ -10367,12 +10612,13 @@
           "validation_regex": "",
           "placement": {
             "page": 0,
-            "x_pct": 0.745,
-            "y_pct": 0.31,
-            "w_pct": 0.19,
+            "x_pct": 0.7616,
+            "y_pct": 0.3123,
+            "w_pct": 0.1734,
             "h_pct": 0.02,
             "font_size_pt": 9.5,
-            "align": "left"
+            "align": "left",
+            "v_align": "bottom"
           },
           "id": 323,
           "sort_order": 5
@@ -10393,12 +10639,13 @@
           "validation_regex": "",
           "placement": {
             "page": 0,
-            "x_pct": 0.365,
-            "y_pct": 0.334,
-            "w_pct": 0.155,
+            "x_pct": 0.3753,
+            "y_pct": 0.3363,
+            "w_pct": 0.1447,
             "h_pct": 0.02,
             "font_size_pt": 9.5,
-            "align": "left"
+            "align": "left",
+            "v_align": "bottom"
           },
           "id": 324,
           "sort_order": 6
@@ -10419,12 +10666,13 @@
           "validation_regex": "",
           "placement": {
             "page": 0,
-            "x_pct": 0.598,
-            "y_pct": 0.334,
-            "w_pct": 0.105,
+            "x_pct": 0.601,
+            "y_pct": 0.3363,
+            "w_pct": 0.0996,
             "h_pct": 0.02,
             "font_size_pt": 9.5,
-            "align": "left"
+            "align": "left",
+            "v_align": "bottom"
           },
           "id": 325,
           "sort_order": 7
@@ -10445,12 +10693,13 @@
           "validation_regex": "",
           "placement": {
             "page": 0,
-            "x_pct": 0.795,
-            "y_pct": 0.334,
-            "w_pct": 0.145,
+            "x_pct": 0.8013,
+            "y_pct": 0.3363,
+            "w_pct": 0.1387,
             "h_pct": 0.02,
             "font_size_pt": 9.5,
-            "align": "left"
+            "align": "left",
+            "v_align": "bottom"
           },
           "id": 326,
           "sort_order": 8
@@ -10472,11 +10721,12 @@
           "placement": {
             "page": 0,
             "x_pct": 0.355,
-            "y_pct": 0.362,
-            "w_pct": 0.2,
-            "h_pct": 0.022,
+            "y_pct": 0.3602,
+            "w_pct": 0.1948,
+            "h_pct": 0.02,
             "font_size_pt": 11.5,
-            "align": "left"
+            "align": "left",
+            "v_align": "bottom"
           },
           "id": 327,
           "sort_order": 9
@@ -10498,11 +10748,12 @@
           "placement": {
             "page": 0,
             "x_pct": 0.63,
-            "y_pct": 0.362,
+            "y_pct": 0.3602,
             "w_pct": 0.255,
-            "h_pct": 0.022,
+            "h_pct": 0.02,
             "font_size_pt": 10.5,
-            "align": "left"
+            "align": "left",
+            "v_align": "bottom"
           },
           "id": 328,
           "sort_order": 10
@@ -10576,11 +10827,12 @@
           "placement": {
             "page": 0,
             "x_pct": 0.488,
-            "y_pct": 0.41,
+            "y_pct": 0.4121,
             "w_pct": 0.055,
-            "h_pct": 0.018,
+            "h_pct": 0.012,
             "font_size_pt": 11.5,
-            "align": "left"
+            "align": "left",
+            "v_align": "middle"
           },
           "id": 331,
           "sort_order": 13
@@ -10601,12 +10853,13 @@
           "validation_regex": "",
           "placement": {
             "page": 0,
-            "x_pct": 0.375,
-            "y_pct": 0.437,
-            "w_pct": 0.28,
-            "h_pct": 0.022,
+            "x_pct": 0.3835,
+            "y_pct": 0.4349,
+            "w_pct": 0.2715,
+            "h_pct": 0.02,
             "font_size_pt": 11.5,
-            "align": "left"
+            "align": "left",
+            "v_align": "bottom"
           },
           "id": 332,
           "sort_order": 14
@@ -10627,12 +10880,13 @@
           "validation_regex": "",
           "placement": {
             "page": 0,
-            "x_pct": 0.375,
-            "y_pct": 0.463,
-            "w_pct": 0.32,
-            "h_pct": 0.022,
+            "x_pct": 0.3829,
+            "y_pct": 0.4621,
+            "w_pct": 0.3121,
+            "h_pct": 0.02,
             "font_size_pt": 11.5,
-            "align": "left"
+            "align": "left",
+            "v_align": "bottom"
           },
           "id": 333,
           "sort_order": 15
@@ -10653,12 +10907,13 @@
           "validation_regex": "",
           "placement": {
             "page": 0,
-            "x_pct": 0.375,
-            "y_pct": 0.49,
-            "w_pct": 0.32,
-            "h_pct": 0.022,
+            "x_pct": 0.3791,
+            "y_pct": 0.4894,
+            "w_pct": 0.3159,
+            "h_pct": 0.02,
             "font_size_pt": 11.5,
-            "align": "left"
+            "align": "left",
+            "v_align": "bottom"
           },
           "id": 334,
           "sort_order": 16
@@ -10680,11 +10935,12 @@
           "placement": {
             "page": 0,
             "x_pct": 0.245,
-            "y_pct": 0.88,
+            "y_pct": 0.8738,
             "w_pct": 0.18,
-            "h_pct": 0.022,
+            "h_pct": 0.02,
             "font_size_pt": 11.5,
-            "align": "left"
+            "align": "left",
+            "v_align": "bottom"
           },
           "id": 335,
           "sort_order": 17
@@ -10751,12 +11007,13 @@
           "validation_regex": "",
           "placement": {
             "page": 0,
-            "x_pct": 0.725,
-            "y_pct": 0.13,
-            "w_pct": 0.22,
-            "h_pct": 0.022,
+            "x_pct": 0.7266,
+            "y_pct": 0.1289,
+            "w_pct": 0.2184,
+            "h_pct": 0.02,
             "font_size_pt": 11.5,
-            "align": "left"
+            "align": "left",
+            "v_align": "bottom"
           },
           "id": 336,
           "sort_order": 0
@@ -10778,11 +11035,12 @@
           "placement": {
             "page": 0,
             "x_pct": 0.675,
-            "y_pct": 0.153,
+            "y_pct": 0.1527,
             "w_pct": 0.265,
             "h_pct": 0.036,
             "font_size_pt": 10.5,
-            "align": "left"
+            "align": "left",
+            "v_align": "top"
           },
           "id": 337,
           "sort_order": 1
@@ -10803,12 +11061,13 @@
           "validation_regex": "",
           "placement": {
             "page": 0,
-            "x_pct": 0.815,
-            "y_pct": 0.2,
-            "w_pct": 0.135,
-            "h_pct": 0.022,
+            "x_pct": 0.8213,
+            "y_pct": 0.2007,
+            "w_pct": 0.03,
+            "h_pct": 0.02,
             "font_size_pt": 11.5,
-            "align": "left"
+            "align": "left",
+            "v_align": "bottom"
           },
           "id": 338,
           "sort_order": 2
@@ -10830,11 +11089,12 @@
           "placement": {
             "page": 0,
             "x_pct": 0.215,
-            "y_pct": 0.278,
+            "y_pct": 0.2758,
             "w_pct": 0.25,
-            "h_pct": 0.022,
+            "h_pct": 0.02,
             "font_size_pt": 11.5,
-            "align": "left"
+            "align": "left",
+            "v_align": "bottom"
           },
           "id": 339,
           "sort_order": 3
@@ -10856,11 +11116,12 @@
           "placement": {
             "page": 0,
             "x_pct": 0.18,
-            "y_pct": 0.3,
+            "y_pct": 0.3009,
             "w_pct": 0.26,
-            "h_pct": 0.022,
+            "h_pct": 0.02,
             "font_size_pt": 11.5,
-            "align": "left"
+            "align": "left",
+            "v_align": "bottom"
           },
           "id": 340,
           "sort_order": 4
@@ -10881,12 +11142,13 @@
           "validation_regex": "",
           "placement": {
             "page": 0,
-            "x_pct": 0.37,
-            "y_pct": 0.362,
-            "w_pct": 0.3,
-            "h_pct": 0.022,
+            "x_pct": 0.3802,
+            "y_pct": 0.3678,
+            "w_pct": 0.2898,
+            "h_pct": 0.02,
             "font_size_pt": 11.5,
-            "align": "left"
+            "align": "left",
+            "v_align": "bottom"
           },
           "id": 341,
           "sort_order": 5
@@ -10907,12 +11169,13 @@
           "validation_regex": "",
           "placement": {
             "page": 0,
-            "x_pct": 0.255,
-            "y_pct": 0.544,
-            "w_pct": 0.415,
-            "h_pct": 0.022,
+            "x_pct": 0.2587,
+            "y_pct": 0.5431,
+            "w_pct": 0.4113,
+            "h_pct": 0.02,
             "font_size_pt": 11.5,
-            "align": "left"
+            "align": "left",
+            "v_align": "bottom"
           },
           "id": 342,
           "sort_order": 6
@@ -10934,11 +11197,12 @@
           "placement": {
             "page": 0,
             "x_pct": 0.748,
-            "y_pct": 0.544,
+            "y_pct": 0.5431,
             "w_pct": 0.095,
-            "h_pct": 0.022,
+            "h_pct": 0.02,
             "font_size_pt": 11.5,
-            "align": "left"
+            "align": "left",
+            "v_align": "bottom"
           },
           "id": 343,
           "sort_order": 7
@@ -10959,12 +11223,13 @@
           "validation_regex": "",
           "placement": {
             "page": 0,
-            "x_pct": 0.245,
-            "y_pct": 0.568,
-            "w_pct": 0.55,
-            "h_pct": 0.022,
+            "x_pct": 0.247,
+            "y_pct": 0.5682,
+            "w_pct": 0.548,
+            "h_pct": 0.02,
             "font_size_pt": 11.5,
-            "align": "left"
+            "align": "left",
+            "v_align": "bottom"
           },
           "id": 344,
           "sort_order": 8
@@ -10985,12 +11250,13 @@
           "validation_regex": "",
           "placement": {
             "page": 0,
-            "x_pct": 0.355,
-            "y_pct": 0.592,
-            "w_pct": 0.195,
-            "h_pct": 0.022,
+            "x_pct": 0.3638,
+            "y_pct": 0.5931,
+            "w_pct": 0.1862,
+            "h_pct": 0.02,
             "font_size_pt": 10.5,
-            "align": "left"
+            "align": "left",
+            "v_align": "bottom"
           },
           "id": 345,
           "sort_order": 9
@@ -11011,12 +11277,13 @@
           "validation_regex": "",
           "placement": {
             "page": 0,
-            "x_pct": 0.735,
-            "y_pct": 0.592,
-            "w_pct": 0.165,
-            "h_pct": 0.022,
+            "x_pct": 0.7359,
+            "y_pct": 0.5931,
+            "w_pct": 0.1641,
+            "h_pct": 0.02,
             "font_size_pt": 10.5,
-            "align": "left"
+            "align": "left",
+            "v_align": "bottom"
           },
           "id": 346,
           "sort_order": 10
@@ -11037,12 +11304,13 @@
           "validation_regex": "",
           "placement": {
             "page": 0,
-            "x_pct": 0.305,
-            "y_pct": 0.616,
-            "w_pct": 0.31,
-            "h_pct": 0.022,
+            "x_pct": 0.3079,
+            "y_pct": 0.6182,
+            "w_pct": 0.3071,
+            "h_pct": 0.02,
             "font_size_pt": 11.5,
-            "align": "left"
+            "align": "left",
+            "v_align": "bottom"
           },
           "id": 347,
           "sort_order": 11
@@ -11064,11 +11332,12 @@
           "placement": {
             "page": 0,
             "x_pct": 0.305,
-            "y_pct": 0.64,
+            "y_pct": 0.6433,
             "w_pct": 0.31,
-            "h_pct": 0.022,
+            "h_pct": 0.02,
             "font_size_pt": 11.5,
-            "align": "left"
+            "align": "left",
+            "v_align": "bottom"
           },
           "id": 348,
           "sort_order": 12
@@ -11134,12 +11403,13 @@
           "validation_regex": "",
           "placement": {
             "page": 0,
-            "x_pct": 0.21,
-            "y_pct": 0.197,
-            "w_pct": 0.16,
-            "h_pct": 0.022,
+            "x_pct": 0.2131,
+            "y_pct": 0.2003,
+            "w_pct": 0.1341,
+            "h_pct": 0.02,
             "font_size_pt": 11.5,
-            "align": "left"
+            "align": "left",
+            "v_align": "bottom"
           },
           "id": 349,
           "sort_order": 0
@@ -11161,11 +11431,12 @@
           "placement": {
             "page": 0,
             "x_pct": 0.43,
-            "y_pct": 0.197,
+            "y_pct": 0.2003,
             "w_pct": 0.17,
-            "h_pct": 0.022,
+            "h_pct": 0.02,
             "font_size_pt": 11.5,
-            "align": "left"
+            "align": "left",
+            "v_align": "bottom"
           },
           "id": 350,
           "sort_order": 1
@@ -11187,11 +11458,12 @@
           "placement": {
             "page": 0,
             "x_pct": 0.445,
-            "y_pct": 0.228,
+            "y_pct": 0.2278,
             "w_pct": 0.25,
-            "h_pct": 0.022,
+            "h_pct": 0.02,
             "font_size_pt": 11.5,
-            "align": "left"
+            "align": "left",
+            "v_align": "bottom"
           },
           "id": 351,
           "sort_order": 2
@@ -11212,12 +11484,13 @@
           "validation_regex": "",
           "placement": {
             "page": 0,
-            "x_pct": 0.765,
-            "y_pct": 0.228,
-            "w_pct": 0.11,
-            "h_pct": 0.022,
+            "x_pct": 0.7712,
+            "y_pct": 0.2278,
+            "w_pct": 0.1038,
+            "h_pct": 0.02,
             "font_size_pt": 11.5,
-            "align": "left"
+            "align": "left",
+            "v_align": "bottom"
           },
           "id": 352,
           "sort_order": 3
@@ -11238,23 +11511,25 @@
           "validation_regex": "",
           "placement": {
             "page": 0,
-            "x_pct": 0.315,
-            "y_pct": 0.278,
-            "w_pct": 0.49,
-            "h_pct": 0.022,
+            "x_pct": 0.3154,
+            "y_pct": 0.283,
+            "w_pct": 0.4896,
+            "h_pct": 0.02,
             "font_size_pt": 11.5,
             "align": "left",
             "extra_placements": [
               {
                 "page": 0,
                 "x_pct": 0.645,
-                "y_pct": 0.725,
+                "y_pct": 0.7342,
                 "w_pct": 0.21,
                 "h_pct": 0.022,
                 "font_size_pt": 11.5,
-                "align": "left"
+                "align": "left",
+                "v_align": "middle"
               }
-            ]
+            ],
+            "v_align": "bottom"
           },
           "id": 353,
           "sort_order": 4
@@ -11275,12 +11550,13 @@
           "validation_regex": "",
           "placement": {
             "page": 0,
-            "x_pct": 0.255,
-            "y_pct": 0.305,
-            "w_pct": 0.16,
-            "h_pct": 0.022,
+            "x_pct": 0.2632,
+            "y_pct": 0.3105,
+            "w_pct": 0.1518,
+            "h_pct": 0.02,
             "font_size_pt": 11.5,
-            "align": "left"
+            "align": "left",
+            "v_align": "bottom"
           },
           "id": 354,
           "sort_order": 5
@@ -11301,12 +11577,13 @@
           "validation_regex": "",
           "placement": {
             "page": 0,
-            "x_pct": 0.475,
-            "y_pct": 0.305,
-            "w_pct": 0.11,
-            "h_pct": 0.022,
+            "x_pct": 0.4776,
+            "y_pct": 0.3105,
+            "w_pct": 0.1074,
+            "h_pct": 0.02,
             "font_size_pt": 11.5,
-            "align": "left"
+            "align": "left",
+            "v_align": "bottom"
           },
           "id": 355,
           "sort_order": 6
@@ -11327,12 +11604,13 @@
           "validation_regex": "",
           "placement": {
             "page": 0,
-            "x_pct": 0.67,
-            "y_pct": 0.305,
-            "w_pct": 0.17,
-            "h_pct": 0.022,
+            "x_pct": 0.6799,
+            "y_pct": 0.3105,
+            "w_pct": 0.1601,
+            "h_pct": 0.02,
             "font_size_pt": 11.5,
-            "align": "left"
+            "align": "left",
+            "v_align": "bottom"
           },
           "id": 356,
           "sort_order": 7
@@ -11353,12 +11631,13 @@
           "validation_regex": "",
           "placement": {
             "page": 0,
-            "x_pct": 0.39,
-            "y_pct": 0.334,
-            "w_pct": 0.4,
-            "h_pct": 0.022,
+            "x_pct": 0.3965,
+            "y_pct": 0.3381,
+            "w_pct": 0.3935,
+            "h_pct": 0.02,
             "font_size_pt": 11.5,
-            "align": "left"
+            "align": "left",
+            "v_align": "bottom"
           },
           "id": 357,
           "sort_order": 8
@@ -11380,11 +11659,12 @@
           "placement": {
             "page": 0,
             "x_pct": 0.44,
-            "y_pct": 0.388,
+            "y_pct": 0.3956,
             "w_pct": 0.045,
             "h_pct": 0.02,
             "font_size_pt": 11.5,
-            "align": "left"
+            "align": "left",
+            "v_align": "middle"
           },
           "id": 358,
           "sort_order": 9
@@ -11406,11 +11686,12 @@
           "placement": {
             "page": 0,
             "x_pct": 0.56,
-            "y_pct": 0.415,
+            "y_pct": 0.4229,
             "w_pct": 0.045,
             "h_pct": 0.02,
             "font_size_pt": 11.5,
-            "align": "left"
+            "align": "left",
+            "v_align": "middle"
           },
           "id": 359,
           "sort_order": 10
@@ -11432,11 +11713,12 @@
           "placement": {
             "page": 0,
             "x_pct": 0.44,
-            "y_pct": 0.44,
+            "y_pct": 0.4508,
             "w_pct": 0.045,
             "h_pct": 0.02,
             "font_size_pt": 11.5,
-            "align": "left"
+            "align": "left",
+            "v_align": "middle"
           },
           "id": 360,
           "sort_order": 11
@@ -11458,11 +11740,12 @@
           "placement": {
             "page": 0,
             "x_pct": 0.44,
-            "y_pct": 0.496,
+            "y_pct": 0.506,
             "w_pct": 0.045,
             "h_pct": 0.02,
             "font_size_pt": 11.5,
-            "align": "left"
+            "align": "left",
+            "v_align": "middle"
           },
           "id": 361,
           "sort_order": 12
@@ -11531,11 +11814,12 @@
           "placement": {
             "page": 0,
             "x_pct": 0.22,
-            "y_pct": 0.155,
+            "y_pct": 0.1575,
             "w_pct": 0.265,
-            "h_pct": 0.022,
+            "h_pct": 0.02,
             "font_size_pt": 11.5,
-            "align": "left"
+            "align": "left",
+            "v_align": "bottom"
           },
           "id": 362,
           "sort_order": 0
@@ -11556,12 +11840,13 @@
           "validation_regex": "",
           "placement": {
             "page": 0,
-            "x_pct": 0.18,
-            "y_pct": 0.181,
-            "w_pct": 0.275,
-            "h_pct": 0.022,
+            "x_pct": 0.1835,
+            "y_pct": 0.185,
+            "w_pct": 0.2715,
+            "h_pct": 0.02,
             "font_size_pt": 11.5,
-            "align": "left"
+            "align": "left",
+            "v_align": "bottom"
           },
           "id": 363,
           "sort_order": 1
@@ -11583,31 +11868,34 @@
           "placement": {
             "page": 0,
             "x_pct": 0.25,
-            "y_pct": 0.224,
+            "y_pct": 0.2309,
             "w_pct": 0.555,
-            "h_pct": 0.022,
+            "h_pct": 0.02,
             "font_size_pt": 11.5,
             "align": "left",
             "extra_placements": [
               {
                 "page": 0,
                 "x_pct": 0.51,
-                "y_pct": 0.654,
+                "y_pct": 0.6608,
                 "w_pct": 0.315,
-                "h_pct": 0.022,
+                "h_pct": 0.02,
                 "font_size_pt": 11.5,
-                "align": "left"
+                "align": "left",
+                "v_align": "bottom"
               },
               {
                 "page": 0,
-                "x_pct": 0.67,
-                "y_pct": 0.838,
-                "w_pct": 0.215,
-                "h_pct": 0.022,
+                "x_pct": 0.6786,
+                "y_pct": 0.8417,
+                "w_pct": 0.2064,
+                "h_pct": 0.02,
                 "font_size_pt": 11.5,
-                "align": "left"
+                "align": "left",
+                "v_align": "bottom"
               }
-            ]
+            ],
+            "v_align": "bottom"
           },
           "id": 364,
           "sort_order": 2
@@ -11628,12 +11916,13 @@
           "validation_regex": "",
           "placement": {
             "page": 0,
-            "x_pct": 0.38,
-            "y_pct": 0.254,
-            "w_pct": 0.415,
-            "h_pct": 0.022,
+            "x_pct": 0.3813,
+            "y_pct": 0.2586,
+            "w_pct": 0.4137,
+            "h_pct": 0.02,
             "font_size_pt": 11.5,
-            "align": "left"
+            "align": "left",
+            "v_align": "bottom"
           },
           "id": 365,
           "sort_order": 3
@@ -11654,12 +11943,13 @@
           "validation_regex": "",
           "placement": {
             "page": 0,
-            "x_pct": 0.34,
-            "y_pct": 0.281,
-            "w_pct": 0.475,
-            "h_pct": 0.022,
+            "x_pct": 0.3446,
+            "y_pct": 0.2861,
+            "w_pct": 0.4704,
+            "h_pct": 0.02,
             "font_size_pt": 11.5,
-            "align": "left"
+            "align": "left",
+            "v_align": "bottom"
           },
           "id": 366,
           "sort_order": 4
@@ -11680,12 +11970,13 @@
           "validation_regex": "",
           "placement": {
             "page": 0,
-            "x_pct": 0.375,
-            "y_pct": 0.309,
-            "w_pct": 0.215,
-            "h_pct": 0.022,
+            "x_pct": 0.3828,
+            "y_pct": 0.3136,
+            "w_pct": 0.2072,
+            "h_pct": 0.02,
             "font_size_pt": 11.5,
-            "align": "left"
+            "align": "left",
+            "v_align": "bottom"
           },
           "id": 367,
           "sort_order": 5
@@ -11707,11 +11998,12 @@
           "placement": {
             "page": 0,
             "x_pct": 0.745,
-            "y_pct": 0.309,
+            "y_pct": 0.3136,
             "w_pct": 0.155,
-            "h_pct": 0.022,
+            "h_pct": 0.02,
             "font_size_pt": 11.5,
-            "align": "left"
+            "align": "left",
+            "v_align": "bottom"
           },
           "id": 368,
           "sort_order": 6
@@ -11733,11 +12025,12 @@
           "placement": {
             "page": 0,
             "x_pct": 0.2,
-            "y_pct": 0.336,
-            "w_pct": 0.095,
+            "y_pct": 0.3413,
+            "w_pct": 0.0768,
             "h_pct": 0.02,
             "font_size_pt": 8.5,
-            "align": "left"
+            "align": "left",
+            "v_align": "bottom"
           },
           "id": 369,
           "sort_order": 7
@@ -11758,12 +12051,13 @@
           "validation_regex": "",
           "placement": {
             "page": 0,
-            "x_pct": 0.38,
-            "y_pct": 0.336,
-            "w_pct": 0.155,
-            "h_pct": 0.022,
+            "x_pct": 0.3833,
+            "y_pct": 0.3413,
+            "w_pct": 0.1517,
+            "h_pct": 0.02,
             "font_size_pt": 11.5,
-            "align": "left"
+            "align": "left",
+            "v_align": "bottom"
           },
           "id": 370,
           "sort_order": 8
@@ -11785,11 +12079,12 @@
           "placement": {
             "page": 0,
             "x_pct": 0.68,
-            "y_pct": 0.336,
+            "y_pct": 0.3413,
             "w_pct": 0.21,
-            "h_pct": 0.022,
+            "h_pct": 0.02,
             "font_size_pt": 11.5,
-            "align": "left"
+            "align": "left",
+            "v_align": "bottom"
           },
           "id": 371,
           "sort_order": 9
@@ -11811,11 +12106,12 @@
           "placement": {
             "page": 0,
             "x_pct": 0.3,
-            "y_pct": 0.366,
+            "y_pct": 0.3748,
             "w_pct": 0.235,
             "h_pct": 0.022,
             "font_size_pt": 11.5,
-            "align": "left"
+            "align": "left",
+            "v_align": "middle"
           },
           "id": 372,
           "sort_order": 10
@@ -11837,11 +12133,12 @@
           "placement": {
             "page": 0,
             "x_pct": 0.705,
-            "y_pct": 0.366,
+            "y_pct": 0.3748,
             "w_pct": 0.195,
             "h_pct": 0.022,
             "font_size_pt": 11.5,
-            "align": "left"
+            "align": "left",
+            "v_align": "middle"
           },
           "id": 373,
           "sort_order": 11
@@ -11915,11 +12212,12 @@
           "placement": {
             "page": 0,
             "x_pct": 0.56,
-            "y_pct": 0.526,
+            "y_pct": 0.5358,
             "w_pct": 0.3,
             "h_pct": 0.018,
             "font_size_pt": 9.5,
-            "align": "left"
+            "align": "left",
+            "v_align": "middle"
           },
           "id": 376,
           "sort_order": 14
@@ -11990,11 +12288,12 @@
           "placement": {
             "page": 0,
             "x_pct": 0.145,
-            "y_pct": 0.149,
-            "w_pct": 0.185,
-            "h_pct": 0.02,
+            "y_pct": 0.141,
+            "w_pct": 0.0741,
+            "h_pct": 0.016,
             "font_size_pt": 10.5,
-            "align": "left"
+            "align": "left",
+            "v_align": "bottom"
           },
           "id": 377,
           "sort_order": 0
@@ -12016,7 +12315,7 @@
           "placement": {
             "page": 0,
             "x_pct": 0.74,
-            "y_pct": 0.172,
+            "y_pct": 0.1746,
             "w_pct": 0.2,
             "h_pct": 0.02,
             "font_size_pt": 10.0,
@@ -12025,13 +12324,15 @@
               {
                 "page": 0,
                 "x_pct": 0.515,
-                "y_pct": 0.238,
+                "y_pct": 0.2282,
                 "w_pct": 0.32,
-                "h_pct": 0.018,
+                "h_pct": 0.016,
                 "font_size_pt": 9.5,
-                "align": "left"
+                "align": "left",
+                "v_align": "bottom"
               }
-            ]
+            ],
+            "v_align": "middle"
           },
           "id": 378,
           "sort_order": 1
@@ -12079,7 +12380,7 @@
           "placement": {
             "page": 0,
             "x_pct": 0.755,
-            "y_pct": 0.295,
+            "y_pct": 0.2879,
             "w_pct": 0.13,
             "h_pct": 0.02,
             "font_size_pt": 10.0,
@@ -12094,7 +12395,8 @@
                 "font_size_pt": 9.5,
                 "align": "left"
               }
-            ]
+            ],
+            "v_align": "middle"
           },
           "id": 380,
           "sort_order": 3
@@ -12116,7 +12418,7 @@
           "placement": {
             "page": 0,
             "x_pct": 0.455,
-            "y_pct": 0.48,
+            "y_pct": 0.4748,
             "w_pct": 0.425,
             "h_pct": 0.02,
             "font_size_pt": 10.0,
@@ -12125,13 +12427,15 @@
               {
                 "page": 0,
                 "x_pct": 0.7,
-                "y_pct": 0.53,
+                "y_pct": 0.5259,
                 "w_pct": 0.14,
                 "h_pct": 0.02,
                 "font_size_pt": 10.0,
-                "align": "left"
+                "align": "left",
+                "v_align": "middle"
               }
-            ]
+            ],
+            "v_align": "middle"
           },
           "id": 381,
           "sort_order": 4
@@ -12153,7 +12457,7 @@
           "placement": {
             "page": 0,
             "x_pct": 0.555,
-            "y_pct": 0.497,
+            "y_pct": 0.4915,
             "w_pct": 0.115,
             "h_pct": 0.02,
             "font_size_pt": 10.0,
@@ -12168,7 +12472,8 @@
                 "font_size_pt": 10.0,
                 "align": "left"
               }
-            ]
+            ],
+            "v_align": "middle"
           },
           "id": 382,
           "sort_order": 5
@@ -12192,18 +12497,19 @@
             "x_pct": 0.275,
             "y_pct": 0.64,
             "w_pct": 0.24,
-            "h_pct": 0.02,
+            "h_pct": 0.013,
             "font_size_pt": 10.5,
             "align": "left",
             "extra_placements": [
               {
                 "page": 0,
                 "x_pct": 0.275,
-                "y_pct": 0.658,
+                "y_pct": 0.654,
                 "w_pct": 0.24,
-                "h_pct": 0.02,
+                "h_pct": 0.013,
                 "font_size_pt": 10.5,
-                "align": "left"
+                "align": "left",
+                "v_align": "middle"
               }
             ]
           },
@@ -12413,40 +12719,44 @@
           "placement": {
             "page": 0,
             "x_pct": 0.125,
-            "y_pct": 0.09,
+            "y_pct": 0.0891,
             "w_pct": 0.38,
-            "h_pct": 0.018,
+            "h_pct": 0.016,
             "font_size_pt": 10.0,
             "align": "left",
             "extra_placements": [
               {
                 "page": 0,
-                "x_pct": 0.125,
-                "y_pct": 0.236,
-                "w_pct": 0.25,
-                "h_pct": 0.018,
+                "x_pct": 0.1458,
+                "y_pct": 0.2341,
+                "w_pct": 0.2292,
+                "h_pct": 0.016,
                 "font_size_pt": 10.0,
-                "align": "left"
+                "align": "left",
+                "v_align": "bottom"
               },
               {
                 "page": 0,
                 "x_pct": 0.365,
-                "y_pct": 0.511,
+                "y_pct": 0.5067,
                 "w_pct": 0.22,
-                "h_pct": 0.018,
+                "h_pct": 0.016,
                 "font_size_pt": 10.0,
-                "align": "left"
+                "align": "left",
+                "v_align": "bottom"
               },
               {
                 "page": 0,
-                "x_pct": 0.22,
-                "y_pct": 0.592,
-                "w_pct": 0.17,
-                "h_pct": 0.018,
+                "x_pct": 0.2203,
+                "y_pct": 0.5854,
+                "w_pct": 0.117,
+                "h_pct": 0.016,
                 "font_size_pt": 10.0,
-                "align": "left"
+                "align": "left",
+                "v_align": "bottom"
               }
-            ]
+            ],
+            "v_align": "bottom"
           },
           "id": 389,
           "sort_order": 1
@@ -12468,11 +12778,12 @@
           "placement": {
             "page": 0,
             "x_pct": 0.142,
-            "y_pct": 0.129,
+            "y_pct": 0.1232,
             "w_pct": 0.095,
-            "h_pct": 0.018,
+            "h_pct": 0.016,
             "font_size_pt": 10.0,
-            "align": "left"
+            "align": "left",
+            "v_align": "bottom"
           },
           "id": 390,
           "sort_order": 2
@@ -12494,11 +12805,12 @@
           "placement": {
             "page": 0,
             "x_pct": 0.162,
-            "y_pct": 0.146,
+            "y_pct": 0.1433,
             "w_pct": 0.39,
-            "h_pct": 0.018,
+            "h_pct": 0.0174,
             "font_size_pt": 10.0,
-            "align": "left"
+            "align": "left",
+            "v_align": "bottom"
           },
           "id": 391,
           "sort_order": 3
@@ -12520,40 +12832,44 @@
           "placement": {
             "page": 0,
             "x_pct": 0.125,
-            "y_pct": 0.369,
+            "y_pct": 0.3666,
             "w_pct": 0.41,
-            "h_pct": 0.018,
+            "h_pct": 0.016,
             "font_size_pt": 10.0,
             "align": "left",
             "extra_placements": [
               {
                 "page": 0,
                 "x_pct": 0.415,
-                "y_pct": 0.236,
+                "y_pct": 0.2341,
                 "w_pct": 0.26,
-                "h_pct": 0.018,
+                "h_pct": 0.016,
                 "font_size_pt": 10.0,
-                "align": "left"
+                "align": "left",
+                "v_align": "bottom"
               },
               {
                 "page": 0,
                 "x_pct": 0.125,
-                "y_pct": 0.511,
-                "w_pct": 0.2,
-                "h_pct": 0.018,
+                "y_pct": 0.5067,
+                "w_pct": 0.1819,
+                "h_pct": 0.016,
                 "font_size_pt": 10.0,
-                "align": "left"
+                "align": "left",
+                "v_align": "bottom"
               },
               {
                 "page": 0,
                 "x_pct": 0.455,
-                "y_pct": 0.592,
-                "w_pct": 0.22,
-                "h_pct": 0.018,
+                "y_pct": 0.5916,
+                "w_pct": 0.0656,
+                "h_pct": 0.016,
                 "font_size_pt": 10.0,
-                "align": "left"
+                "align": "left",
+                "v_align": "bottom"
               }
-            ]
+            ],
+            "v_align": "bottom"
           },
           "id": 392,
           "sort_order": 4
@@ -12600,12 +12916,13 @@
           "validation_regex": "",
           "placement": {
             "page": 0,
-            "x_pct": 0.162,
-            "y_pct": 0.422,
-            "w_pct": 0.39,
-            "h_pct": 0.018,
+            "x_pct": 0.1642,
+            "y_pct": 0.4217,
+            "w_pct": 0.3878,
+            "h_pct": 0.02,
             "font_size_pt": 10.0,
-            "align": "left"
+            "align": "left",
+            "v_align": "bottom"
           },
           "id": 394,
           "sort_order": 6
@@ -12672,11 +12989,12 @@
           "placement": {
             "page": 0,
             "x_pct": 0.545,
-            "y_pct": 0.403,
+            "y_pct": 0.395,
             "w_pct": 0.345,
-            "h_pct": 0.022,
+            "h_pct": 0.0165,
             "font_size_pt": 11.5,
-            "align": "left"
+            "align": "left",
+            "v_align": "bottom"
           },
           "id": 395,
           "sort_order": 0
@@ -12698,11 +13016,12 @@
           "placement": {
             "page": 0,
             "x_pct": 0.545,
-            "y_pct": 0.43,
+            "y_pct": 0.4249,
             "w_pct": 0.345,
-            "h_pct": 0.022,
+            "h_pct": 0.0165,
             "font_size_pt": 11.5,
-            "align": "left"
+            "align": "left",
+            "v_align": "bottom"
           },
           "id": 396,
           "sort_order": 1
@@ -12724,11 +13043,12 @@
           "placement": {
             "page": 0,
             "x_pct": 0.545,
-            "y_pct": 0.457,
+            "y_pct": 0.4548,
             "w_pct": 0.345,
-            "h_pct": 0.022,
+            "h_pct": 0.0165,
             "font_size_pt": 11.5,
-            "align": "left"
+            "align": "left",
+            "v_align": "bottom"
           },
           "id": 397,
           "sort_order": 2
@@ -12750,11 +13070,12 @@
           "placement": {
             "page": 0,
             "x_pct": 0.37,
-            "y_pct": 0.491,
+            "y_pct": 0.4848,
             "w_pct": 0.175,
-            "h_pct": 0.022,
+            "h_pct": 0.0165,
             "font_size_pt": 11.5,
-            "align": "left"
+            "align": "left",
+            "v_align": "bottom"
           },
           "id": 398,
           "sort_order": 3
@@ -12776,11 +13097,12 @@
           "placement": {
             "page": 0,
             "x_pct": 0.36,
-            "y_pct": 0.518,
+            "y_pct": 0.5147,
             "w_pct": 0.155,
-            "h_pct": 0.022,
+            "h_pct": 0.0165,
             "font_size_pt": 11.5,
-            "align": "left"
+            "align": "left",
+            "v_align": "bottom"
           },
           "id": 399,
           "sort_order": 4
@@ -12802,11 +13124,12 @@
           "placement": {
             "page": 0,
             "x_pct": 0.63,
-            "y_pct": 0.518,
+            "y_pct": 0.5147,
             "w_pct": 0.245,
-            "h_pct": 0.022,
+            "h_pct": 0.0165,
             "font_size_pt": 11.5,
-            "align": "left"
+            "align": "left",
+            "v_align": "bottom"
           },
           "id": 400,
           "sort_order": 5
@@ -12828,11 +13151,12 @@
           "placement": {
             "page": 0,
             "x_pct": 0.325,
-            "y_pct": 0.552,
+            "y_pct": 0.5461,
             "w_pct": 0.555,
             "h_pct": 0.022,
             "font_size_pt": 11.5,
-            "align": "left"
+            "align": "left",
+            "v_align": "middle"
           },
           "id": 401,
           "sort_order": 6
@@ -12853,12 +13177,13 @@
           "validation_regex": "",
           "placement": {
             "page": 0,
-            "x_pct": 0.48,
-            "y_pct": 0.578,
-            "w_pct": 0.405,
-            "h_pct": 0.022,
+            "x_pct": 0.4806,
+            "y_pct": 0.5745,
+            "w_pct": 0.4044,
+            "h_pct": 0.0165,
             "font_size_pt": 11.5,
-            "align": "left"
+            "align": "left",
+            "v_align": "bottom"
           },
           "id": 402,
           "sort_order": 7
@@ -12879,12 +13204,13 @@
           "validation_regex": "",
           "placement": {
             "page": 0,
-            "x_pct": 0.48,
-            "y_pct": 0.61,
-            "w_pct": 0.405,
-            "h_pct": 0.022,
+            "x_pct": 0.4806,
+            "y_pct": 0.6045,
+            "w_pct": 0.4044,
+            "h_pct": 0.0165,
             "font_size_pt": 11.5,
-            "align": "left"
+            "align": "left",
+            "v_align": "bottom"
           },
           "id": 403,
           "sort_order": 8
@@ -12905,12 +13231,13 @@
           "validation_regex": "",
           "placement": {
             "page": 0,
-            "x_pct": 0.48,
-            "y_pct": 0.64,
-            "w_pct": 0.405,
-            "h_pct": 0.022,
+            "x_pct": 0.4806,
+            "y_pct": 0.6344,
+            "w_pct": 0.4044,
+            "h_pct": 0.0165,
             "font_size_pt": 11.5,
-            "align": "left"
+            "align": "left",
+            "v_align": "bottom"
           },
           "id": 404,
           "sort_order": 9
@@ -12932,11 +13259,12 @@
           "placement": {
             "page": 0,
             "x_pct": 0.33,
-            "y_pct": 0.672,
+            "y_pct": 0.6658,
             "w_pct": 0.545,
             "h_pct": 0.022,
             "font_size_pt": 11.5,
-            "align": "left"
+            "align": "left",
+            "v_align": "middle"
           },
           "id": 405,
           "sort_order": 10
@@ -12983,12 +13311,13 @@
           "validation_regex": "",
           "placement": {
             "page": 1,
-            "x_pct": 0.215,
-            "y_pct": 0.244,
-            "w_pct": 0.19,
-            "h_pct": 0.02,
+            "x_pct": 0.2303,
+            "y_pct": 0.234,
+            "w_pct": 0.1747,
+            "h_pct": 0.0165,
             "font_size_pt": 11.5,
-            "align": "left"
+            "align": "left",
+            "v_align": "bottom"
           },
           "id": 407,
           "sort_order": 12
@@ -13010,11 +13339,12 @@
           "placement": {
             "page": 1,
             "x_pct": 0.145,
-            "y_pct": 0.396,
+            "y_pct": 0.3904,
             "w_pct": 0.22,
             "h_pct": 0.02,
             "font_size_pt": 11.5,
-            "align": "left"
+            "align": "left",
+            "v_align": "middle"
           },
           "id": 408,
           "sort_order": 13
@@ -13161,7 +13491,7 @@
           "placement": {
             "page": 0,
             "x_pct": 0.415,
-            "y_pct": 0.451,
+            "y_pct": 0.4558,
             "w_pct": 0.48,
             "h_pct": 0.022,
             "font_size_pt": 11.5,
@@ -13170,13 +13500,15 @@
               {
                 "page": 1,
                 "x_pct": 0.605,
-                "y_pct": 0.546,
+                "y_pct": 0.5542,
                 "w_pct": 0.3,
                 "h_pct": 0.022,
                 "font_size_pt": 11.5,
-                "align": "left"
+                "align": "left",
+                "v_align": "middle"
               }
-            ]
+            ],
+            "v_align": "middle"
           },
           "id": 412,
           "sort_order": 1
@@ -13198,11 +13530,12 @@
           "placement": {
             "page": 0,
             "x_pct": 0.415,
-            "y_pct": 0.481,
+            "y_pct": 0.4862,
             "w_pct": 0.48,
             "h_pct": 0.024,
             "font_size_pt": 11.5,
-            "align": "left"
+            "align": "left",
+            "v_align": "middle"
           },
           "id": 413,
           "sort_order": 2
@@ -13224,11 +13557,12 @@
           "placement": {
             "page": 0,
             "x_pct": 0.465,
-            "y_pct": 0.512,
+            "y_pct": 0.5184,
             "w_pct": 0.43,
             "h_pct": 0.022,
             "font_size_pt": 11.5,
-            "align": "left"
+            "align": "left",
+            "v_align": "middle"
           },
           "id": 414,
           "sort_order": 3
@@ -13250,11 +13584,12 @@
           "placement": {
             "page": 0,
             "x_pct": 0.475,
-            "y_pct": 0.542,
+            "y_pct": 0.5482,
             "w_pct": 0.42,
             "h_pct": 0.022,
             "font_size_pt": 11.5,
-            "align": "left"
+            "align": "left",
+            "v_align": "middle"
           },
           "id": 415,
           "sort_order": 4
@@ -13276,11 +13611,12 @@
           "placement": {
             "page": 0,
             "x_pct": 0.435,
-            "y_pct": 0.573,
+            "y_pct": 0.5794,
             "w_pct": 0.46,
             "h_pct": 0.022,
             "font_size_pt": 11.5,
-            "align": "left"
+            "align": "left",
+            "v_align": "middle"
           },
           "id": 416,
           "sort_order": 5
@@ -13328,11 +13664,12 @@
           "placement": {
             "page": 0,
             "x_pct": 0.485,
-            "y_pct": 0.701,
+            "y_pct": 0.7037,
             "w_pct": 0.2,
             "h_pct": 0.02,
             "font_size_pt": 11.5,
-            "align": "left"
+            "align": "left",
+            "v_align": "middle"
           },
           "id": 418,
           "sort_order": 7
@@ -13354,11 +13691,12 @@
           "placement": {
             "page": 0,
             "x_pct": 0.415,
-            "y_pct": 0.764,
+            "y_pct": 0.7714,
             "w_pct": 0.48,
             "h_pct": 0.022,
             "font_size_pt": 11.5,
-            "align": "left"
+            "align": "left",
+            "v_align": "middle"
           },
           "id": 419,
           "sort_order": 8
@@ -13380,11 +13718,12 @@
           "placement": {
             "page": 0,
             "x_pct": 0.615,
-            "y_pct": 0.796,
+            "y_pct": 0.8007,
             "w_pct": 0.275,
             "h_pct": 0.022,
             "font_size_pt": 11.5,
-            "align": "left"
+            "align": "left",
+            "v_align": "middle"
           },
           "id": 420,
           "sort_order": 9
@@ -13510,11 +13849,12 @@
           "placement": {
             "page": 1,
             "x_pct": 0.56,
-            "y_pct": 0.425,
+            "y_pct": 0.4299,
             "w_pct": 0.335,
             "h_pct": 0.024,
             "font_size_pt": 11.5,
-            "align": "left"
+            "align": "left",
+            "v_align": "middle"
           },
           "id": 425,
           "sort_order": 14
@@ -13536,11 +13876,12 @@
           "placement": {
             "page": 1,
             "x_pct": 0.705,
-            "y_pct": 0.61,
+            "y_pct": 0.6131,
             "w_pct": 0.205,
             "h_pct": 0.022,
             "font_size_pt": 10.5,
-            "align": "left"
+            "align": "left",
+            "v_align": "middle"
           },
           "id": 426,
           "sort_order": 15
@@ -13562,11 +13903,12 @@
           "placement": {
             "page": 1,
             "x_pct": 0.595,
-            "y_pct": 0.678,
+            "y_pct": 0.6754,
             "w_pct": 0.28,
             "h_pct": 0.022,
             "font_size_pt": 11.5,
-            "align": "left"
+            "align": "left",
+            "v_align": "middle"
           },
           "id": 427,
           "sort_order": 16
@@ -13588,11 +13930,12 @@
           "placement": {
             "page": 1,
             "x_pct": 0.215,
-            "y_pct": 0.626,
+            "y_pct": 0.6335,
             "w_pct": 0.22,
             "h_pct": 0.02,
             "font_size_pt": 11.5,
-            "align": "left"
+            "align": "left",
+            "v_align": "middle"
           },
           "id": 428,
           "sort_order": 17
@@ -13614,11 +13957,12 @@
           "placement": {
             "page": 1,
             "x_pct": 0.215,
-            "y_pct": 0.644,
+            "y_pct": 0.6528,
             "w_pct": 0.18,
             "h_pct": 0.02,
             "font_size_pt": 11.5,
-            "align": "left"
+            "align": "left",
+            "v_align": "middle"
           },
           "id": 429,
           "sort_order": 18
@@ -14051,7 +14395,7 @@
           "placement": {
             "page": 0,
             "x_pct": 0.768,
-            "y_pct": 0.123,
+            "y_pct": 0.1279,
             "w_pct": 0.21,
             "h_pct": 0.022,
             "font_size_pt": 11.5,
@@ -14060,11 +14404,12 @@
               {
                 "page": 0,
                 "x_pct": 0.685,
-                "y_pct": 0.352,
+                "y_pct": 0.3582,
                 "w_pct": 0.235,
                 "h_pct": 0.022,
                 "font_size_pt": 11.5,
-                "align": "left"
+                "align": "left",
+                "v_align": "middle"
               },
               {
                 "page": 0,
@@ -14093,7 +14438,8 @@
                 "font_size_pt": 10.0,
                 "align": "left"
               }
-            ]
+            ],
+            "v_align": "middle"
           },
           "id": 441,
           "sort_order": 0
@@ -14115,7 +14461,7 @@
           "placement": {
             "page": 0,
             "x_pct": 0.648,
-            "y_pct": 0.16,
+            "y_pct": 0.167,
             "w_pct": 0.3,
             "h_pct": 0.022,
             "font_size_pt": 10.0,
@@ -14124,13 +14470,15 @@
               {
                 "page": 1,
                 "x_pct": 0.64,
-                "y_pct": 0.222,
+                "y_pct": 0.2175,
                 "w_pct": 0.25,
                 "h_pct": 0.028,
                 "font_size_pt": 10.0,
-                "align": "left"
+                "align": "left",
+                "v_align": "top"
               }
-            ]
+            ],
+            "v_align": "middle"
           },
           "id": 442,
           "sort_order": 1
@@ -14152,11 +14500,12 @@
           "placement": {
             "page": 0,
             "x_pct": 0.648,
-            "y_pct": 0.184,
+            "y_pct": 0.1867,
             "w_pct": 0.265,
             "h_pct": 0.02,
             "font_size_pt": 10.0,
-            "align": "left"
+            "align": "left",
+            "v_align": "middle"
           },
           "id": 443,
           "sort_order": 2
@@ -14178,11 +14527,12 @@
           "placement": {
             "page": 0,
             "x_pct": 0.695,
-            "y_pct": 0.203,
+            "y_pct": 0.2118,
             "w_pct": 0.25,
             "h_pct": 0.02,
             "font_size_pt": 10.0,
-            "align": "left"
+            "align": "left",
+            "v_align": "middle"
           },
           "id": 444,
           "sort_order": 3
@@ -14204,7 +14554,7 @@
           "placement": {
             "page": 0,
             "x_pct": 0.635,
-            "y_pct": 0.226,
+            "y_pct": 0.2316,
             "w_pct": 0.2,
             "h_pct": 0.02,
             "font_size_pt": 10.0,
@@ -14213,13 +14563,15 @@
               {
                 "page": 1,
                 "x_pct": 0.615,
-                "y_pct": 0.281,
+                "y_pct": 0.2894,
                 "w_pct": 0.21,
                 "h_pct": 0.02,
                 "font_size_pt": 11.5,
-                "align": "left"
+                "align": "left",
+                "v_align": "middle"
               }
-            ]
+            ],
+            "v_align": "middle"
           },
           "id": 445,
           "sort_order": 4
@@ -14241,11 +14593,12 @@
           "placement": {
             "page": 0,
             "x_pct": 0.215,
-            "y_pct": 0.38,
+            "y_pct": 0.3888,
             "w_pct": 0.385,
             "h_pct": 0.022,
             "font_size_pt": 11.5,
-            "align": "left"
+            "align": "left",
+            "v_align": "middle"
           },
           "id": 446,
           "sort_order": 5
@@ -14267,7 +14620,7 @@
           "placement": {
             "page": 0,
             "x_pct": 0.615,
-            "y_pct": 0.413,
+            "y_pct": 0.4202,
             "w_pct": 0.225,
             "h_pct": 0.022,
             "font_size_pt": 11.5,
@@ -14276,13 +14629,15 @@
               {
                 "page": 1,
                 "x_pct": 0.63,
-                "y_pct": 0.502,
+                "y_pct": 0.4952,
                 "w_pct": 0.155,
                 "h_pct": 0.02,
                 "font_size_pt": 10.0,
-                "align": "left"
+                "align": "left",
+                "v_align": "middle"
               }
-            ]
+            ],
+            "v_align": "middle"
           },
           "id": 447,
           "sort_order": 6
@@ -14313,11 +14668,12 @@
               {
                 "page": 1,
                 "x_pct": 0.265,
-                "y_pct": 0.502,
+                "y_pct": 0.4952,
                 "w_pct": 0.23,
                 "h_pct": 0.02,
                 "font_size_pt": 10.0,
-                "align": "left"
+                "align": "left",
+                "v_align": "middle"
               }
             ]
           },
@@ -14341,7 +14697,7 @@
           "placement": {
             "page": 1,
             "x_pct": 0.32,
-            "y_pct": 0.4,
+            "y_pct": 0.4031,
             "w_pct": 0.185,
             "h_pct": 0.022,
             "font_size_pt": 10.0,
@@ -14350,11 +14706,12 @@
               {
                 "page": 1,
                 "x_pct": 0.715,
-                "y_pct": 0.47,
+                "y_pct": 0.479,
                 "w_pct": 0.175,
                 "h_pct": 0.02,
                 "font_size_pt": 10.0,
-                "align": "left"
+                "align": "left",
+                "v_align": "bottom"
               },
               {
                 "page": 1,
@@ -14365,7 +14722,8 @@
                 "font_size_pt": 10.0,
                 "align": "left"
               }
-            ]
+            ],
+            "v_align": "middle"
           },
           "id": 449,
           "sort_order": 8
@@ -14396,11 +14754,12 @@
               {
                 "page": 1,
                 "x_pct": 0.195,
-                "y_pct": 0.654,
+                "y_pct": 0.6475,
                 "w_pct": 0.26,
                 "h_pct": 0.018,
                 "font_size_pt": 10.0,
-                "align": "left"
+                "align": "left",
+                "v_align": "middle"
               }
             ]
           },
@@ -14433,11 +14792,12 @@
               {
                 "page": 1,
                 "x_pct": 0.2,
-                "y_pct": 0.728,
+                "y_pct": 0.7305,
                 "w_pct": 0.22,
                 "h_pct": 0.018,
                 "font_size_pt": 10.0,
-                "align": "left"
+                "align": "left",
+                "v_align": "middle"
               }
             ]
           },
@@ -14508,7 +14868,7 @@
           "placement": {
             "page": 1,
             "x_pct": 0.54,
-            "y_pct": 0.28,
+            "y_pct": 0.2775,
             "w_pct": 0.34,
             "h_pct": 0.068,
             "font_size_pt": 10.5,
@@ -14516,14 +14876,16 @@
             "extra_placements": [
               {
                 "page": 3,
-                "x_pct": 0.695,
-                "y_pct": 0.366,
-                "w_pct": 0.21,
-                "h_pct": 0.022,
-                "font_size_pt": 10.5,
-                "align": "left"
+                "x_pct": 0.715,
+                "y_pct": 0.3747,
+                "w_pct": 0.18,
+                "h_pct": 0.048,
+                "font_size_pt": 9.5,
+                "align": "left",
+                "v_align": "top"
               }
-            ]
+            ],
+            "v_align": "top"
           },
           "id": 452,
           "sort_order": 0
@@ -14545,11 +14907,12 @@
           "placement": {
             "page": 1,
             "x_pct": 0.485,
-            "y_pct": 0.398,
+            "y_pct": 0.3911,
             "w_pct": 0.335,
-            "h_pct": 0.019,
+            "h_pct": 0.02,
             "font_size_pt": 11.5,
-            "align": "left"
+            "align": "left",
+            "v_align": "bottom"
           },
           "id": 453,
           "sort_order": 1
@@ -14571,11 +14934,12 @@
           "placement": {
             "page": 1,
             "x_pct": 0.485,
-            "y_pct": 0.417,
+            "y_pct": 0.4105,
             "w_pct": 0.335,
-            "h_pct": 0.019,
+            "h_pct": 0.02,
             "font_size_pt": 11.5,
-            "align": "left"
+            "align": "left",
+            "v_align": "bottom"
           },
           "id": 454,
           "sort_order": 2
@@ -14597,11 +14961,12 @@
           "placement": {
             "page": 1,
             "x_pct": 0.485,
-            "y_pct": 0.436,
+            "y_pct": 0.43,
             "w_pct": 0.335,
-            "h_pct": 0.019,
+            "h_pct": 0.02,
             "font_size_pt": 11.5,
-            "align": "left"
+            "align": "left",
+            "v_align": "bottom"
           },
           "id": 455,
           "sort_order": 3
@@ -14623,11 +14988,12 @@
           "placement": {
             "page": 1,
             "x_pct": 0.485,
-            "y_pct": 0.455,
+            "y_pct": 0.4494,
             "w_pct": 0.335,
-            "h_pct": 0.019,
+            "h_pct": 0.02,
             "font_size_pt": 11.5,
-            "align": "left"
+            "align": "left",
+            "v_align": "bottom"
           },
           "id": 456,
           "sort_order": 4
@@ -14649,11 +15015,12 @@
           "placement": {
             "page": 1,
             "x_pct": 0.485,
-            "y_pct": 0.474,
+            "y_pct": 0.4688,
             "w_pct": 0.335,
-            "h_pct": 0.019,
+            "h_pct": 0.02,
             "font_size_pt": 11.5,
-            "align": "left"
+            "align": "left",
+            "v_align": "bottom"
           },
           "id": 457,
           "sort_order": 5
@@ -14675,11 +15042,12 @@
           "placement": {
             "page": 1,
             "x_pct": 0.485,
-            "y_pct": 0.493,
+            "y_pct": 0.4882,
             "w_pct": 0.335,
-            "h_pct": 0.019,
+            "h_pct": 0.02,
             "font_size_pt": 11.5,
-            "align": "left"
+            "align": "left",
+            "v_align": "bottom"
           },
           "id": 458,
           "sort_order": 6
@@ -14701,11 +15069,12 @@
           "placement": {
             "page": 1,
             "x_pct": 0.485,
-            "y_pct": 0.512,
+            "y_pct": 0.5077,
             "w_pct": 0.335,
-            "h_pct": 0.019,
+            "h_pct": 0.02,
             "font_size_pt": 11.5,
-            "align": "left"
+            "align": "left",
+            "v_align": "bottom"
           },
           "id": 459,
           "sort_order": 7
@@ -14727,11 +15096,12 @@
           "placement": {
             "page": 1,
             "x_pct": 0.485,
-            "y_pct": 0.531,
+            "y_pct": 0.5271,
             "w_pct": 0.335,
-            "h_pct": 0.019,
+            "h_pct": 0.02,
             "font_size_pt": 11.5,
-            "align": "left"
+            "align": "left",
+            "v_align": "bottom"
           },
           "id": 460,
           "sort_order": 8
@@ -14753,11 +15123,12 @@
           "placement": {
             "page": 1,
             "x_pct": 0.485,
-            "y_pct": 0.55,
+            "y_pct": 0.5465,
             "w_pct": 0.335,
-            "h_pct": 0.019,
+            "h_pct": 0.02,
             "font_size_pt": 11.5,
-            "align": "left"
+            "align": "left",
+            "v_align": "bottom"
           },
           "id": 461,
           "sort_order": 9
@@ -14779,11 +15150,12 @@
           "placement": {
             "page": 1,
             "x_pct": 0.485,
-            "y_pct": 0.569,
+            "y_pct": 0.5659,
             "w_pct": 0.335,
-            "h_pct": 0.019,
+            "h_pct": 0.02,
             "font_size_pt": 11.5,
-            "align": "left"
+            "align": "left",
+            "v_align": "bottom"
           },
           "id": 462,
           "sort_order": 10
@@ -14831,11 +15203,12 @@
           "placement": {
             "page": 1,
             "x_pct": 0.6,
-            "y_pct": 0.778,
+            "y_pct": 0.7845,
             "w_pct": 0.05,
             "h_pct": 0.018,
             "font_size_pt": 11.5,
-            "align": "left"
+            "align": "left",
+            "v_align": "middle"
           },
           "id": 464,
           "sort_order": 12
@@ -14857,11 +15230,12 @@
           "placement": {
             "page": 1,
             "x_pct": 0.6,
-            "y_pct": 0.828,
+            "y_pct": 0.8233,
             "w_pct": 0.05,
             "h_pct": 0.018,
             "font_size_pt": 11.5,
-            "align": "left"
+            "align": "left",
+            "v_align": "middle"
           },
           "id": 465,
           "sort_order": 13
@@ -14935,11 +15309,12 @@
           "placement": {
             "page": 2,
             "x_pct": 0.6,
-            "y_pct": 0.278,
+            "y_pct": 0.2745,
             "w_pct": 0.19,
-            "h_pct": 0.018,
+            "h_pct": 0.02,
             "font_size_pt": 10.0,
-            "align": "left"
+            "align": "left",
+            "v_align": "bottom"
           },
           "id": 468,
           "sort_order": 16
@@ -14987,11 +15362,12 @@
           "placement": {
             "page": 2,
             "x_pct": 0.65,
-            "y_pct": 0.72,
+            "y_pct": 0.7158,
             "w_pct": 0.15,
-            "h_pct": 0.018,
+            "h_pct": 0.02,
             "font_size_pt": 10.0,
-            "align": "left"
+            "align": "left",
+            "v_align": "bottom"
           },
           "id": 470,
           "sort_order": 18
@@ -15013,11 +15389,12 @@
           "placement": {
             "page": 2,
             "x_pct": 0.65,
-            "y_pct": 0.758,
+            "y_pct": 0.7548,
             "w_pct": 0.15,
-            "h_pct": 0.018,
+            "h_pct": 0.02,
             "font_size_pt": 10.0,
-            "align": "left"
+            "align": "left",
+            "v_align": "bottom"
           },
           "id": 471,
           "sort_order": 19
@@ -15039,11 +15416,12 @@
           "placement": {
             "page": 3,
             "x_pct": 0.765,
-            "y_pct": 0.088,
+            "y_pct": 0.0849,
             "w_pct": 0.05,
             "h_pct": 0.018,
             "font_size_pt": 11.5,
-            "align": "left"
+            "align": "left",
+            "v_align": "middle"
           },
           "id": 472,
           "sort_order": 20
@@ -15065,11 +15443,12 @@
           "placement": {
             "page": 3,
             "x_pct": 0.22,
-            "y_pct": 0.31,
+            "y_pct": 0.3133,
             "w_pct": 0.2,
             "h_pct": 0.02,
             "font_size_pt": 11.5,
-            "align": "left"
+            "align": "left",
+            "v_align": "bottom"
           },
           "id": 473,
           "sort_order": 21
@@ -15090,12 +15469,13 @@
           "validation_regex": "",
           "placement": {
             "page": 3,
-            "x_pct": 0.22,
-            "y_pct": 0.328,
-            "w_pct": 0.2,
+            "x_pct": 0.2317,
+            "y_pct": 0.3327,
+            "w_pct": 0.1883,
             "h_pct": 0.02,
             "font_size_pt": 11.5,
-            "align": "left"
+            "align": "left",
+            "v_align": "bottom"
           },
           "id": 474,
           "sort_order": 22
@@ -15619,11 +15999,12 @@
           "placement": {
             "page": 1,
             "x_pct": 0.145,
-            "y_pct": 0.278,
-            "w_pct": 0.12,
-            "h_pct": 0.02,
+            "y_pct": 0.2781,
+            "w_pct": 0.1183,
+            "h_pct": 0.0165,
             "font_size_pt": 8.5,
-            "align": "left"
+            "align": "left",
+            "v_align": "bottom"
           },
           "id": 490,
           "sort_order": 1
@@ -15645,22 +16026,24 @@
           "placement": {
             "page": 1,
             "x_pct": 0.305,
-            "y_pct": 0.329,
+            "y_pct": 0.3294,
             "w_pct": 0.56,
-            "h_pct": 0.022,
+            "h_pct": 0.0165,
             "font_size_pt": 11.5,
             "align": "left",
             "extra_placements": [
               {
                 "page": 1,
                 "x_pct": 0.665,
-                "y_pct": 0.16,
+                "y_pct": 0.1625,
                 "w_pct": 0.25,
-                "h_pct": 0.02,
+                "h_pct": 0.0165,
                 "font_size_pt": 11.5,
-                "align": "left"
+                "align": "left",
+                "v_align": "bottom"
               }
-            ]
+            ],
+            "v_align": "bottom"
           },
           "id": 491,
           "sort_order": 2
@@ -15682,22 +16065,24 @@
           "placement": {
             "page": 1,
             "x_pct": 0.295,
-            "y_pct": 0.354,
-            "w_pct": 0.24,
-            "h_pct": 0.022,
+            "y_pct": 0.3543,
+            "w_pct": 0.2358,
+            "h_pct": 0.0165,
             "font_size_pt": 11.5,
             "align": "left",
             "extra_placements": [
               {
                 "page": 1,
                 "x_pct": 0.675,
-                "y_pct": 0.181,
+                "y_pct": 0.1831,
                 "w_pct": 0.24,
                 "h_pct": 0.033,
                 "font_size_pt": 10.5,
-                "align": "left"
+                "align": "left",
+                "v_align": "top"
               }
-            ]
+            ],
+            "v_align": "bottom"
           },
           "id": 492,
           "sort_order": 3
@@ -15719,11 +16104,12 @@
           "placement": {
             "page": 1,
             "x_pct": 0.605,
-            "y_pct": 0.354,
-            "w_pct": 0.085,
-            "h_pct": 0.022,
+            "y_pct": 0.3543,
+            "w_pct": 0.0824,
+            "h_pct": 0.0165,
             "font_size_pt": 10.5,
-            "align": "left"
+            "align": "left",
+            "v_align": "bottom"
           },
           "id": 493,
           "sort_order": 4
@@ -15744,12 +16130,13 @@
           "validation_regex": "",
           "placement": {
             "page": 1,
-            "x_pct": 0.768,
-            "y_pct": 0.354,
-            "w_pct": 0.13,
-            "h_pct": 0.022,
+            "x_pct": 0.7708,
+            "y_pct": 0.3543,
+            "w_pct": 0.1272,
+            "h_pct": 0.0165,
             "font_size_pt": 10.5,
-            "align": "left"
+            "align": "left",
+            "v_align": "bottom"
           },
           "id": 494,
           "sort_order": 5
@@ -15771,11 +16158,12 @@
           "placement": {
             "page": 1,
             "x_pct": 0.295,
-            "y_pct": 0.379,
-            "w_pct": 0.24,
-            "h_pct": 0.022,
+            "y_pct": 0.3789,
+            "w_pct": 0.2346,
+            "h_pct": 0.0165,
             "font_size_pt": 11.5,
-            "align": "left"
+            "align": "left",
+            "v_align": "bottom"
           },
           "id": 495,
           "sort_order": 6
@@ -15797,11 +16185,12 @@
           "placement": {
             "page": 1,
             "x_pct": 0.605,
-            "y_pct": 0.379,
+            "y_pct": 0.3789,
             "w_pct": 0.08,
-            "h_pct": 0.02,
+            "h_pct": 0.0165,
             "font_size_pt": 8.0,
-            "align": "left"
+            "align": "left",
+            "v_align": "bottom"
           },
           "id": 496,
           "sort_order": 7
@@ -15822,12 +16211,13 @@
           "validation_regex": "",
           "placement": {
             "page": 1,
-            "x_pct": 0.768,
-            "y_pct": 0.379,
-            "w_pct": 0.13,
-            "h_pct": 0.022,
+            "x_pct": 0.77,
+            "y_pct": 0.3789,
+            "w_pct": 0.128,
+            "h_pct": 0.0165,
             "font_size_pt": 10.5,
-            "align": "left"
+            "align": "left",
+            "v_align": "bottom"
           },
           "id": 497,
           "sort_order": 8
@@ -15849,11 +16239,12 @@
           "placement": {
             "page": 1,
             "x_pct": 0.295,
-            "y_pct": 0.405,
+            "y_pct": 0.4038,
             "w_pct": 0.56,
-            "h_pct": 0.022,
+            "h_pct": 0.0165,
             "font_size_pt": 11.5,
-            "align": "left"
+            "align": "left",
+            "v_align": "bottom"
           },
           "id": 498,
           "sort_order": 9
@@ -15875,11 +16266,12 @@
           "placement": {
             "page": 1,
             "x_pct": 0.305,
-            "y_pct": 0.431,
+            "y_pct": 0.4285,
             "w_pct": 0.55,
-            "h_pct": 0.022,
+            "h_pct": 0.0165,
             "font_size_pt": 11.5,
-            "align": "left"
+            "align": "left",
+            "v_align": "bottom"
           },
           "id": 499,
           "sort_order": 10
@@ -15900,12 +16292,13 @@
           "validation_regex": "",
           "placement": {
             "page": 1,
-            "x_pct": 0.325,
-            "y_pct": 0.456,
-            "w_pct": 0.53,
-            "h_pct": 0.022,
+            "x_pct": 0.3282,
+            "y_pct": 0.4533,
+            "w_pct": 0.5268,
+            "h_pct": 0.0165,
             "font_size_pt": 11.5,
-            "align": "left"
+            "align": "left",
+            "v_align": "bottom"
           },
           "id": 500,
           "sort_order": 11
@@ -15927,11 +16320,12 @@
           "placement": {
             "page": 1,
             "x_pct": 0.595,
-            "y_pct": 0.481,
+            "y_pct": 0.4781,
             "w_pct": 0.295,
-            "h_pct": 0.022,
+            "h_pct": 0.0165,
             "font_size_pt": 11.5,
-            "align": "left"
+            "align": "left",
+            "v_align": "bottom"
           },
           "id": 501,
           "sort_order": 12
@@ -15953,11 +16347,12 @@
           "placement": {
             "page": 1,
             "x_pct": 0.72,
-            "y_pct": 0.514,
+            "y_pct": 0.5258,
             "w_pct": 0.16,
-            "h_pct": 0.02,
+            "h_pct": 0.0132,
             "font_size_pt": 11.5,
-            "align": "left"
+            "align": "left",
+            "v_align": "middle"
           },
           "id": 502,
           "sort_order": 13
@@ -15979,11 +16374,12 @@
           "placement": {
             "page": 1,
             "x_pct": 0.72,
-            "y_pct": 0.537,
+            "y_pct": 0.5429,
             "w_pct": 0.16,
-            "h_pct": 0.02,
+            "h_pct": 0.0178,
             "font_size_pt": 11.5,
-            "align": "left"
+            "align": "left",
+            "v_align": "middle"
           },
           "id": 503,
           "sort_order": 14
@@ -16005,11 +16401,12 @@
           "placement": {
             "page": 1,
             "x_pct": 0.72,
-            "y_pct": 0.56,
+            "y_pct": 0.5647,
             "w_pct": 0.16,
-            "h_pct": 0.02,
+            "h_pct": 0.018,
             "font_size_pt": 11.5,
-            "align": "left"
+            "align": "left",
+            "v_align": "middle"
           },
           "id": 504,
           "sort_order": 15
@@ -16031,11 +16428,12 @@
           "placement": {
             "page": 1,
             "x_pct": 0.72,
-            "y_pct": 0.583,
+            "y_pct": 0.5867,
             "w_pct": 0.16,
-            "h_pct": 0.02,
+            "h_pct": 0.0178,
             "font_size_pt": 11.5,
-            "align": "left"
+            "align": "left",
+            "v_align": "middle"
           },
           "id": 505,
           "sort_order": 16
@@ -16057,11 +16455,12 @@
           "placement": {
             "page": 1,
             "x_pct": 0.72,
-            "y_pct": 0.606,
+            "y_pct": 0.6085,
             "w_pct": 0.16,
-            "h_pct": 0.02,
+            "h_pct": 0.0178,
             "font_size_pt": 11.5,
-            "align": "left"
+            "align": "left",
+            "v_align": "middle"
           },
           "id": 506,
           "sort_order": 17
@@ -16128,12 +16527,13 @@
             "extra_placements": [
               {
                 "page": 1,
-                "x_pct": 0.685,
-                "y_pct": 0.217,
-                "w_pct": 0.22,
-                "h_pct": 0.02,
+                "x_pct": 0.6966,
+                "y_pct": 0.212,
+                "w_pct": 0.2084,
+                "h_pct": 0.0165,
                 "font_size_pt": 11.5,
-                "align": "left"
+                "align": "left",
+                "v_align": "bottom"
               },
               {
                 "page": 1,
@@ -16237,11 +16637,12 @@
           "placement": {
             "page": 1,
             "x_pct": 0.145,
-            "y_pct": 0.278,
-            "w_pct": 0.12,
-            "h_pct": 0.02,
+            "y_pct": 0.2781,
+            "w_pct": 0.1183,
+            "h_pct": 0.0165,
             "font_size_pt": 8.5,
-            "align": "left"
+            "align": "left",
+            "v_align": "bottom"
           },
           "id": 510,
           "sort_order": 1
@@ -16263,22 +16664,24 @@
           "placement": {
             "page": 1,
             "x_pct": 0.305,
-            "y_pct": 0.329,
+            "y_pct": 0.3294,
             "w_pct": 0.56,
-            "h_pct": 0.022,
+            "h_pct": 0.0165,
             "font_size_pt": 11.5,
             "align": "left",
             "extra_placements": [
               {
                 "page": 1,
                 "x_pct": 0.665,
-                "y_pct": 0.16,
+                "y_pct": 0.1625,
                 "w_pct": 0.25,
-                "h_pct": 0.02,
+                "h_pct": 0.0165,
                 "font_size_pt": 11.5,
-                "align": "left"
+                "align": "left",
+                "v_align": "bottom"
               }
-            ]
+            ],
+            "v_align": "bottom"
           },
           "id": 511,
           "sort_order": 2
@@ -16300,22 +16703,24 @@
           "placement": {
             "page": 1,
             "x_pct": 0.295,
-            "y_pct": 0.354,
-            "w_pct": 0.24,
-            "h_pct": 0.022,
+            "y_pct": 0.3543,
+            "w_pct": 0.2358,
+            "h_pct": 0.0165,
             "font_size_pt": 11.5,
             "align": "left",
             "extra_placements": [
               {
                 "page": 1,
                 "x_pct": 0.675,
-                "y_pct": 0.181,
+                "y_pct": 0.1831,
                 "w_pct": 0.24,
                 "h_pct": 0.033,
                 "font_size_pt": 10.5,
-                "align": "left"
+                "align": "left",
+                "v_align": "top"
               }
-            ]
+            ],
+            "v_align": "bottom"
           },
           "id": 512,
           "sort_order": 3
@@ -16337,11 +16742,12 @@
           "placement": {
             "page": 1,
             "x_pct": 0.605,
-            "y_pct": 0.354,
-            "w_pct": 0.085,
-            "h_pct": 0.022,
+            "y_pct": 0.3543,
+            "w_pct": 0.0824,
+            "h_pct": 0.0165,
             "font_size_pt": 10.5,
-            "align": "left"
+            "align": "left",
+            "v_align": "bottom"
           },
           "id": 513,
           "sort_order": 4
@@ -16362,12 +16768,13 @@
           "validation_regex": "",
           "placement": {
             "page": 1,
-            "x_pct": 0.768,
-            "y_pct": 0.354,
-            "w_pct": 0.13,
-            "h_pct": 0.022,
+            "x_pct": 0.7708,
+            "y_pct": 0.3543,
+            "w_pct": 0.1272,
+            "h_pct": 0.0165,
             "font_size_pt": 10.5,
-            "align": "left"
+            "align": "left",
+            "v_align": "bottom"
           },
           "id": 514,
           "sort_order": 5
@@ -16389,11 +16796,12 @@
           "placement": {
             "page": 1,
             "x_pct": 0.295,
-            "y_pct": 0.379,
-            "w_pct": 0.24,
-            "h_pct": 0.022,
+            "y_pct": 0.3789,
+            "w_pct": 0.2346,
+            "h_pct": 0.0165,
             "font_size_pt": 11.5,
-            "align": "left"
+            "align": "left",
+            "v_align": "bottom"
           },
           "id": 515,
           "sort_order": 6
@@ -16415,11 +16823,12 @@
           "placement": {
             "page": 1,
             "x_pct": 0.605,
-            "y_pct": 0.379,
+            "y_pct": 0.3789,
             "w_pct": 0.08,
-            "h_pct": 0.02,
+            "h_pct": 0.0165,
             "font_size_pt": 8.0,
-            "align": "left"
+            "align": "left",
+            "v_align": "bottom"
           },
           "id": 516,
           "sort_order": 7
@@ -16440,12 +16849,13 @@
           "validation_regex": "",
           "placement": {
             "page": 1,
-            "x_pct": 0.768,
-            "y_pct": 0.379,
-            "w_pct": 0.13,
-            "h_pct": 0.022,
+            "x_pct": 0.77,
+            "y_pct": 0.3789,
+            "w_pct": 0.128,
+            "h_pct": 0.0165,
             "font_size_pt": 10.5,
-            "align": "left"
+            "align": "left",
+            "v_align": "bottom"
           },
           "id": 517,
           "sort_order": 8
@@ -16467,11 +16877,12 @@
           "placement": {
             "page": 1,
             "x_pct": 0.295,
-            "y_pct": 0.405,
+            "y_pct": 0.4038,
             "w_pct": 0.56,
-            "h_pct": 0.022,
+            "h_pct": 0.0165,
             "font_size_pt": 11.5,
-            "align": "left"
+            "align": "left",
+            "v_align": "bottom"
           },
           "id": 518,
           "sort_order": 9
@@ -16493,11 +16904,12 @@
           "placement": {
             "page": 1,
             "x_pct": 0.305,
-            "y_pct": 0.431,
+            "y_pct": 0.4285,
             "w_pct": 0.55,
-            "h_pct": 0.022,
+            "h_pct": 0.0165,
             "font_size_pt": 11.5,
-            "align": "left"
+            "align": "left",
+            "v_align": "bottom"
           },
           "id": 519,
           "sort_order": 10
@@ -16518,12 +16930,13 @@
           "validation_regex": "",
           "placement": {
             "page": 1,
-            "x_pct": 0.325,
-            "y_pct": 0.456,
-            "w_pct": 0.53,
-            "h_pct": 0.022,
+            "x_pct": 0.3282,
+            "y_pct": 0.4533,
+            "w_pct": 0.5268,
+            "h_pct": 0.0165,
             "font_size_pt": 11.5,
-            "align": "left"
+            "align": "left",
+            "v_align": "bottom"
           },
           "id": 520,
           "sort_order": 11
@@ -16545,11 +16958,12 @@
           "placement": {
             "page": 1,
             "x_pct": 0.595,
-            "y_pct": 0.481,
+            "y_pct": 0.4781,
             "w_pct": 0.295,
-            "h_pct": 0.022,
+            "h_pct": 0.0165,
             "font_size_pt": 11.5,
-            "align": "left"
+            "align": "left",
+            "v_align": "bottom"
           },
           "id": 521,
           "sort_order": 12
@@ -16571,11 +16985,12 @@
           "placement": {
             "page": 1,
             "x_pct": 0.72,
-            "y_pct": 0.514,
+            "y_pct": 0.5258,
             "w_pct": 0.16,
-            "h_pct": 0.02,
+            "h_pct": 0.0132,
             "font_size_pt": 11.5,
-            "align": "left"
+            "align": "left",
+            "v_align": "middle"
           },
           "id": 522,
           "sort_order": 13
@@ -16597,11 +17012,12 @@
           "placement": {
             "page": 1,
             "x_pct": 0.72,
-            "y_pct": 0.537,
+            "y_pct": 0.5429,
             "w_pct": 0.16,
-            "h_pct": 0.02,
+            "h_pct": 0.0178,
             "font_size_pt": 11.5,
-            "align": "left"
+            "align": "left",
+            "v_align": "middle"
           },
           "id": 523,
           "sort_order": 14
@@ -16623,11 +17039,12 @@
           "placement": {
             "page": 1,
             "x_pct": 0.72,
-            "y_pct": 0.56,
+            "y_pct": 0.5647,
             "w_pct": 0.16,
-            "h_pct": 0.02,
+            "h_pct": 0.018,
             "font_size_pt": 11.5,
-            "align": "left"
+            "align": "left",
+            "v_align": "middle"
           },
           "id": 524,
           "sort_order": 15
@@ -16649,11 +17066,12 @@
           "placement": {
             "page": 1,
             "x_pct": 0.72,
-            "y_pct": 0.583,
+            "y_pct": 0.5867,
             "w_pct": 0.16,
-            "h_pct": 0.02,
+            "h_pct": 0.0178,
             "font_size_pt": 11.5,
-            "align": "left"
+            "align": "left",
+            "v_align": "middle"
           },
           "id": 525,
           "sort_order": 16
@@ -16675,11 +17093,12 @@
           "placement": {
             "page": 1,
             "x_pct": 0.72,
-            "y_pct": 0.606,
+            "y_pct": 0.6085,
             "w_pct": 0.16,
-            "h_pct": 0.02,
+            "h_pct": 0.0178,
             "font_size_pt": 11.5,
-            "align": "left"
+            "align": "left",
+            "v_align": "middle"
           },
           "id": 526,
           "sort_order": 17
@@ -16746,12 +17165,13 @@
             "extra_placements": [
               {
                 "page": 1,
-                "x_pct": 0.685,
-                "y_pct": 0.217,
-                "w_pct": 0.22,
-                "h_pct": 0.02,
+                "x_pct": 0.6966,
+                "y_pct": 0.212,
+                "w_pct": 0.2084,
+                "h_pct": 0.0165,
                 "font_size_pt": 11.5,
-                "align": "left"
+                "align": "left",
+                "v_align": "bottom"
               },
               {
                 "page": 1,
