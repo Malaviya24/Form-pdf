@@ -159,9 +159,8 @@ function resolveEffectiveVAlign(
   fontSize: number,
 ): 'top' | 'middle' | 'bottom' {
   if (vAlign === 'top' || vAlign === 'middle' || vAlign === 'bottom') return vAlign;
-  // Matches APK PdfEngine.kt drawTextInBox behavior:
-  // Single-line short answer boxes & underlines center vertically; multi-line / tall boxes align top.
-  if (!multiline && lineCount <= 1 && boxH <= fontSize * 2.25) return 'middle';
+  // Single-line short answer boxes & table cells center vertically; multi-line / tall boxes align top.
+  if (!multiline && lineCount <= 1 && boxH <= fontSize * 2.5) return 'middle';
   return 'top';
 }
 
@@ -195,11 +194,11 @@ async function renderUnicodeTextPng(opts: {
   ctx.fillStyle = '#0f172a';
   ctx.textBaseline = 'alphabetic';
 
-  const padX = Math.max(1.5 * pageScale, Math.min(3.5 * pageScale, boxW * 0.03));
+  const padX = Math.max(1.2 * pageScale, Math.min(3.5 * pageScale, boxW * 0.03));
   const availW = Math.max(8 * pageScale, boxW - padX * 2);
-  const minSize = 6.5 * pageScale;
+  const minSize = 4.5 * pageScale;
   const maxSize = 28 * pageScale;
-  const step = 0.75 * pageScale;
+  const step = 0.5 * pageScale;
   let size = Math.max(minSize, Math.min(maxSize, fontSizePt * pageScale));
   let wrapped = { lines: [text], maxLineWidth: 0 };
 
@@ -212,7 +211,7 @@ async function renderUnicodeTextPng(opts: {
     wrapped = wrapMeasuredText(text, availW, (s) => ctx.measureText(s).width);
     const neededH = wrapped.lines.length * (size * lineHeightRatio);
     const fitsH = neededH <= boxH + 2 * pageScale;
-    const fitsSingleLineIfShort = multiline || boxH > size * 2.25 || wrapped.lines.length <= 1;
+    const fitsSingleLineIfShort = multiline || boxH > size * 2.5 || wrapped.lines.length <= 1;
     if ((fitsH && fitsSingleLineIfShort) || size <= minSize) break;
     size -= step;
   }
@@ -426,11 +425,11 @@ export async function fillPdfOverlayInBrowser(opts: {
         }
       } else {
         // Crisp ASCII vector text with APK-accurate vertical & horizontal box alignment
-        const padX = Math.max(1.5 * ps, Math.min(3.5 * ps, vp.boxW * 0.03));
+        const padX = Math.max(1.2 * ps, Math.min(3.5 * ps, vp.boxW * 0.03));
         const availW = Math.max(10 * ps, vp.boxW - padX * 2);
-        const minSize = 6.5 * ps;
+        const minSize = 4.5 * ps;
         const maxSize = 24 * ps;
-        const step = 0.75 * ps;
+        const step = 0.5 * ps;
         let size = Math.max(minSize, Math.min(maxSize, basePt * ps));
         let wrapped = { lines: [rawVal], maxLineWidth: 0 };
 
@@ -438,7 +437,7 @@ export async function fillPdfOverlayInBrowser(opts: {
           wrapped = wrapMeasuredText(rawVal, availW, (s) => helvetica.widthOfTextAtSize(s, size));
           const neededH = wrapped.lines.length * (size * lineRatio);
           const fitsH = neededH <= vp.boxH + 2 * ps;
-          const fitsSingle = p.multiline || vp.boxH > size * 2.25 || wrapped.lines.length <= 1;
+          const fitsSingle = p.multiline || vp.boxH > size * 2.5 || wrapped.lines.length <= 1;
           if ((fitsH && fitsSingle) || size <= minSize) break;
           size -= step;
         }
@@ -513,6 +512,18 @@ export function generateRandomQaData(fields: FormField[]): Record<string, string
       }
     } else if (f.field_type === 'date' || k.includes('date') || k.includes('તારીખ')) {
       values[f.field_key] = '08/12/2026';
+    } else if (k.includes('marital') || k.includes('પરણિત')) {
+      values[f.field_key] = 'Married';
+    } else if (k.includes('children') || k.includes('બાળકો')) {
+      values[f.field_key] = '1 Son (Std 4)';
+    } else if (k.includes('sibling') || k.includes('ભાઈ-બહેન')) {
+      values[f.field_key] = '1 Brother (B.Com, Service)';
+    } else if (k.includes('acres') || k.includes('area_sqft') || k.includes('ચો.ફુટ') || k.includes('એકર')) {
+      values[f.field_key] = k.includes('sqft') ? '950 Sq.Ft' : '2.5 Acres';
+    } else if (k.includes('order_no') || k.includes('order_number') || k.includes('હુકમ નં')) {
+      values[f.field_key] = 'REV/1245/2026';
+    } else if (k.includes('state') || k.includes('રાજ્ય')) {
+      values[f.field_key] = 'Gujarat';
     } else if (k.includes('financial_year') || k.includes('નાણાકીય વર્ષ')) {
       values[f.field_key] = '2025-26';
     } else if (k.includes('years') || k.includes('વર્ષ')) {
