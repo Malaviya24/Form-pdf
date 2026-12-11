@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="gu">
+<head>
+<meta charset="utf-8" />
+<title>જન્મ, મૃત્યુ, લગ્ન, છુટાછેડા અથવા સોગંદનામું વેરીફાઈ કરવા બાબત / ઓથોરીટી પત્ર</title>
+<!--{{GOOGLE_FONTS}}-->
+<style>
+/*{{FORM_BASE_CSS}}*/
+</style>
+</head>
+<body>
+<div class="cf-sheet">
+
+  <!-- PAGE 1: મુખ્ય અરજી -->
+  <div class="header-split">
+    <div style="font-weight:700;">રૂ.૩/– ની કોર્ટ ફી સ્ટેમ્પ ચોંટાડવી</div>
+    <table class="cf-kv" style="width:290px;">
+      <tr><td class="lbl">અરજી કરનારનું નામ :</td><td><span class="ans-dot ans-md">{{applicant_name}}</span></td></tr>
+      <tr><td class="lbl">રહે. :</td><td><span class="ans-dot ans-md">{{residence_street}}</span></td></tr>
+      <tr><td class="lbl">શહેર :</td><td><span class="ans-dot ans-md">{{city}}</span></td></tr>
+      <tr><td class="lbl">ફોન / મો.નં. :</td><td><span class="ans-dot ans-md">{{mobile_number}}</span></td></tr>
+      <tr><td class="lbl">તા. :</td><td><span class="ans-dot ans-md">{{application_date}}</span></td></tr>
+    </table>
+  </div>
+
+  <div style="margin: 6px 0 12px;">
+    પ્રતિ,<br/>
+    અધિક જિલ્લા મેજીસ્ટ્રેટશ્રી,<br/>
+    વડોદરા.
+  </div>
+
+  <div class="subject-line">વિષય :– જન્મ, મૃત્યુ, લગ્ન, છુટાછેડા અથવા સોગંદનામું વેરીફાઈ કરવા બાબત</div>
+
+  <p class="para-indent">
+    ઉપરોક્ત વિષય અન્વયે જણાવવાનું કે, અમો અરજદારશ્રી <span class="ans-dot ans-lg">{{applicant_name}}</span>
+    હાલમાં <span class="ans-dot ans-md">{{present_living_place}}</span> ખાતે રહીએ છીએ.
+    અમારા જન્મ, મૃત્યુ, લગ્ન, છુટાછેડા અંગેનું સોગંદનામું તેઓને / અમારે <span class="ans-dot ans-md">{{embassy_name}}</span> એમ્બેસીમાં
+    <span class="ans-dot ans-md">{{purpose_work}}</span> ના કામે રજૂ કરવાનું હોવાથી અમોને અમારો દાખલો વેરીફાઈ કરી આપવા વિનંતી છે.
+  </p>
+
+  <p style="font-weight:600; margin-top:10px;">અરજી સાથે સામેલ કરવાના પુરાવાની યાદી (દરેક દસ્તાવેજ સ્વપ્રમાણિત કરી મુકવા):</p>
+  <ol style="font-size: 9.8pt; line-height: 1.55;">
+    <li>ઓથોરીટી આપેલ હોય તેઓનું ચાલુ મહિનાનું લાઈટબીલ કે ટેલીફોન બીલ.</li>
+    <li>જો અરજદાર વિદેશમાં રહેતા હોય તો તેઓનો નિયત નમુનાનો ઓથોરીટી લેટર.</li>
+    <li>અરજદારનો રેસીડેન્સીયલ પુરાવો (લાઈટબીલ, ટેલીફોનબીલ, રેશનકાર્ડ, પાસપોર્ટની નકલ વગેરે).</li>
+    <li>અરજદારનો ઓળખનો પુરાવો (પાસપોર્ટ, વોટર આઈડી, આધારકાર્ડ, ડ્રાયવીંગ લાયસન્સ).</li>
+    <li>જન્મનો દાખલો તથા સ્કુલ લીવીંગ સર્ટીફીકેટ / પાસપોર્ટની કોપી / એમ્બેસીનો ડીમાન્ડ લેટર.</li>
+  </ol>
+
+  <div class="sig-row" style="justify-content: flex-end;">
+    <div class="sig-block">
+      <div>આપનો વિશ્વાસુ</div>
+      <div style="margin-top: 14px;">( <span class="ans-dot ans-md">{{applicant_name}}</span> )</div>
+    </div>
+  </div>
+
+  <!-- PAGE 2: પરિશિષ્ટ-૪ ઓથોરીટી પત્ર -->
+  <div class="page-break"></div>
+  <div class="center-title">
+    <h2 class="underline-title">પરિશિષ્ટ–૪</h2>
+    <h2 class="underline-title">ઓથોરીટી પત્ર</h2>
+  </div>
+  <div class="header-split" style="justify-content: flex-end;">
+    <table class="cf-kv" style="width:270px;">
+      <tr><td class="lbl">નામ:–</td><td><span class="ans-dot ans-md">{{applicant_name}}</span></td></tr>
+      <tr><td class="lbl">સરનામું:–</td><td><span class="ans-dot ans-md">{{residence_street}}</span></td></tr>
+      <tr><td class="lbl">તારીખ:–</td><td><span class="ans-dot ans-md">{{application_date}}</span></td></tr>
+    </table>
+  </div>
+  <div style="margin: 4px 0 8px;">પ્રતિ, અધિક જિલ્લા મેજીસ્ટ્રેટશ્રી, વડોદરા</div>
+  <div class="subject-line">વિષય:– <span class="ans-dot ans-md">{{document_type}}</span> પ્રમાણપત્ર પ્રમાણિત કરી આપવા બાબત</div>
+  <p>મે.સાહેબ શ્રી,</p>
+  <p class="para-indent">
+    સવિનય ઉપરોક્ત વિષય અન્વયે જણાવવાનું કે, મારું <span class="ans-dot ans-md">{{document_type}}</span> નું પ્રમાણપત્ર મારે
+    <span class="ans-dot ans-md">{{purpose_work}}</span> ના હેતુ અર્થે <span class="ans-dot ans-md">{{embassy_name}}</span> એમ્બેસીમાં રજૂ કરવાનું હોવાથી મારાથી રૂબરૂ આવી શકાય તેમ નથી.
+    જેથી મારા વતી આવનાર શ્રી <span class="ans-dot ans-lg">{{representative_name}}</span> (મારા <span class="ans-dot ans-sm">{{representative_relation}}</span>) છે.
+    તેમને મારું <span class="ans-dot ans-md">{{document_type}}</span> પ્રમાણપત્ર પ્રમાણિત કરી આપવા હું મારી ઓથોરીટી લખી આપું છું.
+  </p>
+  <table class="cf-kv" style="width:320px; margin-top:8px;">
+    <tr><td class="lbl">નામ:–</td><td><span class="ans-dot ans-lg">{{representative_name}}</span></td></tr>
+    <tr><td class="lbl">સંબંધ:–</td><td><span class="ans-dot ans-lg">{{representative_relation}}</span></td></tr>
+  </table>
+  <div class="sig-row" style="justify-content: flex-end;">
+    <div class="sig-block">
+      <div>આપનો વિશ્વાસુ,</div>
+      <div style="margin-top: 14px;">( <span class="ans-dot ans-md">{{applicant_name}}</span> )</div>
+    </div>
+  </div>
+
+</div>
+</body>
+</html>

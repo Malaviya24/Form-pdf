@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="gu">
+<head>
+<meta charset="utf-8" />
+<title>નમૂના નં: ૯ – ડુપ્લીકેટ રેશનકાર્ડ મેળવવા માટેનું ફોર્મ</title>
+<!--{{GOOGLE_FONTS}}-->
+<style>
+/*{{FORM_BASE_CSS}}*/
+</style>
+</head>
+<body>
+<div class="cf-sheet">
+
+  <div class="center-title">
+    <h3>નમૂના નં: ૯</h3>
+    <h2>ડુપ્લીકેટ રેશનકાર્ડ મેળવવા માટેનું ફોર્મ (વિના મૂલ્યે)</h2>
+  </div>
+
+  <div style="margin:6px 0 10px;">
+    પ્રતિ, મામલતદારશ્રી/ઝોનલ ઓફીસરશ્રી<br/>
+    તાલુકો/ઝોન <span class="ans-dot ans-md">{{taluka_zone}}</span><br/>
+    જિલ્લો : <span class="ans-dot ans-md">{{district}}</span>
+  </div>
+
+  <table class="cf-kv" style="line-height:1.75;">
+    <tr><td class="lbl">અરજદારનું નામ :</td><td><span class="ans-dot ans-wide">{{applicant_name}}</span></td></tr>
+    <tr><td class="lbl">જૂના બારકોડેડ રેશનકાર્ડનો નંબર :</td><td><span class="ans-dot ans-lg">{{old_ration_card_no}}</span></td></tr>
+    <tr><td class="lbl">સરનામું : ઘર નં/ ઘરનું નામ :</td><td><span class="ans-dot ans-wide">{{house_number}}</span></td></tr>
+    <tr><td class="lbl">શેરી/મહોલ્લો/ફળીયું/ઝોનલનું નામ :</td><td><span class="ans-dot ans-md">{{street_society}}</span> &nbsp; ગામ/શહેરનું નામ : <span class="ans-dot ans-md">{{village_city}}</span></td></tr>
+    <tr><td class="lbl">વોર્ડ નં : / પીન કોડ નં : / મોબાઇલ :</td><td>વોર્ડ: <span class="ans-dot ans-sm">{{ward_no}}</span> &nbsp; પીન: <span class="ans-dot ans-sm">{{pin_code}}</span> &nbsp; મો.: <span class="ans-dot ans-md">{{mobile_number}}</span></td></tr>
+    <tr><td class="lbl">ચૂંટણી ઓળખકાર્ડ નંબર :</td><td><span class="ans-dot ans-md">{{voter_id}}</span> &nbsp; આધાર કાર્ડનો નંબર : <span class="ans-dot ans-md">{{aadhaar_number}}</span></td></tr>
+  </table>
+
+  <p class="para" style="margin-top:8px;">નીચે જણાવ્યા મુજબના કારણોસર મારે સદરહુ કાર્ડના બદલામાં નવું ડુપ્લીકેટ રેશનકાર્ડ જોઈએ છે. તો તે આપવા વિનંતી કરું છું.</p>
+  <div style="line-height:1.8;">
+    <div>{{#cb:reason_torn}} ૧. નવું કાર્ડ પલળી (ભીંજાઈ) ગયું છે, તેથી ફાટી ગયુ છે.</div>
+    <div>{{#cb:reason_lost}} ૨. નવું કાર્ડ અકસ્માતે ખોવાઈ / બળી ગયેલ છે.</div>
+    <div>૩. અન્ય કારણોસર (કારણ દર્શાવવું): <span class="ans-dot ans-wide">{{reason_other_desc}}</span></div>
+  </div>
+
+  <div class="sig-row" style="justify-content:flex-end; margin-top:12px;">
+    <div style="text-align:right;">
+      <div>અરજદારની સહી / અંગૂઠાનું નિશાન: _______________________</div>
+      <div style="margin-top:6px;">અરજદારનું નામ: <span class="ans-dot ans-lg">{{applicant_name}}</span></div>
+    </div>
+  </div>
+
+  <div class="declaration-box" style="margin-top:12px;">
+    <div class="center-title"><h3>–: એકરાર :–</h3></div>
+    <p class="para-indent">હું અરજદાર મારા ધર્મના સોગંદ ઉપર પ્રતિજ્ઞાપૂર્વક એકરાર કરી આપી જણાવું છું કે ઉપર દર્શાવેલ વિગતો સાચી છે અને આ વિગતો જો ખોટી સાબિત ઠરશે તો હું સજાને પાત્ર થઈશ.</p>
+    <div class="sig-row" style="justify-content:flex-end;">
+      <div>નામ : <span class="ans-dot ans-lg">{{applicant_name}}</span></div>
+    </div>
+  </div>
+
+</div>
+</body>
+</html>

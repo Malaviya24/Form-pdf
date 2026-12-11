@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="gu">
+<head>
+<meta charset="utf-8" />
+<title>નમૂના નં.૨ – નવું બારકોડેડ રેશનકાર્ડ મેળવવા માટેનું અરજી ફોર્મ</title>
+<!--{{GOOGLE_FONTS}}-->
+<style>
+/*{{FORM_BASE_CSS}}*/
+</style>
+</head>
+<body>
+<div class="cf-sheet">
+
+  <div class="center-title">
+    <h3>નમૂના નં.૨</h3>
+    <h2>નવું બારકોડેડ રેશનકાર્ડ મેળવવા માટેનું અરજી ફોર્મ (વિનામૂલ્યે)</h2>
+  </div>
+
+  <div class="header-split no-break">
+    <div>
+      પ્રતિ, મામલતદારશ્રી/ઝોનલ ઓફીસરશ્રી,<br/>
+      તાલુકો/ઝોન <span class="ans-dot ans-md">{{taluka_zone}}</span> &nbsp; જિલ્લો <span class="ans-dot ans-md">{{district}}</span>
+    </div>
+    <div style="text-align:right;">
+      <div style="margin-bottom:6px;">તારીખ:– <span class="ans-dot ans-md">{{application_date}}</span></div>
+      <div class="photo-frame" style="margin-left:auto;">{{photo:applicant_photo}}</div>
+    </div>
+  </div>
+
+  <table class="cf-kv" style="line-height:1.7;">
+    <tr><td class="lbl">અમો/અરજદારનું પૂરું નામ :</td><td><span class="ans-dot ans-wide">{{applicant_name}}</span></td></tr>
+    <tr><td colspan="2">હું મારા કુટુંબના સભ્યો સાથે નીચેના સરનામે રહું છું.</td></tr>
+    <tr><td class="lbl">૧.૧ પૂરું સરનામું – ઘર નં/નામ :</td><td><span class="ans-dot ans-wide">{{address_house}}</span></td></tr>
+    <tr><td class="lbl">૧.૨ શેરી/મહોલ્લો/ફળીયું/સોસાયટીનું નામ :</td><td><span class="ans-dot ans-wide">{{street_society}}</span></td></tr>
+    <tr><td class="lbl">૧.૩ વોર્ડ નં. / ૧.૪ ગામ/શહેરનું નામ :</td><td>વોર્ડ નં. <span class="ans-dot ans-sm">{{ward_no}}</span> &nbsp; ગામ/શહેર: <span class="ans-dot ans-md">{{village_city}}</span></td></tr>
+    <tr><td class="lbl">૧.૫ તાલુકો / ૧.૬ જિલ્લો / ૧.૭ પીન કોડ :</td><td>તા. <span class="ans-dot ans-sm">{{addr_taluka}}</span> &nbsp; જિ. <span class="ans-dot ans-sm">{{addr_district}}</span> &nbsp; પીન: <span class="ans-dot ans-sm">{{pin_code}}</span></td></tr>
+    <tr><td class="lbl">૧.૮ મોબાઇલ નંબર :</td><td><span class="ans-dot ans-md">{{mobile_number}}</span></td></tr>
+    <tr>
+      <td class="lbl">૧.૯ રહેઠાણનું સ્થળ :</td>
+      <td>{{#cb:res_owned_cb}} પોતાનું / માલિકીનું &nbsp;&nbsp; {{#cb:res_rented_cb}} ભાડાનું</td>
+    </tr>
+    <tr>
+      <td class="lbl">રેશનકાર્ડ સ્થિતિ :</td>
+      <td>{{#cb:no_existing_card_cb}} અમો હાલમાં રેશનકાર્ડ ધરાવતા નથી &nbsp;|&nbsp; કારણ: <span class="ans-dot ans-md">{{reason_new_card}}</span></td>
+    </tr>
+    <tr>
+      <td class="lbl">૨.૦ બેંક એકાઉન્ટની વિગત :</td>
+      <td>બેંકનું નામ: <span class="ans-dot ans-md">{{bank_name}}</span> &nbsp; એકાઉન્ટ નં.: <span class="ans-dot ans-md">{{bank_account_no}}</span></td>
+    </tr>
+    <tr>
+      <td class="lbl">IFSC કોડ અને બેંક સ્થળ :</td>
+      <td>IFSC: <span class="ans-dot ans-sm">{{ifsc_code}}</span> &nbsp; સ્થળ: <span class="ans-dot ans-md">{{bank_branch}}</span></td>
+    </tr>
+    <tr><td class="lbl">૩.૦ ગેસ કનેક્શન ધરાવો છો કે કેમ? :</td><td>{{#cb:has_lpg_yes}} હા</td></tr>
+  </table>
+
+  <div class="page-break"></div>
+  <div class="center-title"><h3>નવા બારકોડેડ રેશનકાર્ડ માટે કુટુંબના સભ્યોની વિગતો</h3></div>
+  <table class="cf-table" style="font-size:8.8pt;">
+    <thead>
+      <tr>
+        <th style="width:28px;">અ.નં</th><th>અટક</th><th>નામ</th><th>પિતા/પતિનું નામ</th>
+        <th>જન્મ તારીખ</th><th>સ્ત્રી/પુરુષ</th><th>સંબંધ</th><th>ચૂંટણી કાર્ડ</th><th>આધાર નંબર</th><th>મોબાઇલ</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>૧</td>
+        <td class="ans-cell">{{member1_surname}}</td><td class="ans-cell">{{member1_name}}</td><td class="ans-cell">{{member1_father}}</td>
+        <td class="ans-cell">{{member1_dob}}</td><td class="ans-cell">{{member1_gender}}</td><td class="ans-cell">{{member1_relation}}</td>
+        <td class="ans-cell">{{member1_voter_id}}</td><td class="ans-cell">{{member1_aadhaar}}</td><td class="ans-cell">{{member1_mobile}}</td>
+      </tr>
+      <tr>
+        <td>૨</td><td>&nbsp;</td><td class="ans-cell">{{member2_name}}</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td><td class="ans-cell">{{member2_relation}}</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td>
+      </tr>
+      <tr><td>૩</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td></tr>
+    </tbody>
+  </table>
+
+  <p class="para-indent" style="margin-top:12px;">
+    હું અરજદાર મારા ધર્મના સોગંદ પર પ્રતિજ્ઞાપૂર્વક એકરાર કરી આપી જણાવું છું કે ઉપર દર્શાવેલ વિગતો સાચી છે અને આ વિગતો જો ખોટી સાબિત ઠરશે તો હું સજાને પાત્ર થઈશ.
+  </p>
+  <div class="sig-row" style="justify-content:flex-end;">
+    <div class="sig-block"><div class="sig-line"></div><div>(અરજદારની સહી / અંગૂઠાનું નિશાન)</div></div>
+  </div>
+
+</div>
+</body>
+</html>

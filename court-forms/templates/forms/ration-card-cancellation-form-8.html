@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="gu">
+<head>
+<meta charset="utf-8" />
+<title>નમૂના નં: ૮ – કૌટુંબિક રેશનકાર્ડ રદ કરાવવા માટેનું અરજી ફોર્મ</title>
+<!--{{GOOGLE_FONTS}}-->
+<style>
+/*{{FORM_BASE_CSS}}*/
+</style>
+</head>
+<body>
+<div class="cf-sheet">
+
+  <div class="center-title">
+    <h3>નમૂના નં: ૮</h3>
+    <h2>કૌટુંબિક રેશનકાર્ડ રદ કરાવવા માટેનું અરજી ફોર્મ (વિનામૂલ્યે) (રાજ્ય બહાર સ્થળાંતરના કિસ્સામાં)</h2>
+  </div>
+
+  <div style="margin:6px 0 10px;">
+    પ્રતિ, મામલતદારશ્રી/ઝોનલ ઓફીસરશ્રી<br/>
+    તાલુકો/ઝોન <span class="ans-dot ans-md">{{taluka_zone}}</span> &nbsp;&nbsp; જિલ્લો : <span class="ans-dot ans-md">{{district}}</span>
+  </div>
+
+  <p class="para">
+    (૧) મારું કૌટુંબિક બારકોડેડ રેશનકાર્ડ નં. <span class="ans-dot ans-lg">{{ration_card_number}}</span> છે, જેમાં <span class="ans-dot ans-sm" style="text-align:center;">{{total_members}}</span> સભ્યોનો સમાવેશ થાય છે. વધુ વિગતો નીચે મુજબ છે.
+  </p>
+
+  <table class="cf-kv" style="line-height:1.7;">
+    <tr><td class="lbl">કાર્ડ ધારકનું નામ :</td><td><span class="ans-dot ans-wide">{{card_holder_name}}</span></td></tr>
+    <tr><td class="lbl">ગામ / વોર્ડ :</td><td><span class="ans-dot ans-md">{{village_ward}}</span> &nbsp; તાલુકો: <span class="ans-dot ans-sm">{{card_taluka}}</span> &nbsp; જીલ્લો : <span class="ans-dot ans-sm">{{card_district}}</span></td></tr>
+    <tr><td class="lbl">વાજબી ભાવની દુકાનનું નામ :</td><td><span class="ans-dot ans-wide">{{fair_price_shop}}</span></td></tr>
+  </table>
+
+  <div style="margin-top:10px;">
+    <strong>(૨) નીચેના કારણોસર આ બારકોડેડ રેશનકાર્ડ રદ કરીને મને પ્રમાણપત્ર આપવા વિનંતી કરું છું.</strong>
+    <ol style="line-height:1.8;">
+      <li>મારી બદલી થવાથી. {{#cb:reason_transfer}}</li>
+      <li>વય નિવૃત્તિના કારણે વતનમાં જવાનું હોવાથી. {{#cb:reason_retirement}}</li>
+      <li>વેપાર / કામ ધંધો બંધ કરવાથી. {{#cb:reason_business}}</li>
+      <li>મુખ્ય વ્યક્તિ ગુજરી જવાથી વતનમાં પરત જવાનું હોવાથી.</li>
+      <li>અન્ય કારણોસર. {{#cb:reason_other}}</li>
+    </ol>
+  </div>
+
+  <p>(૩) આ સાથે અસલ રેશનકાર્ડ પરત કરું છું.</p>
+  <div class="sig-row">
+    <div><div class="sig-line" style="width:180px;"></div><div>અરજદારની સહી / અંગૂઠાનું નિશાન</div></div>
+    <div>નામ : <span class="ans-dot ans-md">{{card_holder_name}}</span></div>
+  </div>
+  <p class="muted-note" style="margin-top:10px;">નોંધ : રેશનકાર્ડ રદ કરાવવા માટે કોઈ ફી ચુકવવાની રહેશે નહિ.</p>
+
+</div>
+</body>
+</html>

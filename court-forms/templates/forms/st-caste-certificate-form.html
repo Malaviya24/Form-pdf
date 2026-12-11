@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="gu">
+<head>
+<meta charset="utf-8" />
+<title>અનુસૂચિત જનજાતિ (ST) માટેનું જાતિ પ્રમાણપત્ર મેળવવાની અરજી (પરિશિષ્ટ : ૧/૪૦)</title>
+<!--{{GOOGLE_FONTS}}-->
+<style>
+/*{{FORM_BASE_CSS}}*/
+</style>
+</head>
+<body>
+<div class="cf-sheet">
+
+  <div class="top-meta"><span>કલેકટર કચેરી</span><span>અનુસૂચિત જનજાતિ (ST) પ્રમાણપત્ર</span></div>
+  <div class="center-title">
+    <h2 class="underline-title">પરિશિષ્ટ : ૧/૪૦</h2>
+    <h2 class="underline-title">અનુસૂચિત જનજાતિ (ST) માટેનું પ્રમાણપત્ર મેળવવાની અરજી</h2>
+  </div>
+
+  <div class="header-3col no-break">
+    <div class="photo-frame">{{photo:applicant_photo}}</div>
+    <div style="text-align: center; padding-top: 16px;">
+      <div class="stamp-box">કોર્ટ ફી સ્ટેમ્પ<br/>રૂ. ૩–૦૦</div>
+    </div>
+    <table class="cf-kv">
+      <tr><td class="lbl">નામ:</td><td><span class="ans-dot ans-lg">{{applicant_name}}</span></td></tr>
+      <tr><td class="lbl" style="vertical-align: top;">સરનામું:</td><td><span class="ans-dot ans-lg">{{current_address}}</span></td></tr>
+      <tr><td class="lbl">તારીખ:</td><td><span class="ans-dot ans-lg">{{application_date}}</span></td></tr>
+    </table>
+  </div>
+
+  <div style="margin: 4px 0 8px;">
+    પ્રતિ, મામલતદારશ્રી/ઝોનલ અધિકારીશ્રી,<br/>
+    <span class="ans-dot ans-md">{{taluka}}</span> તાલુકો.
+  </div>
+
+  <p class="para">હું નીચેની વિગતે અનુસૂચિત જનજાતિ માટેનું પ્રમાણપત્ર આપવા આપને વિનંતી કરું છું.</p>
+
+  <table class="cf-table">
+    <tbody>
+      <tr><td style="width:42%;">(૧) અરજદારનું નામ</td><td class="ans-cell">{{applicant_name}}</td></tr>
+      <tr>
+        <td>(૨) હાલનું સરનામું</td>
+        <td>
+          <span class="ans-dot ans-wide">{{current_address}}</span><br/>
+          ગામ/શહેર: <span class="ans-dot ans-sm">{{current_village}}</span> &nbsp;
+          તાલુકો: <span class="ans-dot ans-sm">{{current_taluka}}</span> &nbsp;
+          જિ.: <span class="ans-dot ans-sm">{{current_district}}</span>
+        </td>
+      </tr>
+      <tr>
+        <td>(૩) કાયમી સરનામું</td>
+        <td>
+          <span class="ans-dot ans-wide">{{permanent_address}}</span><br/>
+          ગામ/શહેર: <span class="ans-dot ans-sm">{{permanent_village}}</span> &nbsp;
+          તાલુકો: <span class="ans-dot ans-sm">{{permanent_taluka}}</span> &nbsp;
+          જિ.: <span class="ans-dot ans-sm">{{permanent_district}}</span>
+        </td>
+      </tr>
+      <tr><td>(૪) મુળ વતન</td><td class="ans-cell">{{native_place}}</td></tr>
+      <tr><td>(૫) જાતિ/પેટાજાતિ</td><td class="ans-cell">{{caste_subcaste}}</td></tr>
+      <tr><td>(૬) કયા હેતુ માટે જરૂર છે?</td><td class="ans-cell">{{purpose}}</td></tr>
+      <tr><td>(૭) અગાઉ કોઈ વખત જાતિનું પ્રમાણપત્ર મેળવેલ હોય તો તેની વિગત</td><td class="ans-cell">{{previous_cert_details}}</td></tr>
+    </tbody>
+  </table>
+
+  <table class="cf-table">
+    <thead>
+      <tr><th style="width:48px;">અ.નં.</th><th>બીડાણનું વર્ણન</th><th style="width:120px;">અસલ/નકલ</th><th style="width:110px;">હા/ના/લાગુ પડતું નથી</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>૧</td><td>રેશનકાર્ડ</td><td style="text-align:center;">પ્રમાણિત નકલ</td><td style="text-align:center;">{{#cb:doc_ration_card}}</td></tr>
+      <tr><td>૨</td><td>રહેઠાણનો પુરાવો</td><td style="text-align:center;">પ્રમાણિત નકલ</td><td style="text-align:center;">{{#cb:doc_residence_proof}}</td></tr>
+      <tr><td>૩</td><td>શાળા છોડ્યા અંગેનો દાખલો</td><td style="text-align:center;">પ્રમાણિત નકલ</td><td style="text-align:center;">{{#cb:doc_school_lc}}</td></tr>
+      <tr><td>૪</td><td>જાતિ અંગેનો દાખલો</td><td style="text-align:center;">પ્રમાણિત નકલ</td><td style="text-align:center;">{{#cb:doc_caste_proof}}</td></tr>
+      <tr><td>૫</td><td>પિતાનું શાળા છોડ્યાનું પ્રમાણપત્ર</td><td style="text-align:center;">પ્રમાણિત નકલ</td><td style="text-align:center;">{{#cb:doc_father_lc}}</td></tr>
+    </tbody>
+  </table>
+
+  <div class="declaration-box" style="margin-top: 12px;">
+    <div class="center-title"><h3>–: એકરાર :–</h3></div>
+    <p class="para-indent">
+      અમો અરજદાર અમારા ધર્મના સોગંદ ઉપર પ્રતિજ્ઞાપૂર્વક એકરાર કરી આથી જણાવીએ છીએ કે, ઉપર અરજીમાં જણાવેલ તમામ વિગતો / હકીકત અમારી જાણ તેમજ માનવા મુજબ ખરી અને બરાબર છે. ખોટી હકીકત રજૂ કરવી તે ફોજદારી ગુન્હો બને છે તેની અમોને જાણ છે.
+    </p>
+    <div class="sig-row">
+      <table class="cf-kv" style="width:250px;">
+        <tr><td class="lbl">સ્થળ :</td><td><span class="ans-dot ans-md">{{place}}</span></td></tr>
+        <tr><td class="lbl">તારીખ :</td><td><span class="ans-dot ans-md">{{application_date}}</span></td></tr>
+      </table>
+      <div class="sig-block"><div class="sig-line"></div><div>(અરજદારની સહી / અંગુઠાનું નિશાન)</div></div>
+    </div>
+  </div>
+
+</div>
+</body>
+</html>

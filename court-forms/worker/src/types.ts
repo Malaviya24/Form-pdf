@@ -1,6 +1,19 @@
+export type TemplateRenderMode = 'overlay' | 'html_flow' | 'docx_flow';
+
+export interface RenderPayload {
+  values: Record<string, string>;
+  photoDataUrl?: string | null;
+}
+
 export interface Env {
   DB: D1Database;
   PDF_BUCKET: R2Bucket;
+  BROWSER?: unknown;
+  PDF_RENDER_SERVICE_URL?: string;
+  PDF_RENDER_SERVICE_TOKEN?: string;
+  DOCX_RENDER_SERVICE_URL?: string;
+  CF_ACCOUNT_ID?: string;
+  CF_BROWSER_API_TOKEN?: string;
   APP_NAME: string;
   ENVIRONMENT: string;
   JWT_ISSUER: string;

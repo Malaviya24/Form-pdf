@@ -2,11 +2,13 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import * as pdfjsLib from 'pdfjs-dist';
 import pdfjsWorker from 'pdfjs-dist/build/pdf.worker.min.mjs?url';
-import { ArrowLeft, CheckCircle2, Download, ExternalLink, FileText, Image as ImageIcon, Loader2, UserCheck, Zap } from 'lucide-react';
+import { ArrowLeft, CheckCircle2, Download, ExternalLink, FileText, Image as ImageIcon, Loader2, Printer, UserCheck, Zap } from 'lucide-react';
 import { api, apiUrl } from '../lib/api';
 import { useLang } from '../lib/LanguageContext';
 import { activeVaultUserId, vaultDb, saveCreatedPdfToVault, type SavedProfile } from '../lib/localVault';
 import { fillPdfOverlayInBrowser, generateRandomQaData } from '../lib/pdfEngine';
+import { compileFlowHtml } from '../lib/flowTemplate';
+import { buildFlowPdfInBrowser, printFlowHtml } from '../lib/flowPdfClient';
 import type { FormField, FormItem } from '../types';
 import { SkewButton } from '../components/SkewButton';
 import { BrandLoader } from '../components/BrandLoader';
@@ -75,6 +77,7 @@ export function FormFillerPage() {
   const [photoDataUrl, setPhotoDataUrl] = useState<string | undefined>();
   const [profiles, setProfiles] = useState<SavedProfile[]>([]);
   const [lastPdfBytes, setLastPdfBytes] = useState<Uint8Array | null>(null);
+  const [lastCompiledHtml, setLastCompiledHtml] = useState<string | null>(null);
   const [generating, setGenerating] = useState(false);
   const [statusMsg, setStatusMsg] = useState('');
   const [error, setError] = useState('');
@@ -161,19 +164,72 @@ export function FormFillerPage() {
     setGenerating(true);
     setError('');
     setStatusMsg('');
+    setLastCompiledHtml(null);
     try {
-      const pdfUrl = apiUrl(`/api/cdn/pdfs/${form.slug}/v${form.current_version}/blank.pdf`);
-      const resp = await fetch(pdfUrl);
-      if (!resp.ok) throw new Error(`Could not fetch blank PDF (${resp.status}).`);
-      const blankBytes = new Uint8Array(await resp.arrayBuffer());
+      let pdfBytes: Uint8Array;
+      let pageCount = form.page_count || 1;
 
-      const { pdfBytes, pageCount } = await fillPdfOverlayInBrowser({
-        blankPdfBytes: blankBytes,
-        fields,
-        values,
-        hasPhotoBox: form.has_photo_box === 1,
-        photoDataUrl,
-      });
+      if (form.render_mode === 'html_flow') {
+        let serverPdfBytes: Uint8Array | null = null;
+        let compiledHtml: string | null = null;
+
+        try {
+          const genResp = await fetch(apiUrl(`/api/forms/${form.slug}/generate-pdf`), {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ values, photoDataUrl: photoDataUrl || null }),
+          });
+          const ct = genResp.headers.get('content-type') || '';
+          if (genResp.ok && ct.includes('application/pdf')) {
+            serverPdfBytes = new Uint8Array(await genResp.arrayBuffer());
+          } else if (ct.includes('application/json')) {
+            const payload = (await genResp.json().catch(() => ({}))) as { compiled_html?: string };
+            if (payload.compiled_html) compiledHtml = payload.compiled_html;
+          }
+        } catch {
+          // Offline or network error -> fall back cleanly to cached/local template compile
+        }
+
+        if (!compiledHtml) {
+          const tplUrl = apiUrl(`/api/cdn/templates/${form.slug}/v${form.current_version}/template.html`);
+          const tplResp = await fetch(tplUrl);
+          if (!tplResp.ok) throw new Error(`Could not fetch flow template (${tplResp.status}).`);
+          const templateHtml = await tplResp.text();
+          compiledHtml = compileFlowHtml({
+            templateHtml,
+            values,
+            photoDataUrl,
+            hasPhotoBox: form.has_photo_box === 1,
+            embedGoogleFonts: true,
+          });
+        }
+        setLastCompiledHtml(compiledHtml);
+
+        if (serverPdfBytes) {
+          pdfBytes = serverPdfBytes;
+          const doc = await pdfjsLib.getDocument({ data: serverPdfBytes.slice() }).promise.catch(() => null);
+          if (doc) pageCount = doc.numPages;
+        } else {
+          const built = await buildFlowPdfInBrowser({ compiledHtml });
+          pdfBytes = built.pdfBytes;
+          pageCount = built.pageCount;
+        }
+      } else {
+        const pdfUrl = apiUrl(`/api/cdn/pdfs/${form.slug}/v${form.current_version}/blank.pdf`);
+        const resp = await fetch(pdfUrl);
+        if (!resp.ok) throw new Error(`Could not fetch blank PDF (${resp.status}).`);
+        const blankBytes = new Uint8Array(await resp.arrayBuffer());
+
+        const overlaid = await fillPdfOverlayInBrowser({
+          blankPdfBytes: blankBytes,
+          fields,
+          values,
+          hasPhotoBox: form.has_photo_box === 1,
+          photoDataUrl,
+        });
+        pdfBytes = overlaid.pdfBytes;
+        pageCount = overlaid.pageCount;
+      }
 
       setLastPdfBytes(pdfBytes);
 
@@ -391,6 +447,15 @@ export function FormFillerPage() {
                   >
                     <ExternalLink className="w-4 h-4" /> {t('નવી ટેબમાં ખોલો', 'Open Tab')}
                   </button>
+                  {lastCompiledHtml && (
+                    <button
+                      type="button"
+                      onClick={() => printFlowHtml(lastCompiledHtml)}
+                      className="inline-flex items-center gap-1.5 rounded-[0.3rem] border border-slate-300 bg-slate-50 px-4 py-2 text-sm font-bold text-slate-800 hover:border-brand-orange cursor-pointer"
+                    >
+                      <Printer className="w-4 h-4" /> {t('પ્રિન્ટ / વેક્ટર PDF', 'Print / Vector PDF')}
+                    </button>
+                  )}
                 </>
               )}
             </div>

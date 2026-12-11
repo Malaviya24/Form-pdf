@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="gu">
+<head>
+<meta charset="utf-8" />
+<title>નમૂનો નં. ૩ – ચાલુ કૌટુંબિક બારકોડેડ રેશનકાર્ડમાં નામ ઉમેરવા માટેનું અરજી ફોર્મ</title>
+<!--{{GOOGLE_FONTS}}-->
+<style>
+/*{{FORM_BASE_CSS}}*/
+</style>
+</head>
+<body>
+<div class="cf-sheet">
+
+  <div class="center-title">
+    <h3>નમૂનો નં. – ૩</h3>
+    <h2>ચાલુ કૌટુંબિક બારકોડેડ રેશનકાર્ડમાં નામ ઉમેરવા માટેનું અરજી ફોર્મ (વિનામૂલ્યે)</h2>
+  </div>
+
+  <div class="header-split">
+    <div>
+      પ્રતિ, મામલતદારશ્રી/ઝોનલ અધિકારીશ્રી,<br/>
+      તાલુકો/ઝોન: <span class="ans-dot ans-md">{{taluka_zone}}</span> &nbsp; જિલ્લો : <span class="ans-dot ans-md">{{district}}</span>
+    </div>
+    <div>તારીખ: <span class="ans-dot ans-md">{{application_date}}</span></div>
+  </div>
+
+  <table class="cf-kv" style="line-height:1.65;">
+    <tr><td class="lbl">મારા નામે (અટક/નામ/પિતા-પતિનું નામ) :</td><td><span class="ans-dot ans-wide">{{card_holder_name}}</span></td></tr>
+    <tr><td class="lbl">૧.૧ પૂરું સરનામું :– ઘરનં./નામ :</td><td><span class="ans-dot ans-wide">{{house_number}}</span></td></tr>
+    <tr><td class="lbl">૧.૨ શેરી/મહોલ્લો/ફળીયું/સોસાયટીનું નામ :</td><td><span class="ans-dot ans-wide">{{street_society}}</span></td></tr>
+    <tr><td class="lbl">૧.૩ વોર્ડ નં. / ૧.૪ ગામ/શહેરનું નામ :</td><td>વોર્ડ નં. <span class="ans-dot ans-sm">{{ward_number}}</span> &nbsp; ગામ/શહેર: <span class="ans-dot ans-md">{{village_city}}</span></td></tr>
+    <tr><td class="lbl">૧.૫ તાલુકો / ૧.૬ જિલ્લો / ૧.૭ પીન કોડ :</td><td>તા. <span class="ans-dot ans-sm">{{addr_taluka}}</span> &nbsp; જિ. <span class="ans-dot ans-sm">{{addr_district}}</span> &nbsp; પીન: <span class="ans-dot ans-sm">{{pin_code}}</span></td></tr>
+    <tr><td class="lbl">૧.૮ ઇ-મેઇલ આઇડી અને રેશનકાર્ડ નંબર :</td><td>Email: <span class="ans-dot ans-md">{{email}}</span> &nbsp; કાર્ડ નં.: <span class="ans-dot ans-md">{{ration_card_number}}</span></td></tr>
+  </table>
+
+  <p class="para">
+    કુટુંબના <span class="ans-dot ans-sm" style="text-align:center;">{{total_members}}</span> સભ્યોસભ્યોનું રેશનકાર્ડ ધરાવીએ છીએ આ પત્રકમાં દર્શાવેલ સભ્યનો અમારા કુટુંબમાં ઉમેરો થયેલ હોઈ અમારા કાર્ડમાં નામ ઉમેરવા વિનંતી છે. અસલ કાર્ડ સામેલ છે.
+  </p>
+
+  <div style="font-weight:700; margin:6px 0 3px;">• ઉમેરવાના નામોની વિગત નીચે મુજબ છે :</div>
+  <table class="cf-table" style="font-size:8.8pt;">
+    <thead>
+      <tr><th>અ.નં</th><th>નામ (અટક / નામ / પિતા-પતિનું નામ)</th><th>જન્મ તારીખ</th><th>સ્ત્રી/પુરુષ</th><th>સંબંધ</th><th>ચૂંટણી કાર્ડ</th><th>આધાર નંબર</th><th>મોબાઇલ</th></tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>૧</td><td class="ans-cell">{{member1_name}}</td><td class="ans-cell">{{member1_dob}}</td><td class="ans-cell">{{member1_gender}}</td>
+        <td class="ans-cell">{{member1_relation}}</td><td class="ans-cell">{{member1_voter_id}}</td><td class="ans-cell">{{member1_aadhaar}}</td><td class="ans-cell">{{member1_mobile}}</td>
+      </tr>
+      <tr>
+        <td>૨</td><td class="ans-cell">{{member2_name}}</td><td class="ans-cell">{{member2_dob}}</td><td>&nbsp;</td>
+        <td class="ans-cell">{{member2_relation}}</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td>
+      </tr>
+      <tr><td>૩</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td></tr>
+    </tbody>
+  </table>
+
+  <div class="no-break" style="margin-top:8px;">
+    <strong>વિશેષ માહિતી (નોંધ ૩ માટે) – અગાઉનું સરનામું :–</strong>
+    <table class="cf-kv" style="line-height:1.6;">
+      <tr><td class="lbl">૨.૧ ઘરનં./નામ :</td><td><span class="ans-dot ans-wide">{{prev_house_addr}}</span></td></tr>
+      <tr><td class="lbl">૨.૨ શેરી/મહોલ્લો/સોસાયટી :</td><td><span class="ans-dot ans-wide">{{prev_street_society}}</span></td></tr>
+      <tr><td class="lbl">૨.૩ વોર્ડ / ૨.૪ ગામ/શહેર :</td><td>વોર્ડ: <span class="ans-dot ans-sm">{{prev_ward_no}}</span> &nbsp; ગામ/શહેર: <span class="ans-dot ans-md">{{prev_village_city}}</span></td></tr>
+      <tr><td class="lbl">૨.૫ તાલુકો / ૨.૬ જિલ્લો / ૨.૭ પીન :</td><td>તા. <span class="ans-dot ans-sm">{{prev_taluka}}</span> &nbsp; જિ. <span class="ans-dot ans-sm">{{prev_district}}</span> &nbsp; પીન: <span class="ans-dot ans-sm">{{prev_pin_code}}</span></td></tr>
+      <tr><td class="lbl">જે બારકોડેડ કાર્ડમાં નામ છે તે નંબર :</td><td><span class="ans-dot ans-md">{{prev_ration_card_no}}</span></td></tr>
+    </table>
+  </div>
+
+  <div class="declaration-box" style="margin-top:10px;">
+    <div class="center-title"><h3>–: એકરાર :–</h3></div>
+    <p class="para-indent">હું અરજદાર મારા ધર્મના સોગંદ ઉપર પ્રતિજ્ઞાપૂર્વક એકરાર કરી આપી જણાવું છું કે ઉપર દર્શાવેલ વિગતો સાચી છે અને આ વિગતો જો ખોટી સાબિત ઠરશે તો હું સજાને પાત્ર થઈશ.</p>
+    <div class="sig-row" style="justify-content:flex-end;">
+      <div class="sig-block">
+        <div class="sig-line"></div>
+        <div>(અરજદારની સહી / અંગૂઠાનું નિશાન)</div>
+        <div>નામ:– <span class="ans-dot ans-md">{{card_holder_name}}</span></div>
+      </div>
+    </div>
+  </div>
+
+</div>
+</body>
+</html>

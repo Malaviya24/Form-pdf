@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="gu">
+<head>
+<meta charset="utf-8" />
+<title>નમૂના નં. ૫ – નવું બારકોડેડ રેશનકાર્ડ વિભાજનથી મેળવવા માટેનું અરજી ફોર્મ</title>
+<!--{{GOOGLE_FONTS}}-->
+<style>
+/*{{FORM_BASE_CSS}}*/
+</style>
+</head>
+<body>
+<div class="cf-sheet">
+
+  <div class="center-title">
+    <h3>નમૂના નં.૫</h3>
+    <h2>નવું બારકોડેડ રેશનકાર્ડ વિભાજનથી મેળવવા માટેનું અરજી ફોર્મ (વિનામૂલ્યે)</h2>
+  </div>
+
+  <div class="header-split no-break">
+    <div>
+      પ્રતિ, મામલતદારશ્રી/ઝોનલ ઓફીસરશ્રી,<br/>
+      તાલુકો/ઝોન <span class="ans-dot ans-md">{{taluka_zone}}</span><br/>
+      જિલ્લો <span class="ans-dot ans-md">{{district}}</span>
+    </div>
+    <div style="text-align:right;">
+      <div style="margin-bottom:6px;">તારીખ:– <span class="ans-dot ans-md">{{application_date}}</span></div>
+      <div class="photo-frame" style="margin-left:auto;">{{photo:applicant_photo}}</div>
+    </div>
+  </div>
+
+  <p class="para">
+    હાલ અમો શ્રી <span class="ans-dot ans-md">{{current_head_name}}</span> સાથે રહિએ છીએ.
+    બારકોડેડ રેશનકાર્ડ નં. <span class="ans-dot ans-md">{{ration_card_number}}</span> ધરાવીએ છીએ, કુટુંબમાં <span class="ans-dot ans-sm" style="text-align:center;">{{total_members}}</span> સભ્યો છે. તેમાંથી નીચે મુજબના સભ્યો <span class="ans-dot ans-md">{{division_reason}}</span> કારણોસર અલગ થયા છીએ.
+  </p>
+
+  <table class="cf-table">
+    <thead><tr><th style="width:45px;">ક્રમ</th><th>સભ્યનું નામ</th><th style="width:140px;">સભ્યનો ક્રમ નં</th></tr></thead>
+    <tbody>
+      <tr><td>૧</td><td class="ans-cell">{{sep_member1_name}}</td><td class="ans-cell">{{sep_member1_sr}}</td></tr>
+      <tr><td>૨</td><td class="ans-cell">{{sep_member2_name}}</td><td class="ans-cell">{{sep_member2_sr}}</td></tr>
+    </tbody>
+  </table>
+
+  <table class="cf-kv" style="line-height:1.7;">
+    <tr><td class="lbl">૧.૧ અમો અલગ થયેલ સભ્યોનું નવું સરનામું :–</td><td><span class="ans-dot ans-wide">{{new_address}}</span></td></tr>
+    <tr><td class="lbl">૧.૨ રહેઠાણનું સ્થળ :</td><td>{{#cb:is_owned_house}} પોતાનું / માલિકીનું &nbsp;&nbsp; {{#cb:is_rented_house}} ભાડાનું</td></tr>
+    <tr><td class="lbl">૩.૦ રાંધણગેસ કનેક્શન ધરાવો છો કે કેમ? :</td><td>{{#cb:has_lpg_yes}} હા</td></tr>
+    <tr><td class="lbl">૪.૦ બેંક એકાઉન્ટની વિગત :</td><td>બેંક: <span class="ans-dot ans-md">{{bank_name}}</span> &nbsp; એકાઉન્ટ નં.: <span class="ans-dot ans-md">{{bank_account_no}}</span></td></tr>
+    <tr><td class="lbl">IFSC કોડ અને બેંકનું સ્થળ :</td><td>IFSC: <span class="ans-dot ans-sm">{{ifsc_code}}</span> &nbsp; સ્થળ: <span class="ans-dot ans-md">{{bank_branch}}</span></td></tr>
+  </table>
+
+  <div class="declaration-box" style="margin-top:12px;">
+    <div class="center-title"><h3>–: એકરાર :–</h3></div>
+    <p class="para-indent">હું અરજદાર મારા ધર્મના સોગંદ પર પ્રતિજ્ઞાપૂર્વક એકરાર કરી આપી જણાવું છું કે ઉપર દર્શાવેલ વિગતો સાચી છે અને આ વિગતો જો ખોટી સાબિત ઠરશે તો હું સજાને પાત્ર થઈશ.</p>
+    <div class="sig-row">
+      <div>તારીખ : <span class="ans-dot ans-md">{{application_date}}</span></div>
+      <div class="sig-block">
+        <div class="sig-line"></div>
+        <div>(અરજદારની સહી / અંગુઠાનું નિશાન)</div>
+        <div>નામ: <span class="ans-dot ans-md">{{applicant_name}}</span></div>
+      </div>
+    </div>
+  </div>
+
+</div>
+</body>
+</html>

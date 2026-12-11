@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="gu">
+<head>
+<meta charset="utf-8" />
+<title>જમીન મહેસુલ કાયદાની કલમ–૬૫ હેઠળ બિનખેતી પરવાનગી માટેની અરજી (પરિશિષ્ટ–૧/૧૬)</title>
+<!--{{GOOGLE_FONTS}}-->
+<style>
+/*{{FORM_BASE_CSS}}*/
+</style>
+</head>
+<body>
+<div class="cf-sheet">
+
+  <div class="center-title">
+    <h2 class="underline-title">પરિશિષ્ટ–૧/૧૬</h2>
+    <h3>જમીન મહેસુલ કાયદાની કલમ–૬૫ હેઠળ કરવાની થતી બિનખેતી પરવાનગી માટેની અરજીઓનો નમૂનો</h3>
+  </div>
+
+  <div style="margin: 6px 0 8px;">
+    પ્રતિ,<br/>
+    જિલ્લા કલેક્ટરશ્રી / જિલ્લા વિકાસ અધિકારીશ્રી<br/>
+    પ્રાંત અધિકારીશ્રી / તાલુકા વિકાસ અધિકારીશ્રી
+  </div>
+  <div class="subject-line">વિષય:– જમીન મહેસુલ કાયદાની કલમ–૬૫ હેઠળ બિનખેતી પરવાનગી આપવા બાબત.</div>
+
+  <table class="cf-table">
+    <tbody>
+      <tr>
+        <td style="width:46%;">(૧) કબજેદારનું પૂરું નામ અને સરનામું</td>
+        <td class="ans-cell">નામ: {{holder_name}}<br/>સરનામું: {{holder_address}}</td>
+      </tr>
+      <tr><td>(૨)(ક) ગામનું નામ</td><td class="ans-cell">{{land_village}}</td></tr>
+      <tr><td>(૨)(ખ) તાલુકો</td><td class="ans-cell">{{land_taluka}}</td></tr>
+      <tr><td>(૨)(ગ) જિલ્લો</td><td class="ans-cell">{{land_district}}</td></tr>
+      <tr><td>(૨)(ઘ) સર્વે નંબર</td><td class="ans-cell">{{survey_number}}</td></tr>
+      <tr><td>(૨)(ચ) બ્લોક નંબર</td><td class="ans-cell">{{block_number}}</td></tr>
+      <tr><td>(૨)(છ) સીટી સર્વે નંબર</td><td class="ans-cell">{{city_survey_no}}</td></tr>
+      <tr><td>(૨)(જ) ફાઇનલ પ્લોટ નંબર</td><td class="ans-cell">{{final_plot_no}}</td></tr>
+      <tr><td>(૨)(ઝ) ટી.પી. સ્કીમ નંબર</td><td class="ans-cell">{{tp_scheme_no}}</td></tr>
+      <tr><td>(૨)(ટ) જમીનનું ક્ષેત્રફળ (ચો.મી.)</td><td class="ans-cell">{{land_area_sqm}}</td></tr>
+      <tr><td>(૨)(ઠ) હાલનો આકાર (ખેતી)</td><td class="ans-cell">{{current_aakar}}</td></tr>
+      <tr>
+        <td>(૩) જે જમીન બિનખેતી કરવાની છે તે ક્યાં આવેલી છે</td>
+        <td>
+          {{#cb:loc_municipality}} મહાનગરપાલિકા / નગરપાલિકા વિસ્તાર<br/>
+          {{#cb:loc_gram_other}} ગ્રામ્ય / અન્ય વિસ્તાર
+        </td>
+      </tr>
+      <tr>
+        <td>(૪) બિનખેતી પરવાનગી માગી હોય તેનો હેતુ</td>
+        <td>
+          {{#cb:purpose_residential}} (ક) રહેણાંક &nbsp;&nbsp;&nbsp;
+          {{#cb:purpose_commercial}} (ચ) વાણિજ્ય
+        </td>
+      </tr>
+      <tr><td>(૫) પ્રશ્ન હેઠળની જમીન ક્યા ઝોનમાં આવેલ છે?</td><td>{{#cb:zone_residential}} (ક) રહેઠાણ ઝોન</td></tr>
+      <tr><td>(૬) જમીન નજીક શું આવે છે? (હાઈવે/રેલ્વે/એરપોર્ટ/વોટરબોડીઝ વગેરે)</td><td class="ans-cell">{{nearby_infra}}</td></tr>
+      <tr><td>(૮) જમીનનો સત્તા પ્રકાર કયો છે?</td><td>{{#cb:tenure_old}} (૩) જૂની શરત (Old Tenure)</td></tr>
+      <tr><td>(૧૦) જમીન સંપાદન બાબતમાં નોટીસ મળી છે? / કેસ ચાલે છે?</td><td class="ans-cell">{{acquisition_notice}}</td></tr>
+      <tr><td>(૧૧) પ્રશ્ન તળેની જમીન અગાઉ કોઈને વેચાણ કરી છે? / કોર્ટમાં તકરાર ચાલે છે?</td><td class="ans-cell">{{prior_sale_dispute}}</td></tr>
+      <tr><td>(૧૩) અરજી કરતા પહેલાં બાંધકામ શરૂ કરવામાં આવ્યું છે?</td><td>{{#cb:construction_started_no}} ના (શરૂ કરેલ નથી)</td></tr>
+    </tbody>
+  </table>
+
+  <p class="para-indent">
+    ઉપરોક્ત એન.એ. પરમીશન મેળવવા માટે અમોએ જે વિગતો આપેલ છે તે અમારી જાણ મુજબ સાચી છે. અને કોઈ હકીકત છુપાવી નથી તેની બાહેધરી સાથે આ સંદર્ભે સરકારશ્રીની જે કાંઈ શરતો હશે તેનું પાલન કરવા અમો બંધાયેલા છીએ.
+  </p>
+
+  <div class="sig-row">
+    <table class="cf-kv" style="width:240px;">
+      <tr><td class="lbl">સ્થળ :</td><td><span class="ans-dot ans-md">{{place}}</span></td></tr>
+      <tr><td class="lbl">તારીખ :</td><td><span class="ans-dot ans-md">{{application_date}}</span></td></tr>
+    </table>
+    <div style="min-width:250px;">
+      <div>ખાતેદાર / કબજેદારની સહી</div>
+      <div>અરજદારનું નામ: <span class="ans-dot ans-md">{{holder_name}}</span></div>
+      <div>સરનામું: <span class="ans-dot ans-md">{{holder_address}}</span></div>
+    </div>
+  </div>
+  <p class="muted-note" style="margin-top:8px;">સૂચના:– (૧) એક કરતાં વધુ કબજેદારોએ પુરા નામ આપવા તથા અરજીમાં સહી કરવી.</p>
+
+</div>
+</body>
+</html>

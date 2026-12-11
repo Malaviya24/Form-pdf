@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="gu">
+<head>
+<meta charset="utf-8" />
+<title>વરે તથા કન્યાએ કરવાનો એકરાર (Marriage Declaration)</title>
+<!--{{GOOGLE_FONTS}}-->
+<style>
+/*{{FORM_BASE_CSS}}*/
+</style>
+</head>
+<body>
+<div class="cf-sheet">
+
+  <div class="header-split">
+    <div></div>
+    <table class="cf-kv" style="width:220px;">
+      <tr><td class="lbl">નોટીસ નં.:</td><td>_________________</td></tr>
+      <tr><td class="lbl">લગ્ન નં. :</td><td>_________________</td></tr>
+      <tr><td class="lbl">તા.:</td><td><span class="ans-dot ans-md">{{declaration_date}}</span></td></tr>
+    </table>
+  </div>
+
+  <div class="center-title"><h2 class="underline-title">વરે કરવાનો એકરાર</h2></div>
+  <p class="para">હું <span class="ans-dot ans-wide">{{groom_name}}</span> નીચે પ્રમાણે એકરાર કરું છું.</p>
+  <ol style="line-height:1.7;">
+    <li>હાલ હું અપરણિત છું.</li>
+    <li>મેં <span class="ans-dot ans-sm" style="text-align:center;">{{groom_age}}</span> વર્ષની ઉંમર પૂરી કરી છે.</li>
+    <li>મારે <span class="ans-dot ans-wide">{{groom_prohibited_with}}</span> સાથે સગપણની પ્રતિબંધિત પેઢીઓનું સગપણ ધરાવતો નથી.</li>
+    <li>આ એકરારમાં કરેલું કોઈ કથન ખોટું હોય અને એવું કથન કરવામાં તે ખોટું છે એમ હું જાણતો હોઉં કે માનતો હોઉં અથવા તે સાચું છે એમ માનતો ન હોઉં તો, હું કેદની શિક્ષાને અને દંડને પણ પાત્ર છું તે જાણું છું.</li>
+  </ol>
+  <p class="para">હું <span class="ans-dot ans-md">{{groom_name}}</span> તે <span class="ans-dot ans-md">{{bride_name}}</span> ને મારા લગ્ન સાથી તરીકે સ્વીકારું છું.</p>
+  <div class="sig-row"><div>મેરેજ ઓફીસર, વડોદરા.</div><div><strong>વરની સહી :</strong> _____________________</div></div>
+
+  <div class="center-title" style="margin-top:20px;"><h2 class="underline-title">કન્યાએ કરવાનો એકરાર</h2></div>
+  <p class="para">હું <span class="ans-dot ans-wide">{{bride_name}}</span> નીચે પ્રમાણે એકરાર કરું છું.</p>
+  <ol style="line-height:1.7;">
+    <li>હાલ હું અપરણિત છું.</li>
+    <li>મેં <span class="ans-dot ans-sm" style="text-align:center;">{{bride_age}}</span> વર્ષની ઉંમર પૂરી કરી છે.</li>
+    <li>મારે <span class="ans-dot ans-wide">{{bride_prohibited_with}}</span> સાથે સગપણની પ્રતિબંધિત પેઢીઓનું સગપણ ધરાવતી નથી.</li>
+    <li>આ એકરારમાં કરેલું કોઈ કથન ખોટું હોય અને એવું કથન કરવામાં તે ખોટું છે એમ હું જાણતી હોઉં કે માનતી હોઉં અથવા તે સાચું છે એમ માનતી ન હોઉં તો, હું કેદની શિક્ષાને અને દંડને પણ પાત્ર છું તે જાણું છું.</li>
+  </ol>
+  <p class="para">હું <span class="ans-dot ans-md">{{bride_name}}</span> તે <span class="ans-dot ans-md">{{groom_name}}</span> ને મારા લગ્ન સાથી તરીકે સ્વીકારું છું.</p>
+  <div class="sig-row"><div>મેરેજ ઓફીસર, વડોદરા.</div><div><strong>વહુની સહી :</strong> _____________________</div></div>
+
+  <div style="margin-top:18px;">
+    <p class="para">
+      ઉપર જણાવેલા <span class="ans-dot ans-md">{{groom_name}}</span> અને <span class="ans-dot ans-md">{{bride_name}}</span> એ અમારી હાજરીમાં સહી કરી છે. અમે જાણીએ છીએ ત્યાં સુધી આ લગ્નને કોઈ કાયદેસરની હરકત નથી.
+    </p>
+    <p><strong>સાક્ષીઓની સહી:</strong> ૧. ___________________ &nbsp; ૨. ___________________ &nbsp; ૩. ___________________</p>
+    <div class="sig-row">
+      <div>તા. <span class="ans-dot ans-md">{{declaration_date}}</span></div>
+      <div>મેરેજ ઓફીસર, વડોદરા</div>
+    </div>
+  </div>
+
+</div>
+</body>
+</html>

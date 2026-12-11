@@ -45,6 +45,13 @@ export interface FormField {
   sort_order: number;
 }
 
+export type TemplateRenderMode = 'overlay' | 'html_flow' | 'docx_flow';
+
+export interface RenderPayload {
+  values: Record<string, string>;
+  photoDataUrl?: string | null;
+}
+
 export interface FormItem {
   id: string;
   slug: string;
@@ -63,6 +70,8 @@ export interface FormItem {
   verified_at: string | null;
   current_version: number;
   pdf_r2_key: string;
+  render_mode?: TemplateRenderMode;
+  template_r2_key?: string;
   pdf_sha256: string;
   pdf_size_bytes: number;
   page_count: number;

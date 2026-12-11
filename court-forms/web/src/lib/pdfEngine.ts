@@ -191,7 +191,7 @@ async function renderUnicodeTextPng(opts: {
 
   ctx.scale(scale, scale);
   ctx.clearRect(0, 0, boxW, boxH);
-  ctx.fillStyle = '#0f172a';
+  ctx.fillStyle = '#000000';
   ctx.textBaseline = 'alphabetic';
 
   const padX = Math.max(1.2 * pageScale, Math.min(3.5 * pageScale, boxW * 0.03));
@@ -203,7 +203,7 @@ async function renderUnicodeTextPng(opts: {
   let wrapped = { lines: [text], maxLineWidth: 0 };
 
   const setFont = (pt: number) => {
-    ctx.font = `600 ${pt}px "Noto Sans Gujarati", "Nirmala UI", "Shruti", "Segoe UI", sans-serif`;
+    ctx.font = `700 ${pt}px "Noto Serif Gujarati", "Noto Sans Gujarati", "Nirmala UI", "Shruti", "Segoe UI", sans-serif`;
   };
 
   while (size >= minSize) {
@@ -229,7 +229,8 @@ async function renderUnicodeTextPng(opts: {
   if (effV === 'middle') {
     topY = (boxH - visualHeight) / 2;
   } else if (effV === 'bottom') {
-    topY = Math.max(0.5 * pageScale, boxH - visualHeight - 1.5 * pageScale);
+    // Sit cleanly above the bottom dotted/solid baseline
+    topY = Math.max(0.5 * pageScale, boxH - visualHeight - 2.2 * pageScale);
   }
 
   let baselineY = topY + ascent;
@@ -450,7 +451,7 @@ export async function fillPdfOverlayInBrowser(opts: {
         if (effV === 'middle') {
           baselineY = vp.pdfY + vp.boxH / 2 + ((lines.length - 1) * lineH) / 2 - size * 0.36;
         } else if (effV === 'bottom') {
-          baselineY = vp.pdfY + 2 * ps + (lines.length - 1) * lineH + size * 0.15;
+          baselineY = vp.pdfY + 2.5 * ps + (lines.length - 1) * lineH + size * 0.18;
         } else {
           baselineY = vp.yTop - 2 * ps - size * 0.78;
         }
@@ -466,7 +467,7 @@ export async function fillPdfOverlayInBrowser(opts: {
             y: baselineY,
             size,
             font: helvetica,
-            color: rgb(0.06, 0.1, 0.18),
+            color: rgb(0, 0, 0),
           });
           baselineY -= lineH;
         }
