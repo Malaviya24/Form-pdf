@@ -6,7 +6,7 @@ import { ArrowLeft, CheckCircle2, Download, ExternalLink, FileText, Image as Ima
 import { api, apiUrl } from '../lib/api';
 import { useLang } from '../lib/LanguageContext';
 import { activeVaultUserId, vaultDb, saveCreatedPdfToVault, type SavedProfile } from '../lib/localVault';
-import { fillPdfOverlayInBrowser, generateRandomQaData } from '../lib/pdfEngine';
+import { fillPdfOverlayInBrowser, generateRandomQaData, getFieldGuidance } from '../lib/pdfEngine';
 import { compileFlowHtml } from '../lib/flowTemplate';
 import { buildFlowPdfInBrowser, printFlowHtml } from '../lib/flowPdfClient';
 import type { FormField, FormItem } from '../types';
@@ -168,8 +168,23 @@ export function FormFillerPage() {
     try {
       let pdfBytes: Uint8Array;
       let pageCount = form.page_count || 1;
-
       let usedFallbackOverlay = false;
+
+      // Auto-compose combined postal address for Form 3 (Page 1 left address & Page 4 acknowledgment)
+      const effectiveValues: Record<string, string> = { ...values };
+      if (!effectiveValues.full_postal_address && (effectiveValues.address_building || effectiveValues.address_street)) {
+        effectiveValues.full_postal_address = [
+          effectiveValues.address_building,
+          effectiveValues.address_street,
+          effectiveValues.address_local_body,
+          effectiveValues.address_town_city,
+          effectiveValues.address_taluka,
+          effectiveValues.address_district,
+          effectiveValues.pin_code ? `PIN: ${effectiveValues.pin_code}` : '',
+        ]
+          .filter(Boolean)
+          .join(', ');
+      }
 
       if (form.render_mode === 'docx_flow') {
         let serverPdfBytes: Uint8Array | null = null;
@@ -177,7 +192,7 @@ export function FormFillerPage() {
           const genResp = await fetch(apiUrl(`/api/forms/${form.slug}/generate-pdf`), {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ values, photoDataUrl: photoDataUrl || null }),
+            body: JSON.stringify({ values: effectiveValues, photoDataUrl: photoDataUrl || null }),
           });
           const ct = genResp.headers.get('content-type') || '';
           if (genResp.ok && ct.includes('application/pdf')) {
@@ -199,7 +214,7 @@ export function FormFillerPage() {
           const overlaid = await fillPdfOverlayInBrowser({
             blankPdfBytes: blankBytes,
             fields,
-            values,
+            values: effectiveValues,
             hasPhotoBox: form.has_photo_box === 1,
             photoDataUrl,
           });
@@ -261,7 +276,7 @@ export function FormFillerPage() {
         const overlaid = await fillPdfOverlayInBrowser({
           blankPdfBytes: blankBytes,
           fields,
-          values,
+          values: effectiveValues,
           hasPhotoBox: form.has_photo_box === 1,
           photoDataUrl,
         });
@@ -432,16 +447,26 @@ export function FormFillerPage() {
                     }
                   }
 
+                  const guidance = getFieldGuidance(f, lang);
+                  const curVal = values[f.field_key] ?? '';
+
                   return (
                     <div key={f.id} className={f.field_key.includes('address') ? 'sm:col-span-2' : ''}>
-                      <label className="block text-xs font-bold text-slate-700 mb-1">
-                        {lang === 'en' ? f.label_en : f.label_gu}
-                        <span className="block text-[11px] font-normal text-slate-500">{lang === 'en' ? f.label_gu : f.label_en}</span>
-                      </label>
+                      <div className="flex flex-wrap items-start justify-between gap-1 mb-1">
+                        <label className="block text-xs font-bold text-slate-700">
+                          {lang === 'en' ? f.label_en : f.label_gu}
+                          <span className="block text-[11px] font-normal text-slate-500">{lang === 'en' ? f.label_gu : f.label_en}</span>
+                        </label>
+                        {guidance.isShortBlank && guidance.maxChars && (
+                          <span className="inline-flex items-center rounded-md bg-amber-50 border border-amber-200 px-1.5 py-0.5 text-[10px] font-bold text-amber-800">
+                            {t(`નાનો ખાલી ભાગ: ટૂંકું લખો (${curVal.length}/${guidance.maxChars})`, `Short blank (${curVal.length}/${guidance.maxChars})`)}
+                          </span>
+                        )}
+                      </div>
                       {f.field_type === 'dropdown' && opts.length > 0 ? (
                         <select
                           required={f.is_required === 1}
-                          value={values[f.field_key] ?? ''}
+                          value={curVal}
                           onChange={(e) => setValues((v) => ({ ...v, [f.field_key]: e.target.value }))}
                           className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm focus:border-brand-blue outline-none"
                         >
@@ -451,14 +476,21 @@ export function FormFillerPage() {
                           ))}
                         </select>
                       ) : (
-                        <input
-                          type={f.field_type === 'number' ? 'number' : f.field_type === 'phone' ? 'tel' : 'text'}
-                          required={f.is_required === 1}
-                          placeholder={f.placeholder_gu || f.placeholder_en || f.label_gu}
-                          value={values[f.field_key] ?? ''}
-                          onChange={(e) => setValues((v) => ({ ...v, [f.field_key]: e.target.value }))}
-                          className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm focus:border-brand-blue outline-none"
-                        />
+                        <>
+                          <input
+                            type={f.field_type === 'number' ? 'number' : f.field_type === 'phone' ? 'tel' : 'text'}
+                            required={f.is_required === 1}
+                            maxLength={guidance.isShortBlank && guidance.maxChars ? guidance.maxChars : undefined}
+                            placeholder={t(`દા.ત. ${guidance.exampleText}`, `e.g. ${guidance.exampleText}`)}
+                            value={curVal}
+                            onChange={(e) => setValues((v) => ({ ...v, [f.field_key]: e.target.value }))}
+                            className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm focus:border-brand-blue outline-none"
+                          />
+                          <p className="mt-1 text-[11px] text-slate-500">
+                            {t('ઉદાહરણ:', 'Example:')}{' '}
+                            <span className="font-semibold text-slate-700">{guidance.exampleText}</span>
+                          </p>
+                        </>
                       )}
                     </div>
                   );

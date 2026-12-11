@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { PDFDocument, degrees } from 'pdf-lib';
-import { fillPdfOverlayInBrowser, generateRandomQaData, parsePlacements, pctToVisualPdfRect } from '../pdfEngine';
+import { fillPdfOverlayInBrowser, generateRandomQaData, getFieldGuidance, parsePlacements, pctToVisualPdfRect } from '../pdfEngine';
 import type { FormField } from '../../types';
 
 describe('Court Forms Browser PDF Engine', () => {
@@ -96,5 +96,39 @@ describe('Court Forms Browser PDF Engine', () => {
     expect(rect.boxH).toBeCloseTo(50, 1); // 0.1 * 500
     expect(rect.pdfX).toBeCloseTo(20 + 0.3 * 500, 1);
     expect(rect.pdfY).toBeCloseTo(40 + 0.1 * 700, 1);
+  });
+
+  it('computes short-blank limits and concise examples and clamps QA demo data', () => {
+    const smallField: FormField = {
+      id: 'f-pin',
+      form_id: 'form-3',
+      field_key: 'pin_code',
+      label_en: 'Pin Code',
+      label_gu: 'પીનકોડ',
+      field_type: 'text',
+      section_id: 'address',
+      section_en: 'Address',
+      section_gu: 'સરનામું',
+      is_required: 1,
+      profile_binding: null,
+      placeholder_en: '',
+      placeholder_gu: '',
+      options_json: '[]',
+      font_size_pt: 10,
+      font_family: 'auto',
+      text_align: 'left',
+      line_height: 1.25,
+      placements_json: JSON.stringify([{ page: 1, x_pct: 0.75, y_pct: 0.75, w_pct: 0.12, h_pct: 0.021, v_align: 'bottom' }]),
+      sort_order: 1,
+    };
+
+    const g = getFieldGuidance(smallField, 'gu');
+    expect(g.isShortBlank).toBe(true);
+    expect(g.maxChars).toBeGreaterThanOrEqual(6);
+    expect(g.maxChars).toBeLessThanOrEqual(20);
+    expect(g.exampleText).toBe('388245');
+
+    const qa = generateRandomQaData([smallField]);
+    expect(qa.pin_code.length).toBeLessThanOrEqual(g.maxChars!);
   });
 });

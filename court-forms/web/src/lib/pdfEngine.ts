@@ -479,6 +479,106 @@ export async function fillPdfOverlayInBrowser(opts: {
   return { pdfBytes: outBytes, pageCount: pages.length };
 }
 
+export interface FieldGuidance {
+  maxChars: number | null;
+  isShortBlank: boolean;
+  exampleText: string;
+}
+
+export function getFieldGuidance(field: FormField, lang: 'gu' | 'en' = 'gu'): FieldGuidance {
+  const placements = parsePlacements(field);
+  const singleWidths = placements
+    .filter((p) => !p.multiline && p.h_pct <= 0.034 && p.w_pct > 0)
+    .map((p) => p.w_pct * 595.28);
+
+  let maxChars: number | null = null;
+  if (singleWidths.length > 0) {
+    const minW = Math.min(...singleWidths);
+    const pt = Math.max(7.5, Math.min(13, field.font_size_pt || 10));
+    maxChars = Math.max(4, Math.floor((minW - 4) / (pt * 0.54)));
+  }
+  const isShortBlank = maxChars !== null && maxChars <= 20;
+
+  const explicit = lang === 'en' ? field.placeholder_en : field.placeholder_gu || field.placeholder_en;
+  const cleanExplicit =
+    explicit && explicit.trim().length >= 1 && !/^(enter|type|select|upload)/i.test(explicit.trim())
+      ? explicit.trim()
+      : '';
+
+  const k = `${field.field_key} ${field.label_en} ${field.label_gu}`.toLowerCase();
+  let exampleText = cleanExplicit;
+  if (!exampleText) {
+    if (field.field_type === 'date' || k.includes('date') || k.includes('તારીખ')) {
+      exampleText = k.includes('birth') || k.includes('dob') ? '15/08/1996' : '11/12/2026';
+    } else if (k.includes('pin') || k.includes('પિન')) {
+      exampleText = '388245';
+    } else if (k.includes('standing_period')) {
+      exampleText = '01/04/2010';
+    } else if (k.includes('turnover') || k.includes('હેરફેર')) {
+      exampleText = '250,000/-';
+    } else if (k.includes('factory_workers') || k.includes('establishment_employees') || k.includes('motor_vehicles') || k.includes('other_places')) {
+      exampleText = '0';
+    } else if (k.includes('coop_society')) {
+      exampleText = lang === 'en' ? 'Not Applicable' : 'લાગુ પડતું નથી';
+    } else if (k.includes('sales_tax') || k.includes('gst_') || k.includes('cst_')) {
+      exampleText = '0';
+    } else if (k.includes('enrolment_cert')) {
+      exampleText = 'ERA-3631538';
+    } else if (k.includes('revision_grounds')) {
+      exampleText = lang === 'en' ? 'Proprietor' : 'પ્રોપરાઈટર';
+    } else if (k.includes('building') || k.includes('house_no') || k.includes('મકાન')) {
+      exampleText = '1665';
+    } else if (k.includes('street') || k.includes('લત્તો')) {
+      exampleText = lang === 'en' ? 'Main Bazaar Road' : 'સેવાલીયા બજાર';
+    } else if (k.includes('local_body') || k.includes('પંચાયત')) {
+      exampleText = lang === 'en' ? 'Pali Gram Panchayat' : 'પાલી ગ્રામ પંચાયત';
+    } else if (k.includes('town_city') || k.includes('residing_city') || k.includes('village') || k.includes('place') || k.includes('સ્થળ') || k.includes('ગામ')) {
+      exampleText = lang === 'en' ? 'Anand' : 'પાલી';
+    } else if (k.includes('taluka') || k.includes('તાલુકો')) {
+      exampleText = lang === 'en' ? 'Anand' : 'ગળતેશ્વર';
+    } else if (k.includes('district') || k.includes('જિલ્લો')) {
+      exampleText = lang === 'en' ? 'Kheda' : 'ખેડા';
+    } else if (/\bage\b/.test(k) || k.includes('ઉંમર')) {
+      exampleText = '28';
+    } else if (k.includes('years') || k.includes('વર્ષ')) {
+      exampleText = '18';
+    } else if (field.field_type === 'phone' || k.includes('mobile') || k.includes('phone') || k.includes('મોબાઇલ')) {
+      exampleText = '9876543210';
+    } else if (k.includes('aadhaar') || k.includes('આધાર')) {
+      exampleText = '4512 7890 1234';
+    } else if (k.includes('ration') || k.includes('રેશન')) {
+      exampleText = 'GJ-1029384756';
+    } else if (k.includes('income') || k.includes('આવક')) {
+      exampleText = '1,40,000';
+    } else if (k.includes('count') || k.includes('earning') || k.includes('members') || k.includes('સંખ્યા')) {
+      exampleText = '4';
+    } else if (k.includes('profession_trade')) {
+      exampleText = lang === 'en' ? 'Arzoo Electric Stores' : 'આરઝૂ ઇલેક્ટ્રિક સ્ટોર્સ';
+    } else if (k.includes('occupation') || k.includes('ધંધો')) {
+      exampleText = lang === 'en' ? 'Business' : 'વેપાર';
+    } else if (k.includes('purpose') || k.includes('હેતુ')) {
+      exampleText = lang === 'en' ? 'Scholarship' : 'શિષ્યવૃત્તિ માટે';
+    } else if (k.includes('caste') || k.includes('જાતિ')) {
+      exampleText = 'SEBC';
+    } else if (k.includes('religion') || k.includes('ધર્મ')) {
+      exampleText = lang === 'en' ? 'Hindu' : 'હિન્દુ';
+    } else if (k.includes('address') || k.includes('સરનામ')) {
+      exampleText = maxChars && maxChars <= 24 ? (lang === 'en' ? '14, Shantinagar, Anand' : '૧૪, શાંતિનગર, આણંદ') : (lang === 'en' ? '14, Shantinagar Society, Anand' : '૧૪, શાંતિનગર સોસાયટી, આણંદ');
+    } else if (k.includes('name') || k.includes('નામ')) {
+      exampleText = lang === 'en' ? 'Patel Rameshbhai' : 'પટેલ રમેશભાઈ';
+    } else if (field.field_type === 'number') {
+      exampleText = '0';
+    } else {
+      exampleText = lang === 'en' ? 'As applicable' : 'લાગુ પડતી વિગત';
+    }
+  }
+
+  if (maxChars !== null && exampleText.length > maxChars) {
+    exampleText = exampleText.slice(0, maxChars).trim();
+  }
+  return { maxChars, isShortBlank, exampleText };
+}
+
 export function generateRandomQaData(fields: FormField[]): Record<string, string> {
   const names = ['Patel Rajeshbhai Arvindbhai', 'પટેલ રમેશભાઈ મગનભાઈ', 'Shah Mehulbhai Kirtibhai', 'Solanki Bhaveshbhai Devjibhai'];
   const occupations = ['Private Service', 'Agriculture / Farming', 'Small Business', 'વેપાર / નોકરી'];
@@ -609,6 +709,11 @@ export function generateRandomQaData(fields: FormField[]): Record<string, string
       values[f.field_key] = f.placeholder_en;
     } else {
       values[f.field_key] = pick(names);
+    }
+
+    const guidance = getFieldGuidance(f, 'gu');
+    if (guidance.maxChars !== null && values[f.field_key] && values[f.field_key].length > guidance.maxChars) {
+      values[f.field_key] = guidance.exampleText || values[f.field_key].slice(0, guidance.maxChars).trim();
     }
   }
   return values;
