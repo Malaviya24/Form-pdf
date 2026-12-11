@@ -541,6 +541,32 @@ export function generateRandomQaData(fields: FormField[]): Record<string, string
       values[f.field_key] = 'Ration Card & Aadhaar Card';
     } else if (k.includes('purpose') || k.includes('reason') || k.includes('હેતુ') || k.includes('કારણ')) {
       values[f.field_key] = pick(purposes);
+    } else if (k.includes('turnover') || k.includes('હેરફેર')) {
+      values[f.field_key] = '250,000/-';
+    } else if (k.includes('standing_period') || k.includes('સ્થાયી')) {
+      values[f.field_key] = '01/04/2010';
+    } else if (k.includes('factory_workers') || k.includes('establishment_employees') || k.includes('motor_vehicles') || k.includes('other_places')) {
+      values[f.field_key] = '0';
+    } else if (k.includes('coop_society') || k.includes('સહકારી')) {
+      values[f.field_key] = 'લાગુ પડતું નથી';
+    } else if (k.includes('sales_tax') || k.includes('gst_') || k.includes('cst_')) {
+      values[f.field_key] = '0';
+    } else if (k.includes('enrolment_cert') || k.includes('નોંધણી પ્રમાણપત્ર')) {
+      values[f.field_key] = 'ERA-3631538';
+    } else if (k.includes('revision_grounds')) {
+      values[f.field_key] = 'Proprietor';
+    } else if (k.includes('salary') || k.includes('પગાર')) {
+      values[f.field_key] = k.includes('total') ? '0' : '';
+    } else if (k.includes('profession_trade') || k.includes('occupation') || k.includes('business') || k.includes('work') || k.includes('ધંધો') || k.includes('વ્યવસાય')) {
+      values[f.field_key] = k.includes('profession_trade') ? 'આરઝૂ ઇલેક્ટ્રિક એન્ડ મશીનરી સ્ટોર્સ' : pick(occupations);
+    } else if (k.includes('building') || k.includes('મકાન')) {
+      values[f.field_key] = '1665';
+    } else if (k.includes('street') || k.includes('લત્તો')) {
+      values[f.field_key] = 'Shantinagar Bazaar Road';
+    } else if (k.includes('local_body') || k.includes('પંચાયત')) {
+      values[f.field_key] = 'Pali Gram Panchayat';
+    } else if (k.includes('town_city') || k.includes('નગર')) {
+      values[f.field_key] = 'Sevaliya (Pali)';
     } else if (k.includes('address') || k.includes('સરનામ')) {
       values[f.field_key] = '14, Shantinagar Society, Near Taluka Panchayat Office, Gujarat - 380015';
     } else if (k.includes('bill') || k.includes('charge') || k.includes('expense') || k.includes('બિલ') || k.includes('ખર્ચ') || k.includes('ચાર્જ')) {

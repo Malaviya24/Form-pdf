@@ -39,7 +39,7 @@ export function HomePage({ user }: { user?: AuthUser | null }) {
   const [forms, setForms] = useState<FormItem[]>([]);
   const [total, setTotal] = useState(0);
   const [categories, setCategories] = useState<Category[]>([]);
-  const [stats, setStats] = useState<PlatformStats>({ available_forms: 28, pdfs_generated: 4820, registered_users: 120 });
+  const [stats, setStats] = useState<PlatformStats>({ available_forms: 29, pdfs_generated: 4820, registered_users: 120 });
   const [query, setQuery] = useState('');
   const [activeFilter, setActiveFilter] = useState<'all' | 'most_downloaded' | 'trending' | 'upcoming'>('all');
   const [activeCat, setActiveCat] = useState('all');
