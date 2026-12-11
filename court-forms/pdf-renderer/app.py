@@ -1,0 +1,187 @@
+import base64
+import io
+import os
+import re
+import shutil
+import subprocess
+import tempfile
+import uuid
+from typing import Dict, List, Optional
+
+from docxtpl import DocxTemplate, InlineImage
+from docx.shared import Mm
+from fastapi import FastAPI, Header, HTTPException, Response
+from PIL import Image
+from pydantic import BaseModel, Field
+from pypdf import PdfReader
+
+app = FastAPI(title="Court Forms DOCX-to-PDF Renderer", version="1.0.0")
+
+RENDERER_SECRET = os.environ.get("RENDERER_API_SECRET", "").strip()
+SOFFICE_BIN = os.environ.get("SOFFICE_BIN", "soffice")
+RENDER_TIMEOUT_SEC = int(os.environ.get("RENDER_TIMEOUT_SEC", "45"))
+
+
+class RenderDocxRequest(BaseModel):
+    slug: str = "form"
+    templateBase64: str
+    values: Dict[str, str] = Field(default_factory=dict)
+    checkboxKeys: List[str] = Field(default_factory=list)
+    photoDataUrl: Optional[str] = None
+    photoBoxWidthMm: float = 25.0
+    photoBoxHeightMm: float = 31.0
+
+
+def _verify_auth(authorization: Optional[str]) -> None:
+    if not RENDERER_SECRET:
+        return
+    token = ""
+    if authorization and authorization.lower().startswith("bearer "):
+        token = authorization[7:].strip()
+    if token != RENDERER_SECRET:
+        raise HTTPException(status_code=401, detail="Unauthorized renderer request")
+
+
+def _prepare_context(
+    doc: DocxTemplate,
+    values: Dict[str, str],
+    checkbox_keys: List[str],
+    photo_data_url: Optional[str],
+    photo_w_mm: float,
+    photo_h_mm: float,
+    work_dir: str,
+) -> Dict[str, object]:
+    ctx: Dict[str, object] = {}
+    cb_set = set(checkbox_keys or [])
+
+    for k, raw in (values or {}).items():
+        val = "" if raw is None else str(raw).strip()
+        if k in cb_set:
+            checked = val.lower() in ("true", "1", "yes", "checked", "on")
+            ctx[k] = "☑" if checked else "☐"
+        else:
+            # Keep empty optional blanks clean while preserving Jinja autoescape in docxtpl
+            ctx[k] = val
+
+    # Ensure every declared checkbox not present in values renders unchecked box
+    for ck in cb_set:
+        if ck not in ctx:
+            ctx[ck] = "☐"
+
+    if photo_data_url and "," in photo_data_url:
+        try:
+            _, b64 = photo_data_url.split(",", 1)
+            raw_bytes = base64.b64decode(b64)
+            img = Image.open(io.BytesIO(raw_bytes)).convert("RGB")
+            photo_path = os.path.join(work_dir, "photo.jpg")
+            img.save(photo_path, format="JPEG", quality=92)
+            inline = InlineImage(doc, photo_path, width=Mm(photo_w_mm), height=Mm(photo_h_mm))
+            ctx["applicant_photo"] = inline
+            ctx["photo"] = inline
+        except Exception as exc:
+            raise HTTPException(status_code=400, detail=f"Invalid photoDataUrl: {exc}") from exc
+    else:
+        ctx.setdefault("applicant_photo", "")
+        ctx.setdefault("photo", "")
+
+    return ctx
+
+
+def _convert_docx_to_pdf(docx_path: str, out_dir: str) -> bytes:
+    profile_dir = os.path.join(out_dir, "lo_profile")
+    os.makedirs(profile_dir, exist_ok=True)
+    cmd = [
+        SOFFICE_BIN,
+        "--headless",
+        "--norestore",
+        "--invisible",
+        f"-env:UserInstallation=file://{profile_dir}",
+        "--convert-to",
+        "pdf",
+        "--outdir",
+        out_dir,
+        docx_path,
+    ]
+    env = os.environ.copy()
+    env["HOME"] = out_dir
+    proc = subprocess.run(cmd, env=env, capture_output=True, text=True, timeout=RENDER_TIMEOUT_SEC)
+    if proc.returncode != 0:
+        raise RuntimeError(f"LibreOffice conversion failed ({proc.returncode}): {proc.stderr or proc.stdout}")
+
+    base = os.path.splitext(os.path.basename(docx_path))[0]
+    pdf_path = os.path.join(out_dir, f"{base}.pdf")
+    if not os.path.exists(pdf_path):
+        raise RuntimeError("LibreOffice succeeded but PDF output was not created")
+
+    with open(pdf_path, "rb") as f:
+        return f.read()
+
+
+@app.get("/health")
+def health():
+    soffice_path = shutil.which(SOFFICE_BIN)
+    return {
+        "ok": True,
+        "service": "court-forms-docx-renderer",
+        "libreoffice_found": bool(soffice_path),
+        "libreoffice_path": soffice_path,
+    }
+
+
+@app.post("/render-docx-pdf")
+def render_docx_pdf(req: RenderDocxRequest, authorization: Optional[str] = Header(default=None)):
+    _verify_auth(authorization)
+
+    try:
+        tpl_bytes = base64.b64decode(req.templateBase64, validate=True)
+    except Exception as exc:
+        raise HTTPException(status_code=400, detail="Invalid base64 template") from exc
+
+    work_dir = tempfile.mkdtemp(prefix=f"cf_docx_{uuid.uuid4().hex[:8]}_")
+    try:
+        tpl_path = os.path.join(work_dir, "template.docx")
+        filled_docx_path = os.path.join(work_dir, "filled.docx")
+        with open(tpl_path, "wb") as f:
+            f.write(tpl_bytes)
+
+        doc = DocxTemplate(tpl_path)
+        ctx = _prepare_context(
+            doc=doc,
+            values=req.values,
+            checkbox_keys=req.checkboxKeys,
+            photo_data_url=req.photoDataUrl,
+            photo_w_mm=req.photoBoxWidthMm,
+            photo_h_mm=req.photoBoxHeightMm,
+            work_dir=work_dir,
+        )
+        # Render with Jinja autoescape so user XML characters (&, <, >) never break document.xml
+        doc.render(ctx, autoescape=True)
+        doc.save(filled_docx_path)
+
+        pdf_bytes = _convert_docx_to_pdf(filled_docx_path, work_dir)
+        if not pdf_bytes.startswith(b"%PDF-"):
+            raise RuntimeError("Renderer did not produce valid %PDF- output")
+
+        page_count = 1
+        try:
+            page_count = len(PdfReader(io.BytesIO(pdf_bytes)).pages)
+        except Exception:
+            pass
+
+        safe_slug = re.sub(r"[^a-z0-9-]", "-", req.slug.lower()).strip("-") or "form"
+        return Response(
+            content=pdf_bytes,
+            media_type="application/pdf",
+            headers={
+                "Content-Disposition": f'attachment; filename="{safe_slug}-filled.pdf"',
+                "X-Page-Count": str(page_count),
+                "Cache-Control": "no-store",
+            },
+        )
+    except HTTPException:
+        raise
+    except Exception as exc:
+        raise HTTPException(status_code=500, detail=f"DOCX render failed: {exc}") from exc
+    finally:
+        # Enforce zero data retention on disk
+        shutil.rmtree(work_dir, ignore_errors=True)

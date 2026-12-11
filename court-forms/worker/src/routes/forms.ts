@@ -165,6 +165,35 @@ formsRoutes.get('/cdn/templates/:slug/:version/template.html', async (c) => {
   return new Response(obj.body, { status: 200, headers });
 });
 
+// Immutable versioned Word (.docx) Template delivery from R2
+formsRoutes.get('/cdn/templates/:slug/:version/template.docx', async (c) => {
+  const slug = c.req.param('slug');
+  const version = c.req.param('version');
+  if (!/^[a-z0-9-]+$/i.test(slug) || !/^v\d+$/i.test(version)) {
+    return c.json({ error: 'Invalid DOCX template version path' }, 400);
+  }
+  const key = `templates/${slug}/${version}/template.docx`;
+  const obj = await c.env.PDF_BUCKET.get(key);
+  if (!obj) {
+    return c.json({ error: `DOCX template not found in R2 at ${key}` }, 404);
+  }
+  const headers = new Headers();
+  headers.set('Content-Type', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document');
+  headers.set('Cache-Control', 'public, max-age=31536000, immutable');
+  headers.set('ETag', obj.httpEtag);
+  return new Response(obj.body, { status: 200, headers });
+});
+
+function arrayBufferToBase64(buf: ArrayBuffer): string {
+  const bytes = new Uint8Array(buf);
+  const chunk = 0x8000;
+  let binary = '';
+  for (let i = 0; i < bytes.length; i += chunk) {
+    binary += String.fromCharCode(...bytes.subarray(i, i + chunk));
+  }
+  return btoa(binary);
+}
+
 async function loadAndCompileFormHtml(
   c: { env: Env },
   slug: string,
@@ -233,6 +262,134 @@ formsRoutes.post('/forms/:slug/generate-pdf', async (c) => {
     values?: Record<string, string>;
     photoDataUrl?: string | null;
   };
+
+  const formMeta = await c.env.DB.prepare(
+    `SELECT id, slug, title_en, title_gu, current_version, has_photo_box, render_mode, template_r2_key
+     FROM forms WHERE slug = ? AND status = 'published'`,
+  )
+    .bind(slug)
+    .first<{
+      id: string;
+      slug: string;
+      title_en: string;
+      title_gu: string;
+      current_version: number;
+      has_photo_box: number;
+      render_mode?: string;
+      template_r2_key?: string;
+    }>();
+
+  if (!formMeta) return c.json({ error: 'Form not found' }, 404);
+
+  // Branch A: Exact-format Word (.docx) -> LibreOffice Vector PDF microservice
+  if (formMeta.render_mode === 'docx_flow') {
+    if (!c.env.DOCX_RENDER_SERVICE_URL) {
+      return c.json(
+        {
+          ok: false,
+          fallback: 'overlay',
+          code: 'DOCX_RENDERER_UNCONFIGURED',
+          error: 'DOCX render microservice URL is not configured yet.',
+        },
+        503,
+      );
+    }
+
+    const docxKey =
+      formMeta.template_r2_key && formMeta.template_r2_key.endsWith('.docx')
+        ? formMeta.template_r2_key
+        : `templates/${formMeta.slug}/v${formMeta.current_version}/template.docx`;
+    const docxObj = await c.env.PDF_BUCKET.get(docxKey);
+    if (!docxObj) {
+      return c.json(
+        {
+          ok: false,
+          fallback: 'overlay',
+          code: 'DOCX_TEMPLATE_MISSING',
+          error: `DOCX template not found in R2 at ${docxKey}`,
+        },
+        404,
+      );
+    }
+
+    const { results: formFields } = await c.env.DB.prepare(
+      'SELECT field_key, field_type FROM form_fields WHERE form_id = ? ORDER BY sort_order ASC',
+    )
+      .bind(formMeta.id)
+      .all<{ field_key: string; field_type: string }>();
+
+    const checkboxKeys = formFields.filter((f) => f.field_type === 'checkbox').map((f) => f.field_key);
+    const docxB64 = arrayBufferToBase64(await docxObj.arrayBuffer());
+    const baseUrl = c.env.DOCX_RENDER_SERVICE_URL.replace(/\/+$/, '');
+    const endpoint = baseUrl.endsWith('/render-docx-pdf') ? baseUrl : `${baseUrl}/render-docx-pdf`;
+    const headers: Record<string, string> = { 'Content-Type': 'application/json' };
+    if (c.env.PDF_RENDER_SERVICE_TOKEN) {
+      headers.Authorization = `Bearer ${c.env.PDF_RENDER_SERVICE_TOKEN}`;
+    }
+
+    try {
+      const renderResp = await fetch(endpoint, {
+        method: 'POST',
+        headers,
+        body: JSON.stringify({
+          slug: formMeta.slug,
+          templateBase64: docxB64,
+          values: body.values && typeof body.values === 'object' ? body.values : {},
+          checkboxKeys,
+          photoDataUrl: formMeta.has_photo_box === 1 ? body.photoDataUrl ?? null : null,
+        }),
+      });
+      if (!renderResp.ok) {
+        const errText = await renderResp.text().catch(() => '');
+        return c.json(
+          {
+            ok: false,
+            fallback: 'overlay',
+            code: 'DOCX_RENDERER_FAILED',
+            error: `Renderer returned HTTP ${renderResp.status}: ${errText.slice(0, 200)}`,
+          },
+          502,
+        );
+      }
+
+      const pdfBuf = await renderResp.arrayBuffer();
+      const head = new Uint8Array(pdfBuf.slice(0, 5));
+      const sig = String.fromCharCode(...head);
+      if (sig !== '%PDF-') {
+        return c.json(
+          { ok: false, fallback: 'overlay', code: 'INVALID_PDF_RESPONSE', error: 'Renderer did not return valid PDF bytes' },
+          502,
+        );
+      }
+
+      await c.env.DB.prepare('UPDATE forms SET download_count = download_count + 1 WHERE id = ?')
+        .bind(formMeta.id)
+        .run()
+        .catch(() => undefined);
+
+      return new Response(pdfBuf, {
+        status: 200,
+        headers: {
+          'Content-Type': 'application/pdf',
+          'Content-Disposition': `attachment; filename="${slug}-filled.pdf"`,
+          'X-Render-Mode': 'docx_flow',
+          'X-Page-Count': renderResp.headers.get('X-Page-Count') || '1',
+        },
+      });
+    } catch (err) {
+      return c.json(
+        {
+          ok: false,
+          fallback: 'overlay',
+          code: 'DOCX_RENDERER_UNREACHABLE',
+          error: (err as Error).message,
+        },
+        502,
+      );
+    }
+  }
+
+  // Branch B: HTML Flow compilation (or 400 if form is overlay)
   const res = await loadAndCompileFormHtml(c, slug, body);
   if ('error' in res) return c.json({ error: res.error }, res.status);
 

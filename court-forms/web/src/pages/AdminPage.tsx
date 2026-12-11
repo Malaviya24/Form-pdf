@@ -477,7 +477,12 @@ export function AdminPage() {
                       <p className="font-bold text-slate-800">{f.title_gu}</p>
                       <p className="text-slate-500">{f.official_form_code || f.slug} • {f.title_en}</p>
                     </td>
-                    <td className="hidden sm:table-cell px-4 py-3 whitespace-nowrap">v{f.current_version} • {f.page_count}p • {f.field_count ?? 0} blanks</td>
+                    <td className="hidden sm:table-cell px-4 py-3 whitespace-nowrap">
+                      v{f.current_version} • {f.page_count}p • {f.field_count ?? 0} blanks
+                      <span className="ml-1.5 rounded bg-slate-100 px-1.5 py-0.5 text-[10px] font-bold text-slate-600">
+                        {f.render_mode || 'overlay'}
+                      </span>
+                    </td>
                     <td className="px-4 py-3">
                       <span className={`rounded-full px-2.5 py-0.5 font-bold ${f.status === 'published' ? 'bg-green-100 text-green-800' : 'bg-amber-100 text-amber-800'}`}>
                         {f.status}
@@ -488,6 +493,39 @@ export function AdminPage() {
                         <button type="button" onClick={() => openMapper(f.id)} className="rounded-lg bg-brand-blue px-3 py-1.5 text-white font-bold cursor-pointer hover:bg-blue-800">
                           Scan / Map Blanks
                         </button>
+                        <label className="rounded-lg border border-indigo-200 bg-indigo-50 px-2.5 py-1.5 text-indigo-700 font-bold cursor-pointer hover:bg-indigo-100">
+                          Upload .docx
+                          <input
+                            type="file"
+                            accept=".docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+                            className="hidden"
+                            onChange={async (e) => {
+                              const file = e.target.files?.[0];
+                              e.target.value = '';
+                              if (!file) return;
+                              setStatusError('');
+                              setStatusBanner('');
+                              try {
+                                const fd = new FormData();
+                                fd.append('docx', file);
+                                fd.append('enable_docx_flow', window.confirm('Switch this form to Word (.docx) vector PDF engine after upload? (Click Cancel to upload & inspect placeholders first without changing live mode.)') ? 'true' : 'false');
+                                const res = await fetchJson<{
+                                  template_r2_key: string;
+                                  render_mode: string;
+                                  matched_fields: string[];
+                                  missing_in_docx: string[];
+                                  orphan_in_docx: string[];
+                                }>(`${ADMIN_API}/forms/${f.id}/upload-docx`, { method: 'POST', body: fd });
+                                setStatusBanner(
+                                  `Uploaded ${res.template_r2_key} (${res.render_mode}): ${res.matched_fields.length} matched, ${res.missing_in_docx.length} missing, ${res.orphan_in_docx.length} extra placeholders.`,
+                                );
+                                await refreshAll();
+                              } catch (err) {
+                                setStatusError((err as Error).message);
+                              }
+                            }}
+                          />
+                        </label>
                         <button
                           type="button"
                           onClick={async () => {

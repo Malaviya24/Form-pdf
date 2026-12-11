@@ -169,7 +169,45 @@ export function FormFillerPage() {
       let pdfBytes: Uint8Array;
       let pageCount = form.page_count || 1;
 
-      if (form.render_mode === 'html_flow') {
+      let usedFallbackOverlay = false;
+
+      if (form.render_mode === 'docx_flow') {
+        let serverPdfBytes: Uint8Array | null = null;
+        try {
+          const genResp = await fetch(apiUrl(`/api/forms/${form.slug}/generate-pdf`), {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ values, photoDataUrl: photoDataUrl || null }),
+          });
+          const ct = genResp.headers.get('content-type') || '';
+          if (genResp.ok && ct.includes('application/pdf')) {
+            serverPdfBytes = new Uint8Array(await genResp.arrayBuffer());
+          }
+        } catch {
+          // Network or offline error -> gracefully fall back to client overlay if blank.pdf exists
+        }
+
+        if (serverPdfBytes) {
+          pdfBytes = serverPdfBytes;
+          const doc = await pdfjsLib.getDocument({ data: serverPdfBytes.slice() }).promise.catch(() => null);
+          if (doc) pageCount = doc.numPages;
+        } else {
+          const pdfUrl = apiUrl(`/api/cdn/pdfs/${form.slug}/v${form.current_version}/blank.pdf`);
+          const resp = await fetch(pdfUrl);
+          if (!resp.ok) throw new Error(`DOCX renderer unavailable and could not fetch blank PDF (${resp.status}).`);
+          const blankBytes = new Uint8Array(await resp.arrayBuffer());
+          const overlaid = await fillPdfOverlayInBrowser({
+            blankPdfBytes: blankBytes,
+            fields,
+            values,
+            hasPhotoBox: form.has_photo_box === 1,
+            photoDataUrl,
+          });
+          pdfBytes = overlaid.pdfBytes;
+          pageCount = overlaid.pageCount;
+          usedFallbackOverlay = true;
+        }
+      } else if (form.render_mode === 'html_flow') {
         let serverPdfBytes: Uint8Array | null = null;
         let compiledHtml: string | null = null;
 
@@ -244,7 +282,17 @@ export function FormFillerPage() {
         pdfBytes,
       });
       await api.trackDownload(form.slug);
-      setStatusMsg(t('તમારી PDF તૈયાર છે અને "મારી PDF" માં સુરક્ષિત રીતે સેવ થઈ ગઈ છે!', 'Your PDF is ready and saved securely to My PDFs on this device!'));
+      setStatusMsg(
+        usedFallbackOverlay
+          ? t(
+              'તમારી સત્તાવાર PDF તૈયાર છે (ઓફિશિયલ ફોર્મેટ મોડ) અને "મારી PDF" માં સેવ થઈ ગઈ છે!',
+              'Your official PDF is ready (Official PDF format fallback) and saved securely to My PDFs!',
+            )
+          : t(
+              'તમારી PDF તૈયાર છે અને "મારી PDF" માં સુરક્ષિત રીતે સેવ થઈ ગઈ છે!',
+              'Your PDF is ready and saved securely to My PDFs on this device!',
+            ),
+      );
     } catch (err) {
       setError((err as Error).message);
     } finally {

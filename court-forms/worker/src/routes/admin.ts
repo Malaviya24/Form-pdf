@@ -2,7 +2,8 @@ import { Hono } from 'hono';
 import type { Context } from 'hono';
 import { generateTempPassword, hashPassword, sha256Hex, signJwt, verifyJwt, verifyPassword } from '../crypto';
 import { getJwtSecret } from './auth';
-import type { AdminUserRow, Env } from '../types';
+import { compareDocxWithFields, inspectDocxPlaceholders } from '../lib/docxInspector';
+import type { AdminUserRow, Env, TemplateRenderMode } from '../types';
 
 export const adminRoutes = new Hono<{ Bindings: Env }>();
 
@@ -315,6 +316,88 @@ adminRoutes.post('/forms/:id/upload-pdf', async (c) => {
 
   await writeAuditLog(c, admin, 'FORM_PDF_UPLOADED', 'form', formId, { version: nextVersion, r2Key, size: bytes.byteLength });
   return c.json({ ok: true, version: nextVersion, pdf_r2_key: r2Key, pdf_sha256: sha, pdf_size_bytes: bytes.byteLength });
+});
+
+adminRoutes.post('/forms/:id/upload-docx', async (c) => {
+  const admin = await requireAdmin(c);
+  if (admin instanceof Response) return admin;
+  const formId = c.req.param('id');
+  const form = await c.env.DB.prepare('SELECT id, slug, current_version, render_mode FROM forms WHERE id = ?')
+    .bind(formId)
+    .first<{ id: string; slug: string; current_version: number; render_mode?: string }>();
+  if (!form) return c.json({ error: 'Form not found' }, 404);
+
+  const formData = await c.req.formData();
+  const fileEntry = formData.get('docx');
+  const enableDocxFlow = String(formData.get('enable_docx_flow') ?? 'false') === 'true';
+
+  if (!fileEntry || typeof fileEntry === 'string') {
+    return c.json({ error: 'Missing docx file field' }, 400);
+  }
+  const bytes = await (fileEntry as unknown as Blob).arrayBuffer();
+  const inspection = await inspectDocxPlaceholders(bytes);
+  if (!inspection.valid) {
+    return c.json({ error: inspection.error || 'Invalid .docx archive' }, 400);
+  }
+
+  const { results: fields } = await c.env.DB.prepare(
+    'SELECT field_key, field_type FROM form_fields WHERE form_id = ? ORDER BY sort_order ASC',
+  )
+    .bind(formId)
+    .all<{ field_key: string; field_type: string }>();
+  const parity = compareDocxWithFields(inspection.placeholders, fields);
+
+  const r2Key = `templates/${form.slug}/v${form.current_version}/template.docx`;
+  await c.env.PDF_BUCKET.put(r2Key, bytes, {
+    httpMetadata: {
+      contentType: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+      cacheControl: 'public, max-age=31536000, immutable',
+    },
+  });
+
+  const nextMode: TemplateRenderMode = enableDocxFlow ? 'docx_flow' : ((form.render_mode as TemplateRenderMode) || 'overlay');
+  await c.env.DB.batch([
+    c.env.DB.prepare(
+      "UPDATE forms SET template_r2_key = ?, render_mode = ?, updated_at = datetime('now') WHERE id = ?",
+    ).bind(r2Key, nextMode, formId),
+    c.env.DB.prepare(
+      'UPDATE form_versions SET template_r2_key = ?, render_mode = ? WHERE form_id = ? AND version = ?',
+    ).bind(r2Key, nextMode, formId, form.current_version),
+  ]);
+
+  await writeAuditLog(c, admin, 'FORM_DOCX_UPLOADED', 'form', formId, {
+    r2Key,
+    render_mode: nextMode,
+    placeholder_count: inspection.placeholders.length,
+    missing_count: parity.missing_in_docx.length,
+  });
+
+  return c.json({
+    ok: true,
+    template_r2_key: r2Key,
+    render_mode: nextMode,
+    placeholders: inspection.placeholders,
+    ...parity,
+  });
+});
+
+adminRoutes.post('/forms/:id/render-mode', async (c) => {
+  const admin = await requireAdmin(c);
+  if (admin instanceof Response) return admin;
+  const formId = c.req.param('id');
+  const body = (await c.req.json().catch(() => ({}))) as { render_mode?: TemplateRenderMode };
+  if (!body.render_mode || !['overlay', 'html_flow', 'docx_flow'].includes(body.render_mode)) {
+    return c.json({ error: 'render_mode must be overlay, html_flow, or docx_flow' }, 400);
+  }
+  await c.env.DB.batch([
+    c.env.DB.prepare("UPDATE forms SET render_mode = ?, updated_at = datetime('now') WHERE id = ?").bind(
+      body.render_mode,
+      formId,
+    ),
+    c.env.DB.prepare('UPDATE form_versions SET render_mode = ? WHERE form_id = ?').bind(body.render_mode, formId),
+  ]);
+  await writeAuditLog(c, admin, 'FORM_RENDER_MODE_UPDATED', 'form', formId, { render_mode: body.render_mode });
+  return c.json({ ok: true, render_mode: body.render_mode });
 });
 
 adminRoutes.put('/forms/:id/fields', async (c) => {
