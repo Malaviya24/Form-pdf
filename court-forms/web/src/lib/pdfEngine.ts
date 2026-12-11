@@ -180,7 +180,7 @@ async function renderUnicodeTextPng(opts: {
   pageScale?: number;
 }): Promise<{ pngBytes: Uint8Array; drawW: number; drawH: number } | null> {
   const { text, widthPt, heightPt, fontSizePt, align, vAlign, multiline, lineHeightRatio, pageScale = 1 } = opts;
-  const scale = pageScale > 1.8 ? 2 : 3;
+  const scale = pageScale > 1.8 ? 2 : 4;
   const boxW = Math.max(12, widthPt);
   const boxH = Math.max(10, heightPt);
   const canvas = document.createElement('canvas');
@@ -229,8 +229,8 @@ async function renderUnicodeTextPng(opts: {
   if (effV === 'middle') {
     topY = (boxH - visualHeight) / 2;
   } else if (effV === 'bottom') {
-    // Sit cleanly above the bottom dotted/solid baseline
-    topY = Math.max(0.5 * pageScale, boxH - visualHeight - 2.2 * pageScale);
+    // Sit cleanly above the bottom dotted/solid baseline without touching dots
+    topY = Math.max(0.5 * pageScale, boxH - visualHeight - 3.6 * pageScale);
   }
 
   let baselineY = topY + ascent;
@@ -451,7 +451,7 @@ export async function fillPdfOverlayInBrowser(opts: {
         if (effV === 'middle') {
           baselineY = vp.pdfY + vp.boxH / 2 + ((lines.length - 1) * lineH) / 2 - size * 0.36;
         } else if (effV === 'bottom') {
-          baselineY = vp.pdfY + 2.5 * ps + (lines.length - 1) * lineH + size * 0.18;
+          baselineY = vp.pdfY + 3.8 * ps + (lines.length - 1) * lineH + size * 0.18;
         } else {
           baselineY = vp.yTop - 2 * ps - size * 0.78;
         }
