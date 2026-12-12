@@ -5,7 +5,7 @@ import pdfjsWorker from 'pdfjs-dist/build/pdf.worker.min.mjs?url';
 import { ArrowLeft, CheckCircle2, Download, ExternalLink, FileText, Image as ImageIcon, Info, Loader2, Printer, RotateCcw, UserCheck, X, Zap } from 'lucide-react';
 import { api, apiUrl } from '../lib/api';
 import { useLang } from '../lib/LanguageContext';
-import { GUJARAT_DISTRICTS, findDistrictEntry } from '../lib/gujaratLocations';
+import { GUJARAT_DISTRICTS, findDistrictByTaluka, findDistrictEntry, findTalukaEntry } from '../lib/gujaratLocations';
 import { activeVaultUserId, vaultDb, saveCreatedPdfToVault, type SavedProfile } from '../lib/localVault';
 import { fillPdfOverlayInBrowser, generateRandomQaData, getFieldGuidance } from '../lib/pdfEngine';
 import { compileFlowHtml } from '../lib/flowTemplate';
@@ -84,6 +84,7 @@ export function FormFillerPage() {
   const [error, setError] = useState('');
   const [showGuideModal, setShowGuideModal] = useState(false);
   const [customLocFields, setCustomLocFields] = useState<Record<string, boolean>>({});
+  const [standaloneTalukaDistrict, setStandaloneTalukaDistrict] = useState<Record<string, string>>({});
   const [expandedOptionalSections, setExpandedOptionalSections] = useState<Record<string, boolean>>({});
   const [sameNativeAddr, setSameNativeAddr] = useState(false);
   const [sameBusinessAddr, setSameBusinessAddr] = useState(false);
@@ -172,29 +173,25 @@ export function FormFillerPage() {
     setSameNativeAddr(false);
     setSameBusinessAddr(false);
     setCustomLocFields({});
+    setStandaloneTalukaDistrict({});
     setStatusMsg(t('ફોર્મ સાફ કરવામાં આવ્યું છે. નવી વિગતો ભરો.', 'Form reset. You can enter fresh details now.'));
     setError('');
   };
 
-  const getPairedDistrictValue = (talukaKey: string): string => {
+  const getPairedDistrictKey = (talukaKey: string): string | undefined => {
     const k = talukaKey.toLowerCase();
-    const prefix = k.startsWith('current_')
-      ? 'current_'
-      : k.startsWith('permanent_')
-        ? 'permanent_'
-        : k.startsWith('native_')
-          ? 'native_'
-          : k.startsWith('address_')
-            ? 'address_'
-            : '';
-    const candidate =
-      values[`${prefix}district`] ||
-      values.district ||
-      values.address_district ||
-      values.current_district ||
-      values.permanent_district ||
-      '';
-    return candidate;
+    const candidates: string[] = [];
+    if (k === 'taluka' || k === 'taluka_zone') {
+      candidates.push('district');
+    } else if (k.endsWith('_taluka')) {
+      const prefix = k.slice(0, -'_taluka'.length);
+      candidates.push(`${prefix}_district`, 'district');
+    }
+    for (const cKey of candidates) {
+      const match = fields.find((f) => f.field_key.toLowerCase() === cKey);
+      if (match) return match.field_key;
+    }
+    return undefined;
   };
 
   const toggleSameNativeAddress = (checked: boolean) => {
@@ -611,25 +608,25 @@ export function FormFillerPage() {
 
                       const guidance = getFieldGuidance(f, lang);
                       const curVal = values[f.field_key] ?? '';
-                      const hasAnyDistrictField = fields.some((df) => {
-                        const dk = df.field_key.toLowerCase();
-                        return dk === 'district' || dk.endsWith('_district') || dk.includes('jillo');
-                      });
                       const isDistrictField =
                         f.field_type === 'text' &&
                         (fkLower === 'district' || fkLower.endsWith('_district') || fkLower.includes('jillo'));
                       const isTalukaField =
-                        hasAnyDistrictField &&
                         f.field_type === 'text' &&
-                        (fkLower === 'taluka' || fkLower.endsWith('_taluka'));
-                      const pairedDistrict = isTalukaField ? findDistrictEntry(getPairedDistrictValue(f.field_key)) : undefined;
+                        (fkLower === 'taluka' || fkLower === 'taluka_zone' || fkLower.endsWith('_taluka'));
+                      const pairedDistrictKey = isTalukaField ? getPairedDistrictKey(f.field_key) : undefined;
+                      const activeDistrictValue = pairedDistrictKey
+                        ? values[pairedDistrictKey] || ''
+                        : standaloneTalukaDistrict[f.field_key] || findDistrictByTaluka(curVal)?.[lang === 'en' ? 'en' : 'gu'] || '';
+                      const pairedDistrict = isTalukaField ? findDistrictEntry(activeDistrictValue) : undefined;
+                      const matchedTaluka = isTalukaField && pairedDistrict ? findTalukaEntry(pairedDistrict, curVal) : undefined;
                       const useManualInput =
                         Boolean(customLocFields[f.field_key]) ||
                         (isDistrictField && Boolean(curVal) && !findDistrictEntry(curVal)) ||
                         (isTalukaField &&
                           Boolean(curVal) &&
                           Boolean(pairedDistrict) &&
-                          !pairedDistrict!.talukas.some((tk) => tk.gu === curVal || tk.en === curVal));
+                          !matchedTaluka);
 
                       return (
                         <React.Fragment key={f.id}>
@@ -698,18 +695,18 @@ export function FormFillerPage() {
                                 onChange={(e) => {
                                   const nextDist = e.target.value;
                                   const nextDistEntry = findDistrictEntry(nextDist);
-                                  const pairedTalukaKey = f.field_key.replace(/district|jillo/i, 'taluka');
                                   setValues((v) => {
                                     const next = { ...v, [f.field_key]: nextDist };
-                                    if (
-                                      pairedTalukaKey !== f.field_key &&
-                                      next[pairedTalukaKey] &&
-                                      (!nextDistEntry ||
-                                        !nextDistEntry.talukas.some(
-                                          (tk) => tk.gu === next[pairedTalukaKey] || tk.en === next[pairedTalukaKey],
-                                        ))
-                                    ) {
-                                      next[pairedTalukaKey] = '';
+                                    for (const tf of fields) {
+                                      const tfLower = tf.field_key.toLowerCase();
+                                      if (
+                                        (tfLower === 'taluka' || tfLower === 'taluka_zone' || tfLower.endsWith('_taluka')) &&
+                                        getPairedDistrictKey(tf.field_key) === f.field_key &&
+                                        next[tf.field_key] &&
+                                        (!nextDistEntry || !findTalukaEntry(nextDistEntry, next[tf.field_key]))
+                                      ) {
+                                        next[tf.field_key] = '';
+                                      }
                                     }
                                     return next;
                                   });
@@ -727,27 +724,54 @@ export function FormFillerPage() {
                                 })}
                               </select>
                             ) : isTalukaField && !useManualInput ? (
-                              <select
-                                required={f.is_required === 1}
-                                disabled={!pairedDistrict}
-                                value={curVal}
-                                onChange={(e) => setValues((v) => ({ ...v, [f.field_key]: e.target.value }))}
-                                className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm focus:border-brand-blue outline-none disabled:bg-slate-100 disabled:text-slate-500"
-                              >
-                                <option value="">
-                                  {pairedDistrict
-                                    ? t('-- તાલુકો પસંદ કરો --', '-- Select Taluka --')
-                                    : t('પહેલા જીલ્લો પસંદ કરો', 'Select District first')}
-                                </option>
-                                {pairedDistrict?.talukas.map((tk) => {
-                                  const val = lang === 'en' ? tk.en : tk.gu;
-                                  return (
-                                    <option key={tk.en} value={val}>
-                                      {tk.gu} ({tk.en})
-                                    </option>
-                                  );
-                                })}
-                              </select>
+                              <div className="space-y-2">
+                                {!pairedDistrictKey && (
+                                  <select
+                                    aria-label={t('જીલ્લો પસંદ કરો (તાલુકો શોધવા માટે)', 'Select District (to filter Taluka)')}
+                                    value={findDistrictEntry(activeDistrictValue)?.[lang === 'en' ? 'en' : 'gu'] || ''}
+                                    onChange={(e) => {
+                                      const nextDist = e.target.value;
+                                      const nextDistEntry = findDistrictEntry(nextDist);
+                                      setStandaloneTalukaDistrict((prev) => ({ ...prev, [f.field_key]: nextDist }));
+                                      if (curVal && (!nextDistEntry || !findTalukaEntry(nextDistEntry, curVal))) {
+                                        setValues((v) => ({ ...v, [f.field_key]: '' }));
+                                      }
+                                    }}
+                                    className="w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 text-sm focus:border-brand-blue outline-none"
+                                  >
+                                    <option value="">{t('-- જીલ્લો પસંદ કરો --', '-- Select District --')}</option>
+                                    {GUJARAT_DISTRICTS.map((d) => {
+                                      const val = lang === 'en' ? d.en : d.gu;
+                                      return (
+                                        <option key={d.en} value={val}>
+                                          {d.gu} ({d.en})
+                                        </option>
+                                      );
+                                    })}
+                                  </select>
+                                )}
+                                <select
+                                  required={f.is_required === 1}
+                                  disabled={!pairedDistrict}
+                                  value={matchedTaluka ? (lang === 'en' ? matchedTaluka.en : matchedTaluka.gu) : ''}
+                                  onChange={(e) => setValues((v) => ({ ...v, [f.field_key]: e.target.value }))}
+                                  className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm focus:border-brand-blue outline-none disabled:bg-slate-100 disabled:text-slate-500"
+                                >
+                                  <option value="">
+                                    {pairedDistrict
+                                      ? t('-- તાલુકો પસંદ કરો --', '-- Select Taluka --')
+                                      : t('પહેલા જીલ્લો પસંદ કરો', 'Select District first')}
+                                  </option>
+                                  {pairedDistrict?.talukas.map((tk) => {
+                                    const val = lang === 'en' ? tk.en : tk.gu;
+                                    return (
+                                      <option key={tk.gu} value={val}>
+                                        {tk.gu} ({tk.en})
+                                      </option>
+                                    );
+                                  })}
+                                </select>
+                              </div>
                             ) : (
                               <>
                                 <input

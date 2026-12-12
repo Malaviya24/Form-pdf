@@ -583,11 +583,17 @@ export function generateRandomQaData(fields: FormField[]): Record<string, string
   const names = ['Patel Rajeshbhai Arvindbhai', 'પટેલ રમેશભાઈ મગનભાઈ', 'Shah Mehulbhai Kirtibhai', 'Solanki Bhaveshbhai Devjibhai'];
   const occupations = ['Private Service', 'Agriculture / Farming', 'Small Business', 'વેપાર / નોકરી'];
   const places = ['Ahmedabad', 'Anand', 'Vadodara', 'Gandhinagar', 'Rajkot'];
-  const talukas = ['Daskroi', 'Anand', 'Kalol', 'Sanand', 'ગાંધીનગર'];
-  const districts = ['Ahmedabad', 'Surat', 'Vadodara', 'Rajkot', 'Gandhinagar'];
+  const districtTalukaPairs = [
+    { district: 'ખેડા', taluka: 'ગળતેશ્વર' },
+    { district: 'મહેસાણા', taluka: 'વિસનગર' },
+    { district: 'અમદાવાદ', taluka: 'દશક્રોઈ' },
+    { district: 'આણંદ', taluka: 'આણંદ' },
+    { district: 'વડોદરા', taluka: 'પાદરા' },
+  ];
   const purposes = ['Scholarship / EWS', 'Higher Education', 'Government Scheme', 'બેંક લોન / શિષ્યવૃત્તિ'];
   const relations = ['Self', 'Father', 'Mother', 'Wife', 'Son'];
   const pick = <T,>(arr: T[]) => arr[Math.floor(Math.random() * arr.length)];
+  const demoLoc = pick(districtTalukaPairs);
 
   const values: Record<string, string> = {};
   for (const f of fields) {
@@ -669,6 +675,10 @@ export function generateRandomQaData(fields: FormField[]): Record<string, string
       values[f.field_key] = 'Pali Gram Panchayat';
     } else if (k.includes('town_city') || k.includes('નગર')) {
       values[f.field_key] = 'Sevaliya (Pali)';
+    } else if (k.includes('taluka') || k.includes('તાલુકો')) {
+      values[f.field_key] = demoLoc.taluka;
+    } else if (k.includes('district') || k.includes('jillo') || k.includes('જિલ્લો') || k.includes('જીલ્લો')) {
+      values[f.field_key] = demoLoc.district;
     } else if (k.includes('address') || k.includes('સરનામ')) {
       values[f.field_key] = '14, Shantinagar Society, Near Taluka Panchayat Office, Gujarat - 380015';
     } else if (k.includes('bill') || k.includes('charge') || k.includes('expense') || k.includes('બિલ') || k.includes('ખર્ચ') || k.includes('ચાર્જ')) {
@@ -697,10 +707,6 @@ export function generateRandomQaData(fields: FormField[]): Record<string, string
       values[f.field_key] = 'SEBC / OBC';
     } else if (k.includes('religion') || k.includes('ધર્મ')) {
       values[f.field_key] = 'Hindu';
-    } else if (k.includes('taluka') || k.includes('તાલુકો')) {
-      values[f.field_key] = pick(talukas);
-    } else if (k.includes('district') || k.includes('jillo') || k.includes('જિલ્લો')) {
-      values[f.field_key] = pick(districts);
     } else if (f.field_type === 'number') {
       values[f.field_key] = '18';
     } else if (k.includes('place') || k.includes('village') || k.includes('city') || k.includes('સ્થળ') || k.includes('ગામ')) {
