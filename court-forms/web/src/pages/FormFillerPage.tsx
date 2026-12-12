@@ -13,6 +13,7 @@ import { buildFlowPdfInBrowser, printFlowHtml } from '../lib/flowPdfClient';
 import type { FormField, FormItem } from '../types';
 import { SkewButton } from '../components/SkewButton';
 import { BrandLoader } from '../components/BrandLoader';
+import { DatePickerInput } from '../components/DatePickerInput';
 
 pdfjsLib.GlobalWorkerOptions.workerSrc = pdfjsWorker;
 
@@ -614,6 +615,13 @@ export function FormFillerPage() {
                       const isTalukaField =
                         f.field_type === 'text' &&
                         (fkLower === 'taluka' || fkLower === 'taluka_zone' || fkLower.endsWith('_taluka'));
+                      const isDateField =
+                        f.field_type === 'date' ||
+                        fkLower.endsWith('_date') ||
+                        fkLower === 'date_of_birth' ||
+                        fkLower.endsWith('_dob') ||
+                        fkLower === 'thirty_days_expiry' ||
+                        fkLower === 'last_date_appeal';
                       const pairedDistrictKey = isTalukaField ? getPairedDistrictKey(f.field_key) : undefined;
                       const activeDistrictValue = pairedDistrictKey
                         ? values[pairedDistrictKey] || ''
@@ -769,6 +777,20 @@ export function FormFillerPage() {
                                   })}
                                 </select>
                               </div>
+                            ) : isDateField ? (
+                              <>
+                                <DatePickerInput
+                                  value={curVal}
+                                  onChange={(next) => setValues((v) => ({ ...v, [f.field_key]: next }))}
+                                  required={f.is_required === 1}
+                                  lang={lang}
+                                  label={lang === 'en' ? f.label_en : f.label_gu}
+                                />
+                                <p className="mt-1 text-[11px] text-slate-500">
+                                  {t('ઉદાહરણ:', 'Example:')}{' '}
+                                  <span className="font-semibold text-slate-700">{guidance.exampleText}</span>
+                                </p>
+                              </>
                             ) : (
                               <>
                                 <input
