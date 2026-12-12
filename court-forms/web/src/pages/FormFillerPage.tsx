@@ -9,6 +9,7 @@ import { GUJARAT_DISTRICTS, findDistrictByTaluka, findDistrictEntry, findTalukaE
 import { activeVaultUserId, vaultDb, saveCreatedPdfToVault, type SavedProfile } from '../lib/localVault';
 import { fillPdfOverlayInBrowser, generateRandomQaData, getFieldGuidance } from '../lib/pdfEngine';
 import { detectNumericConstraint, sanitizeByConstraint, validateByConstraint } from '../lib/fieldConstraints';
+import { dedupeFormValues, dedupeRepeatedText, hasDuplicateText, shouldDedupeField } from '../lib/textDedupe';
 import { compileFlowHtml } from '../lib/flowTemplate';
 import { buildFlowPdfInBrowser, printFlowHtml } from '../lib/flowPdfClient';
 import type { FormField, FormItem } from '../types';
@@ -249,20 +250,28 @@ export function FormFillerPage() {
       let pageCount = form.page_count || 1;
       let usedFallbackOverlay = false;
 
+      // Auto-detect and remove repeated/duplicate text (especially in addresses) before generating PDF
+      const { cleaned: dedupedValues, changedKeys } = dedupeFormValues(values, fields);
+      if (changedKeys.length > 0) {
+        setValues(dedupedValues);
+      }
+
       // Auto-compose combined postal address for Form 3 (Page 1 left address & Page 4 acknowledgment)
-      const effectiveValues: Record<string, string> = { ...values };
+      const effectiveValues: Record<string, string> = { ...dedupedValues };
       if (!effectiveValues.full_postal_address && (effectiveValues.address_building || effectiveValues.address_street)) {
-        effectiveValues.full_postal_address = [
-          effectiveValues.address_building,
-          effectiveValues.address_street,
-          effectiveValues.address_local_body,
-          effectiveValues.address_town_city,
-          effectiveValues.address_taluka,
-          effectiveValues.address_district,
-          effectiveValues.pin_code ? `PIN: ${effectiveValues.pin_code}` : '',
-        ]
-          .filter(Boolean)
-          .join(', ');
+        effectiveValues.full_postal_address = dedupeRepeatedText(
+          [
+            effectiveValues.address_building,
+            effectiveValues.address_street,
+            effectiveValues.address_local_body,
+            effectiveValues.address_town_city,
+            effectiveValues.address_taluka,
+            effectiveValues.address_district,
+            effectiveValues.pin_code ? `PIN: ${effectiveValues.pin_code}` : '',
+          ]
+            .filter(Boolean)
+            .join(', '),
+        );
       }
 
       if (form.render_mode === 'docx_flow') {
@@ -376,8 +385,15 @@ export function FormFillerPage() {
         pdfBytes,
       });
       await api.trackDownload(form.slug);
+      const dedupeNotice =
+        changedKeys.length > 0
+          ? t(
+              ' (એક જ લાઇનમાં બે વાર લખેલ ડુપ્લિકેટ લખાણ આપોઆપ ૧ જ વાર રાખ્યું)',
+              ' (Repeated duplicate text was automatically kept once)',
+            )
+          : '';
       setStatusMsg(
-        usedFallbackOverlay
+        (usedFallbackOverlay
           ? t(
               'તમારી સત્તાવાર PDF તૈયાર છે (ઓફિશિયલ ફોર્મેટ મોડ) અને "મારી PDF" માં સેવ થઈ ગઈ છે!',
               'Your official PDF is ready (Official PDF format fallback) and saved securely to My PDFs!',
@@ -385,7 +401,7 @@ export function FormFillerPage() {
           : t(
               'તમારી PDF તૈયાર છે અને "મારી PDF" માં સુરક્ષિત રીતે સેવ થઈ ગઈ છે!',
               'Your PDF is ready and saved securely to My PDFs on this device!',
-            ),
+            )) + dedupeNotice,
       );
     } catch (err) {
       setError((err as Error).message);
@@ -868,6 +884,25 @@ export function FormFillerPage() {
                                     {numConstraint === 'mobile' ? '8866353250' : guidance.exampleText}
                                   </span>
                                 </p>
+                                {!numConstraint && shouldDedupeField(f) && hasDuplicateText(curVal) && (
+                                  <div className="mt-1 flex items-center justify-between gap-2 rounded-lg border border-amber-200 bg-amber-50 px-2.5 py-1 text-[11px] text-amber-900">
+                                    <span>
+                                      {t(
+                                        'એક જ લાઇનમાં બે વાર લખાણ છે — PDF માં ૧ વાર જ આવશે.',
+                                        'Repeated text detected — PDF will write it once.',
+                                      )}
+                                    </span>
+                                    <button
+                                      type="button"
+                                      onClick={() =>
+                                        setValues((v) => ({ ...v, [f.field_key]: dedupeRepeatedText(curVal) }))
+                                      }
+                                      className="shrink-0 font-bold text-brand-blue underline cursor-pointer"
+                                    >
+                                      {t('સાફ કરો', 'Clean Now')}
+                                    </button>
+                                  </div>
+                                )}
                               </>
                             )}
                           </div>

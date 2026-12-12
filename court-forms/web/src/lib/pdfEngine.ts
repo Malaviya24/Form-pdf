@@ -1,5 +1,6 @@
 import { PDFDocument, type PDFPage, StandardFonts, degrees, rgb } from 'pdf-lib';
 import type { FormField, Placement } from '../types';
+import { dedupeRepeatedText, shouldDedupeField } from './textDedupe';
 
 const NON_ASCII_RE = /[^\x20-\x7E\r\n]/;
 
@@ -351,7 +352,8 @@ export async function fillPdfOverlayInBrowser(opts: {
       continue;
     }
 
-    const rawVal = (opts.values[field.field_key] ?? '').trim();
+    const rawInput = (opts.values[field.field_key] ?? '').trim();
+    const rawVal = rawInput && shouldDedupeField(field) ? dedupeRepeatedText(rawInput) : rawInput;
     if (!rawVal) continue;
 
     if (field.field_type === 'checkbox') {

@@ -1,4 +1,5 @@
 // Shared HTML Flow Template compiler for Court Forms (Cloudflare Worker side)
+import { dedupeRepeatedText } from './textDedupe';
 
 export const FORM_BASE_CSS = `/* Shared Flow Template Print-CSS SDK for Court Forms */
 @page { size: A4 portrait; margin: 13mm 15mm 14mm 15mm; }
@@ -161,7 +162,8 @@ export function compileFlowHtml(opts: {
 
   // Regular value tokens: {{field_key}}
   html = html.replace(/\{\{([a-zA-Z0-9_]+)\}\}/g, (_all, key: string) => {
-    const raw = (values[key] ?? '').trim();
+    const rawTrimmed = (values[key] ?? '').trim();
+    const raw = rawTrimmed ? dedupeRepeatedText(rawTrimmed) : '';
     if (!raw) return '&nbsp;';
     return escapeHtml(raw).replace(/\r?\n/g, '<br/>');
   });

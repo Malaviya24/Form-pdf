@@ -2,6 +2,7 @@ import { Hono } from 'hono';
 import type { Env } from '../types';
 import { compileFlowHtml } from '../lib/flowTemplate';
 import { validateFieldValuesConstraints } from '../lib/fieldConstraints';
+import { dedupeFormValues } from '../lib/textDedupe';
 
 export const formsRoutes = new Hono<{ Bindings: Env }>();
 
@@ -240,11 +241,12 @@ async function loadAndCompileFormHtml(
       profile_binding: string | null;
     }>();
 
-  const values = payload.values && typeof payload.values === 'object' ? payload.values : {};
-  const validationError = validateFieldValuesConstraints(fields, values);
+  const rawValues = payload.values && typeof payload.values === 'object' ? payload.values : {};
+  const validationError = validateFieldValuesConstraints(fields, rawValues);
   if (validationError) {
     return { error: validationError, status: 400 as const };
   }
+  const values = dedupeFormValues(rawValues, fields);
   const templateHtml = await obj.text();
   const compiledHtml = compileFlowHtml({
     templateHtml,
@@ -341,6 +343,7 @@ formsRoutes.post('/forms/:slug/generate-pdf', async (c) => {
     if (validationError) {
       return c.json({ ok: false, error: validationError }, 400);
     }
+    const cleanedDocxValues = dedupeFormValues(submittedValues, formFields);
 
     const checkboxKeys = formFields.filter((f) => f.field_type === 'checkbox').map((f) => f.field_key);
     const docxB64 = arrayBufferToBase64(await docxObj.arrayBuffer());
@@ -358,7 +361,7 @@ formsRoutes.post('/forms/:slug/generate-pdf', async (c) => {
         body: JSON.stringify({
           slug: formMeta.slug,
           templateBase64: docxB64,
-          values: body.values && typeof body.values === 'object' ? body.values : {},
+          values: cleanedDocxValues,
           checkboxKeys,
           photoDataUrl: formMeta.has_photo_box === 1 ? body.photoDataUrl ?? null : null,
         }),
