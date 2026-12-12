@@ -1,0 +1,11 @@
+services:
+  - type: web
+    name: court-forms-pdf-renderer
+    runtime: docker
+    rootDir: court-forms/pdf-renderer
+    dockerfilePath: ./Dockerfile
+    plan: free
+    healthCheckPath: /health
+    envVars:
+      - key: RENDERER_API_SECRET
+        generateValue: true
