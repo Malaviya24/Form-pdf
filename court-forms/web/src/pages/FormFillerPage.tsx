@@ -600,7 +600,11 @@ export function FormFillerPage() {
 
                       if (f.field_type === 'photo') {
                         return (
-                          <div key={f.id} className="sm:col-span-2 rounded-xl border border-dashed border-brand-blue/50 bg-blue-50/40 p-4 flex flex-col sm:flex-row items-center gap-4">
+                          <label
+                            key={f.id}
+                            className="sm:col-span-2 rounded-xl border-2 border-dashed border-brand-blue/50 bg-blue-50/40 hover:bg-blue-50/80 hover:border-brand-blue p-4 flex flex-col sm:flex-row items-center gap-4 cursor-pointer transition select-none"
+                          >
+                            <input type="file" accept="image/*" onChange={handlePhotoUpload} className="sr-only" />
                             <div className="w-20 h-24 rounded-lg border border-slate-300 bg-white flex items-center justify-center overflow-hidden shrink-0">
                               {photoDataUrl ? (
                                 <img src={photoDataUrl} alt="Passport preview" className="w-full h-full object-cover" />
@@ -608,12 +612,37 @@ export function FormFillerPage() {
                                 <ImageIcon className="w-7 h-7 text-slate-400" />
                               )}
                             </div>
-                            <div className="flex-1 text-xs space-y-2">
+                            <div className="flex-1 text-xs space-y-2 text-center sm:text-left">
                               <p className="font-bold text-slate-800">{f.label_gu} ({f.label_en})</p>
-                              <p className="text-slate-500">Processed locally on your device — never uploaded to server.</p>
-                              <input type="file" accept="image/*" onChange={handlePhotoUpload} className="block text-xs" />
+                              <p className="text-slate-500">
+                                {t(
+                                  'આ બોક્સમાં ગમે ત્યાં ક્લિક કરીને ફોટો પસંદ કરો (ફક્ત તમારા ડિવાઇસ પર જ રહેશે).',
+                                  'Click anywhere in this box to choose photo (processed locally on your device).',
+                                )}
+                              </p>
+                              <div className="flex flex-wrap items-center justify-center sm:justify-start gap-2 pt-0.5">
+                                <span className="inline-flex items-center gap-1.5 rounded-lg bg-brand-blue px-3 py-1.5 text-[11px] font-bold text-white">
+                                  <ImageIcon className="w-3.5 h-3.5" />
+                                  {photoDataUrl
+                                    ? t('ફોટો બદલો', 'Change Photo')
+                                    : t('ફોટો પસંદ કરો', 'Choose Image')}
+                                </span>
+                                {photoDataUrl && (
+                                  <button
+                                    type="button"
+                                    onClick={(e) => {
+                                      e.preventDefault();
+                                      e.stopPropagation();
+                                      setPhotoDataUrl(undefined);
+                                    }}
+                                    className="inline-flex items-center gap-1 rounded-lg border border-red-200 bg-white px-2.5 py-1.5 text-[11px] font-bold text-red-600 hover:bg-red-50 cursor-pointer"
+                                  >
+                                    <X className="w-3 h-3" /> {t('દૂર કરો', 'Remove')}
+                                  </button>
+                                )}
+                              </div>
                             </div>
-                          </div>
+                          </label>
                         );
                       }
 
@@ -705,11 +734,6 @@ export function FormFillerPage() {
                                   >
                                     {useManualInput ? t('લિસ્ટમાંથી પસંદ કરો', 'Use List') : t('જાતે લખો', 'Type Manually')}
                                   </button>
-                                )}
-                                {guidance.isShortBlank && guidance.maxChars && (
-                                  <span className="inline-flex items-center rounded-md bg-amber-50 border border-amber-200 px-1.5 py-0.5 text-[10px] font-bold text-amber-800">
-                                    {t(`નાનો ખાલી ભાગ: ટૂંકું લખો (${curVal.length}/${guidance.maxChars})`, `Short blank (${curVal.length}/${guidance.maxChars})`)}
-                                  </span>
                                 )}
                                 {numConstraint === 'age' && (
                                   <span className="inline-flex items-center rounded-md bg-blue-50 border border-blue-200 px-1.5 py-0.5 text-[10px] font-bold text-brand-blue">
@@ -847,9 +871,7 @@ export function FormFillerPage() {
                                       ? 3
                                       : numConstraint === 'mobile'
                                         ? 10
-                                        : guidance.isShortBlank && guidance.maxChars
-                                          ? guidance.maxChars
-                                          : undefined
+                                        : undefined
                                   }
                                   minLength={numConstraint === 'mobile' ? 10 : undefined}
                                   pattern={
