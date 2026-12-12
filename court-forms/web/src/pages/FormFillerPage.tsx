@@ -620,13 +620,8 @@ export function FormFillerPage() {
                         : standaloneTalukaDistrict[f.field_key] || findDistrictByTaluka(curVal)?.[lang === 'en' ? 'en' : 'gu'] || '';
                       const pairedDistrict = isTalukaField ? findDistrictEntry(activeDistrictValue) : undefined;
                       const matchedTaluka = isTalukaField && pairedDistrict ? findTalukaEntry(pairedDistrict, curVal) : undefined;
-                      const useManualInput =
-                        Boolean(customLocFields[f.field_key]) ||
-                        (isDistrictField && Boolean(curVal) && !findDistrictEntry(curVal)) ||
-                        (isTalukaField &&
-                          Boolean(curVal) &&
-                          Boolean(pairedDistrict) &&
-                          !matchedTaluka);
+                      const matchedDistrict = isDistrictField ? findDistrictEntry(curVal) : undefined;
+                      const useManualInput = Boolean(customLocFields[f.field_key]);
 
                       return (
                         <React.Fragment key={f.id}>
@@ -691,7 +686,7 @@ export function FormFillerPage() {
                             ) : isDistrictField && !useManualInput ? (
                               <select
                                 required={f.is_required === 1}
-                                value={findDistrictEntry(curVal)?.[lang === 'en' ? 'en' : 'gu'] || ''}
+                                value={matchedDistrict ? matchedDistrict[lang === 'en' ? 'en' : 'gu'] : curVal}
                                 onChange={(e) => {
                                   const nextDist = e.target.value;
                                   const nextDistEntry = findDistrictEntry(nextDist);
@@ -714,6 +709,7 @@ export function FormFillerPage() {
                                 className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm focus:border-brand-blue outline-none"
                               >
                                 <option value="">{t('-- જીલ્લો પસંદ કરો --', '-- Select District --')}</option>
+                                {curVal && !matchedDistrict && <option value={curVal}>{curVal}</option>}
                                 {GUJARAT_DISTRICTS.map((d) => {
                                   const val = lang === 'en' ? d.en : d.gu;
                                   return (
@@ -753,7 +749,7 @@ export function FormFillerPage() {
                                 <select
                                   required={f.is_required === 1}
                                   disabled={!pairedDistrict}
-                                  value={matchedTaluka ? (lang === 'en' ? matchedTaluka.en : matchedTaluka.gu) : ''}
+                                  value={matchedTaluka ? (lang === 'en' ? matchedTaluka.en : matchedTaluka.gu) : curVal}
                                   onChange={(e) => setValues((v) => ({ ...v, [f.field_key]: e.target.value }))}
                                   className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm focus:border-brand-blue outline-none disabled:bg-slate-100 disabled:text-slate-500"
                                 >
@@ -762,6 +758,7 @@ export function FormFillerPage() {
                                       ? t('-- તાલુકો પસંદ કરો --', '-- Select Taluka --')
                                       : t('પહેલા જીલ્લો પસંદ કરો', 'Select District first')}
                                   </option>
+                                  {pairedDistrict && curVal && !matchedTaluka && <option value={curVal}>{curVal}</option>}
                                   {pairedDistrict?.talukas.map((tk) => {
                                     const val = lang === 'en' ? tk.en : tk.gu;
                                     return (

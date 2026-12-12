@@ -573,7 +573,14 @@ export function getFieldGuidance(field: FormField, lang: 'gu' | 'en' = 'gu'): Fi
     }
   }
 
-  if (maxChars !== null && exampleText.length > maxChars) {
+  const isLocationField =
+    k.includes('taluka') ||
+    k.includes('district') ||
+    k.includes('jillo') ||
+    k.includes('તાલુકો') ||
+    k.includes('જિલ્લો') ||
+    k.includes('જીલ્લો');
+  if (maxChars !== null && !isLocationField && exampleText.length > maxChars) {
     exampleText = exampleText.slice(0, maxChars).trim();
   }
   return { maxChars, isShortBlank, exampleText };
@@ -719,8 +726,16 @@ export function generateRandomQaData(fields: FormField[]): Record<string, string
       values[f.field_key] = pick(names);
     }
 
+    const fkLower = f.field_key.toLowerCase();
+    const isLocationKey =
+      fkLower === 'district' ||
+      fkLower.endsWith('_district') ||
+      fkLower.includes('jillo') ||
+      fkLower === 'taluka' ||
+      fkLower === 'taluka_zone' ||
+      fkLower.endsWith('_taluka');
     const guidance = getFieldGuidance(f, 'gu');
-    if (guidance.maxChars !== null && values[f.field_key] && values[f.field_key].length > guidance.maxChars) {
+    if (!isLocationKey && guidance.maxChars !== null && values[f.field_key] && values[f.field_key].length > guidance.maxChars) {
       values[f.field_key] = guidance.exampleText || values[f.field_key].slice(0, guidance.maxChars).trim();
     }
   }
