@@ -36,10 +36,16 @@ FORM3_CUSTOM_DOCX = os.path.join(
 MIGRATIONS_DIR = os.path.join(ROOT, "worker", "migrations")
 
 FONT_NAME = "Noto Serif Gujarati"
-COLOR_TEXT = (17, 24, 39)
-COLOR_ANSWER = (0, 0, 0)
-COLOR_MUTED = (55, 65, 81)
+COLOR_TEXT = (55, 65, 81)      # #374151 minor black for printed official wording & labels
+COLOR_HEADING = (45, 55, 72)   # #2D3748 subtle charcoal for section headings
+COLOR_ANSWER = (0, 0, 0)       # #000000 pure black strictly for bold user answers
+COLOR_MUTED = (75, 85, 99)     # #4B5563 minor muted note text
 PAGE_CONTENT_MM = 182.0
+DOCX_DIR = os.path.join(ROOT, "templates", "docx")
+RAW_DATE_SKEL_RE = re.compile(
+    r"(?:\b0{1,2}\s*/\s*0{1,2}\s*/\s*(?:20|૨૦|00)[_\d]*|_{2,}\s*/\s*_{2,}\s*/\s*(?:20|૨૦)?[_\d]*|\bDD\s*/\s*MM\s*/\s*YYYY\b)",
+    re.IGNORECASE,
+)
 
 
 @dataclass
@@ -248,6 +254,12 @@ def add_run(
     underline: Optional[WD_UNDERLINE] = None,
     color: Tuple[int, int, int] = COLOR_TEXT,
 ):
+    is_token = text.startswith("{{") and text.endswith("}}")
+    if is_token:
+        bold = True
+        color = COLOR_ANSWER
+    elif color == COLOR_ANSWER:
+        color = COLOR_TEXT
     if text and len(p.runs) > 0:
         prev_txt = p.runs[-1].text or ""
         if prev_txt and prev_txt[-1] not in (" ", "\xa0", "\n", "\t"):
@@ -271,6 +283,8 @@ def add_run(
     rFonts.set(qn("w:ascii"), FONT_NAME)
     rFonts.set(qn("w:hAnsi"), FONT_NAME)
     rFonts.set(qn("w:cs"), FONT_NAME)
+    if bold and rPr.find(qn("w:bCs")) is None:
+        rPr.append(OxmlElement("w:bCs"))
     r.font.size = Pt(size)
     r.font.color.rgb = RGBColor(*color)
     if underline is not None:
@@ -294,8 +308,10 @@ def emit_text_with_tokens(
     cleaned = re.sub(r"[ \t]+", " ", cleaned)
     cleaned = re.sub(r"(?:\xa0| ){3,}", "  ", cleaned)
     cleaned = re.sub(r"(:(?:–|-)?)\{\{", r"\1 {{", cleaned)
+    cleaned = RAW_DATE_SKEL_RE.sub("", cleaned)
     if not cleaned:
         return
+    static_color = COLOR_TEXT if color == COLOR_ANSWER else color
     parts = TOKEN_RE.split(cleaned)
     for part in parts:
         if not part:
@@ -318,7 +334,7 @@ def emit_text_with_tokens(
                     color=COLOR_ANSWER,
                 )
         else:
-            add_run(p, part, bold=bold, size=size, underline=underline, color=color)
+            add_run(p, part, bold=bold, size=size, underline=underline, color=static_color)
 
 
 def render_inline_children(
@@ -337,17 +353,16 @@ def render_inline_children(
         else:
             cls = child.classes
             st = child.style
-            c_bold = bold or child.tag in ("strong", "b") or st.get("font-weight") in ("700", "bold", "600")
+            c_bold = bold
             c_ul = underline
             if "ans-dot" in cls:
                 c_ul = WD_UNDERLINE.DOTTED
-                c_bold = True
             elif "ans-solid" in cls:
                 c_ul = WD_UNDERLINE.SINGLE
-                c_bold = True
             elif "underline-title" in cls or "underline" in st.get("text-decoration", ""):
                 c_ul = WD_UNDERLINE.SINGLE
-            c_col = COLOR_ANSWER if ("ans-dot" in cls or "ans-solid" in cls) else color
+            # Static printed text stays regular minor black (#374151); {{tokens}} always become Bold #000000 inside emit_text_with_tokens
+            c_col = COLOR_HEADING if child.tag in ("strong", "b") else color
             if "muted-note" in cls:
                 c_col = COLOR_MUTED
             if child.tag in ("div", "p") and p.runs and (p.runs[-1].text or "").strip():
@@ -570,9 +585,9 @@ def render_table_node(container, node: Node, total_width_mm: float = PAGE_CONTEN
                 cell,
                 td,
                 default_align=default_align,
-                bold=is_th or is_ans,
+                bold=False,
                 size=base_size,
-                color=COLOR_ANSWER if is_ans else COLOR_TEXT,
+                color=COLOR_HEADING if is_th else COLOR_TEXT,
                 before=1.0,
                 after=1.5,
                 line_spacing=1.15,
@@ -636,7 +651,7 @@ def render_block_list(doc, nodes: List[Node], first_page_flag: List[bool]) -> No
                 p = doc.add_paragraph()
                 p.alignment = WD_ALIGN_PARAGRAPH.CENTER
                 clean_p_spacing(p, before=2.0, after=3.0)
-                render_inline_children(p, node, bold=True, size=10.5)
+                render_inline_children(p, node, bold=False, size=10.5, color=COLOR_HEADING)
             else:
                 for c in node.children:
                     if c.tag == "#text":
@@ -645,7 +660,7 @@ def render_block_list(doc, nodes: List[Node], first_page_flag: List[bool]) -> No
                             p = doc.add_paragraph()
                             p.alignment = WD_ALIGN_PARAGRAPH.CENTER
                             clean_p_spacing(p, before=1.5, after=2.0)
-                            emit_text_with_tokens(p, t, bold=True, size=10.5, underline=None, color=COLOR_TEXT)
+                            emit_text_with_tokens(p, t, bold=False, size=10.5, underline=None, color=COLOR_HEADING)
                     elif "box-header" in c.classes:
                         btbl = doc.add_table(rows=1, cols=1)
                         btbl.alignment = WD_TABLE_ALIGNMENT.CENTER
@@ -656,7 +671,7 @@ def render_block_list(doc, nodes: List[Node], first_page_flag: List[bool]) -> No
                         p = cell.paragraphs[0]
                         p.alignment = WD_ALIGN_PARAGRAPH.CENTER
                         clean_p_spacing(p, before=0, after=0)
-                        render_inline_children(p, c, bold=True, size=12.0, color=COLOR_ANSWER)
+                        render_inline_children(p, c, bold=True, size=12.0, color=COLOR_HEADING)
                     elif "sig-line" in c.classes:
                         p = doc.add_paragraph()
                         p.alignment = WD_ALIGN_PARAGRAPH.CENTER
@@ -668,7 +683,7 @@ def render_block_list(doc, nodes: List[Node], first_page_flag: List[bool]) -> No
                         p = doc.add_paragraph()
                         p.alignment = WD_ALIGN_PARAGRAPH.CENTER
                         clean_p_spacing(p, before=1.5, after=2.5)
-                        render_inline_children(p, c, bold=(c.tag in ("h1", "h2", "h3")), size=sz, underline=is_ul, color=COLOR_ANSWER if c.tag in ("h1", "h2", "h3") else COLOR_TEXT)
+                        render_inline_children(p, c, bold=(c.tag == "h1"), size=sz, underline=is_ul, color=COLOR_HEADING if c.tag in ("h1", "h2", "h3") else COLOR_TEXT)
             continue
 
         if "header-3col" in cls:
@@ -821,7 +836,7 @@ def render_block_list(doc, nodes: List[Node], first_page_flag: List[bool]) -> No
                 p.paragraph_format.first_line_indent = Mm(-4.5)
                 clean_p_spacing(p, before=1.0, after=2.0, line_spacing=1.15)
                 prefix = f"{idx}. " if node.tag == "ol" else "• "
-                add_run(p, prefix, bold=True, size=9.5)
+                add_run(p, prefix, bold=False, size=9.5, color=COLOR_TEXT)
                 render_inline_children(p, li, size=9.5)
             continue
 
@@ -843,7 +858,7 @@ def render_block_list(doc, nodes: List[Node], first_page_flag: List[bool]) -> No
             p.alignment = align_from_node(node, WD_ALIGN_PARAGRAPH.LEFT)
             clean_p_spacing(p, before=3.0, after=2.5)
             ul = WD_UNDERLINE.SINGLE if "underline-title" in cls else None
-            render_inline_children(p, node, bold=True, size=sz, underline=ul, color=COLOR_ANSWER)
+            render_inline_children(p, node, bold=(node.tag == "h1"), size=sz, underline=ul, color=COLOR_HEADING)
             continue
 
         if node.tag == "p" or node.tag == "div":
@@ -865,7 +880,7 @@ def render_block_list(doc, nodes: List[Node], first_page_flag: List[bool]) -> No
             if "subject-line" in cls:
                 p.alignment = WD_ALIGN_PARAGRAPH.CENTER
                 clean_p_spacing(p, before=4.0, after=4.0)
-                render_inline_children(p, node, bold=True, size=10.8, color=COLOR_ANSWER)
+                render_inline_children(p, node, bold=False, size=10.8, color=COLOR_HEADING)
             elif "para-indent" in cls:
                 p.alignment = WD_ALIGN_PARAGRAPH.JUSTIFY
                 p.paragraph_format.first_line_indent = Mm(8)
@@ -878,9 +893,8 @@ def render_block_list(doc, nodes: List[Node], first_page_flag: List[bool]) -> No
             else:
                 p.alignment = align_from_node(node, WD_ALIGN_PARAGRAPH.LEFT)
                 clean_p_spacing(p, before=2.0, after=2.5, line_spacing=1.16)
-                is_bold = st.get("font-weight") in ("700", "bold", "600")
                 is_ul = WD_UNDERLINE.SINGLE if "underline" in st.get("text-decoration", "") else None
-                render_inline_children(p, node, bold=is_bold, size=parse_px_or_pt_size(st, 9.8), underline=is_ul)
+                render_inline_children(p, node, bold=False, size=parse_px_or_pt_size(st, 9.8), underline=is_ul)
 
 
 def convert_html_to_docx(html_path: str, out_docx_path: str) -> None:
@@ -965,10 +979,13 @@ def main() -> int:
     for fn in html_files:
         slug = fn[:-5]
         out_docx = os.path.join(WORD_DIR, f"{slug}.docx")
+        tpl_docx = os.path.join(DOCX_DIR, slug, "v1", "template.docx")
+        os.makedirs(os.path.dirname(tpl_docx), exist_ok=True)
         if slug == "profession-tax-enrolment-form-3" and os.path.isfile(FORM3_CUSTOM_DOCX):
             shutil.copy2(FORM3_CUSTOM_DOCX, out_docx)
         else:
             convert_html_to_docx(os.path.join(HTML_DIR, fn), out_docx)
+            shutil.copy2(out_docx, tpl_docx)
         cnt, missing, orphan, unbolded = audit_docx(slug, out_docx)
         size_kb = os.path.getsize(out_docx) // 1024
         print(f"[{slug}] -> {size_kb} KB | placeholders={cnt} missing={missing} orphan={orphan} unbolded={unbolded}")

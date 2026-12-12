@@ -9,7 +9,10 @@ import uuid
 from typing import Dict, List, Optional
 
 from docxtpl import DocxTemplate, InlineImage
-from docx.shared import Mm
+from docx import Document
+from docx.oxml import OxmlElement
+from docx.oxml.ns import qn
+from docx.shared import Mm, RGBColor
 from fastapi import FastAPI, Header, HTTPException, Response
 from PIL import Image
 from pydantic import BaseModel, Field
@@ -90,6 +93,20 @@ def _prepare_context(
         ctx.setdefault("applicant_photo", "")
         ctx.setdefault("photo", "")
 
+    # Synthesize combined full_postal_address for templates that use it when omitted by client
+    if not ctx.get("full_postal_address"):
+        parts = [
+            ctx.get("address_building", ""),
+            ctx.get("address_street", ""),
+            " ".join(x for x in [ctx.get("address_local_body", ""), ctx.get("address_town_city", "")] if x).strip(),
+            ctx.get("address_taluka", ""),
+            ctx.get("address_district", ""),
+            f"PIN: {ctx['pin_code']}" if ctx.get("pin_code") else "",
+        ]
+        joined = ", ".join(str(p).strip() for p in parts if str(p).strip())
+        if joined:
+            ctx["full_postal_address"] = joined
+
     return ctx
 
 
@@ -100,19 +117,69 @@ _RAW_DATE_SKEL_RE = re.compile(
 )
 
 
-def _strip_redundant_date_skeletons(doc: DocxTemplate) -> None:
-    docx_obj = doc.get_docx() if hasattr(doc, "get_docx") else doc
+def _enforce_placeholder_answer_styling_file(tpl_path: str) -> None:
+    """Guarantee every {{placeholder}} run (even admin-uploaded) renders pure-black Bold + Complex-Script Bold (w:bCs) before DocxTemplate parses the archive."""
+    docx_obj = Document(tpl_path)
+
+    def walk_paras(container) -> List[object]:
+        out = list(getattr(container, "paragraphs", []))
+        for tbl in getattr(container, "tables", []):
+            for row in tbl.rows:
+                for cell in row.cells:
+                    out.extend(walk_paras(cell))
+        return out
+
+    all_paras = walk_paras(docx_obj)
+    for sec in getattr(docx_obj, "sections", []):
+        for hf in (sec.header, sec.footer):
+            if hf is not None:
+                all_paras.extend(walk_paras(hf))
+
+    changed = False
+    for p in all_paras:
+        if "{{" not in (p.text or ""):
+            continue
+        in_token = False
+        for r in p.runs:
+            txt = r.text or ""
+            touches_token = "{{" in txt or "}}" in txt or in_token
+            if "{{" in txt and "}}" not in txt[txt.rfind("{{"):]:
+                in_token = True
+            elif "}}" in txt:
+                in_token = False
+            if touches_token and not ("applicant_photo" in txt or "photo}}" in txt):
+                r.bold = True
+                r.font.color.rgb = RGBColor(0, 0, 0)
+                rPr = r._element.get_or_add_rPr()
+                if rPr.find(qn("w:bCs")) is None:
+                    rPr.append(OxmlElement("w:bCs"))
+                rFonts = rPr.find(qn("w:rFonts"))
+                if rFonts is None:
+                    rFonts = OxmlElement("w:rFonts")
+                    rPr.insert(0, rFonts)
+                rFonts.set(qn("w:cs"), "Noto Serif Gujarati")
+                changed = True
+    if changed:
+        docx_obj.save(tpl_path)
+
+
+def _strip_redundant_date_skeletons_file(docx_path: str) -> None:
+    docx_obj = Document(docx_path)
     all_paras = list(docx_obj.paragraphs)
     for tbl in docx_obj.tables:
         for row in tbl.rows:
             for cell in row.cells:
                 all_paras.extend(cell.paragraphs)
+    changed = False
     for p in all_paras:
         txt = p.text or ""
         if _FILLED_DATE_RE.search(txt) and _RAW_DATE_SKEL_RE.search(txt):
             for r in p.runs:
                 if r.text and _RAW_DATE_SKEL_RE.search(r.text):
                     r.text = _RAW_DATE_SKEL_RE.sub("", r.text).strip()
+                    changed = True
+    if changed:
+        docx_obj.save(docx_path)
 
 
 def _convert_docx_to_pdf(docx_path: str, out_dir: str) -> bytes:
@@ -252,6 +319,7 @@ def render_docx_pdf(req: RenderDocxRequest, authorization: Optional[str] = Heade
         with open(tpl_path, "wb") as f:
             f.write(tpl_bytes)
 
+        _enforce_placeholder_answer_styling_file(tpl_path)
         doc = DocxTemplate(tpl_path)
         ctx = _prepare_context(
             doc=doc,
@@ -264,9 +332,9 @@ def render_docx_pdf(req: RenderDocxRequest, authorization: Optional[str] = Heade
         )
         # Render with Jinja autoescape so user XML characters (&, <, >) never break document.xml
         doc.render(ctx, autoescape=True)
-        # Clean redundant raw date skeletons (00/00/20__, __/__/20__) next to already-filled dates
-        _strip_redundant_date_skeletons(doc)
         doc.save(filled_docx_path)
+        # Clean redundant raw date skeletons (00/00/20__, __/__/20__) next to already-filled dates
+        _strip_redundant_date_skeletons_file(filled_docx_path)
 
         pdf_bytes = _convert_docx_to_pdf(filled_docx_path, work_dir)
         if not pdf_bytes.startswith(b"%PDF-"):

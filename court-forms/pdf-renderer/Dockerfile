@@ -12,7 +12,8 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     fontconfig \
     libfreetype6 \
     && rm -rf /var/lib/apt/lists/* \
-    && fc-cache -fv
+    && fc-cache -fv \
+    && fc-list : family style | grep -i -E "Noto Serif Gujarati|Noto Sans Gujarati"
 
 WORKDIR /app
 COPY requirements.txt .

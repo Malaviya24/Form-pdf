@@ -5,6 +5,7 @@ import zipfile
 from unittest.mock import patch
 
 from docx import Document
+from docx.shared import RGBColor
 from fastapi.testclient import TestClient
 
 import app as renderer_app
@@ -103,3 +104,45 @@ def test_render_html_to_pdf_auth_and_cleanup(monkeypatch):
     assert resp.content.startswith(b"%PDF-")
     assert "રમેશ" in captured["html"]
     assert not os.path.exists(captured["work_dir"])
+
+
+def test_enforces_bold_cs_pure_black_on_answers_and_preserves_minor_black_labels(monkeypatch):
+    monkeypatch.setattr(renderer_app, "RENDERER_SECRET", "")
+    doc = Document()
+    p = doc.add_paragraph()
+    lbl = p.add_run("અરજદારનું નામ: ")
+    lbl.bold = False
+    lbl.font.color.rgb = RGBColor(55, 65, 81)  # #374151 minor black
+    # Intentionally unbolded & gray placeholder simulating uncalibrated upload
+    ans = p.add_run("{{applicant_name}}")
+    ans.bold = False
+    ans.font.color.rgb = RGBColor(100, 100, 100)
+    buf = io.BytesIO()
+    doc.save(buf)
+
+    captured = {}
+
+    def fake_convert(docx_path: str, out_dir: str) -> bytes:
+        with zipfile.ZipFile(docx_path, "r") as zf:
+            captured["xml"] = zf.read("word/document.xml").decode("utf-8")
+        return b"%PDF-1.4\n%%EOF"
+
+    with patch.object(renderer_app, "_convert_docx_to_pdf", side_effect=fake_convert):
+        resp = client.post(
+            "/render-docx-pdf",
+            json={
+                "slug": "form-test",
+                "templateBase64": base64.b64encode(buf.getvalue()).decode("ascii"),
+                "values": {"applicant_name": "પટેલ રમેશભાઈ"},
+            },
+        )
+
+    assert resp.status_code == 200
+    xml = captured["xml"]
+    # Static label retains minor-black #374151 without bold
+    assert '374151' in xml
+    # Filled Gujarati answer run gets w:b, w:bCs, and pure #000000
+    assert '<w:b/>' in xml or '<w:b ' in xml
+    assert '<w:bCs' in xml
+    assert '000000' in xml
+    assert 'પટેલ રમેશભાઈ' in xml

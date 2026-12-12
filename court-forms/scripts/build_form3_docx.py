@@ -10,7 +10,12 @@ OUT_PATH = os.path.join(ROOT, "templates", "docx", "profession-tax-enrolment-for
 os.makedirs(os.path.dirname(OUT_PATH), exist_ok=True)
 
 
-def set_cell_borders(cell, top="111827", bottom="111827", left="111827", right="111827", sz="6"):
+COLOR_TEXT = (55, 65, 81)
+COLOR_HEADING = (45, 55, 72)
+COLOR_ANSWER = (0, 0, 0)
+
+
+def set_cell_borders(cell, top="374151", bottom="374151", left="374151", right="374151", sz="6"):
     tcPr = cell._tc.get_or_add_tcPr()
     tcBorders = OxmlElement("w:tcBorders")
     for side, col in [("top", top), ("left", left), ("bottom", bottom), ("right", right)]:
@@ -37,13 +42,15 @@ def set_cell_margins(cell, top=70, bottom=70, left=110, right=110):
     tcPr.append(tcMar)
 
 
-def add_run(p, text, bold=False, size=9.5, underline=None, color=(17, 24, 39)):
+def add_run(p, text, bold=False, size=9.5, underline=None, color=COLOR_TEXT):
     r = p.add_run(text)
     r.bold = bold
     r.font.name = "Noto Serif Gujarati"
     r._element.rPr.rFonts.set(qn("w:ascii"), "Noto Serif Gujarati")
     r._element.rPr.rFonts.set(qn("w:hAnsi"), "Noto Serif Gujarati")
     r._element.rPr.rFonts.set(qn("w:cs"), "Noto Serif Gujarati")
+    if bold and r._element.rPr.find(qn("w:bCs")) is None:
+        r._element.rPr.append(OxmlElement("w:bCs"))
     r.font.size = Pt(size)
     r.font.color.rgb = RGBColor(*color)
     if underline is not None:
@@ -52,7 +59,7 @@ def add_run(p, text, bold=False, size=9.5, underline=None, color=(17, 24, 39)):
 
 
 def add_ans(p, key, size=10.0, underline=None):
-    return add_run(p, "{{" + key + "}}", bold=True, size=size, underline=underline, color=(0, 0, 0))
+    return add_run(p, "{{" + key + "}}", bold=True, size=size, underline=underline, color=COLOR_ANSWER)
 
 
 def build():
@@ -76,14 +83,14 @@ def build():
     hp.alignment = WD_ALIGN_PARAGRAPH.CENTER
     hp.paragraph_format.space_before = Pt(0)
     hp.paragraph_format.space_after = Pt(0)
-    add_run(hp, "FORM - 3     નમુનો – ૩", bold=True, size=12.5, color=(0, 0, 0))
+    add_run(hp, "FORM - 3     નમુનો – ૩", bold=True, size=12.5, color=COLOR_HEADING)
 
     tp = doc.add_paragraph()
     tp.alignment = WD_ALIGN_PARAGRAPH.CENTER
     tp.paragraph_format.space_before = Pt(5)
     tp.paragraph_format.space_after = Pt(2)
-    add_run(tp, "ધંધા રોજગાર વેરા પ્રમાણપત્ર અરજી\n", bold=True, size=13, color=(0, 0, 0))
-    add_run(tp, "Profession & Business Tax Enrolment / Revision Certificate Application", bold=True, size=10, color=(0, 0, 0))
+    add_run(tp, "ધંધા રોજગાર વેરા પ્રમાણપત્ર અરજી\n", bold=True, size=13, color=COLOR_HEADING)
+    add_run(tp, "Profession & Business Tax Enrolment / Revision Certificate Application", bold=True, size=10, color=COLOR_HEADING)
 
     sp = doc.add_paragraph()
     sp.alignment = WD_ALIGN_PARAGRAPH.CENTER
@@ -97,7 +104,7 @@ def build():
         "[ See rule 4 - (1) ]    [ જુઓ નિયમ ૪ – (૧) ]\n",
         size=9.2,
     )
-    add_run(sp, "(PLEASE TYPE OR USE BLOCK LETTERS ONLY)  |  ( માત્ર મોટા અક્ષરોમાં ટાઈપ કરો અથવા તેનો ઉપયોગ કરો )", bold=True, size=8.8)
+    add_run(sp, "(PLEASE TYPE OR USE BLOCK LETTERS ONLY)  |  ( માત્ર મોટા અક્ષરોમાં ટાઈપ કરો અથવા તેનો ઉપયોગ કરો )", bold=False, size=8.8)
 
     ip = doc.add_paragraph()
     ip.paragraph_format.space_before = Pt(4)
@@ -128,19 +135,19 @@ def build():
 
     # Row 2: left full postal address, right nested 2-col table matching samle.pdf
     ap_left = t1.cell(2, 0).paragraphs[0]
-    add_run(ap_left, "Address\nસરનામું\n\n", bold=True, size=9.5)
+    add_run(ap_left, "Address\nસરનામું\n\n", bold=False, size=9.5)
     add_ans(ap_left, "address_building", size=9.8)
-    add_run(ap_left, ", ", bold=True, size=9.8)
+    add_run(ap_left, ", ", bold=False, size=9.8)
     add_ans(ap_left, "address_street", size=9.8)
-    add_run(ap_left, "\n", bold=True, size=9.8)
+    add_run(ap_left, "\n", bold=False, size=9.8)
     add_ans(ap_left, "address_local_body", size=9.8)
-    add_run(ap_left, " ", bold=True, size=9.8)
+    add_run(ap_left, " ", bold=False, size=9.8)
     add_ans(ap_left, "address_town_city", size=9.8)
-    add_run(ap_left, "\n", bold=True, size=9.8)
+    add_run(ap_left, "\n", bold=False, size=9.8)
     add_ans(ap_left, "address_taluka", size=9.8)
-    add_run(ap_left, ", ", bold=True, size=9.8)
+    add_run(ap_left, ", ", bold=False, size=9.8)
     add_ans(ap_left, "address_district", size=9.8)
-    add_run(ap_left, ", પીનકોડ: ", bold=True, size=9.8)
+    add_run(ap_left, ", પીનકોડ: ", bold=False, size=9.8)
     add_ans(ap_left, "pin_code", size=9.8)
 
     c_right = t1.cell(2, 1)
@@ -441,19 +448,7 @@ def build():
     add_run(ack_grid.cell(0, 0).paragraphs[0], "Name of the applicant :\nઅરજદારનું નામ :", size=9.2)
     add_ans(ack_grid.cell(0, 1).paragraphs[0], "applicant_name", size=9.8)
     add_run(ack_grid.cell(1, 0).paragraphs[0], "Full Postal Address\nપુરેપુરૂં ટપાલનું સરનામું", size=9.2)
-    fp_p = ack_grid.cell(1, 1).paragraphs[0]
-    for k, sep in [
-        ("address_building", ", "),
-        ("address_street", ", "),
-        ("address_local_body", " "),
-        ("address_town_city", ", "),
-        ("address_taluka", ", "),
-        ("address_district", ", પીનકોડ: "),
-        ("pin_code", ""),
-    ]:
-        add_ans(fp_p, k, size=9.5)
-        if sep:
-            add_run(fp_p, sep, bold=True, size=9.5)
+    add_ans(ack_grid.cell(1, 1).paragraphs[0], "full_postal_address", size=9.5)
 
     ap_foot = ac.add_paragraph()
     ap_foot.paragraph_format.space_before = Pt(12)
