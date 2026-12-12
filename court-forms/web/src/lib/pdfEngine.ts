@@ -356,7 +356,7 @@ async function renderUnicodeTextPng(opts: {
     pageScale = 1,
     dotOffsetsFromTopPt = [],
   } = opts;
-  const scale = pageScale > 1.8 ? 2 : 4;
+  const scale = pageScale > 1.8 ? 3 : 5;
   const boxW = Math.max(12, widthPt);
   const boxH = Math.max(10, heightPt);
   const canvas = document.createElement('canvas');

@@ -15,6 +15,7 @@ import {
   Zap,
 } from 'lucide-react';
 import { apiUrl, getAdminToken, setAdminToken } from '../lib/api';
+import { normalizeUploadedPdfToStraightA4 } from '../lib/pdfA4Normalizer';
 import { scanPdfForBlanks } from '../lib/pdfBlankScanner';
 import type { Category, FormField, FormItem } from '../types';
 import { SectionWatermark } from '../components/SectionWatermark';
@@ -73,6 +74,7 @@ export function AdminPage() {
   const [newTitleGu, setNewTitleGu] = useState('');
   const [newCatId, setNewCatId] = useState('cat-6');
   const [newPdfFile, setNewPdfFile] = useState<File | null>(null);
+  const [autoNormalizePdf, setAutoNormalizePdf] = useState(true);
   const [creatingAndScanning, setCreatingAndScanning] = useState(false);
 
   const [mapperForm, setMapperForm] = useState<FormItem | null>(null);
@@ -177,11 +179,30 @@ export function AdminPage() {
 
   const uploadAndScanOnForm = async (formId: string, file: File, autoReplaceFields: boolean) => {
     setStatusError('');
-    const bytes = new Uint8Array(await file.arrayBuffer());
+    const rawBytes = new Uint8Array(await file.arrayBuffer());
+    let bytes = rawBytes;
+    let uploadFile = file;
+    let normNotes: string[] = [];
+
+    if (autoNormalizePdf) {
+      const norm = await normalizeUploadedPdfToStraightA4(rawBytes, { cleanScans: true });
+      bytes = new Uint8Array(norm.pdfBytes);
+      uploadFile = new File([bytes], file.name, { type: 'application/pdf' });
+      if (norm.deskewedPages.length) {
+        normNotes.push(`straightened ${norm.deskewedPages.length} tilted p.`);
+      }
+      if (norm.tonedScanPages.length) {
+        normNotes.push(`cleaned & toned ${norm.tonedScanPages.length} scan p. to minor-black`);
+      }
+      if (norm.resizedA4Pages.length) {
+        normNotes.push(`fitted ${norm.resizedA4Pages.length}p to ISO A4`);
+      }
+    }
+
     const scan = await scanPdfForBlanks(bytes);
 
     const fd = new FormData();
-    fd.append('pdf', file);
+    fd.append('pdf', uploadFile);
     fd.append('page_count', String(scan.pageCount));
     const res = await fetchJson<{ version: number }>(`${ADMIN_API}/forms/${formId}/upload-pdf`, {
       method: 'POST',
@@ -233,8 +254,9 @@ export function AdminPage() {
     }
 
     setTab('mapper');
+    const normSummary = normNotes.length ? ` [${normNotes.join(', ')}]` : '';
     setStatusBanner(
-      `Uploaded v${res.version} (${scan.pageCount} page${scan.pageCount > 1 ? 's' : ''}) and auto-detected ${scannedFields.length} blank space(s)` +
+      `Uploaded v${res.version} (${scan.pageCount} page${scan.pageCount > 1 ? 's' : ''})${normSummary} and auto-detected ${scannedFields.length} blank space(s)` +
         (scan.skippedSignatures ? ` (skipped ${scan.skippedSignatures} signature spot)` : '') +
         '. Review, add missed blanks or remove unneeded ones, then Save & Release!',
     );
@@ -416,8 +438,17 @@ export function AdminPage() {
                   <FileUp className="w-4 h-4 text-brand-orange" /> Upload New Blank PDF & Auto-Scan Fillable Spaces
                 </h2>
                 <p className="text-[11px] text-slate-500">
-                  Pick any PDF form — our scanner automatically detects lines, boxes & checkboxes so you only adjust, add missed blanks or remove unneeded ones.
+                  Pick any PDF form — automatically deskews tilted scans, whitens background, tones form ink to crisp minor-black (#374151), normalizes to straight ISO A4, and detects blanks &amp; date skeletons. Or upload a calibrated <code>.docx</code> on any form row.
                 </p>
+                <label className="mt-1.5 inline-flex items-center gap-1.5 text-[11px] font-semibold text-brand-blue cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={autoNormalizePdf}
+                    onChange={(e) => setAutoNormalizePdf(e.target.checked)}
+                    className="rounded border-slate-300 text-brand-orange focus:ring-brand-orange"
+                  />
+                  Auto-deskew scans, clean white/minor-black contrast &amp; normalize to straight A4 on upload
+                </label>
               </div>
               <label className="inline-flex items-center gap-1.5 rounded-xl border border-dashed border-brand-orange bg-orange-50/70 px-3.5 py-2 text-xs font-bold text-brand-orange hover:bg-orange-100 cursor-pointer">
                 <FileUp className="w-4 h-4" />
