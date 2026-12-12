@@ -1,13 +1,17 @@
 import base64
+import glob
+import html as html_lib
 import io
+import json
 import os
 import re
 import shutil
 import subprocess
 import tempfile
 import uuid
-from typing import Dict, List, Optional
+from typing import Any, Dict, List, Optional, Tuple
 
+import fitz
 from docxtpl import DocxTemplate, InlineImage
 from docx import Document
 from docx.oxml import OxmlElement
@@ -39,6 +43,16 @@ class RenderDocxRequest(BaseModel):
 class RenderHtmlRequest(BaseModel):
     slug: str = "form"
     html: str
+
+
+class RenderOverlayRequest(BaseModel):
+    slug: str = "form"
+    blankPdfBase64: str
+    fields: List[Dict[str, Any]] = Field(default_factory=list)
+    values: Dict[str, str] = Field(default_factory=dict)
+    checkboxKeys: List[str] = Field(default_factory=list)
+    hasPhotoBox: bool = False
+    photoDataUrl: Optional[str] = None
 
 
 def _verify_auth(authorization: Optional[str]) -> None:
@@ -255,10 +269,276 @@ def _convert_html_to_pdf(html: str, out_dir: str) -> bytes:
         return f.read()
 
 
+def _find_gujarati_bold_fonts() -> Tuple[Optional[str], Optional[str]]:
+    """Locate bold Gujarati and Latin TTF/OTF fonts for crisp HarfBuzz vector shaping."""
+    guj_candidates = [
+        "/usr/share/fonts/truetype/noto/NotoSerifGujarati-Bold.ttf",
+        "/usr/share/fonts/truetype/noto/NotoSansGujarati-Bold.ttf",
+        r"C:\Windows\Fonts\NirmalaB.ttf",
+    ]
+    lat_candidates = [
+        "/usr/share/fonts/truetype/noto/NotoSerif-Bold.ttf",
+        "/usr/share/fonts/truetype/noto/NotoSans-Bold.ttf",
+        "/usr/share/fonts/truetype/liberation/LiberationSans-Bold.ttf",
+        r"C:\Windows\Fonts\timesbd.ttf",
+        r"C:\Windows\Fonts\arialbd.ttf",
+    ]
+    for pattern in [
+        "/usr/share/fonts/**/*Gujarati*Bold*.ttf",
+        "/usr/share/fonts/**/*Gujarati*Bold*.otf",
+        "/usr/share/fonts/**/*Gujarati*Medium*.ttf",
+        "/usr/share/fonts/**/*Gujarati*.ttf",
+        r"C:\Windows\Fonts\Nirmala*B*.ttf",
+    ]:
+        guj_candidates.extend(sorted(glob.glob(pattern, recursive=True)))
+    for pattern in ["/usr/share/fonts/**/*Serif*Bold*.ttf", "/usr/share/fonts/**/*Sans*Bold*.ttf"]:
+        lat_candidates.extend(sorted(glob.glob(pattern, recursive=True)))
+
+    guj = next((p for p in guj_candidates if os.path.isfile(p)), None)
+    lat = next((p for p in lat_candidates if os.path.isfile(p)), None)
+    return guj, lat
+
+
+def _format_display_value(field_type: str, raw_val: str) -> str:
+    val = (raw_val or "").strip()
+    if not val:
+        return ""
+    if field_type == "date" and re.match(r"^\d{4}-\d{2}-\d{2}$", val):
+        y, m, d = val.split("-")
+        return f"{d}/{m}/{y}"
+    return val
+
+
+def _parse_placements_list(field: Dict[str, Any]) -> List[Dict[str, Any]]:
+    raw = field.get("placements_json") or "[]"
+    try:
+        arr = json.loads(raw) if isinstance(raw, str) else (raw or [])
+    except Exception:
+        return []
+    out: List[Dict[str, Any]] = []
+    if not isinstance(arr, list):
+        return out
+    for p in arr:
+        if not isinstance(p, dict):
+            continue
+        out.append(p)
+        extras = p.get("extra_placements")
+        if isinstance(extras, list):
+            for ep in extras:
+                if isinstance(ep, dict):
+                    merged = dict(p)
+                    merged.update(ep)
+                    merged.pop("extra_placements", None)
+                    out.append(merged)
+    return out
+
+
+_DOT_WORD_RE = re.compile(r"(?:P{4,}|\.{4,}|_{4,}|-{4,}|…{2,})")
+_OVERLAY_DATE_SKEL_RE = re.compile(
+    r"(?:0{1,2}\s*/\s*0{1,2}\s*/\s*(?:20|૨૦)_{1,4}|_{2,4}\s*/\s*_{2,4}\s*/\s*(?:20|૨૦)?_{1,4}|DD\s*/\s*MM\s*/\s*YYYY|[/]\s*[/]\s*(?:20|૨૦)\d{0,2}|^/(?:20|૨૦)\d{0,2}$|^/$)"
+)
+
+
+def _detect_dot_baselines_in_box(page: fitz.Page, x0: float, y0: float, x1: float, y1: float) -> List[float]:
+    """Find printed horizontal dotted line y-coordinates inside a multiline box."""
+    hits: List[float] = []
+    for wx0, wy0, wx1, wy1, word, *_ in page.get_text("words"):
+        if _DOT_WORD_RE.search(word):
+            if min(wx1, x1) - max(wx0, x0) >= min(24.0, (x1 - x0) * 0.35) and y0 + 4 <= wy1 <= y1 + 6:
+                hits.append(float(wy1))
+    if not hits and (y1 - y0) >= 22:
+        # Pixel scan fallback for scanned forms (dark horizontal dotted lines)
+        clip = fitz.Rect(max(0, x0), max(0, y0 + 2), min(page.rect.width, x1), min(page.rect.height, y1 + 8))
+        if clip.width >= 20 and clip.height >= 12:
+            pix = page.get_pixmap(dpi=96, clip=clip, colorspace=fitz.csGRAY, alpha=False)
+            w, h = pix.width, pix.height
+            samples = pix.samples
+            scale_y = clip.height / max(1, h)
+            row_dark = []
+            for ry in range(h):
+                row_off = ry * w
+                cnt = sum(1 for rx in range(w) if samples[row_off + rx] < 200)
+                row_dark.append(cnt)
+            peaks: List[float] = []
+            for ry in range(1, h - 1):
+                d = row_dark[ry]
+                if d < w * 0.18:
+                    continue
+                if d >= row_dark[ry - 1] and d >= row_dark[ry + 1]:
+                    py = clip.y0 + ry * scale_y + 1.2
+                    if not peaks or py - peaks[-1] >= 8.0:
+                        peaks.append(py)
+            hits = peaks
+    hits.sort()
+    deduped: List[float] = []
+    for hy in hits:
+        if not deduped or hy - deduped[-1] >= 7.0:
+            deduped.append(hy)
+    return deduped
+
+
+def _mask_date_skeletons_in_box(page: fitz.Page, x0: float, y0: float, x1: float, y1: float) -> None:
+    """Mask pre-printed 00/00/20__, __/__/20__, or split '/  /૨૦' fragments in date blanks."""
+    words = page.get_text("words")
+    yc = (y0 + y1) / 2.0
+    tol_y = max(14.0, (y1 - y0) * 0.9)
+    for wx0, wy0, wx1, wy1, word, *_ in words:
+        if wx0 > x1 + 28 or wx1 < x0 - 12:
+            continue
+        wyc = (wy0 + wy1) / 2.0
+        if abs(wyc - yc) > tol_y:
+            continue
+        tok = word.strip()
+        if _OVERLAY_DATE_SKEL_RE.search(tok):
+            mask_r = fitz.Rect(max(x0 - 4, wx0 - 1.5), wy0 - 1.5, wx1 + 2.5, wy1 + 1.5)
+            page.draw_rect(mask_r, color=None, fill=(1, 1, 1))
+
+
+def _render_overlay_pdf_bytes(req: RenderOverlayRequest) -> Tuple[bytes, int]:
+    try:
+        blank_bytes = base64.b64decode(req.blankPdfBase64, validate=True)
+    except Exception as exc:
+        raise HTTPException(status_code=400, detail="Invalid base64 blankPdfBase64") from exc
+
+    doc = fitz.open(stream=blank_bytes, filetype="pdf")
+    guj_font_path, lat_font_path = _find_gujarati_bold_fonts()
+    font_dirs = sorted({os.path.dirname(p) for p in (guj_font_path, lat_font_path) if p})
+    archive = None
+    if font_dirs:
+        archive = fitz.Archive()
+        for fdir in font_dirs:
+            archive.add(fdir)
+
+    font_css_rules = []
+    font_stack = ["'Noto Serif Gujarati'", "'Noto Sans Gujarati'", "'Nirmala UI'", "sans-serif"]
+    if guj_font_path:
+        guj_fname = os.path.basename(guj_font_path)
+        font_css_rules.append(f"@font-face {{ font-family: 'CF_GujBold'; src: url('{guj_fname}'); font-weight: 700; }}")
+        font_stack.insert(0, "'CF_GujBold'")
+    if lat_font_path:
+        lat_fname = os.path.basename(lat_font_path)
+        font_css_rules.append(f"@font-face {{ font-family: 'CF_LatBold'; src: url('{lat_fname}'); font-weight: 700; }}")
+        font_stack.insert(1, "'CF_LatBold'")
+    base_css = "\n".join(font_css_rules)
+    stack_str = ", ".join(font_stack)
+
+    cb_set = set(req.checkboxKeys or [])
+    for fld in req.fields:
+        fk = str(fld.get("field_key") or "")
+        ftype = str(fld.get("field_type") or "text")
+        fk_lower = fk.lower()
+        if fk_lower.startswith("sig_") or fk_lower.endswith("_signature") or fk_lower.startswith("signature_"):
+            continue
+        placements = _parse_placements_list(fld)
+        if not placements:
+            continue
+        if ftype == "photo":
+            if not (req.hasPhotoBox and req.photoDataUrl and "," in req.photoDataUrl):
+                continue
+            try:
+                _, b64 = req.photoDataUrl.split(",", 1)
+                im = Image.open(io.BytesIO(base64.b64decode(b64))).convert("RGB")
+                buf = io.BytesIO()
+                im.save(buf, format="JPEG", quality=92)
+                img_bytes = buf.getvalue()
+            except Exception as exc:
+                raise HTTPException(status_code=400, detail=f"Invalid photoDataUrl: {exc}") from exc
+            for p in placements:
+                pg_idx = max(0, int(p.get("page") or 1) - 1)
+                if pg_idx < len(doc):
+                    pg = doc[pg_idx]
+                    rw, rh = pg.rect.width, pg.rect.height
+                    r = fitz.Rect(
+                        float(p["x_pct"]) * rw + 2,
+                        float(p["y_pct"]) * rh + 2,
+                        (float(p["x_pct"]) + float(p["w_pct"])) * rw - 2,
+                        (float(p["y_pct"]) + float(p["h_pct"])) * rh - 2,
+                    )
+                    pg.insert_image(r, stream=img_bytes, keep_proportion=True)
+            continue
+        if ftype == "checkbox" or fk in cb_set:
+            if str(req.values.get(fk, "")).strip().lower() not in ("true", "1", "yes", "checked", "on"):
+                continue
+            for p in placements:
+                pg_idx = max(0, int(p.get("page") or 1) - 1)
+                if pg_idx < len(doc):
+                    pg = doc[pg_idx]
+                    rw, rh = pg.rect.width, pg.rect.height
+                    bx, by = float(p["x_pct"]) * rw, float(p["y_pct"]) * rh
+                    bw, bh = max(6.0, float(p["w_pct"]) * rw), max(6.0, float(p["h_pct"]) * rh)
+                    side = min(bw, bh)
+                    cx, cy, rad = bx + bw / 2.0, by + bh / 2.0, side * 0.32
+                    pts = [
+                        fitz.Point(cx - rad * 0.85, cy + rad * 0.05),
+                        fitz.Point(cx - rad * 0.18, cy + rad * 0.72),
+                        fitz.Point(cx + rad * 0.90, cy - rad * 0.65),
+                    ]
+                    pg.draw_polyline(pts, color=(0, 0, 0), width=max(1.5, side * 0.14), lineCap=1, lineJoin=1)
+            continue
+        disp_val = _format_display_value(ftype, str(req.values.get(fk, "")))
+        if not disp_val:
+            continue
+        is_date = ftype == "date" or fk_lower.endswith("_date") or fk_lower == "date_of_birth" or fk_lower.endswith("_dob")
+        for p in placements:
+            pg_idx = max(0, int(p.get("page") or 1) - 1)
+            if pg_idx >= len(doc):
+                continue
+            pg = doc[pg_idx]
+            rw, rh = pg.rect.width, pg.rect.height
+            ps = rw / 595.3 if rw > 850 else 1.0
+            x0, y0 = float(p["x_pct"]) * rw, float(p["y_pct"]) * rh
+            bw, bh = max(6.0, float(p["w_pct"]) * rw), max(6.0, float(p["h_pct"]) * rh)
+            x1, y1 = x0 + bw, y0 + bh
+            if is_date:
+                _mask_date_skeletons_in_box(pg, x0, y0, x1, y1)
+            pad_x = max(1.2 * ps, min(3.5 * ps, bw * 0.03))
+            base_pt = float(p.get("font_size_pt") or fld.get("font_size_pt") or 10.5) * ps
+            align = str(p.get("align") or fld.get("text_align") or "left")
+            v_align = str(p.get("v_align") or "auto")
+            multiline = bool(p.get("multiline"))
+            line_ratio = float(fld.get("line_height") or 1.22)
+            escaped = html_lib.escape(disp_val).replace("\n", "<br/>")
+            dot_ys = _detect_dot_baselines_in_box(pg, x0, y0, x1, y1 + 4.0 * ps)
+            if dot_ys and (multiline or len(dot_ys) >= 2):
+                eff_y0 = max(0.0, dot_ys[0] - base_pt * 1.24 - 2.8 * ps)
+                eff_y1 = max(y1, dot_ys[-1] + 2.0 * ps)
+                box = fitz.Rect(x0 + pad_x, eff_y0, x1 - pad_x, eff_y1)
+                if len(dot_ys) >= 2:
+                    avg_pitch = (dot_ys[-1] - dot_ys[0]) / max(1, len(dot_ys) - 1)
+                    line_ratio = max(1.15, min(1.55, avg_pitch / max(7.0, base_pt)))
+            elif len(dot_ys) == 1 and not multiline:
+                eff_y0 = max(0.0, min(y0, dot_ys[0] - base_pt * 1.26 - 2.4 * ps))
+                box = fitz.Rect(x0 + pad_x, eff_y0, x1 - pad_x, max(y1, dot_ys[0] + 1.0 * ps))
+            else:
+                if v_align == "auto":
+                    v_align = "middle" if (not multiline and bh <= base_pt * 2.5) else "top"
+                if v_align == "bottom":
+                    top_y = max(y0, y1 - base_pt * 1.35 - 3.2 * ps)
+                    box = fitz.Rect(x0 + pad_x, top_y, x1 - pad_x, y1)
+                elif v_align == "middle":
+                    mid_top = y0 + max(0.0, (bh - base_pt * 1.30) / 2.0)
+                    box = fitz.Rect(x0 + pad_x, mid_top, x1 - pad_x, y1)
+                else:
+                    box = fitz.Rect(x0 + pad_x, y0 + 2.2 * ps, x1 - pad_x, y1 - 1.0 * ps)
+            size_pt = min(24.0 * ps, max(6.5 * ps, base_pt))
+            frag = (
+                f"<style>{base_css} p {{ margin:0; padding:0; font-family:{stack_str}; "
+                f"font-weight:700; font-size:{size_pt:.2f}pt; line-height:{line_ratio:.2f}; "
+                f"color:#000000; text-align:{align}; }}</style><p>{escaped}</p>"
+            )
+            pg.insert_htmlbox(box, frag, scale_low=0.52, archive=archive, overlay=True)
+
+    out_bytes = doc.tobytes(garbage=3, deflate=True)
+    pg_count = len(doc)
+    doc.close()
+    return out_bytes, pg_count
+
+
 @app.get("/health")
 def health():
     soffice_path = shutil.which(SOFFICE_BIN)
     chrome_path = _find_chrome_bin()
+    guj_font, lat_font = _find_gujarati_bold_fonts()
     return {
         "ok": True,
         "service": "court-forms-pdf-renderer",
@@ -266,7 +546,33 @@ def health():
         "libreoffice_path": soffice_path,
         "chromium_found": bool(chrome_path),
         "chromium_path": chrome_path,
+        "vector_overlay": True,
+        "gujarati_bold_font": guj_font,
+        "latin_bold_font": lat_font,
     }
+
+
+@app.post("/render-overlay-pdf")
+def render_overlay_pdf(req: RenderOverlayRequest, authorization: Optional[str] = Header(default=None)):
+    _verify_auth(authorization)
+    try:
+        pdf_bytes, page_count = _render_overlay_pdf_bytes(req)
+        if not pdf_bytes.startswith(b"%PDF-"):
+            raise RuntimeError("Vector overlay did not produce valid %PDF- output")
+        safe_slug = re.sub(r"[^a-z0-9-]", "-", req.slug.lower()).strip("-") or "form"
+        return Response(
+            content=pdf_bytes,
+            media_type="application/pdf",
+            headers={
+                "Content-Disposition": f'attachment; filename="{safe_slug}-filled.pdf"',
+                "X-Page-Count": str(page_count),
+                "Cache-Control": "no-store",
+            },
+        )
+    except HTTPException:
+        raise
+    except Exception as exc:
+        raise HTTPException(status_code=500, detail=f"Overlay vector render failed: {exc}") from exc
 
 
 @app.post("/render-html-pdf")

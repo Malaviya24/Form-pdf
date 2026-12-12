@@ -193,4 +193,97 @@ describe('docxInspector and docx_flow worker routes', () => {
     expect(cleanRes.valid).toBe(true);
     expect(cleanRes.datePlaceholderWarnings).toEqual([]);
   });
+
+  it('routes official overlay forms to /render-overlay-pdf with vector_overlay header', async () => {
+    const fakeBlankPdf = new TextEncoder().encode('%PDF-1.4\n%official-blank');
+    const mockPdf = new TextEncoder().encode('%PDF-1.4\n%vector-overlay-filled');
+    const fetchSpy = vi.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
+      new Response(mockPdf, {
+        status: 200,
+        headers: { 'Content-Type': 'application/pdf', 'X-Page-Count': '4' },
+      }),
+    );
+
+    const mockEnv = {
+      APP_NAME: 'Court Forms',
+      ENVIRONMENT: 'test',
+      JWT_ISSUER: 'court-forms',
+      CORS_ORIGIN: '*',
+      ADMIN_API_PREFIX: '/api/cf-ctrl-8f4k9m2x7p',
+      DEV_ADMIN_BYPASS: 'true',
+      DOCX_RENDER_SERVICE_URL: 'https://renderer.example.com',
+      PDF_RENDER_SERVICE_TOKEN: 'sec-1',
+      PDF_BUCKET: {
+        get: async (key: string) =>
+          key === 'pdfs/ews-certificate-state-gujarat/v2/blank.pdf'
+            ? {
+                httpEtag: '"etag-blank"',
+                arrayBuffer: async () => fakeBlankPdf.buffer,
+                body: fakeBlankPdf,
+              }
+            : null,
+        put: async () => undefined,
+      },
+      DB: {
+        prepare: (sql: string) => {
+          const stmt = {
+            bind: () => stmt,
+            first: async () => {
+              if (sql.includes('FROM forms')) {
+                return {
+                  id: 'form-ews',
+                  slug: 'ews-certificate-state-gujarat',
+                  title_en: 'EWS Certificate',
+                  title_gu: 'EWS પ્રમાણપત્ર',
+                  current_version: 2,
+                  has_photo_box: 1,
+                  render_mode: 'overlay',
+                  pdf_r2_key: 'pdfs/ews-certificate-state-gujarat/v2/blank.pdf',
+                };
+              }
+              return null;
+            },
+            all: async () => ({
+              results: [
+                {
+                  field_key: 'applicant_name',
+                  field_type: 'text',
+                  label_en: 'Applicant Name',
+                  label_gu: 'અરજદારનું નામ',
+                  profile_binding: 'full_name',
+                  font_size_pt: 10,
+                  text_align: 'left',
+                  line_height: 1.2,
+                  placements_json: JSON.stringify([{ page: 1, x_pct: 0.56, y_pct: 0.34, w_pct: 0.35, h_pct: 0.028 }]),
+                },
+              ],
+            }),
+            run: async () => ({ success: true }),
+          };
+          return stmt;
+        },
+        batch: async () => [],
+      },
+    } as never;
+
+    const res = await app.request(
+      '/api/forms/ews-certificate-state-gujarat/generate-pdf',
+      {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ values: { applicant_name: 'પટેલ રમેશભાઈ મગનભાઈ' } }),
+      },
+      mockEnv,
+    );
+
+    expect(res.status).toBe(200);
+    expect(res.headers.get('content-type')).toBe('application/pdf');
+    expect(res.headers.get('x-render-mode')).toBe('vector_overlay');
+    expect(res.headers.get('x-page-count')).toBe('4');
+    expect(fetchSpy).toHaveBeenCalledTimes(1);
+    const [calledUrl, calledInit] = fetchSpy.mock.calls[0]!;
+    expect(calledUrl).toBe('https://renderer.example.com/render-overlay-pdf');
+    const sentBody = JSON.parse(String(calledInit?.body || '{}')) as { values?: Record<string, string> };
+    expect(sentBody.values?.applicant_name).toBe('પટેલ રમેશભાઈ મગનભાઈ');
+  });
 });

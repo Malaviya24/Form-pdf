@@ -146,3 +146,76 @@ def test_enforces_bold_cs_pure_black_on_answers_and_preserves_minor_black_labels
     assert '<w:bCs' in xml
     assert '000000' in xml
     assert 'પટેલ રમેશભાઈ' in xml
+
+
+def test_render_overlay_vector_pdf_preserves_pages_and_shapes_gujarati(monkeypatch):
+    import json
+    import fitz
+
+    monkeypatch.setattr(renderer_app, "RENDERER_SECRET", "ovl-secret")
+    doc = fitz.open()
+    pg = doc.new_page(width=595.28, height=841.89)
+    pg.insert_text((72, 100), "Applicant Name:")
+    pg.insert_text((72, 140), "Date: 00/00/20__")
+    pg.draw_rect(fitz.Rect(200, 170, 215, 185))
+    blank_bytes = doc.tobytes()
+    doc.close()
+
+    resp = client.post(
+        "/render-overlay-pdf",
+        json={
+            "slug": "ews-certificate-state-gujarat",
+            "blankPdfBase64": base64.b64encode(blank_bytes).decode("ascii"),
+            "fields": [
+                {
+                    "field_key": "applicant_name",
+                    "field_type": "text",
+                    "font_size_pt": 11,
+                    "text_align": "left",
+                    "line_height": 1.2,
+                    "placements_json": json.dumps([
+                        {"page": 1, "x_pct": 0.30, "y_pct": 0.10, "w_pct": 0.45, "h_pct": 0.03, "v_align": "middle"},
+                    ]),
+                },
+                {
+                    "field_key": "application_date",
+                    "field_type": "date",
+                    "font_size_pt": 10.5,
+                    "text_align": "left",
+                    "line_height": 1.2,
+                    "placements_json": json.dumps([
+                        {"page": 1, "x_pct": 0.18, "y_pct": 0.15, "w_pct": 0.25, "h_pct": 0.025, "v_align": "bottom"},
+                    ]),
+                },
+                {
+                    "field_key": "agree_cb",
+                    "field_type": "checkbox",
+                    "font_size_pt": 10,
+                    "text_align": "center",
+                    "line_height": 1.2,
+                    "placements_json": json.dumps([
+                        {"page": 1, "x_pct": 0.336, "y_pct": 0.202, "w_pct": 0.025, "h_pct": 0.018},
+                    ]),
+                },
+            ],
+            "values": {
+                "applicant_name": "પટેલ રમેશભાઈ",
+                "application_date": "2026-12-12",
+                "agree_cb": "true",
+            },
+            "checkboxKeys": ["agree_cb"],
+            "hasPhotoBox": False,
+        },
+        headers={"Authorization": "Bearer ovl-secret"},
+    )
+
+    assert resp.status_code == 200
+    assert resp.headers["content-type"] == "application/pdf"
+    assert resp.headers["x-page-count"] == "1"
+    out_doc = fitz.open(stream=resp.content, filetype="pdf")
+    assert len(out_doc) == 1
+    assert abs(out_doc[0].rect.width - 595.28) < 1
+    assert "12/12/2026" in out_doc[0].get_text()
+    # Confirm vector Gujarati font embedded (not bitmap)
+    font_names = [f[3] for f in out_doc[0].get_fonts()]
+    assert any("Gujarati" in fn or "Nirmala" in fn for fn in font_names), font_names

@@ -196,6 +196,78 @@ function arrayBufferToBase64(buf: ArrayBuffer): string {
   return btoa(binary);
 }
 
+type RendererForwardOptions = {
+  db: Env['DB'];
+  formId: string;
+  slug: string;
+  endpoint: string;
+  token?: string;
+  payload: Record<string, unknown>;
+  renderModeHeader: 'docx_flow' | 'vector_overlay';
+  errorPrefix: 'DOCX_RENDERER' | 'OVERLAY_RENDERER';
+};
+
+async function forwardToPdfRenderer(opts: RendererForwardOptions): Promise<Response> {
+  const headers: Record<string, string> = { 'Content-Type': 'application/json' };
+  if (opts.token) {
+    headers.Authorization = `Bearer ${opts.token}`;
+  }
+  try {
+    const renderResp = await fetch(opts.endpoint, {
+      method: 'POST',
+      headers,
+      body: JSON.stringify(opts.payload),
+    });
+    if (!renderResp.ok) {
+      const errText = await renderResp.text().catch(() => '');
+      return Response.json(
+        {
+          ok: false,
+          fallback: 'overlay',
+          code: `${opts.errorPrefix}_FAILED`,
+          error: `Renderer returned HTTP ${renderResp.status}: ${errText.slice(0, 200)}`,
+        },
+        { status: 502 },
+      );
+    }
+
+    const pdfBuf = await renderResp.arrayBuffer();
+    const head = new Uint8Array(pdfBuf.slice(0, 5));
+    if (String.fromCharCode(...head) !== '%PDF-') {
+      return Response.json(
+        { ok: false, fallback: 'overlay', code: 'INVALID_PDF_RESPONSE', error: 'Renderer did not return valid PDF bytes' },
+        { status: 502 },
+      );
+    }
+
+    await opts.db
+      .prepare('UPDATE forms SET download_count = download_count + 1 WHERE id = ?')
+      .bind(opts.formId)
+      .run()
+      .catch(() => undefined);
+
+    return new Response(pdfBuf, {
+      status: 200,
+      headers: {
+        'Content-Type': 'application/pdf',
+        'Content-Disposition': `attachment; filename="${opts.slug}-filled.pdf"`,
+        'X-Render-Mode': opts.renderModeHeader,
+        'X-Page-Count': renderResp.headers.get('X-Page-Count') || '1',
+      },
+    });
+  } catch (err) {
+    return Response.json(
+      {
+        ok: false,
+        fallback: 'overlay',
+        code: `${opts.errorPrefix}_UNREACHABLE`,
+        error: (err as Error).message,
+      },
+      { status: 502 },
+    );
+  }
+}
+
 async function loadAndCompileFormHtml(
   c: { env: Env },
   slug: string,
@@ -278,7 +350,7 @@ formsRoutes.post('/forms/:slug/generate-pdf', async (c) => {
   };
 
   const formMeta = await c.env.DB.prepare(
-    `SELECT id, slug, title_en, title_gu, current_version, has_photo_box, render_mode, template_r2_key
+    `SELECT id, slug, title_en, title_gu, current_version, has_photo_box, render_mode, template_r2_key, pdf_r2_key
      FROM forms WHERE slug = ? AND status = 'published'`,
   )
     .bind(slug)
@@ -291,6 +363,7 @@ formsRoutes.post('/forms/:slug/generate-pdf', async (c) => {
       has_photo_box: number;
       render_mode?: string;
       template_r2_key?: string;
+      pdf_r2_key?: string;
     }>();
 
   if (!formMeta) return c.json({ error: 'Form not found' }, 404);
@@ -344,76 +417,104 @@ formsRoutes.post('/forms/:slug/generate-pdf', async (c) => {
       return c.json({ ok: false, error: validationError }, 400);
     }
     const cleanedDocxValues = dedupeFormValues(submittedValues, formFields);
-
     const checkboxKeys = formFields.filter((f) => f.field_type === 'checkbox').map((f) => f.field_key);
     const docxB64 = arrayBufferToBase64(await docxObj.arrayBuffer());
     const baseUrl = c.env.DOCX_RENDER_SERVICE_URL.replace(/\/+$/, '');
     const endpoint = baseUrl.endsWith('/render-docx-pdf') ? baseUrl : `${baseUrl}/render-docx-pdf`;
-    const headers: Record<string, string> = { 'Content-Type': 'application/json' };
-    if (c.env.PDF_RENDER_SERVICE_TOKEN) {
-      headers.Authorization = `Bearer ${c.env.PDF_RENDER_SERVICE_TOKEN}`;
-    }
 
-    try {
-      const renderResp = await fetch(endpoint, {
-        method: 'POST',
-        headers,
-        body: JSON.stringify({
-          slug: formMeta.slug,
-          templateBase64: docxB64,
-          values: cleanedDocxValues,
-          checkboxKeys,
-          photoDataUrl: formMeta.has_photo_box === 1 ? body.photoDataUrl ?? null : null,
-        }),
-      });
-      if (!renderResp.ok) {
-        const errText = await renderResp.text().catch(() => '');
-        return c.json(
-          {
-            ok: false,
-            fallback: 'overlay',
-            code: 'DOCX_RENDERER_FAILED',
-            error: `Renderer returned HTTP ${renderResp.status}: ${errText.slice(0, 200)}`,
-          },
-          502,
-        );
-      }
+    return forwardToPdfRenderer({
+      db: c.env.DB,
+      formId: formMeta.id,
+      slug,
+      endpoint,
+      token: c.env.PDF_RENDER_SERVICE_TOKEN,
+      payload: {
+        slug: formMeta.slug,
+        templateBase64: docxB64,
+        values: cleanedDocxValues,
+        checkboxKeys,
+        photoDataUrl: formMeta.has_photo_box === 1 ? body.photoDataUrl ?? null : null,
+      },
+      renderModeHeader: 'docx_flow',
+      errorPrefix: 'DOCX_RENDERER',
+    });
+  }
 
-      const pdfBuf = await renderResp.arrayBuffer();
-      const head = new Uint8Array(pdfBuf.slice(0, 5));
-      const sig = String.fromCharCode(...head);
-      if (sig !== '%PDF-') {
-        return c.json(
-          { ok: false, fallback: 'overlay', code: 'INVALID_PDF_RESPONSE', error: 'Renderer did not return valid PDF bytes' },
-          502,
-        );
-      }
-
-      await c.env.DB.prepare('UPDATE forms SET download_count = download_count + 1 WHERE id = ?')
-        .bind(formMeta.id)
-        .run()
-        .catch(() => undefined);
-
-      return new Response(pdfBuf, {
-        status: 200,
-        headers: {
-          'Content-Type': 'application/pdf',
-          'Content-Disposition': `attachment; filename="${slug}-filled.pdf"`,
-          'X-Render-Mode': 'docx_flow',
-          'X-Page-Count': renderResp.headers.get('X-Page-Count') || '1',
-        },
-      });
-    } catch (err) {
+  // Branch B: Exact Official Government PDF format + Server Vector HarfBuzz Overlay
+  if (formMeta.render_mode !== 'html_flow') {
+    const svcUrl = c.env.DOCX_RENDER_SERVICE_URL || c.env.PDF_RENDER_SERVICE_URL;
+    if (!svcUrl) {
       return c.json(
         {
           ok: false,
           fallback: 'overlay',
-          code: 'DOCX_RENDERER_UNREACHABLE',
-          error: (err as Error).message,
+          code: 'OVERLAY_RENDERER_UNCONFIGURED',
+          error: 'Server vector overlay renderer is not configured.',
         },
-        502,
+        503,
       );
     }
+
+    const blankKey =
+      formMeta.pdf_r2_key || `pdfs/${formMeta.slug}/v${formMeta.current_version}/blank.pdf`;
+    const blankObj = await c.env.PDF_BUCKET.get(blankKey);
+    if (!blankObj) {
+      return c.json(
+        {
+          ok: false,
+          fallback: 'overlay',
+          code: 'BLANK_PDF_MISSING',
+          error: `Blank PDF not found in R2 at ${blankKey}`,
+        },
+        404,
+      );
+    }
+
+    const { results: formFields } = await c.env.DB.prepare(
+      `SELECT field_key, field_type, label_en, label_gu, profile_binding, font_size_pt, text_align, line_height, placements_json
+       FROM form_fields WHERE form_id = ? ORDER BY sort_order ASC`,
+    )
+      .bind(formMeta.id)
+      .all<{
+        field_key: string;
+        field_type: string;
+        label_en: string;
+        label_gu: string;
+        profile_binding: string | null;
+        font_size_pt?: number;
+        text_align?: string;
+        line_height?: number;
+        placements_json?: string;
+      }>();
+
+    const submittedValues = body.values && typeof body.values === 'object' ? body.values : {};
+    const validationError = validateFieldValuesConstraints(formFields, submittedValues);
+    if (validationError) {
+      return c.json({ ok: false, error: validationError }, 400);
+    }
+    const cleanedValues = dedupeFormValues(submittedValues, formFields);
+    const checkboxKeys = formFields.filter((f) => f.field_type === 'checkbox').map((f) => f.field_key);
+    const blankB64 = arrayBufferToBase64(await blankObj.arrayBuffer());
+    const baseUrl = svcUrl.replace(/\/+$/, '').replace(/\/(render-docx-pdf|render-html-pdf)$/, '');
+
+    return forwardToPdfRenderer({
+      db: c.env.DB,
+      formId: formMeta.id,
+      slug,
+      endpoint: `${baseUrl}/render-overlay-pdf`,
+      token: c.env.PDF_RENDER_SERVICE_TOKEN,
+      payload: {
+        slug: formMeta.slug,
+        blankPdfBase64: blankB64,
+        values: cleanedValues,
+        fields: formFields,
+        checkboxKeys,
+        hasPhotoBox: formMeta.has_photo_box === 1,
+        photoDataUrl: formMeta.has_photo_box === 1 ? body.photoDataUrl ?? null : null,
+      },
+      renderModeHeader: 'vector_overlay',
+      errorPrefix: 'OVERLAY_RENDERER',
+    });
   }
 
   // Branch B: HTML Flow compilation (or 400 if form is overlay)

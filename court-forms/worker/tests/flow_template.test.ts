@@ -129,7 +129,7 @@ describe('flowTemplate SDK & Worker endpoints', () => {
     expect(data.html).toContain('cb-checked');
   });
 
-  it('returns clean client_flow fallback with compiled_html when server Chromium is unconfigured, and 400 for overlay forms', async () => {
+  it('returns clean client_flow fallback for html_flow and 503 overlay fallback when renderer is unconfigured (400 on /render-html)', async () => {
     const env = createFlowMockEnv();
     const genResp = await app.fetch(
       new Request('http://localhost/api/forms/domicile-residence-certificate/generate-pdf', {
@@ -145,7 +145,7 @@ describe('flowTemplate SDK & Worker endpoints', () => {
     expect(body.code).toBe('BROWSER_RENDERING_UNCONFIGURED');
     expect(body.compiled_html).toContain('Patel Rajesh');
 
-    const legacyResp = await app.fetch(
+    const legacyGenResp = await app.fetch(
       new Request('http://localhost/api/forms/legacy-overlay-form/generate-pdf', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -153,6 +153,19 @@ describe('flowTemplate SDK & Worker endpoints', () => {
       }),
       env,
     );
-    expect(legacyResp.status).toBe(400);
+    expect(legacyGenResp.status).toBe(503);
+    const legacyPayload = (await legacyGenResp.json()) as { fallback?: string; code?: string };
+    expect(legacyPayload.fallback).toBe('overlay');
+    expect(legacyPayload.code).toBe('OVERLAY_RENDERER_UNCONFIGURED');
+
+    const legacyHtmlResp = await app.fetch(
+      new Request('http://localhost/api/forms/legacy-overlay-form/render-html', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ values: {} }),
+      }),
+      env,
+    );
+    expect(legacyHtmlResp.status).toBe(400);
   });
 });

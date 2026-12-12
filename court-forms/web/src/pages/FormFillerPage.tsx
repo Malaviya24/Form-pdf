@@ -360,23 +360,60 @@ export function FormFillerPage() {
           pageCount = built.pageCount;
         }
       } else {
-        const pdfUrl = apiUrl(`/api/cdn/pdfs/${form.slug}/v${form.current_version}/blank.pdf`);
-        const resp = await fetch(pdfUrl);
-        if (!resp.ok) throw new Error(`Could not fetch blank PDF (${resp.status}).`);
-        const blankBytes = new Uint8Array(await resp.arrayBuffer());
-        const hints = await extractPrintedPdfHints(blankBytes, fields);
+        let serverPdfBytes: Uint8Array | null = null;
+        let serverPageHeader = 0;
+        let serverValidationError: string | null = null;
 
-        const overlaid = await fillPdfOverlayInBrowser({
-          blankPdfBytes: blankBytes,
-          fields,
-          values: effectiveValues,
-          hasPhotoBox: form.has_photo_box === 1,
-          photoDataUrl,
-          printedDotLines: hints.dotLines,
-          printedDateSkeletons: hints.dateSkeletons,
-        });
-        pdfBytes = overlaid.pdfBytes;
-        pageCount = overlaid.pageCount;
+        try {
+          const genResp = await fetch(apiUrl(`/api/forms/${form.slug}/generate-pdf`), {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ values: effectiveValues, photoDataUrl: photoDataUrl || null }),
+          });
+          const ct = genResp.headers.get('content-type') || '';
+          if (genResp.ok && ct.includes('application/pdf')) {
+            serverPdfBytes = new Uint8Array(await genResp.arrayBuffer());
+            const hdr = Number(genResp.headers.get('x-page-count') || '0');
+            if (Number.isFinite(hdr) && hdr > 0) serverPageHeader = hdr;
+          } else if (genResp.status === 400 && ct.includes('application/json')) {
+            const payload = (await genResp.json().catch(() => ({}))) as { error?: string };
+            if (payload.error) serverValidationError = payload.error;
+          }
+        } catch {
+          // Network or server renderer unavailable -> fall back cleanly to in-browser official PDF overlay
+        }
+
+        if (serverValidationError) {
+          throw new Error(serverValidationError);
+        }
+
+        if (serverPdfBytes) {
+          pdfBytes = serverPdfBytes;
+          if (serverPageHeader > 0) {
+            pageCount = serverPageHeader;
+          } else {
+            const doc = await pdfjsLib.getDocument({ data: serverPdfBytes.slice() }).promise.catch(() => null);
+            if (doc) pageCount = doc.numPages;
+          }
+        } else {
+          const pdfUrl = apiUrl(`/api/cdn/pdfs/${form.slug}/v${form.current_version}/blank.pdf`);
+          const resp = await fetch(pdfUrl);
+          if (!resp.ok) throw new Error(`Could not fetch blank PDF (${resp.status}).`);
+          const blankBytes = new Uint8Array(await resp.arrayBuffer());
+          const hints = await extractPrintedPdfHints(blankBytes, fields);
+
+          const overlaid = await fillPdfOverlayInBrowser({
+            blankPdfBytes: blankBytes,
+            fields,
+            values: effectiveValues,
+            hasPhotoBox: form.has_photo_box === 1,
+            photoDataUrl,
+            printedDotLines: hints.dotLines,
+            printedDateSkeletons: hints.dateSkeletons,
+          });
+          pdfBytes = overlaid.pdfBytes;
+          pageCount = overlaid.pageCount;
+        }
       }
 
       setLastPdfBytes(pdfBytes);
