@@ -233,14 +233,14 @@ export function HomePage({ user }: { user?: AuthUser | null }) {
           </div>
         </div>
 
-        {/* Category Filter Chips */}
-        <div className="mt-3 flex flex-wrap items-center justify-center lg:justify-start gap-2">
+        {/* Category Filter Chips (horizontal touch-scrollable slider on mobile, wrapped on desktop) */}
+        <div className="mt-3 flex flex-nowrap items-center justify-start gap-2 overflow-x-auto no-scrollbar pb-1 snap-x snap-mandatory touch-pan-x lg:flex-wrap lg:overflow-visible lg:pb-0">
           <button
             type="button"
             onClick={() => setActiveCat('all')}
-            className={`rounded-full px-3 py-1.5 text-xs font-bold border transition cursor-pointer ${
+            className={`shrink-0 whitespace-nowrap snap-start rounded-full px-3.5 py-1.5 text-xs font-bold border transition cursor-pointer ${
               activeCat === 'all'
-                ? 'bg-brand-blue text-white border-brand-blue'
+                ? 'bg-brand-blue text-white border-brand-blue shadow-xs'
                 : 'bg-white text-slate-700 border-slate-200 hover:border-brand-blue'
             }`}
           >
@@ -251,9 +251,9 @@ export function HomePage({ user }: { user?: AuthUser | null }) {
               key={cat.id}
               type="button"
               onClick={() => setActiveCat(cat.slug)}
-              className={`rounded-full px-3 py-1.5 text-xs font-bold border transition cursor-pointer ${
+              className={`shrink-0 whitespace-nowrap snap-start rounded-full px-3.5 py-1.5 text-xs font-bold border transition cursor-pointer ${
                 activeCat === cat.slug
-                  ? 'bg-brand-blue text-white border-brand-blue'
+                  ? 'bg-brand-blue text-white border-brand-blue shadow-xs'
                   : 'bg-white text-slate-700 border-slate-200 hover:border-brand-blue'
               }`}
             >
