@@ -19,6 +19,7 @@ app = FastAPI(title="Court Forms DOCX-to-PDF Renderer", version="1.0.0")
 
 RENDERER_SECRET = os.environ.get("RENDERER_API_SECRET", "").strip()
 SOFFICE_BIN = os.environ.get("SOFFICE_BIN", "soffice")
+CHROME_BIN = os.environ.get("CHROME_BIN", "chromium")
 RENDER_TIMEOUT_SEC = int(os.environ.get("RENDER_TIMEOUT_SEC", "45"))
 
 
@@ -30,6 +31,11 @@ class RenderDocxRequest(BaseModel):
     photoDataUrl: Optional[str] = None
     photoBoxWidthMm: float = 25.0
     photoBoxHeightMm: float = 31.0
+
+
+class RenderHtmlRequest(BaseModel):
+    slug: str = "form"
+    html: str
 
 
 def _verify_auth(authorization: Optional[str]) -> None:
@@ -117,15 +123,95 @@ def _convert_docx_to_pdf(docx_path: str, out_dir: str) -> bytes:
         return f.read()
 
 
+def _find_chrome_bin() -> Optional[str]:
+    for candidate in [
+        CHROME_BIN,
+        "chromium",
+        "chromium-browser",
+        "google-chrome",
+        r"C:\Program Files\Google\Chrome\Application\chrome.exe",
+    ]:
+        found = shutil.which(candidate) or (candidate if os.path.isfile(candidate) else None)
+        if found:
+            return found
+    return None
+
+
+def _convert_html_to_pdf(html: str, out_dir: str) -> bytes:
+    chrome = _find_chrome_bin()
+    if not chrome:
+        raise RuntimeError("Chromium binary not found")
+    html_path = os.path.join(out_dir, "form.html")
+    pdf_path = os.path.join(out_dir, "form.pdf")
+    profile_dir = os.path.join(out_dir, "chrome_profile")
+    os.makedirs(profile_dir, exist_ok=True)
+    with open(html_path, "w", encoding="utf-8") as f:
+        f.write(html)
+
+    cmd = [
+        chrome,
+        "--headless=new",
+        "--disable-gpu",
+        "--no-sandbox",
+        "--disable-dev-shm-usage",
+        f"--user-data-dir={profile_dir}",
+        "--no-pdf-header-footer",
+        f"--print-to-pdf={pdf_path}",
+        f"file:///{html_path.replace(os.sep, '/')}",
+    ]
+    proc = subprocess.run(cmd, capture_output=True, text=True, timeout=RENDER_TIMEOUT_SEC)
+    if proc.returncode != 0 or not os.path.exists(pdf_path):
+        raise RuntimeError(f"Chromium HTML-to-PDF failed ({proc.returncode}): {proc.stderr or proc.stdout}")
+    with open(pdf_path, "rb") as f:
+        return f.read()
+
+
 @app.get("/health")
 def health():
     soffice_path = shutil.which(SOFFICE_BIN)
+    chrome_path = _find_chrome_bin()
     return {
         "ok": True,
-        "service": "court-forms-docx-renderer",
+        "service": "court-forms-pdf-renderer",
         "libreoffice_found": bool(soffice_path),
         "libreoffice_path": soffice_path,
+        "chromium_found": bool(chrome_path),
+        "chromium_path": chrome_path,
     }
+
+
+@app.post("/render-html-pdf")
+def render_html_pdf(req: RenderHtmlRequest, authorization: Optional[str] = Header(default=None)):
+    _verify_auth(authorization)
+    if not req.html or "<html" not in req.html.lower():
+        raise HTTPException(status_code=400, detail="Valid HTML document is required")
+
+    work_dir = tempfile.mkdtemp(prefix=f"cf_html_{uuid.uuid4().hex[:8]}_")
+    try:
+        pdf_bytes = _convert_html_to_pdf(req.html, work_dir)
+        if not pdf_bytes.startswith(b"%PDF-"):
+            raise RuntimeError("Renderer did not produce valid %PDF- output")
+        page_count = 1
+        try:
+            page_count = len(PdfReader(io.BytesIO(pdf_bytes)).pages)
+        except Exception:
+            pass
+        safe_slug = re.sub(r"[^a-z0-9-]", "-", req.slug.lower()).strip("-") or "form"
+        return Response(
+            content=pdf_bytes,
+            media_type="application/pdf",
+            headers={
+                "Content-Disposition": f'attachment; filename="{safe_slug}-filled.pdf"',
+                "X-Page-Count": str(page_count),
+                "Cache-Control": "no-store",
+            },
+        )
+    except HTTPException:
+        raise
+    except Exception as exc:
+        raise HTTPException(status_code=500, detail=f"HTML render failed: {exc}") from exc
+    finally:
+        shutil.rmtree(work_dir, ignore_errors=True)
 
 
 @app.post("/render-docx-pdf")

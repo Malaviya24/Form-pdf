@@ -293,7 +293,7 @@ export function FormFillerPage() {
           const genResp = await fetch(apiUrl(`/api/forms/${form.slug}/generate-pdf`), {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ values, photoDataUrl: photoDataUrl || null }),
+            body: JSON.stringify({ values: effectiveValues, photoDataUrl: photoDataUrl || null }),
           });
           const ct = genResp.headers.get('content-type') || '';
           if (genResp.ok && ct.includes('application/pdf')) {
@@ -313,7 +313,7 @@ export function FormFillerPage() {
           const templateHtml = await tplResp.text();
           compiledHtml = compileFlowHtml({
             templateHtml,
-            values,
+            values: effectiveValues,
             photoDataUrl,
             hasPhotoBox: form.has_photo_box === 1,
             embedGoogleFonts: true,

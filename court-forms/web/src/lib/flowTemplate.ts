@@ -30,7 +30,8 @@ html, body {
 }
 .photo-frame img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .header-split { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; margin: 8px 0 12px; }
-.header-3col { display: grid; grid-template-columns: 100px 1fr 255px; gap: 10px; align-items: start; margin: 8px 0 12px; }
+.header-3col { display: grid; grid-template-columns: 100px 108px 1fr; gap: 10px; align-items: start; margin: 8px 0 12px; }
+.header-3col table.cf-kv .ans-dot.ans-lg, .header-3col table.cf-kv .ans-solid.ans-lg { min-width: 170px; width: calc(100% - 14px); vertical-align: top; }
 .ans-dot {
   display: inline-block; border-bottom: 1.2px dotted #111827; font-weight: 700; color: #000000;
   padding: 0 5px 1.5px 5px; line-height: 1.22; min-width: 72px; vertical-align: baseline;
@@ -54,7 +55,8 @@ table.cf-table { width: 100%; border-collapse: collapse; margin: 6px 0 10px; fon
 table.cf-table th, table.cf-table td { border: 1px solid #111827; padding: 4px 6px; vertical-align: top; text-align: left; }
 table.cf-table th { font-weight: 700; background: #f8fafc; text-align: center; }
 table.cf-kv { width: 100%; border-collapse: collapse; font-size: 10pt; }
-table.cf-kv td { padding: 2px 3px; vertical-align: bottom; }
+table.cf-kv td { padding: 2px 3px; vertical-align: top; }
+.header-3col table.cf-kv td { vertical-align: bottom; }
 table.cf-kv td.lbl { white-space: nowrap; width: 1%; }
 .cb-box {
   display: inline-flex; align-items: center; justify-content: center;

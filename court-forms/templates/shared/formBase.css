@@ -137,10 +137,17 @@ tr,
 
 .header-3col {
   display: grid;
-  grid-template-columns: 100px 1fr 255px;
+  grid-template-columns: 100px 108px 1fr;
   gap: 10px;
   align-items: start;
   margin: 8px 0 12px;
+}
+
+.header-3col table.cf-kv .ans-dot.ans-lg,
+.header-3col table.cf-kv .ans-solid.ans-lg {
+  min-width: 170px;
+  width: calc(100% - 14px);
+  vertical-align: top;
 }
 
 /* KEY ALIGNMENT: User answer sits ABOVE dotted or solid line and is BOLD */
@@ -242,6 +249,10 @@ table.cf-kv {
 
 table.cf-kv td {
   padding: 2px 3px;
+  vertical-align: top;
+}
+
+.header-3col table.cf-kv td {
   vertical-align: bottom;
 }
 

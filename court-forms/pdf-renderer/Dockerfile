@@ -5,6 +5,7 @@ ENV DEBIAN_FRONTEND=noninteractive \
     HOME=/tmp
 
 RUN apt-get update && apt-get install -y --no-install-recommends \
+    chromium \
     libreoffice-writer \
     fonts-noto-core \
     fonts-noto-extra \

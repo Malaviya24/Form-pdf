@@ -80,3 +80,26 @@ def test_render_docx_fills_bold_unicode_checkbox_and_photo(monkeypatch):
     assert captured["has_media"] is True
     # Zero data retention: temp work_dir removed after request
     assert not os.path.exists(captured["work_dir"])
+
+
+def test_render_html_to_pdf_auth_and_cleanup(monkeypatch):
+    monkeypatch.setattr(renderer_app, "RENDERER_SECRET", "top-secret-123")
+    captured = {}
+
+    def fake_html_convert(html: str, out_dir: str) -> bytes:
+        captured["html"] = html
+        captured["work_dir"] = out_dir
+        return b"%PDF-1.4\n1 0 obj<<>>endobj\ntrailer<<>>\n%%EOF"
+
+    with patch.object(renderer_app, "_convert_html_to_pdf", side_effect=fake_html_convert):
+        resp = client.post(
+            "/render-html-pdf",
+            json={"slug": "income-certificate-application", "html": "<html><body><p>રમેશ</p></body></html>"},
+            headers={"Authorization": "Bearer top-secret-123"},
+        )
+
+    assert resp.status_code == 200
+    assert resp.headers["content-type"] == "application/pdf"
+    assert resp.content.startswith(b"%PDF-")
+    assert "રમેશ" in captured["html"]
+    assert not os.path.exists(captured["work_dir"])

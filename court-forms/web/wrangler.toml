@@ -11,6 +11,7 @@ CORS_ORIGIN = "*"
 ADMIN_API_PREFIX = "/api/cf-ctrl-8f4k9m2x7p"
 DEV_ALLOW_BYPASS_TURNSTILE = "true"
 DEV_ADMIN_BYPASS = "false"
+CF_ACCOUNT_ID = "b02ecd99119c652922cc5f7684e47469"
 
 [[d1_databases]]
 binding = "DB"

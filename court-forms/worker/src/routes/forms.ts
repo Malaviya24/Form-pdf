@@ -393,6 +393,8 @@ formsRoutes.post('/forms/:slug/generate-pdf', async (c) => {
   const res = await loadAndCompileFormHtml(c, slug, body);
   if ('error' in res) return c.json({ error: res.error }, res.status);
 
+  let browserError: string | undefined;
+
   // 1) Cloudflare Browser Rendering REST API (if configured)
   if (c.env.CF_ACCOUNT_ID && c.env.CF_BROWSER_API_TOKEN) {
     const cfResp = await fetch(
@@ -425,18 +427,26 @@ formsRoutes.post('/forms/:slug/generate-pdf', async (c) => {
         headers: {
           'Content-Type': 'application/pdf',
           'Content-Disposition': `attachment; filename="${slug}-filled.pdf"`,
+          'X-Render-Mode': 'html_flow',
         },
       });
     }
+    const errText = await cfResp.text().catch(() => '');
+    browserError = `CF Browser Rendering HTTP ${cfResp.status}${errText ? `: ${errText.slice(0, 180)}` : ''}`;
   }
 
   // 2) External Chromium / Puppeteer microservice (if configured)
   if (c.env.PDF_RENDER_SERVICE_URL) {
+    const baseSvc = c.env.PDF_RENDER_SERVICE_URL.replace(/\/+$/, '');
+    const svcEndpoint =
+      baseSvc.endsWith('/render-html-pdf') || baseSvc.endsWith('/pdf')
+        ? baseSvc
+        : `${baseSvc}/render-html-pdf`;
     const svcHeaders: Record<string, string> = { 'Content-Type': 'application/json' };
     if (c.env.PDF_RENDER_SERVICE_TOKEN) {
       svcHeaders.Authorization = `Bearer ${c.env.PDF_RENDER_SERVICE_TOKEN}`;
     }
-    const svcResp = await fetch(c.env.PDF_RENDER_SERVICE_URL, {
+    const svcResp = await fetch(svcEndpoint, {
       method: 'POST',
       headers: svcHeaders,
       body: JSON.stringify({ slug, html: res.compiledHtml }),
@@ -451,9 +461,12 @@ formsRoutes.post('/forms/:slug/generate-pdf', async (c) => {
         headers: {
           'Content-Type': 'application/pdf',
           'Content-Disposition': `attachment; filename="${slug}-filled.pdf"`,
+          'X-Render-Mode': 'html_flow',
         },
       });
     }
+    const errText = await svcResp.text().catch(() => '');
+    browserError = `PDF render service HTTP ${svcResp.status}${errText ? `: ${errText.slice(0, 180)}` : ''}`;
   }
 
   // 3) Graceful fallback: client compiles/renders locally via flowPdfClient + Browser Print
@@ -461,7 +474,8 @@ formsRoutes.post('/forms/:slug/generate-pdf', async (c) => {
     {
       ok: true,
       mode: 'client_flow',
-      code: 'BROWSER_RENDERING_UNCONFIGURED',
+      code: browserError ? 'BROWSER_RENDERING_FAILED' : 'BROWSER_RENDERING_UNCONFIGURED',
+      browser_error: browserError ?? null,
       compiled_html: res.compiledHtml,
     },
     200,
