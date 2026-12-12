@@ -24,6 +24,12 @@ export function parsePlacements(field: FormField): Placement[] {
   }
 }
 
+export interface DotBaselineHint {
+  x0Pct: number;
+  x1Pct: number;
+  yBottomPct: number;
+}
+
 export interface VisualPdfPlacement {
   /** Width and height in the viewer's upright horizontal/vertical axis (pt). */
   boxW: number;
@@ -35,6 +41,8 @@ export interface VisualPdfPlacement {
   rotateDeg: 0 | 90 | 180 | 270;
   /** Direct upright PDF coords when rotateDeg === 0. */
   yTop: number;
+  /** Visual full page height in pt for dot-grid baseline calculations. */
+  visH: number;
   /** Font/padding scale factor relative to A4 (~595pt width) for oversized scanned PDFs. */
   pageScale?: number;
 }
@@ -74,6 +82,7 @@ export function pctToVisualPdfRect(page: PDFPage, p: Placement): VisualPdfPlacem
       pdfY: cy + x0 * ch,
       rotateDeg: 90,
       yTop: 0,
+      visH,
       pageScale,
     };
   }
@@ -85,6 +94,7 @@ export function pctToVisualPdfRect(page: PDFPage, p: Placement): VisualPdfPlacem
       pdfY: cy + yBottomPct * ch,
       rotateDeg: 180,
       yTop: 0,
+      visH,
       pageScale,
     };
   }
@@ -96,6 +106,7 @@ export function pctToVisualPdfRect(page: PDFPage, p: Placement): VisualPdfPlacem
       pdfY: cy + (1 - x0) * ch,
       rotateDeg: 270,
       yTop: 0,
+      visH,
       pageScale,
     };
   }
@@ -103,7 +114,7 @@ export function pctToVisualPdfRect(page: PDFPage, p: Placement): VisualPdfPlacem
   const pdfX = cx + x0 * cw;
   const yTop = cy + ch * (1 - y0);
   const pdfY = yTop - boxH;
-  return { boxW, boxH, pdfX, pdfY, rotateDeg: 0, yTop, pageScale };
+  return { boxW, boxH, pdfX, pdfY, rotateDeg: 0, yTop, visH, pageScale };
 }
 
 function wrapMeasuredText(
@@ -165,9 +176,153 @@ function resolveEffectiveVAlign(
   return 'top';
 }
 
+function resolveDotOffsetsForPlacement(
+  p: Placement,
+  pageDots: DotBaselineHint[] | undefined,
+  nextFieldTopPct: number | undefined,
+  visH: number,
+  ps: number,
+): number[] {
+  if (!pageDots?.length) return [];
+  const pX0 = p.x_pct;
+  const pX1 = p.x_pct + p.w_pct;
+  const minY = p.y_pct + 0.004;
+  const maxY = Math.min(p.y_pct + p.h_pct + 0.008, (nextFieldTopPct ?? 1) - 0.002);
+
+  const hits = pageDots
+    .filter((d) => {
+      const overlapW = Math.min(d.x1Pct, pX1) - Math.max(d.x0Pct, pX0);
+      return overlapW >= Math.min(0.04, p.w_pct * 0.4) && d.yBottomPct >= minY && d.yBottomPct <= maxY;
+    })
+    .sort((a, b) => a.yBottomPct - b.yBottomPct);
+
+  const deduped: number[] = [];
+  const minGapPct = Math.max(0.006, (6 * ps) / Math.max(1, visH));
+  for (const h of hits) {
+    if (deduped.length === 0 || h.yBottomPct - deduped[deduped.length - 1] >= minGapPct) {
+      deduped.push(h.yBottomPct);
+    }
+  }
+  return deduped.map((yp) => (yp - p.y_pct) * visH);
+}
+
+interface ComputedLineLayout {
+  size: number;
+  lines: string[];
+  /** Visual distance in pt downward from box top to each line's text baseline. */
+  baselinesFromTop: number[];
+  /** Required render height in pt (may slightly exceed boxH if bottom dot line was 2-4pt lower). */
+  effectiveH: number;
+}
+
 /**
- * Renders Gujarati / Unicode / rotated text onto a transparent crisp 3x DPI Canvas
- * with APK-exact horizontal & vertical box alignment, auto shrink-to-fit, and clipping.
+ * Shared layout solver for both Gujarati Canvas & ASCII vector text so multi-line
+ * wrapped answers (addresses, descriptions) snap cleanly ABOVE each printed dotted line.
+ */
+function computeFieldTextLayout(opts: {
+  text: string;
+  availW: number;
+  boxH: number;
+  basePt: number;
+  maxPt: number;
+  multiline?: boolean;
+  vAlign: Placement['v_align'];
+  lineRatio: number;
+  pageScale: number;
+  dotOffsetsFromTopPt: number[];
+  measure: (candidate: string, sizePt: number) => number;
+  ascentFactor?: (sizePt: number) => { ascent: number; descent: number };
+}): ComputedLineLayout {
+  const {
+    text,
+    availW,
+    boxH,
+    basePt,
+    maxPt,
+    multiline,
+    vAlign,
+    lineRatio,
+    pageScale: ps,
+    dotOffsetsFromTopPt,
+    measure,
+    ascentFactor,
+  } = opts;
+
+  const minSize = 4.5 * ps;
+  const step = 0.5 * ps;
+  let size = Math.max(minSize, Math.min(maxPt, basePt * ps));
+  let wrapped = { lines: [text], maxLineWidth: 0 };
+
+  const hasDetectedDots = dotOffsetsFromTopPt.length >= 2;
+  const isCompactMultiBox = !hasDetectedDots && (Boolean(multiline) || boxH >= 23 * ps) && boxH <= 78 * ps;
+  const slotRows = hasDetectedDots
+    ? dotOffsetsFromTopPt.length
+    : isCompactMultiBox
+      ? Math.max(2, Math.round(boxH / (14.5 * ps)))
+      : 0;
+
+  while (size >= minSize) {
+    wrapped = wrapMeasuredText(text, availW, (s) => measure(s, size));
+    const effLineRatio = multiline ? Math.max(lineRatio, 1.25) : lineRatio;
+    const neededH = wrapped.lines.length * (size * effLineRatio);
+    const fitsH = neededH <= boxH + 2 * ps;
+    const fitsSingleLineIfShort = Boolean(multiline) || boxH > size * 2.5 || wrapped.lines.length <= 1;
+    const fitsSlotRows =
+      slotRows > 0 && (multiline || wrapped.lines.length >= 2) ? wrapped.lines.length <= slotRows || size <= 5.5 * ps : true;
+
+    if ((fitsH && fitsSingleLineIfShort && fitsSlotRows) || size <= minSize) break;
+    size -= step;
+  }
+
+  const lines = wrapped.lines;
+  const dotLift = 3.2 * ps;
+
+  // Case 1: Locked directly to real printed dotted/underline lines detected in blank.pdf
+  if (hasDetectedDots && (multiline || lines.length >= 2)) {
+    const anchors = [...dotOffsetsFromTopPt];
+    const diffs: number[] = [];
+    for (let i = 1; i < anchors.length; i++) diffs.push(anchors[i] - anchors[i - 1]);
+    const avgPitch = diffs.length ? diffs.reduce((a, b) => a + b, 0) / diffs.length : 14.5 * ps;
+    while (anchors.length < lines.length) {
+      anchors.push(anchors[anchors.length - 1] + avgPitch);
+    }
+    const baselinesFromTop = lines.map((_, idx) => Math.max(size * 0.78, anchors[idx] - dotLift));
+    const effectiveH = Math.max(boxH, baselinesFromTop[baselinesFromTop.length - 1] + 4 * ps);
+    return { size, lines, baselinesFromTop, effectiveH };
+  }
+
+  // Case 2: Standard 2-5 row dotted/address box without vector dot hints
+  if (isCompactMultiBox && (multiline || lines.length >= 2)) {
+    const rowCount = Math.max(slotRows, lines.length);
+    const slotH = Math.max(size * 1.18, boxH / rowCount);
+    const baselinesFromTop = lines.map((_, idx) => Math.max(size * 0.78, (idx + 1) * slotH - dotLift));
+    const effectiveH = Math.max(boxH, baselinesFromTop[baselinesFromTop.length - 1] + 4 * ps);
+    return { size, lines, baselinesFromTop, effectiveH };
+  }
+
+  // Case 3: Single-line answers or large open boxes (> 78pt)
+  const effLineRatio = multiline ? Math.max(lineRatio, 1.32) : lineRatio;
+  const lineH = size * effLineRatio;
+  const metrics = ascentFactor ? ascentFactor(size) : { ascent: size * 0.78, descent: size * 0.22 };
+  const visualHeight = Math.max(metrics.ascent + metrics.descent, (lines.length - 1) * lineH + metrics.ascent + metrics.descent);
+  const effV = resolveEffectiveVAlign(vAlign, multiline, lines.length, boxH, size);
+
+  let firstBaselineFromTop: number;
+  if (effV === 'middle') {
+    firstBaselineFromTop = (boxH - visualHeight) / 2 + metrics.ascent;
+  } else if (effV === 'bottom') {
+    firstBaselineFromTop = Math.max(metrics.ascent + 0.5 * ps, boxH - 3.6 * ps - (lines.length - 1) * lineH);
+  } else {
+    firstBaselineFromTop = 1.5 * ps + metrics.ascent;
+  }
+
+  const baselinesFromTop = lines.map((_, idx) => firstBaselineFromTop + idx * lineH);
+  return { size, lines, baselinesFromTop, effectiveH: boxH };
+}
+
+/**
+ * Renders Gujarati / Unicode / rotated text onto a transparent crisp high-DPI Canvas
+ * with exact horizontal & printed-dot-line vertical alignment, auto shrink-to-fit, and clipping.
  */
 async function renderUnicodeTextPng(opts: {
   text: string;
@@ -179,78 +334,86 @@ async function renderUnicodeTextPng(opts: {
   multiline?: boolean;
   lineHeightRatio: number;
   pageScale?: number;
+  dotOffsetsFromTopPt?: number[];
 }): Promise<{ pngBytes: Uint8Array; drawW: number; drawH: number } | null> {
-  const { text, widthPt, heightPt, fontSizePt, align, vAlign, multiline, lineHeightRatio, pageScale = 1 } = opts;
+  const {
+    text,
+    widthPt,
+    heightPt,
+    fontSizePt,
+    align,
+    vAlign,
+    multiline,
+    lineHeightRatio,
+    pageScale = 1,
+    dotOffsetsFromTopPt = [],
+  } = opts;
   const scale = pageScale > 1.8 ? 2 : 4;
   const boxW = Math.max(12, widthPt);
   const boxH = Math.max(10, heightPt);
   const canvas = document.createElement('canvas');
-  canvas.width = Math.ceil(boxW * scale);
-  canvas.height = Math.ceil(boxH * scale);
   const ctx = canvas.getContext('2d');
   if (!ctx) return null;
 
-  ctx.scale(scale, scale);
-  ctx.clearRect(0, 0, boxW, boxH);
-  ctx.fillStyle = '#000000';
-  ctx.textBaseline = 'alphabetic';
-
   const padX = Math.max(1.2 * pageScale, Math.min(3.5 * pageScale, boxW * 0.03));
   const availW = Math.max(8 * pageScale, boxW - padX * 2);
-  const minSize = 4.5 * pageScale;
-  const maxSize = 28 * pageScale;
-  const step = 0.5 * pageScale;
-  let size = Math.max(minSize, Math.min(maxSize, fontSizePt * pageScale));
-  let wrapped = { lines: [text], maxLineWidth: 0 };
-
   const setFont = (pt: number) => {
     ctx.font = `700 ${pt}px "Noto Serif Gujarati", "Noto Sans Gujarati", "Nirmala UI", "Shruti", "Segoe UI", sans-serif`;
   };
 
-  while (size >= minSize) {
-    setFont(size);
-    wrapped = wrapMeasuredText(text, availW, (s) => ctx.measureText(s).width);
-    const neededH = wrapped.lines.length * (size * lineHeightRatio);
-    const fitsH = neededH <= boxH + 2 * pageScale;
-    const fitsSingleLineIfShort = multiline || boxH > size * 2.5 || wrapped.lines.length <= 1;
-    if ((fitsH && fitsSingleLineIfShort) || size <= minSize) break;
-    size -= step;
-  }
+  const layout = computeFieldTextLayout({
+    text,
+    availW,
+    boxH,
+    basePt: fontSizePt,
+    maxPt: 28 * pageScale,
+    multiline,
+    vAlign,
+    lineRatio: lineHeightRatio,
+    pageScale,
+    dotOffsetsFromTopPt,
+    measure: (s, pt) => {
+      setFont(pt);
+      return ctx.measureText(s).width;
+    },
+    ascentFactor: (pt) => {
+      setFont(pt);
+      const m = ctx.measureText(text.split('\n')[0] || 'Hg');
+      return {
+        ascent: m.actualBoundingBoxAscent > 0 ? m.actualBoundingBoxAscent : pt * 0.78,
+        descent: m.actualBoundingBoxDescent > 0 ? m.actualBoundingBoxDescent : pt * 0.22,
+      };
+    },
+  });
 
-  setFont(size);
-  const lines = wrapped.lines;
-  const lineH = size * lineHeightRatio;
-  const metrics = ctx.measureText(lines[0] || 'Hg');
-  const ascent = metrics.actualBoundingBoxAscent > 0 ? metrics.actualBoundingBoxAscent : size * 0.78;
-  const descent = metrics.actualBoundingBoxDescent > 0 ? metrics.actualBoundingBoxDescent : size * 0.22;
-  const visualHeight = Math.max(ascent + descent, (lines.length - 1) * lineH + ascent + descent);
+  const drawH = layout.effectiveH;
+  canvas.width = Math.ceil(boxW * scale);
+  canvas.height = Math.ceil(drawH * scale);
+  const drawCtx = canvas.getContext('2d');
+  if (!drawCtx) return null;
 
-  const effV = resolveEffectiveVAlign(vAlign, multiline, lines.length, boxH, size);
-  let topY = 1.5 * pageScale;
-  if (effV === 'middle') {
-    topY = (boxH - visualHeight) / 2;
-  } else if (effV === 'bottom') {
-    // Sit cleanly above the bottom dotted/solid baseline without touching dots
-    topY = Math.max(0.5 * pageScale, boxH - visualHeight - 3.6 * pageScale);
-  }
+  drawCtx.scale(scale, scale);
+  drawCtx.clearRect(0, 0, boxW, drawH);
+  drawCtx.fillStyle = '#000000';
+  drawCtx.textBaseline = 'alphabetic';
+  drawCtx.font = `700 ${layout.size}px "Noto Serif Gujarati", "Noto Sans Gujarati", "Nirmala UI", "Shruti", "Segoe UI", sans-serif`;
 
-  let baselineY = topY + ascent;
-  for (const line of lines) {
-    if (baselineY - ascent > boxH + 1 * pageScale) break;
-    const textW = ctx.measureText(line).width;
+  layout.lines.forEach((line, idx) => {
+    const baselineY = layout.baselinesFromTop[idx];
+    if (baselineY - layout.size * 0.78 > drawH + 1 * pageScale) return;
+    const textW = drawCtx.measureText(line).width;
     let drawX = padX;
     if (align === 'center') drawX = Math.max(padX, (boxW - textW) / 2);
     else if (align === 'right') drawX = Math.max(padX, boxW - textW - padX);
-    ctx.fillText(line, drawX, baselineY);
-    baselineY += lineH;
-  }
+    drawCtx.fillText(line, drawX, baselineY);
+  });
 
   const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, 'image/png'));
   if (!blob) return null;
   return {
     pngBytes: new Uint8Array(await blob.arrayBuffer()),
     drawW: boxW,
-    drawH: boxH,
+    drawH,
   };
 }
 
@@ -292,10 +455,22 @@ export async function fillPdfOverlayInBrowser(opts: {
   values: Record<string, string>;
   hasPhotoBox: boolean;
   photoDataUrl?: string;
+  printedDotLines?: Map<number, DotBaselineHint[]>;
 }): Promise<{ pdfBytes: Uint8Array; pageCount: number }> {
   const pdfDoc = await PDFDocument.load(opts.blankPdfBytes, { ignoreEncryption: true });
   const pages = pdfDoc.getPages();
   const helvetica = await pdfDoc.embedFont(StandardFonts.HelveticaBold);
+
+  // Index all placement Y coordinates per page to bound multiline dot detection above next fields
+  const pagePlacementsMap = new Map<number, Placement[]>();
+  for (const f of opts.fields) {
+    for (const pl of parsePlacements(f)) {
+      const pg = Math.max(1, pl.page || 1);
+      const list = pagePlacementsMap.get(pg) ?? [];
+      list.push(pl);
+      pagePlacementsMap.set(pg, list);
+    }
+  }
 
   let embeddedPhoto: Awaited<ReturnType<PDFDocument['embedPng']>> | null = null;
   const allowsPhoto = opts.hasPhotoBox || opts.fields.some((f) => f.field_type === 'photo');
@@ -392,7 +567,8 @@ export async function fillPdfOverlayInBrowser(opts: {
     }
 
     for (const p of placements) {
-      const pageIdx = Math.max(0, (p.page || 1) - 1);
+      const pageNo = Math.max(1, p.page || 1);
+      const pageIdx = pageNo - 1;
       const page = pages[pageIdx];
       if (!page) continue;
 
@@ -402,6 +578,19 @@ export async function fillPdfOverlayInBrowser(opts: {
       const align = p.align || field.text_align || 'left';
       const vAlign = p.v_align || 'auto';
       const lineRatio = field.line_height || 1.22;
+
+      const otherBelowTop = (pagePlacementsMap.get(pageNo) ?? [])
+        .filter((op) => {
+          if (op === p || op.y_pct < p.y_pct + 0.012) return false;
+          const overlapW = Math.min(op.x_pct + op.w_pct, p.x_pct + p.w_pct) - Math.max(op.x_pct, p.x_pct);
+          return overlapW > 0.02;
+        })
+        .reduce<number | undefined>((minY, op) => (minY === undefined ? op.y_pct : Math.min(minY, op.y_pct)), undefined);
+
+      const dotOffsetsFromTopPt =
+        p.multiline || vp.boxH >= 23 * ps
+          ? resolveDotOffsetsForPlacement(p, opts.printedDotLines?.get(pageNo), otherBelowTop, vp.visH, ps)
+          : [];
 
       if (NON_ASCII_RE.test(rawVal) || vp.rotateDeg !== 0) {
         // High-DPI HarfBuzz Canvas PNG overlay handles Gujarati conjuncts & rotated pages accurately
@@ -415,64 +604,53 @@ export async function fillPdfOverlayInBrowser(opts: {
           multiline: p.multiline,
           lineHeightRatio: lineRatio,
           pageScale: ps,
+          dotOffsetsFromTopPt,
         });
         if (rendered) {
           const img = await pdfDoc.embedPng(rendered.pngBytes);
+          const extraH = rendered.drawH - vp.boxH;
           page.drawImage(img, {
             x: vp.pdfX,
-            y: vp.pdfY,
+            y: vp.pdfY - (vp.rotateDeg === 0 ? extraH : 0),
             width: rendered.drawW,
             height: rendered.drawH,
             rotate: vp.rotateDeg ? degrees(vp.rotateDeg) : undefined,
           });
         }
       } else {
-        // Crisp ASCII vector text with APK-accurate vertical & horizontal box alignment
+        // Crisp ASCII vector text aligned cleanly above printed dot baselines
         const padX = Math.max(1.2 * ps, Math.min(3.5 * ps, vp.boxW * 0.03));
         const availW = Math.max(10 * ps, vp.boxW - padX * 2);
-        const minSize = 4.5 * ps;
-        const maxSize = 24 * ps;
-        const step = 0.5 * ps;
-        let size = Math.max(minSize, Math.min(maxSize, basePt * ps));
-        let wrapped = { lines: [rawVal], maxLineWidth: 0 };
+        const layout = computeFieldTextLayout({
+          text: rawVal,
+          availW,
+          boxH: vp.boxH,
+          basePt,
+          maxPt: 24 * ps,
+          multiline: p.multiline,
+          vAlign,
+          lineRatio,
+          pageScale: ps,
+          dotOffsetsFromTopPt,
+          measure: (s, pt) => helvetica.widthOfTextAtSize(s, pt),
+        });
 
-        while (size >= minSize) {
-          wrapped = wrapMeasuredText(rawVal, availW, (s) => helvetica.widthOfTextAtSize(s, size));
-          const neededH = wrapped.lines.length * (size * lineRatio);
-          const fitsH = neededH <= vp.boxH + 2 * ps;
-          const fitsSingle = p.multiline || vp.boxH > size * 2.5 || wrapped.lines.length <= 1;
-          if ((fitsH && fitsSingle) || size <= minSize) break;
-          size -= step;
-        }
-
-        const lines = wrapped.lines;
-        const lineH = size * lineRatio;
-        const effV = resolveEffectiveVAlign(vAlign, p.multiline, lines.length, vp.boxH, size);
-        let baselineY: number;
-
-        if (effV === 'middle') {
-          baselineY = vp.pdfY + vp.boxH / 2 + ((lines.length - 1) * lineH) / 2 - size * 0.36;
-        } else if (effV === 'bottom') {
-          baselineY = vp.pdfY + 3.8 * ps + (lines.length - 1) * lineH + size * 0.18;
-        } else {
-          baselineY = vp.yTop - 2 * ps - size * 0.78;
-        }
-
-        for (const line of lines) {
-          if (baselineY < vp.pdfY - size * 0.25) break;
-          const tw = helvetica.widthOfTextAtSize(line, size);
+        const minAllowedY = vp.yTop - layout.effectiveH - layout.size * 0.25;
+        layout.lines.forEach((line, idx) => {
+          const baselineY = vp.yTop - layout.baselinesFromTop[idx];
+          if (baselineY < minAllowedY) return;
+          const tw = helvetica.widthOfTextAtSize(line, layout.size);
           let drawX = vp.pdfX + padX;
           if (align === 'center') drawX = vp.pdfX + Math.max(padX, (vp.boxW - tw) / 2);
           else if (align === 'right') drawX = vp.pdfX + Math.max(padX, vp.boxW - tw - padX);
           page.drawText(line, {
             x: drawX,
             y: baselineY,
-            size,
+            size: layout.size,
             font: helvetica,
             color: rgb(0, 0, 0),
           });
-          baselineY -= lineH;
-        }
+        });
       }
     }
   }

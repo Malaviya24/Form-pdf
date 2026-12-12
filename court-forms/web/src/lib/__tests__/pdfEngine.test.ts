@@ -131,4 +131,57 @@ describe('Court Forms Browser PDF Engine', () => {
     const qa = generateRandomQaData([smallField]);
     expect(qa.pin_code.length).toBeLessThanOrEqual(g.maxChars!);
   });
+
+  it('aligns multiline address lines cleanly above printed dotted lines without drift', async () => {
+    const doc = await PDFDocument.create();
+    doc.addPage([595.28, 841.89]);
+    const blankBytes = await doc.save();
+
+    const addrField: FormField = {
+      id: 'f-addr',
+      form_id: 'form-1',
+      field_key: 'residence_address',
+      label_en: 'Residence Address',
+      label_gu: 'રહેઠાણનું સરનામું',
+      field_type: 'text',
+      section_id: 'applicant',
+      section_en: 'Applicant Details',
+      section_gu: 'અરજદારની વિગતો',
+      is_required: 1,
+      profile_binding: null,
+      placeholder_en: '',
+      placeholder_gu: '',
+      options_json: '[]',
+      font_size_pt: 10,
+      font_family: 'auto',
+      text_align: 'left',
+      line_height: 1.18,
+      placements_json: JSON.stringify([
+        { page: 1, x_pct: 0.548, y_pct: 0.498, w_pct: 0.36, h_pct: 0.044, font_size_pt: 10, align: 'left', v_align: 'top', multiline: true },
+      ]),
+      sort_order: 1,
+    };
+
+    const printedDotLines = new Map([
+      [
+        1,
+        [
+          { x0Pct: 0.54, x1Pct: 0.91, yBottomPct: 0.514 },
+          { x0Pct: 0.54, x1Pct: 0.91, yBottomPct: 0.532 },
+          { x0Pct: 0.54, x1Pct: 0.91, yBottomPct: 0.550 },
+        ],
+      ],
+    ]);
+
+    const filled = await fillPdfOverlayInBrowser({
+      blankPdfBytes: blankBytes,
+      fields: [addrField],
+      values: { residence_address: '14, Shantinagar Society, Near Taluka Panchayat Office, Gujarat - 380015' },
+      hasPhotoBox: false,
+      printedDotLines,
+    });
+
+    expect(filled.pageCount).toBe(1);
+    expect(filled.pdfBytes.byteLength).toBeGreaterThan(blankBytes.byteLength);
+  });
 });

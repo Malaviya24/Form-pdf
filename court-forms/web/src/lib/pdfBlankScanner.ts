@@ -802,9 +802,9 @@ export async function scanPdfForBlanks(pdfBytes: Uint8Array): Promise<PdfScanRes
   kept.sort((a, b) => a.page - b.page || a.y_pct - b.y_pct || a.x_pct - b.x_pct);
 
   // Merge split adjacent blanks on the exact same line (e.g. "PPPPPPPP PP PP" across spans)
-  const mergedKept: RawCandidate[] = [];
+  const mergedHoriz: RawCandidate[] = [];
   for (const cand of kept) {
-    const prev = mergedKept[mergedKept.length - 1];
+    const prev = mergedHoriz[mergedHoriz.length - 1];
     if (
       prev &&
       prev.page === cand.page &&
@@ -819,7 +819,38 @@ export async function scanPdfForBlanks(pdfBytes: Uint8Array): Promise<PdfScanRes
       const rightEdge = Math.max(prev.x_pct + prev.w_pct, cand.x_pct + cand.w_pct);
       prev.w_pct = round4(rightEdge - prev.x_pct);
     } else {
+      mergedHoriz.push(cand);
+    }
+  }
+
+  // Merge vertically stacked unlabeled continuation dotted/underline lines (e.g. multi-line address blanks)
+  const mergedKept: RawCandidate[] = [];
+  let prevLastRowY = 0;
+  for (const cand of mergedHoriz) {
+    const prev = mergedKept[mergedKept.length - 1];
+    const candLabelEmpty = !cand.labelRaw.trim() || cand.labelRaw.trim() === prev?.labelRaw.trim();
+    const rowGap = prev ? cand.y_pct - prevLastRowY : 1;
+    if (
+      prev &&
+      prev.page === cand.page &&
+      prev.field_type === 'text' &&
+      cand.field_type === 'text' &&
+      candLabelEmpty &&
+      Math.abs(prev.x_pct - cand.x_pct) <= 0.08 &&
+      Math.min(prev.w_pct, cand.w_pct) >= 0.14 &&
+      rowGap >= 0.011 &&
+      rowGap <= 0.026
+    ) {
+      const bottomEdge = Math.max(prev.y_pct + prev.h_pct, cand.y_pct + cand.h_pct);
+      prev.x_pct = round4(Math.min(prev.x_pct, cand.x_pct));
+      prev.w_pct = round4(Math.max(prev.w_pct, cand.w_pct));
+      prev.h_pct = round4(bottomEdge - prev.y_pct);
+      prev.v_align = 'top';
+      prev.multiline = true;
+      prevLastRowY = cand.y_pct;
+    } else {
       mergedKept.push(cand);
+      prevLastRowY = cand.y_pct;
     }
   }
 
