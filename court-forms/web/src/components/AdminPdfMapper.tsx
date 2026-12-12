@@ -22,7 +22,7 @@ import {
   ZoomOut,
 } from 'lucide-react';
 import { fillPdfOverlayInBrowser, generateRandomQaData, parsePlacements } from '../lib/pdfEngine';
-import { extractPrintedDotLines } from '../lib/pdfDotGrid';
+import { extractPrintedPdfHints } from '../lib/pdfDotGrid';
 import { scanPdfForBlanks, type ScannedBlankField } from '../lib/pdfBlankScanner';
 import type { FormField, FormItem, Placement } from '../types';
 
@@ -413,13 +413,14 @@ export function AdminPdfMapper({
     }
     try {
       const qaVals = generateRandomQaData(fields);
-      const printedDotLines = await extractPrintedDotLines(pdfBytes, fields);
+      const hints = await extractPrintedPdfHints(pdfBytes, fields);
       const { pdfBytes: outBytes } = await fillPdfOverlayInBrowser({
         blankPdfBytes: pdfBytes,
         fields,
         values: qaVals,
         hasPhotoBox: form.has_photo_box === 1,
-        printedDotLines,
+        printedDotLines: hints.dotLines,
+        printedDateSkeletons: hints.dateSkeletons,
       });
       if (qaPreviewUrl) URL.revokeObjectURL(qaPreviewUrl);
       const url = URL.createObjectURL(new Blob([outBytes as unknown as BlobPart], { type: 'application/pdf' }));

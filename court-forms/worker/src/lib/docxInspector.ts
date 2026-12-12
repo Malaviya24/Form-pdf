@@ -5,6 +5,7 @@ export interface DocxInspectionResult {
   error?: string;
   xmlFiles: string[];
   placeholders: string[];
+  datePlaceholderWarnings?: string[];
 }
 
 export interface DocxFieldParity {
@@ -54,6 +55,7 @@ export async function inspectDocxPlaceholders(docxBytes: ArrayBuffer | Uint8Arra
   const decoder = new TextDecoder('utf-8');
   const xmlFiles: string[] = [];
   const placeholderSet = new Set<string>();
+  const dateWarnSet = new Set<string>();
 
   let pos = cdOffset;
   for (let i = 0; i < totalEntries && pos + 46 <= eocdOffset; i++) {
@@ -93,6 +95,7 @@ export async function inspectDocxPlaceholders(docxBytes: ArrayBuffer | Uint8Arra
     const xml = decoder.decode(xmlBytes);
     // Split per Word paragraph (<w:p ...>) and strip XML run tags so split runs like {{</w:t><w:t>name}} still match
     const paragraphs = xml.split(/<\/w:p>/i);
+    const dateWarnRe = /(?:0{1,2}\s*\/\s*0{1,2}\s*\/\s*(?:20|૨૦)_{1,4}|_{2,4}\s*\/\s*_{2,4}\s*\/\s*(?:20|૨૦)?_{1,4}|DD\s*\/\s*MM\s*\/\s*YYYY)/gi;
     for (const para of paragraphs) {
       const plain = para.replace(/<[^>]+>/g, '');
       const re = /\{\{([^{}]+)\}\}/g;
@@ -103,17 +106,23 @@ export async function inspectDocxPlaceholders(docxBytes: ArrayBuffer | Uint8Arra
           placeholderSet.add(key);
         }
       }
+      let dm: RegExpExecArray | null;
+      while ((dm = dateWarnRe.exec(plain)) !== null) {
+        const hit = dm[0].replace(/\s+/g, ' ').trim();
+        if (hit) dateWarnSet.add(hit);
+      }
     }
   }
 
   if (!xmlFiles.some((f) => f.toLowerCase() === 'word/document.xml')) {
-    return { valid: false, error: 'Archive is missing word/document.xml', xmlFiles, placeholders: [] };
+    return { valid: false, error: 'Archive is missing word/document.xml', xmlFiles, placeholders: [], datePlaceholderWarnings: [] };
   }
 
   return {
     valid: true,
     xmlFiles,
     placeholders: Array.from(placeholderSet).sort(),
+    datePlaceholderWarnings: Array.from(dateWarnSet),
   };
 }
 

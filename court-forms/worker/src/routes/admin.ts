@@ -378,6 +378,7 @@ adminRoutes.post('/forms/:id/upload-docx', async (c) => {
     template_r2_key: r2Key,
     render_mode: nextMode,
     placeholders: inspection.placeholders,
+    warnings: inspection.datePlaceholderWarnings,
     ...parity,
   });
 });

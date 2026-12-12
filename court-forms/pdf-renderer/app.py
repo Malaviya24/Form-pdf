@@ -93,6 +93,28 @@ def _prepare_context(
     return ctx
 
 
+_FILLED_DATE_RE = re.compile(r"\b\d{1,2}/\d{1,2}/\d{2,4}\b")
+_RAW_DATE_SKEL_RE = re.compile(
+    r"(?:\b00\s*/\s*00\s*/\s*(?:20|00)[_\d]*|__\s*/\s*__\s*/\s*(?:20)?[_\d]*|\bDD\s*/\s*MM\s*/\s*YYYY\b)",
+    re.IGNORECASE,
+)
+
+
+def _strip_redundant_date_skeletons(doc: DocxTemplate) -> None:
+    docx_obj = doc.get_docx() if hasattr(doc, "get_docx") else doc
+    all_paras = list(docx_obj.paragraphs)
+    for tbl in docx_obj.tables:
+        for row in tbl.rows:
+            for cell in row.cells:
+                all_paras.extend(cell.paragraphs)
+    for p in all_paras:
+        txt = p.text or ""
+        if _FILLED_DATE_RE.search(txt) and _RAW_DATE_SKEL_RE.search(txt):
+            for r in p.runs:
+                if r.text and _RAW_DATE_SKEL_RE.search(r.text):
+                    r.text = _RAW_DATE_SKEL_RE.sub("", r.text).strip()
+
+
 def _convert_docx_to_pdf(docx_path: str, out_dir: str) -> bytes:
     profile_dir = os.path.join(out_dir, "lo_profile")
     os.makedirs(profile_dir, exist_ok=True)
@@ -242,6 +264,8 @@ def render_docx_pdf(req: RenderDocxRequest, authorization: Optional[str] = Heade
         )
         # Render with Jinja autoescape so user XML characters (&, <, >) never break document.xml
         doc.render(ctx, autoescape=True)
+        # Clean redundant raw date skeletons (00/00/20__, __/__/20__) next to already-filled dates
+        _strip_redundant_date_skeletons(doc)
         doc.save(filled_docx_path)
 
         pdf_bytes = _convert_docx_to_pdf(filled_docx_path, work_dir)

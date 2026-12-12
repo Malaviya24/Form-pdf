@@ -8,7 +8,7 @@ import { useLang } from '../lib/LanguageContext';
 import { GUJARAT_DISTRICTS, findDistrictByTaluka, findDistrictEntry, findTalukaEntry } from '../lib/gujaratLocations';
 import { activeVaultUserId, vaultDb, saveCreatedPdfToVault, type SavedProfile } from '../lib/localVault';
 import { fillPdfOverlayInBrowser, generateRandomQaData, getFieldGuidance } from '../lib/pdfEngine';
-import { extractPrintedDotLines } from '../lib/pdfDotGrid';
+import { extractPrintedPdfHints } from '../lib/pdfDotGrid';
 import { detectNumericConstraint, sanitizeByConstraint, validateByConstraint } from '../lib/fieldConstraints';
 import { dedupeFormValues, dedupeRepeatedText, hasDuplicateText, shouldDedupeField } from '../lib/textDedupe';
 import { compileFlowHtml } from '../lib/flowTemplate';
@@ -300,14 +300,15 @@ export function FormFillerPage() {
           const resp = await fetch(pdfUrl);
           if (!resp.ok) throw new Error(`DOCX renderer unavailable and could not fetch blank PDF (${resp.status}).`);
           const blankBytes = new Uint8Array(await resp.arrayBuffer());
-          const printedDotLines = await extractPrintedDotLines(blankBytes, fields);
+          const hints = await extractPrintedPdfHints(blankBytes, fields);
           const overlaid = await fillPdfOverlayInBrowser({
             blankPdfBytes: blankBytes,
             fields,
             values: effectiveValues,
             hasPhotoBox: form.has_photo_box === 1,
             photoDataUrl,
-            printedDotLines,
+            printedDotLines: hints.dotLines,
+            printedDateSkeletons: hints.dateSkeletons,
           });
           pdfBytes = overlaid.pdfBytes;
           pageCount = overlaid.pageCount;
@@ -363,7 +364,7 @@ export function FormFillerPage() {
         const resp = await fetch(pdfUrl);
         if (!resp.ok) throw new Error(`Could not fetch blank PDF (${resp.status}).`);
         const blankBytes = new Uint8Array(await resp.arrayBuffer());
-        const printedDotLines = await extractPrintedDotLines(blankBytes, fields);
+        const hints = await extractPrintedPdfHints(blankBytes, fields);
 
         const overlaid = await fillPdfOverlayInBrowser({
           blankPdfBytes: blankBytes,
@@ -371,7 +372,8 @@ export function FormFillerPage() {
           values: effectiveValues,
           hasPhotoBox: form.has_photo_box === 1,
           photoDataUrl,
-          printedDotLines,
+          printedDotLines: hints.dotLines,
+          printedDateSkeletons: hints.dateSkeletons,
         });
         pdfBytes = overlaid.pdfBytes;
         pageCount = overlaid.pageCount;

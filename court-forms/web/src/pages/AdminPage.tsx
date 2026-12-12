@@ -515,9 +515,13 @@ export function AdminPage() {
                                   matched_fields: string[];
                                   missing_in_docx: string[];
                                   orphan_in_docx: string[];
+                                  warnings?: string[];
                                 }>(`${ADMIN_API}/forms/${f.id}/upload-docx`, { method: 'POST', body: fd });
+                                const warnNote = res.warnings?.length
+                                  ? ` Warning: raw date text (${res.warnings.join(', ')}) found — replace with {{application_date}}.`
+                                  : '';
                                 setStatusBanner(
-                                  `Uploaded ${res.template_r2_key} (${res.render_mode}): ${res.matched_fields.length} matched, ${res.missing_in_docx.length} missing, ${res.orphan_in_docx.length} extra placeholders.`,
+                                  `Uploaded ${res.template_r2_key} (${res.render_mode}): ${res.matched_fields.length} matched, ${res.missing_in_docx.length} missing, ${res.orphan_in_docx.length} extra placeholders.${warnNote}`,
                                 );
                                 await refreshAll();
                               } catch (err) {

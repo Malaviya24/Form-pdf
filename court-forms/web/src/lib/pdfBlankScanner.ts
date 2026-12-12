@@ -57,9 +57,9 @@ interface RawCandidate {
 
 // Includes Unicode Gujarati, English, and Shree-Lipi/Harikrishna legacy Gujarati ';CL' (સહી)
 const SIGNATURE_RE = /(?:^|[\s(.:/-])(સહી|સહી\s*કરો|સહી\/નામ|સહી\/અંગુઠો|અંગુઠા|signature|applicant\s*sign|sign\b|thumb\s*impression)|;CL(?:q|[^a-z]|$)/i;
-// Compound dates, underscores, long dots, legacy Gujarati 'P{5,}' dotted lines, dashes, empty brackets
-const BLANK_TOKEN_RE = /(_{2,}\s*[/\-]\s*_{2,}\s*[/\-]\s*[\d_]{2,4}|_{3,}|\.{6,}|P{5,}(?:\s+P{4,})*|…{2,}|-{5,}|\[[\s._-]{1,8}\]|\([\s._-]{2,8}\))/g;
-const DATE_PATTERN_RE = /_{2,}\s*[/\-]\s*_{2,}\s*[/\-]\s*[\d_]{2,4}/;
+// Compound dates (00/00/20__, __/__/20__, DD/MM/YYYY, /   /૨૦), underscores, long dots, legacy Gujarati 'P{5,}' dotted lines, dashes, empty brackets
+const DATE_PATTERN_RE = /(?:(?:0{1,2}|_{2,}|D{1,2}|\.{2,4}|P{2,4}|[ ]{2,})\s*[/\-]\s*(?:0{1,2}|_{2,}|M{1,2}|\.{2,4}|P{2,4}|[ ]{2,})\s*[/\-]\s*(?:20|૨૦)?(?:1|[_\dP.Y]{0,5}))/;
+const BLANK_TOKEN_RE = /((?:0{1,2}|_{2,}|D{1,2}|\.{2,4}|P{2,4})\s*[/\-]\s*(?:0{1,2}|_{2,}|M{1,2}|\.{2,4}|P{2,4})\s*[/\-]\s*(?:20|૨૦)?(?:1|[_\dP.Y]{0,5})|_{3,}|\.{6,}|P{5,}(?:\s+P{4,})*|…{2,}|-{5,}|\[[\s._-]{1,8}\]|\([\s._-]{2,8}\))/g;
 const NON_PHOTO_STAMP_BOX_RE = /(કોર્ટ\s*ફી|સ્ટેમ્પ|બાર\s*કોડ|બારકોડ|barcode|court\s*fee|stamp|AFZvSM0|SF\[8|DF8\[GL)/i;
 const PHOTO_LABEL_RE = /(ફોટો|photo|passport|5F;5M8|OM8M|OM8F)/i;
 

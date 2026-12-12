@@ -248,6 +248,18 @@ def add_run(
     underline: Optional[WD_UNDERLINE] = None,
     color: Tuple[int, int, int] = COLOR_TEXT,
 ):
+    if text and len(p.runs) > 0:
+        prev_txt = p.runs[-1].text or ""
+        if prev_txt and prev_txt[-1] not in (" ", "\xa0", "\n", "\t"):
+            # Ensure a clean space after ':' / ':–' / ':-' before a {{placeholder}}
+            if text.startswith("{{") and re.search(r":(?:–|-)?$", prev_txt):
+                if p.runs[-1].font.underline is None:
+                    p.runs[-1].text = prev_txt + " "
+                else:
+                    p.add_run(" ")
+            # Prevent adjacent {{placeholder}} tokens or trailing label characters from mashing
+            elif prev_txt.endswith("}}") and (text.startswith("{{") or re.match(r"^[A-Za-z0-9\u0A80-\u0AFF]", text)):
+                text = " " + text
     r = p.add_run(text)
     r.bold = bold
     r.font.name = FONT_NAME
@@ -277,9 +289,11 @@ def emit_text_with_tokens(
     underline: Optional[WD_UNDERLINE],
     color: Tuple[int, int, int],
 ) -> None:
-    # Normalize internal HTML whitespace (keeping non-breaking spaces gently spaced)
+    # Normalize internal HTML whitespace (preserve short non-breaking spaces, collapse excessive gaps)
     cleaned = html_lib.unescape(raw).replace("\r", "").replace("\n", " ")
     cleaned = re.sub(r"[ \t]+", " ", cleaned)
+    cleaned = re.sub(r"(?:\xa0| ){3,}", "  ", cleaned)
+    cleaned = re.sub(r"(:(?:–|-)?)\{\{", r"\1 {{", cleaned)
     if not cleaned:
         return
     parts = TOKEN_RE.split(cleaned)
@@ -315,7 +329,7 @@ def render_inline_children(
     underline: Optional[WD_UNDERLINE] = None,
     color: Tuple[int, int, int] = COLOR_TEXT,
 ) -> None:
-    for child in node.children:
+    for idx, child in enumerate(node.children):
         if child.tag == "#text":
             emit_text_with_tokens(p, child.text, bold=bold, size=size, underline=underline, color=color)
         elif child.tag == "br":
@@ -336,7 +350,59 @@ def render_inline_children(
             c_col = COLOR_ANSWER if ("ans-dot" in cls or "ans-solid" in cls) else color
             if "muted-note" in cls:
                 c_col = COLOR_MUTED
+            if child.tag in ("div", "p") and p.runs and (p.runs[-1].text or "").strip():
+                p.add_run("\n")
             render_inline_children(p, child, bold=c_bold, size=size, underline=c_ul, color=c_col)
+
+
+def render_cell_content(
+    cell,
+    node: Node,
+    default_align=WD_ALIGN_PARAGRAPH.LEFT,
+    bold: bool = False,
+    size: float = 9.8,
+    color: Tuple[int, int, int] = COLOR_TEXT,
+    before: float = 1.0,
+    after: float = 1.5,
+    line_spacing: float = 1.15,
+) -> None:
+    """Render block-level child divs/paragraphs on separate Word paragraphs inside a cell."""
+    has_block = any(c.tag in ("div", "p") for c in node.children)
+    if not has_block:
+        p = cell.paragraphs[0]
+        p.alignment = default_align
+        clean_p_spacing(p, before=before, after=after, line_spacing=line_spacing)
+        render_inline_children(p, node, bold=bold, size=size, color=color)
+        return
+
+    first_used = False
+    for child in node.children:
+        if child.tag == "#text":
+            if not child.text.strip():
+                continue
+            p = cell.paragraphs[0] if not first_used else cell.add_paragraph()
+            first_used = True
+            p.alignment = default_align
+            clean_p_spacing(p, before=before, after=after, line_spacing=line_spacing)
+            emit_text_with_tokens(p, child.text, bold=bold, size=size, underline=None, color=color)
+        elif child.tag in ("div", "p"):
+            if not child.inner_text().strip() and not find_descendants(child, "cb-box"):
+                continue
+            p = cell.paragraphs[0] if not first_used else cell.add_paragraph()
+            first_used = True
+            p.alignment = align_from_node(child, default_align)
+            clean_p_spacing(p, before=0.8, after=1.2, line_spacing=line_spacing)
+            st = child.style
+            c_bold = bold or st.get("font-weight") in ("700", "bold", "600")
+            c_sz = parse_px_or_pt_size(st, size)
+            c_col = COLOR_MUTED if "muted-note" in child.classes else color
+            render_inline_children(p, child, bold=c_bold, size=c_sz, color=c_col)
+        else:
+            p = cell.paragraphs[0] if not first_used else cell.add_paragraph()
+            first_used = True
+            p.alignment = default_align
+            clean_p_spacing(p, before=before, after=after, line_spacing=line_spacing)
+            render_inline_children(p, child, bold=bold, size=size, color=color)
 
 
 def parse_px_or_pt_size(style: Dict[str, str], default: float = 10.0) -> float:
@@ -499,16 +565,17 @@ def render_table_node(container, node: Node, total_width_mm: float = PAGE_CONTEN
                 set_cell_margins(cell, top=25, bottom=25, left=35, right=35)
 
             cell.vertical_alignment = WD_ALIGN_VERTICAL.TOP
-            p = cell.paragraphs[0]
             default_align = WD_ALIGN_PARAGRAPH.CENTER if is_th else align_from_node(td, WD_ALIGN_PARAGRAPH.LEFT)
-            p.alignment = default_align
-            clean_p_spacing(p, before=1.0, after=1.5, line_spacing=1.15)
-            render_inline_children(
-                p,
+            render_cell_content(
+                cell,
                 td,
+                default_align=default_align,
                 bold=is_th or is_ans,
                 size=base_size,
                 color=COLOR_ANSWER if is_ans else COLOR_TEXT,
+                before=1.0,
+                after=1.5,
+                line_spacing=1.15,
             )
             col += cs
 
@@ -522,10 +589,9 @@ def render_box_node(cell, node: Node, is_bordered: bool = True, border_sz: str =
     else:
         set_cell_borders(cell, None, None, None, None)
         set_cell_margins(cell, top=25, bottom=25, left=40, right=40)
-    p = cell.paragraphs[0]
-    p.alignment = WD_ALIGN_PARAGRAPH.CENTER if ("photo-frame" in node.classes or "stamp-box" in node.classes or "barcode-box" in node.classes) else align_from_node(node, WD_ALIGN_PARAGRAPH.LEFT)
-    clean_p_spacing(p, before=1.0, after=1.5, line_spacing=1.12)
-    render_inline_children(p, node, size=9.0 if ("photo-frame" in node.classes or "stamp-box" in node.classes or "barcode-box" in node.classes) else 9.8)
+    box_align = WD_ALIGN_PARAGRAPH.CENTER if ("photo-frame" in node.classes or "stamp-box" in node.classes or "barcode-box" in node.classes) else align_from_node(node, WD_ALIGN_PARAGRAPH.LEFT)
+    box_size = 9.0 if ("photo-frame" in node.classes or "stamp-box" in node.classes or "barcode-box" in node.classes) else 9.8
+    render_cell_content(cell, node, default_align=box_align, size=box_size, before=1.0, after=1.5, line_spacing=1.12)
 
 
 def render_block_list(doc, nodes: List[Node], first_page_flag: List[bool]) -> None:
@@ -686,12 +752,14 @@ def render_block_list(doc, nodes: List[Node], first_page_flag: List[bool]) -> No
                             sc.vertical_alignment = WD_ALIGN_VERTICAL.CENTER
                             render_box_node(sc, sub, is_bordered=True, border_sz="6")
                         else:
-                            sp = cell.add_paragraph()
+                            sp = p if (not p.text and not p.runs) else cell.add_paragraph()
                             sp.alignment = WD_ALIGN_PARAGRAPH.RIGHT if idx == 1 else WD_ALIGN_PARAGRAPH.LEFT
                             clean_p_spacing(sp, 1.0, 1.5)
                             render_inline_children(sp, sub, size=9.5)
+                    if len(cell.paragraphs) > 1 and not cell.paragraphs[0].text and not cell.paragraphs[0].runs:
+                        cell.paragraphs[0]._element.getparent().remove(cell.paragraphs[0]._element)
                 else:
-                    render_inline_children(p, ch, size=9.8)
+                    render_cell_content(cell, ch, default_align=WD_ALIGN_PARAGRAPH.LEFT if idx == 0 else WD_ALIGN_PARAGRAPH.RIGHT, size=9.8)
             continue
 
         if "sig-row" in cls:

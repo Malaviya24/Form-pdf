@@ -30,6 +30,14 @@ export interface DotBaselineHint {
   yBottomPct: number;
 }
 
+export interface DateSkeletonHint {
+  x0Pct: number;
+  x1Pct: number;
+  yTopPct: number;
+  yBottomPct: number;
+  text?: string;
+}
+
 export interface VisualPdfPlacement {
   /** Width and height in the viewer's upright horizontal/vertical axis (pt). */
   boxW: number;
@@ -311,7 +319,7 @@ function computeFieldTextLayout(opts: {
   if (effV === 'middle') {
     firstBaselineFromTop = (boxH - visualHeight) / 2 + metrics.ascent;
   } else if (effV === 'bottom') {
-    firstBaselineFromTop = Math.max(metrics.ascent + 0.5 * ps, boxH - 3.6 * ps - (lines.length - 1) * lineH);
+    firstBaselineFromTop = Math.max(metrics.ascent + 0.5 * ps, boxH - 4.2 * ps - (lines.length - 1) * lineH);
   } else {
     firstBaselineFromTop = 1.5 * ps + metrics.ascent;
   }
@@ -456,6 +464,7 @@ export async function fillPdfOverlayInBrowser(opts: {
   hasPhotoBox: boolean;
   photoDataUrl?: string;
   printedDotLines?: Map<number, DotBaselineHint[]>;
+  printedDateSkeletons?: Map<number, DateSkeletonHint[]>;
 }): Promise<{ pdfBytes: Uint8Array; pageCount: number }> {
   const pdfDoc = await PDFDocument.load(opts.blankPdfBytes, { ignoreEncryption: true });
   const pages = pdfDoc.getPages();
@@ -591,6 +600,34 @@ export async function fillPdfOverlayInBrowser(opts: {
         p.multiline || vp.boxH >= 23 * ps
           ? resolveDotOffsetsForPlacement(p, opts.printedDotLines?.get(pageNo), otherBelowTop, vp.visH, ps)
           : [];
+
+      const fkLower = field.field_key.toLowerCase();
+      const isDateFld =
+        field.field_type === 'date' || fkLower.endsWith('_date') || fkLower === 'date_of_birth' || fkLower.endsWith('_dob');
+      if (isDateFld && vp.rotateDeg === 0) {
+        const skels = (opts.printedDateSkeletons?.get(pageNo) ?? []).filter((sk) => {
+          const xOver = Math.min(sk.x1Pct, p.x_pct + p.w_pct + 0.04) - Math.max(sk.x0Pct, p.x_pct - 0.02);
+          const yCenterSk = (sk.yTopPct + sk.yBottomPct) / 2;
+          const yCenterBox = p.y_pct + p.h_pct / 2;
+          return xOver > 0.002 && Math.abs(yCenterSk - yCenterBox) <= Math.max(0.02, p.h_pct);
+        });
+        for (const sk of skels) {
+          const skVp = pctToVisualPdfRect(page, {
+            page: pageNo,
+            x_pct: sk.x0Pct,
+            y_pct: sk.yTopPct,
+            w_pct: Math.max(0.01, sk.x1Pct - sk.x0Pct),
+            h_pct: Math.max(0.01, sk.yBottomPct - sk.yTopPct),
+          });
+          page.drawRectangle({
+            x: Math.max(vp.pdfX - 2 * ps, skVp.pdfX - 1.5 * ps),
+            y: skVp.pdfY - 2 * ps,
+            width: skVp.boxW + 3.5 * ps,
+            height: skVp.boxH + 4 * ps,
+            color: rgb(1, 1, 1),
+          });
+        }
+      }
 
       if (NON_ASCII_RE.test(rawVal) || vp.rotateDeg !== 0) {
         // High-DPI HarfBuzz Canvas PNG overlay handles Gujarati conjuncts & rotated pages accurately

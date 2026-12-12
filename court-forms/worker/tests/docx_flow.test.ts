@@ -172,4 +172,25 @@ describe('docxInspector and docx_flow worker routes', () => {
     expect(res200.headers.get('x-render-mode')).toBe('docx_flow');
     expect(res200.headers.get('x-page-count')).toBe('4');
   });
+
+  it('flags raw date skeletons like 00/00/20__, __/__/20__, and DD/MM/YYYY in uploaded docx', async () => {
+    const dirtyDocx = buildStoredDocxZip(
+      `<w:document><w:body>
+        <w:p><w:r><w:t>Date: 00/00/20__ Place: {{place}}</w:t></w:r></w:p>
+        <w:p><w:r><w:t>DOB: __/__/20__ or DD/MM/YYYY</w:t></w:r></w:p>
+      </w:body></w:document>`,
+    );
+    const dirtyRes = await inspectDocxPlaceholders(dirtyDocx);
+    expect(dirtyRes.valid).toBe(true);
+    expect(dirtyRes.datePlaceholderWarnings).toEqual(['00/00/20__', '__/__/20__', 'DD/MM/YYYY']);
+
+    const cleanDocx = buildStoredDocxZip(
+      `<w:document><w:body>
+        <w:p><w:r><w:t>Date: {{application_date}} Place: {{place}}</w:t></w:r></w:p>
+      </w:body></w:document>`,
+    );
+    const cleanRes = await inspectDocxPlaceholders(cleanDocx);
+    expect(cleanRes.valid).toBe(true);
+    expect(cleanRes.datePlaceholderWarnings).toEqual([]);
+  });
 });

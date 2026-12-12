@@ -184,4 +184,55 @@ describe('Court Forms Browser PDF Engine', () => {
     expect(filled.pageCount).toBe(1);
     expect(filled.pdfBytes.byteLength).toBeGreaterThan(blankBytes.byteLength);
   });
+
+  it('masks overlapping pre-printed date skeletons when rendering filled date fields', async () => {
+    const doc = await PDFDocument.create();
+    doc.addPage([595.28, 841.89]);
+    const blankBytes = await doc.save();
+
+    const dateField: FormField = {
+      id: 'f-date',
+      form_id: 'form-1',
+      field_key: 'application_date',
+      label_en: 'Application Date',
+      label_gu: 'અરજીની તારીખ',
+      field_type: 'date',
+      section_id: 'applicant',
+      section_en: 'Applicant Details',
+      section_gu: 'અરજદારની વિગતો',
+      is_required: 1,
+      profile_binding: null,
+      placeholder_en: '',
+      placeholder_gu: '',
+      options_json: '[]',
+      font_size_pt: 10,
+      font_family: 'auto',
+      text_align: 'left',
+      line_height: 1.2,
+      placements_json: JSON.stringify([
+        { page: 1, x_pct: 0.25, y_pct: 0.72, w_pct: 0.18, h_pct: 0.025, font_size_pt: 10, align: 'left', v_align: 'bottom' },
+      ]),
+      sort_order: 1,
+    };
+
+    const printedDateSkeletons = new Map([
+      [
+        1,
+        [
+          { x0Pct: 0.245, x1Pct: 0.37, yTopPct: 0.715, yBottomPct: 0.748, raw: '00/00/20__' },
+        ],
+      ],
+    ]);
+
+    const filled = await fillPdfOverlayInBrowser({
+      blankPdfBytes: blankBytes,
+      fields: [dateField],
+      values: { application_date: '2026-12-12' },
+      hasPhotoBox: false,
+      printedDateSkeletons,
+    });
+
+    expect(filled.pageCount).toBe(1);
+    expect(filled.pdfBytes.byteLength).toBeGreaterThan(blankBytes.byteLength);
+  });
 });

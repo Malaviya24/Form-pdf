@@ -8,10 +8,45 @@ export interface PrintedDotLine {
   yBottomPct: number;
 }
 
+export interface PrintedDateSkeleton {
+  x0Pct: number;
+  x1Pct: number;
+  yTopPct: number;
+  yBottomPct: number;
+  text: string;
+}
+
+export interface PrintedPdfHints {
+  dotLines: Map<number, PrintedDotLine[]>;
+  dateSkeletons: Map<number, PrintedDateSkeleton[]>;
+}
+
 const DOT_TOKEN_RE = /(?:P{5,}|\.{5,}|_{5,}|-{5,}|…{2,})/g;
+// Matches pre-printed placeholder date skeletons like 00/00/20__, __/__/20__, DD/MM/YYYY, /   /20, /   /૨૦, / /૨૦૧
+const DATE_SKELETON_RE =
+  /(?:(?:0{1,2}|_{1,4}|P{2,4}|\.{2,4}|D{1,2}|[ ]{2,})?\s*\/\s*(?:0{1,2}|_{1,4}|P{2,4}|\.{2,4}|M{1,2}|[ ]{2,})\s*\/\s*(?:20|૨૦)?(?:1|[_\dP.\sY]{0,5}))/g;
+// Matches isolated placeholder tokens inside/adjacent to a date field box (e.g. split "/", "/૨૦", "૨૦", "/20", "00", "__")
+const DATE_FRAGMENT_RE = /^(?:[/.:\-_]{1,6}|\/?\s*(?:20|૨૦|૨૦૧|20__|00|__)\d?)$/;
 
 function clamp01(v: number): number {
   return Math.max(0, Math.min(1, v));
+}
+
+function approxCharWeight(ch: string): number {
+  if (ch === ' ') return 0.28;
+  if ('.,:;/|-_iIl1!'.includes(ch)) return 0.36;
+  return 1.0;
+}
+
+function approxStrWeight(s: string): number {
+  let sum = 0;
+  for (const ch of s) sum += approxCharWeight(ch);
+  return sum;
+}
+
+function isDateField(f: FormField): boolean {
+  const fk = (f.field_key || '').toLowerCase();
+  return f.field_type === 'date' || fk.endsWith('_date') || fk === 'date_of_birth' || fk.endsWith('_dob');
 }
 
 function scanCanvasForDotBaselines(
@@ -29,7 +64,6 @@ function scanCanvasForDotBaselines(
     const bw = xEnd - xStart;
     if (bw < 20 || yEnd <= yStart) continue;
 
-    // Measure horizontal dark-pixel density per y inside the field box
     const rowDark: number[] = [];
     for (let y = yStart; y <= yEnd; y++) {
       let cnt = 0;
@@ -41,7 +75,6 @@ function scanCanvasForDotBaselines(
       rowDark.push(cnt);
     }
 
-    // Printed dot/underscore rows are thin (1-4px) horizontal ink peaks covering >=18% width
     const peaks: number[] = [];
     for (let i = 1; i < rowDark.length - 1; i++) {
       const d = rowDark[i];
@@ -66,67 +99,164 @@ function scanCanvasForDotBaselines(
 }
 
 /**
- * Extracts exact printed dotted/underline row Y positions (normalized visual top-down pct)
- * from pages that contain multiline/tall fields so wrapped addresses sit cleanly ABOVE
- * every printed dotted line without drifting or colliding.
+ * Extracts both printed dot/underline baselines (for multiline address alignment)
+ * and pre-printed date skeletons (00/00/20__, __/__/20__, /  /૨૦) for overlap-free masking.
  */
-export async function extractPrintedDotLines(
-  pdfBytes: Uint8Array,
-  fields: FormField[],
-): Promise<Map<number, PrintedDotLine[]>> {
-  const result = new Map<number, PrintedDotLine[]>();
-  const boxesByPage = new Map<number, Array<{ x_pct: number; y_pct: number; w_pct: number; h_pct: number }>>();
+export async function extractPrintedPdfHints(pdfBytes: Uint8Array, fields: FormField[]): Promise<PrintedPdfHints> {
+  const dotLines = new Map<number, PrintedDotLine[]>();
+  const dateSkeletons = new Map<number, PrintedDateSkeleton[]>();
+
+  const multiBoxesByPage = new Map<number, Array<{ x_pct: number; y_pct: number; w_pct: number; h_pct: number }>>();
+  const dateBoxesByPage = new Map<number, Array<{ x_pct: number; y_pct: number; w_pct: number; h_pct: number }>>();
+  const pagesToInspect = new Set<number>();
 
   for (const f of fields) {
     if (f.field_type === 'photo' || f.field_type === 'checkbox') continue;
+    const isDate = isDateField(f);
     for (const p of parsePlacements(f)) {
+      const pageNo = Math.max(1, p.page || 1);
+      if (isDate) {
+        pagesToInspect.add(pageNo);
+        const dList = dateBoxesByPage.get(pageNo) ?? [];
+        dList.push({ x_pct: p.x_pct, y_pct: p.y_pct, w_pct: p.w_pct, h_pct: p.h_pct });
+        dateBoxesByPage.set(pageNo, dList);
+      }
       if (p.multiline || p.h_pct >= 0.024) {
-        const pageNo = Math.max(1, p.page || 1);
-        const list = boxesByPage.get(pageNo) ?? [];
+        pagesToInspect.add(pageNo);
+        const list = multiBoxesByPage.get(pageNo) ?? [];
         list.push({ x_pct: p.x_pct, y_pct: p.y_pct, w_pct: p.w_pct, h_pct: p.h_pct });
-        boxesByPage.set(pageNo, list);
+        multiBoxesByPage.set(pageNo, list);
       }
     }
   }
 
-  if (boxesByPage.size === 0) return result;
+  if (pagesToInspect.size === 0) return { dotLines, dateSkeletons };
 
   try {
     const doc = await pdfjsLib.getDocument({ data: pdfBytes.slice() }).promise;
-    for (const [pageNo, pageBoxes] of boxesByPage.entries()) {
+    for (const pageNo of pagesToInspect) {
       if (pageNo > doc.numPages) continue;
       const page = await doc.getPage(pageNo);
       const vp = page.getViewport({ scale: 1 });
       const visW = Math.max(1, vp.width);
       const visH = Math.max(1, vp.height);
 
-      const dotLines: PrintedDotLine[] = [];
+      const pageDots: PrintedDotLine[] = [];
+      const pageSkels: PrintedDateSkeleton[] = [];
       const textContent = await page.getTextContent();
+      const pageDateBoxes = dateBoxesByPage.get(pageNo) ?? [];
+
+      type SpanBox = { str: string; x0: number; x1: number; yBase: number; yTop: number; yBot: number };
+      const spans: SpanBox[] = [];
+
       for (const item of textContent.items) {
         if (!('str' in item) || !item.str) continue;
         const m = pdfjsLib.Util.transform(vp.transform, item.transform);
+        const fontPt = Math.max(6, Math.hypot(m[0], m[1]));
         const itemX0 = m[4] / visW;
         const itemYBase = m[5] / visH;
         const itemW = Math.max(0.005, (item.width || 0) / visW);
-        const totalLen = Math.max(1, item.str.length);
+        const spanH = Math.max(0.012, ((item.height || fontPt) * 1.1) / visH);
+        const totalW = Math.max(1, approxStrWeight(item.str));
+        const yTop = clamp01(itemYBase - spanH * 0.9);
+        const yBot = clamp01(itemYBase + spanH * 0.25);
+
+        spans.push({ str: item.str, x0: itemX0, x1: clamp01(itemX0 + itemW), yBase: itemYBase, yTop, yBot });
 
         DOT_TOKEN_RE.lastIndex = 0;
         let match: RegExpExecArray | null;
         while ((match = DOT_TOKEN_RE.exec(item.str)) !== null) {
-          const subX0 = clamp01(itemX0 + itemW * (match.index / totalLen));
-          const subX1 = clamp01(itemX0 + itemW * ((match.index + match[0].length) / totalLen));
-          dotLines.push({
+          const preW = approxStrWeight(item.str.slice(0, match.index));
+          const tokW = approxStrWeight(match[0]);
+          const subX0 = clamp01(itemX0 + itemW * (preW / totalW));
+          const subX1 = clamp01(itemX0 + itemW * ((preW + tokW) / totalW));
+          pageDots.push({
             x0Pct: subX0,
             x1Pct: Math.max(subX0 + 0.02, subX1),
             yBottomPct: clamp01(itemYBase),
           });
         }
+
+        DATE_SKELETON_RE.lastIndex = 0;
+        while ((match = DATE_SKELETON_RE.exec(item.str)) !== null) {
+          const matchedText = match[0];
+          // Require either two slashes or explicit placeholder tokens + slash so random fractions aren't matched
+          const slashCount = (matchedText.match(/\//g) || []).length;
+          if (slashCount < 2 && !/^(?:\s*\/\s*(?:20|૨૦)\d?)$/.test(matchedText.trim())) continue;
+          const preW = approxStrWeight(item.str.slice(0, match.index));
+          const tokW = approxStrWeight(matchedText);
+          const subX0 = clamp01(itemX0 + itemW * (preW / totalW));
+          const subX1 = clamp01(itemX0 + itemW * ((preW + tokW) / totalW));
+          pageSkels.push({
+            x0Pct: subX0,
+            x1Pct: Math.max(subX0 + 0.03, subX1),
+            yTopPct: yTop,
+            yBottomPct: yBot,
+            text: matchedText.trim(),
+          });
+        }
+
+        // Handle PDF.js split fragments (e.g. separate "/", "/", "૨૦" items) inside any date field box
+        const trimmed = item.str.trim();
+        if (trimmed && DATE_FRAGMENT_RE.test(trimmed)) {
+          const spanYc = (yTop + yBot) / 2;
+          const nearDateBox = pageDateBoxes.some((db) => {
+            const boxYc = db.y_pct + db.h_pct / 2;
+            return (
+              itemX0 <= db.x_pct + db.w_pct + 0.04 &&
+              itemX0 + itemW >= db.x_pct - 0.02 &&
+              Math.abs(spanYc - boxYc) <= Math.max(0.02, db.h_pct + 0.008)
+            );
+          });
+          if (nearDateBox) {
+            pageSkels.push({
+              x0Pct: clamp01(itemX0),
+              x1Pct: clamp01(itemX0 + itemW),
+              yTopPct: yTop,
+              yBottomPct: yBot,
+              text: trimmed,
+            });
+          }
+        }
       }
 
-      // If any multiline box on this page still has < 2 vector dot lines (e.g. scanned/drawn line form),
-      // probe canvas horizontal ink density inside those boxes cleanly.
+      // Merge adjacent horizontal spans on the same row so split "/  /૨૦" clusters are also caught page-wide
+      spans.sort((a, b) => a.yBase - b.yBase || a.x0 - b.x0);
+      for (let i = 0; i < spans.length; i++) {
+        const s0 = spans[i];
+        if (!/[/0_]/.test(s0.str)) continue;
+        let combined = s0.str;
+        let maxX1 = s0.x1;
+        let minTop = s0.yTop;
+        let maxBot = s0.yBot;
+        for (let j = i + 1; j < Math.min(i + 5, spans.length); j++) {
+          const sj = spans[j];
+          if (Math.abs(sj.yBase - s0.yBase) > 0.01) break;
+          if (sj.x0 - maxX1 > 0.075) break;
+          combined += (sj.x0 > maxX1 ? '  ' : '') + sj.str;
+          maxX1 = Math.max(maxX1, sj.x1);
+          minTop = Math.min(minTop, sj.yTop);
+          maxBot = Math.max(maxBot, sj.yBot);
+          if ((combined.match(/\//g) || []).length >= 2 && DATE_SKELETON_RE.test(combined)) {
+            DATE_SKELETON_RE.lastIndex = 0;
+            const mm = DATE_SKELETON_RE.exec(combined);
+            if (mm) {
+              pageSkels.push({
+                x0Pct: clamp01(s0.x0),
+                x1Pct: clamp01(maxX1),
+                yTopPct: minTop,
+                yBottomPct: maxBot,
+                text: mm[0].trim(),
+              });
+              break;
+            }
+          }
+        }
+      }
+
+      const pageBoxes = multiBoxesByPage.get(pageNo) ?? [];
       const missingBoxes = pageBoxes.filter((box) => {
-        const hits = dotLines.filter(
+        const hits = pageDots.filter(
           (d) =>
             Math.min(d.x1Pct, box.x_pct + box.w_pct) - Math.max(d.x0Pct, box.x_pct) > 0.04 &&
             d.yBottomPct >= box.y_pct + 0.004 &&
@@ -148,18 +278,27 @@ export async function extractPrintedDotLines(
             ctx.fillRect(0, 0, canvas.width, canvas.height);
             await page.render({ canvasContext: ctx, viewport: rvp }).promise;
             const imgData = ctx.getImageData(0, 0, canvas.width, canvas.height);
-            dotLines.push(...scanCanvasForDotBaselines(imgData, missingBoxes));
+            pageDots.push(...scanCanvasForDotBaselines(imgData, missingBoxes));
           }
         } catch {
           // safe ignore if offscreen render unavailable
         }
       }
 
-      result.set(pageNo, dotLines);
+      if (pageDots.length) dotLines.set(pageNo, pageDots);
+      if (pageSkels.length) dateSkeletons.set(pageNo, pageSkels);
     }
   } catch {
     // graceful fallback when pdfjs worker unavailable
   }
 
-  return result;
+  return { dotLines, dateSkeletons };
+}
+
+export async function extractPrintedDotLines(
+  pdfBytes: Uint8Array,
+  fields: FormField[],
+): Promise<Map<number, PrintedDotLine[]>> {
+  const hints = await extractPrintedPdfHints(pdfBytes, fields);
+  return hints.dotLines;
 }
