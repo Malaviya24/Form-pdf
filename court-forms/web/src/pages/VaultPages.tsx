@@ -13,6 +13,7 @@ import {
   type SavedProfile,
 } from '../lib/localVault';
 import { useLang } from '../lib/LanguageContext';
+import { sanitizeMobileInput } from '../lib/fieldConstraints';
 import { SectionWatermark } from '../components/SectionWatermark';
 
 export function MyPdfsPage() {
@@ -181,6 +182,7 @@ export function ProfilesPage() {
   const [taluka, setTaluka] = useState('');
   const [district, setDistrict] = useState('');
   const [address, setAddress] = useState('');
+  const [mobileError, setMobileError] = useState('');
 
   const load = () => vaultDb.profiles.where('userId').equals(activeVaultUserId()).toArray().then(setProfiles);
   useEffect(() => {
@@ -190,6 +192,12 @@ export function ProfilesPage() {
   const addProfile = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!fullName.trim()) return;
+    const cleanMobile = sanitizeMobileInput(mobile);
+    if (cleanMobile && !/^\d{10}$/.test(cleanMobile)) {
+      setMobileError(t('મોબાઇલ નંબર બરાબર 10 અંકનો હોવો જોઈએ (ઉદા. 8866353250).', 'Mobile number must be exactly 10 digits (e.g. 8866353250).'));
+      return;
+    }
+    setMobileError('');
     await vaultDb.profiles.put({
       id: `prof_${crypto.randomUUID()}`,
       userId: activeVaultUserId(),
@@ -197,7 +205,7 @@ export function ProfilesPage() {
       relation: 'self',
       fields: {
         'applicant.full_name': fullName.trim(),
-        'applicant.mobile': mobile.trim(),
+        'applicant.mobile': cleanMobile,
         'applicant.taluka': taluka.trim(),
         'applicant.district': district.trim(),
         'applicant.address': address.trim(),
@@ -222,10 +230,23 @@ export function ProfilesPage() {
         </h2>
         <input value={label} onChange={(e) => setLabel(e.target.value)} placeholder="Profile Label (Self / Father / Client)" className="rounded-xl border border-slate-300 px-3 py-2 text-sm" />
         <input required value={fullName} onChange={(e) => setFullName(e.target.value)} placeholder="Applicant Full Name" className="rounded-xl border border-slate-300 px-3 py-2 text-sm" />
-        <input value={mobile} onChange={(e) => setMobile(e.target.value)} placeholder="Mobile Number" className="rounded-xl border border-slate-300 px-3 py-2 text-sm" />
+        <input
+          type="text"
+          inputMode="numeric"
+          maxLength={10}
+          pattern="\d{10}"
+          value={mobile}
+          onChange={(e) => {
+            setMobile(sanitizeMobileInput(e.target.value));
+            if (mobileError) setMobileError('');
+          }}
+          placeholder={t('મોબાઇલ નંબર (10 digits)', 'Mobile Number (10 digits)')}
+          className="rounded-xl border border-slate-300 px-3 py-2 text-sm"
+        />
         <input value={taluka} onChange={(e) => setTaluka(e.target.value)} placeholder="Taluka" className="rounded-xl border border-slate-300 px-3 py-2 text-sm" />
         <input value={district} onChange={(e) => setDistrict(e.target.value)} placeholder="District" className="rounded-xl border border-slate-300 px-3 py-2 text-sm" />
         <input value={address} onChange={(e) => setAddress(e.target.value)} placeholder="Full Residential Address" className="rounded-xl border border-slate-300 px-3 py-2 text-sm" />
+        {mobileError && <p className="sm:col-span-2 text-xs font-bold text-red-600">{mobileError}</p>}
         <button type="submit" className="sm:col-span-2 inline-flex items-center justify-center gap-1.5 rounded-xl bg-brand-orange py-2.5 text-sm font-bold text-white hover:bg-orange-600 cursor-pointer">
           <Plus className="w-4 h-4" /> Save Local Profile
         </button>

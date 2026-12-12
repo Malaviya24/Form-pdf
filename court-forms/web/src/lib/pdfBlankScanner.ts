@@ -93,7 +93,7 @@ function translateQuickHint(gu: string, ft: FormField['field_type']): string {
   if (/જિલ્લ/.test(gu)) return 'District';
   if (/ગામ|શહેર/.test(gu)) return 'Village / City';
   if (/તારીખ|તા\./.test(gu)) return 'Date';
-  if (/મોબાઈલ|ફોન/.test(gu)) return 'Mobile Number';
+  if (/મોબાઇલ|મોબાઈલ|ફોન/.test(gu)) return 'Mobile Number';
   if (/ઉંમર/.test(gu)) return 'Age';
   if (/આવક/.test(gu)) return 'Annual Income';
   if (/પિન/.test(gu)) return 'PIN Code';
@@ -118,8 +118,8 @@ function inferFieldMeta(label: string, fallbackType: FormField['field_type']): {
   let field_type = fallbackType;
   if (field_type === 'text') {
     if (/(તારીખ|તા\.|જન્મ\s*તારીખ|date|dob|__\/__|TFZLB)/i.test(lower)) field_type = 'date';
-    else if (/(મોબાઈલ|મો\.|ફોન|સંપર્ક|mobile|phone|contact)/i.test(lower)) field_type = 'phone';
-    else if (/(ઉંમર|આવક|પિન|આધાર|રકમ|નં\.|નંબર|સર્વે|age|income|pin|aadhaar|amount|survey|no\b)/i.test(lower)) {
+    else if (/(મોબાઇલ|મોબાઈલ|મો\.|ફોન|સંપર્ક|mobile|phone|contact)/i.test(lower)) field_type = 'phone';
+    else if (/(ઉંમર|ઉમર|આવક|પિન|આધાર|રકમ|નં\.|નંબર|સર્વે|age|income|pin|aadhaar|amount|survey|no\b)/i.test(lower)) {
       field_type = 'number';
     } else if (PHOTO_LABEL_RE.test(lower)) {
       field_type = 'photo';

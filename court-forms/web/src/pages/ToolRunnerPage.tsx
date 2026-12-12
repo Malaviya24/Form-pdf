@@ -4,6 +4,7 @@ import { PDFDocument, rgb, StandardFonts } from 'pdf-lib';
 import * as pdfjsLib from 'pdfjs-dist';
 import pdfjsWorker from 'pdfjs-dist/build/pdf.worker.min.mjs?url';
 import QRCode from 'qrcode';
+import { sanitizeAgeInput } from '../lib/fieldConstraints';
 import {
   ArrowDown,
   ArrowLeft,
@@ -467,7 +468,19 @@ function FamilyTreeTool() {
           <input value={m.name} onChange={(e) => setMembers((arr) => arr.map((x, i) => (i === idx ? { ...x, name: e.target.value } : x)))} placeholder="Full Name" className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" />
           <div className="flex flex-wrap gap-1.5">{rels.map((r) => <button key={r} type="button" onClick={() => setMembers((arr) => arr.map((x, i) => (i === idx ? { ...x, relation: r } : x)))} className={`rounded-full px-2.5 py-1 text-xs font-semibold border cursor-pointer ${m.relation === r ? 'bg-brand-blue text-white border-brand-blue' : 'bg-white border-slate-300'}`}>{r}</button>)}</div>
           <div className="flex items-center gap-4">
-            <input type="number" value={m.age} onChange={(e) => setMembers((arr) => arr.map((x, i) => (i === idx ? { ...x, age: e.target.value } : x)))} placeholder="Age" className="w-24 rounded-lg border border-slate-300 px-3 py-1.5 text-sm" />
+            <input
+              type="text"
+              inputMode="numeric"
+              maxLength={3}
+              pattern="\d{1,3}"
+              value={m.age}
+              onChange={(e) => {
+                const ageVal = sanitizeAgeInput(e.target.value);
+                setMembers((arr) => arr.map((x, i) => (i === idx ? { ...x, age: ageVal } : x)));
+              }}
+              placeholder="Age (0-199)"
+              className="w-28 rounded-lg border border-slate-300 px-3 py-1.5 text-sm"
+            />
             <label className="flex items-center gap-2 text-xs font-bold cursor-pointer"><input type="checkbox" checked={m.isAlive} onChange={(e) => setMembers((arr) => arr.map((x, i) => (i === idx ? { ...x, isAlive: e.target.checked } : x)))} /> {m.isAlive ? 'Living / હયાત' : 'Deceased / અવસાન'}</label>
           </div>
         </div>

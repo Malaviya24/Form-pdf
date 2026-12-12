@@ -542,8 +542,8 @@ export function getFieldGuidance(field: FormField, lang: 'gu' | 'en' = 'gu'): Fi
       exampleText = '28';
     } else if (k.includes('years') || k.includes('વર્ષ')) {
       exampleText = '18';
-    } else if (field.field_type === 'phone' || k.includes('mobile') || k.includes('phone') || k.includes('મોબાઇલ')) {
-      exampleText = '9876543210';
+    } else if (field.field_type === 'phone' || k.includes('mobile') || k.includes('phone') || k.includes('મોબાઇલ') || k.includes('મોબાઈલ')) {
+      exampleText = '8866353250';
     } else if (k.includes('aadhaar') || k.includes('આધાર')) {
       exampleText = '4512 7890 1234';
     } else if (k.includes('ration') || k.includes('રેશન')) {
@@ -694,8 +694,8 @@ export function generateRandomQaData(fields: FormField[]): Record<string, string
       values[f.field_key] = '2';
     } else if (k.includes('count') || k.includes('family_size') || k.includes('સભ્યોની સંખ્યા') || k.includes('વ્યક્તિઓ')) {
       values[f.field_key] = '4';
-    } else if (f.field_type === 'phone' || k.includes('mobile') || k.includes('મોબાઇલ') || k.includes('contact_no') || k.includes('phone')) {
-      values[f.field_key] = '9876543210';
+    } else if (f.field_type === 'phone' || k.includes('mobile') || k.includes('મોબાઇલ') || k.includes('મોબાઈલ') || k.includes('contact_no') || k.includes('phone')) {
+      values[f.field_key] = '8866353250';
     } else if (k.includes('pin') || k.includes('પિન')) {
       values[f.field_key] = '380015';
     } else if (/\bage\b/.test(k) || k.includes('ઉંમર')) {

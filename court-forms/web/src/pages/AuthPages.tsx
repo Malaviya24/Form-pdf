@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { ArrowRight, Eye, EyeOff, Key, Lock, Phone, ShieldAlert, User } from 'lucide-react';
 import { api, setAuthSession } from '../lib/api';
+import { sanitizeMobileInput } from '../lib/fieldConstraints';
 import { useLang } from '../lib/LanguageContext';
 import type { AuthUser } from '../types';
 
@@ -63,7 +64,7 @@ export function LoginPage({ onAuth }: AuthProps) {
                 required
                 placeholder="મોબાઇલ નંબર દાખલ કરો (10 digits)"
                 value={mobile}
-                onChange={(e) => setMobile(e.target.value.replace(/\D/g, ''))}
+                onChange={(e) => setMobile(sanitizeMobileInput(e.target.value))}
                 className="w-full outline-none text-sm bg-transparent"
               />
             </div>
@@ -210,7 +211,7 @@ export function RegisterPage({ onAuth }: AuthProps) {
                 required
                 placeholder="મોબાઇલ નંબર (10 digits)"
                 value={mobile}
-                onChange={(e) => setMobile(e.target.value.replace(/\D/g, ''))}
+                onChange={(e) => setMobile(sanitizeMobileInput(e.target.value))}
                 className="w-full outline-none text-sm bg-transparent"
               />
             </div>

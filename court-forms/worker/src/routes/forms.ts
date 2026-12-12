@@ -1,6 +1,7 @@
 import { Hono } from 'hono';
 import type { Env } from '../types';
 import { compileFlowHtml } from '../lib/flowTemplate';
+import { validateFieldValuesConstraints } from '../lib/fieldConstraints';
 
 export const formsRoutes = new Hono<{ Bindings: Env }>();
 
@@ -227,12 +228,23 @@ async function loadAndCompileFormHtml(
   }
 
   const { results: fields } = await c.env.DB.prepare(
-    'SELECT field_key, field_type, is_required, label_en FROM form_fields WHERE form_id = ? ORDER BY sort_order ASC',
+    'SELECT field_key, field_type, is_required, label_en, label_gu, profile_binding FROM form_fields WHERE form_id = ? ORDER BY sort_order ASC',
   )
     .bind(form.id)
-    .all<{ field_key: string; field_type: string; is_required: number; label_en: string }>();
+    .all<{
+      field_key: string;
+      field_type: string;
+      is_required: number;
+      label_en: string;
+      label_gu: string;
+      profile_binding: string | null;
+    }>();
 
   const values = payload.values && typeof payload.values === 'object' ? payload.values : {};
+  const validationError = validateFieldValuesConstraints(fields, values);
+  if (validationError) {
+    return { error: validationError, status: 400 as const };
+  }
   const templateHtml = await obj.text();
   const compiledHtml = compileFlowHtml({
     templateHtml,
@@ -313,10 +325,22 @@ formsRoutes.post('/forms/:slug/generate-pdf', async (c) => {
     }
 
     const { results: formFields } = await c.env.DB.prepare(
-      'SELECT field_key, field_type FROM form_fields WHERE form_id = ? ORDER BY sort_order ASC',
+      'SELECT field_key, field_type, label_en, label_gu, profile_binding FROM form_fields WHERE form_id = ? ORDER BY sort_order ASC',
     )
       .bind(formMeta.id)
-      .all<{ field_key: string; field_type: string }>();
+      .all<{
+        field_key: string;
+        field_type: string;
+        label_en: string;
+        label_gu: string;
+        profile_binding: string | null;
+      }>();
+
+    const submittedValues = body.values && typeof body.values === 'object' ? body.values : {};
+    const validationError = validateFieldValuesConstraints(formFields, submittedValues);
+    if (validationError) {
+      return c.json({ ok: false, error: validationError }, 400);
+    }
 
     const checkboxKeys = formFields.filter((f) => f.field_type === 'checkbox').map((f) => f.field_key);
     const docxB64 = arrayBufferToBase64(await docxObj.arrayBuffer());

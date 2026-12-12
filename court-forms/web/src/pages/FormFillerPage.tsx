@@ -8,6 +8,7 @@ import { useLang } from '../lib/LanguageContext';
 import { GUJARAT_DISTRICTS, findDistrictByTaluka, findDistrictEntry, findTalukaEntry } from '../lib/gujaratLocations';
 import { activeVaultUserId, vaultDb, saveCreatedPdfToVault, type SavedProfile } from '../lib/localVault';
 import { fillPdfOverlayInBrowser, generateRandomQaData, getFieldGuidance } from '../lib/pdfEngine';
+import { detectNumericConstraint, sanitizeByConstraint, validateByConstraint } from '../lib/fieldConstraints';
 import { compileFlowHtml } from '../lib/flowTemplate';
 import { buildFlowPdfInBrowser, printFlowHtml } from '../lib/flowPdfClient';
 import type { FormField, FormItem } from '../types';
@@ -145,10 +146,11 @@ export function FormFillerPage() {
   const applyProfile = (profile: SavedProfile) => {
     const next = { ...values };
     for (const f of fields) {
+      const constraint = detectNumericConstraint(f);
       if (f.profile_binding && profile.fields[f.profile_binding]) {
-        next[f.field_key] = profile.fields[f.profile_binding];
+        next[f.field_key] = sanitizeByConstraint(constraint, profile.fields[f.profile_binding]);
       } else if (profile.fields[f.field_key]) {
-        next[f.field_key] = profile.fields[f.field_key];
+        next[f.field_key] = sanitizeByConstraint(constraint, profile.fields[f.field_key]);
       }
     }
     if (form?.has_photo_box === 1 && profile.photoDataUrl) {
@@ -222,6 +224,22 @@ export function FormFillerPage() {
   const generatePdf = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!form) return;
+
+    for (const f of fields) {
+      const constraint = detectNumericConstraint(f);
+      if (!constraint) continue;
+      const errMsg = validateByConstraint(
+        constraint,
+        values[f.field_key] ?? '',
+        lang === 'en' ? f.label_en : f.label_gu,
+        lang,
+      );
+      if (errMsg) {
+        setError(errMsg);
+        return;
+      }
+    }
+
     setGenerating(true);
     setError('');
     setStatusMsg('');
@@ -608,6 +626,7 @@ export function FormFillerPage() {
                       }
 
                       const guidance = getFieldGuidance(f, lang);
+                      const numConstraint = detectNumericConstraint(f);
                       const curVal = values[f.field_key] ?? '';
                       const isDistrictField =
                         f.field_type === 'text' &&
@@ -674,6 +693,16 @@ export function FormFillerPage() {
                                 {guidance.isShortBlank && guidance.maxChars && (
                                   <span className="inline-flex items-center rounded-md bg-amber-50 border border-amber-200 px-1.5 py-0.5 text-[10px] font-bold text-amber-800">
                                     {t(`નાનો ખાલી ભાગ: ટૂંકું લખો (${curVal.length}/${guidance.maxChars})`, `Short blank (${curVal.length}/${guidance.maxChars})`)}
+                                  </span>
+                                )}
+                                {numConstraint === 'age' && (
+                                  <span className="inline-flex items-center rounded-md bg-blue-50 border border-blue-200 px-1.5 py-0.5 text-[10px] font-bold text-brand-blue">
+                                    {t('ફક્ત સંખ્યા (0–199)', 'Digits only (0–199)')}
+                                  </span>
+                                )}
+                                {numConstraint === 'mobile' && (
+                                  <span className="inline-flex items-center rounded-md bg-blue-50 border border-blue-200 px-1.5 py-0.5 text-[10px] font-bold text-brand-blue">
+                                    {t(`ફક્ત 10 અંક (${curVal.length}/10)`, `10 digits only (${curVal.length}/10)`)}
                                   </span>
                                 )}
                               </div>
@@ -794,17 +823,50 @@ export function FormFillerPage() {
                             ) : (
                               <>
                                 <input
-                                  type={f.field_type === 'number' ? 'number' : f.field_type === 'phone' ? 'tel' : 'text'}
+                                  type={numConstraint ? 'text' : f.field_type === 'number' ? 'number' : f.field_type === 'phone' ? 'tel' : 'text'}
+                                  inputMode={numConstraint || f.field_type === 'number' || f.field_type === 'phone' ? 'numeric' : undefined}
                                   required={f.is_required === 1}
-                                  maxLength={guidance.isShortBlank && guidance.maxChars ? guidance.maxChars : undefined}
-                                  placeholder={t(`ઉદાહરણ: ${guidance.exampleText}`, `Example: ${guidance.exampleText}`)}
+                                  maxLength={
+                                    numConstraint === 'age'
+                                      ? 3
+                                      : numConstraint === 'mobile'
+                                        ? 10
+                                        : guidance.isShortBlank && guidance.maxChars
+                                          ? guidance.maxChars
+                                          : undefined
+                                  }
+                                  minLength={numConstraint === 'mobile' ? 10 : undefined}
+                                  pattern={
+                                    numConstraint === 'mobile'
+                                      ? '\\d{10}'
+                                      : numConstraint === 'age'
+                                        ? '\\d{1,3}'
+                                        : undefined
+                                  }
+                                  title={
+                                    numConstraint === 'mobile'
+                                      ? t('બરાબર 10 અંકનો મોબાઇલ નંબર દાખલ કરો (ઉદા. 8866353250)', 'Enter an exact 10-digit mobile number (e.g. 8866353250)')
+                                      : numConstraint === 'age'
+                                        ? t('0 થી 199 વચ્ચેની ઉંમર (ફક્ત સંખ્યા) દાખલ કરો', 'Enter age between 0 and 199 (digits only)')
+                                        : undefined
+                                  }
+                                  placeholder={
+                                    numConstraint === 'mobile'
+                                      ? t('ઉદાહરણ: 8866353250', 'Example: 8866353250')
+                                      : t(`ઉદાહરણ: ${guidance.exampleText}`, `Example: ${guidance.exampleText}`)
+                                  }
                                   value={curVal}
-                                  onChange={(e) => setValues((v) => ({ ...v, [f.field_key]: e.target.value }))}
+                                  onChange={(e) => {
+                                    const nextVal = numConstraint ? sanitizeByConstraint(numConstraint, e.target.value) : e.target.value;
+                                    setValues((v) => ({ ...v, [f.field_key]: nextVal }));
+                                  }}
                                   className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm focus:border-brand-blue outline-none"
                                 />
                                 <p className="mt-1 text-[11px] text-slate-500">
                                   {t('ઉદાહરણ:', 'Example:')}{' '}
-                                  <span className="font-semibold text-slate-700">{guidance.exampleText}</span>
+                                  <span className="font-semibold text-slate-700">
+                                    {numConstraint === 'mobile' ? '8866353250' : guidance.exampleText}
+                                  </span>
                                 </p>
                               </>
                             )}

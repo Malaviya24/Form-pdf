@@ -3,6 +3,7 @@ import type { Context } from 'hono';
 import { generateTempPassword, hashPassword, sha256Hex, signJwt, verifyJwt, verifyPassword } from '../crypto';
 import { getJwtSecret } from './auth';
 import { compareDocxWithFields, inspectDocxPlaceholders } from '../lib/docxInspector';
+import { normalizeAdminFieldType } from '../lib/fieldConstraints';
 import type { AdminUserRow, Env, TemplateRenderMode } from '../types';
 
 export const adminRoutes = new Hono<{ Bindings: Env }>();
@@ -457,6 +458,7 @@ adminRoutes.put('/forms/:id/fields', async (c) => {
     }
     usedKeys.add(cleanKey);
 
+    const normalizedType = normalizeAdminFieldType(f);
     const placements = typeof f.placements_json === 'string' ? f.placements_json : JSON.stringify(f.placements_json);
     stmts.push(
       c.env.DB.prepare(
@@ -469,7 +471,7 @@ adminRoutes.put('/forms/:id/fields', async (c) => {
         cleanKey,
         f.label_en || cleanKey,
         f.label_gu || f.label_en || cleanKey,
-        f.field_type || 'text',
+        normalizedType,
         f.section_id ?? 'applicant',
         f.section_en ?? 'Applicant Details',
         f.section_gu ?? 'અરજદારની વિગતો',
