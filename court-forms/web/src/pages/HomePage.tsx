@@ -355,8 +355,10 @@ export function HomePage({ user }: { user?: AuthUser | null }) {
         )}
       </section>
 
-      {/* METRICS STRIP */}
-      <section className="relative w-full py-10 bg-slate-50 border-y border-slate-200">
+      {!user && (
+        <>
+          {/* METRICS STRIP */}
+          <section className="relative w-full py-10 bg-slate-50 border-y border-slate-200">
         <div className="container-app grid grid-cols-1 sm:grid-cols-3 gap-6 text-center">
           <div className="p-2">
             <p className="text-4xl font-extrabold text-brand-blue font-exo">{stats.pdfs_generated.toLocaleString()}+</p>
@@ -489,6 +491,8 @@ export function HomePage({ user }: { user?: AuthUser | null }) {
           </div>
         </div>
       </section>
+        </>
+      )}
     </div>
   );
 }
