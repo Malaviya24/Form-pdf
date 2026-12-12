@@ -657,7 +657,9 @@ export function generateRandomQaData(fields: FormField[]): Record<string, string
       values[f.field_key] = 'Proprietor';
     } else if (k.includes('salary') || k.includes('પગાર')) {
       values[f.field_key] = k.includes('total') ? '0' : '';
-    } else if (k.includes('profession_trade') || k.includes('occupation') || k.includes('business') || k.includes('work') || k.includes('ધંધો') || k.includes('વ્યવસાય')) {
+    } else if (k.includes('other_place')) {
+      values[f.field_key] = '';
+    } else if (k.includes('profession_trade') || k.includes('occupation') || k.includes('business') || (k.includes('work') && !k.includes('other_place')) || k.includes('ધંધો') || k.includes('વ્યવસાય')) {
       values[f.field_key] = k.includes('profession_trade') ? 'આરઝૂ ઇલેક્ટ્રિક એન્ડ મશીનરી સ્ટોર્સ' : pick(occupations);
     } else if (k.includes('building') || k.includes('મકાન')) {
       values[f.field_key] = '1665';
@@ -683,11 +685,11 @@ export function generateRandomQaData(fields: FormField[]): Record<string, string
       values[f.field_key] = k.includes('table') || k.includes('row') ? '32' : '34';
     } else if (k.includes('aadhaar') || k.includes('આધાર')) {
       values[f.field_key] = k.includes('name') && !k.includes('aadhaar_no') ? pick(names) : '4512 7890 1234';
-    } else if (k.includes('ration') || k.includes('રેશન')) {
+    } else if (/\bration\b|ration_|રેશન/.test(k)) {
       values[f.field_key] = 'GJ-1029384756';
     } else if (k.includes('relation') || k.includes('સંબંધ')) {
       values[f.field_key] = pick(relations);
-    } else if (k.includes('occupation') || k.includes('business') || k.includes('work') || k.includes('ધંધો') || k.includes('વ્યવસાય')) {
+    } else if (k.includes('occupation') || k.includes('business') || (k.includes('work') && !k.includes('other_place')) || k.includes('ધંધો') || k.includes('વ્યવસાય')) {
       values[f.field_key] = pick(occupations);
     } else if (k.includes('vehicle') || k.includes('appliance') || k.includes('વાહન') || k.includes('ઉપકરણ')) {
       values[f.field_key] = '1 Two-wheeler, TV, Fridge';

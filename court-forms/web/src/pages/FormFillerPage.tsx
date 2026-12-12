@@ -2,9 +2,10 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import * as pdfjsLib from 'pdfjs-dist';
 import pdfjsWorker from 'pdfjs-dist/build/pdf.worker.min.mjs?url';
-import { ArrowLeft, CheckCircle2, Download, ExternalLink, FileText, Image as ImageIcon, Loader2, Printer, UserCheck, Zap } from 'lucide-react';
+import { ArrowLeft, CheckCircle2, Download, ExternalLink, FileText, Image as ImageIcon, Info, Loader2, Printer, RotateCcw, UserCheck, X, Zap } from 'lucide-react';
 import { api, apiUrl } from '../lib/api';
 import { useLang } from '../lib/LanguageContext';
+import { GUJARAT_DISTRICTS, findDistrictEntry } from '../lib/gujaratLocations';
 import { activeVaultUserId, vaultDb, saveCreatedPdfToVault, type SavedProfile } from '../lib/localVault';
 import { fillPdfOverlayInBrowser, generateRandomQaData, getFieldGuidance } from '../lib/pdfEngine';
 import { compileFlowHtml } from '../lib/flowTemplate';
@@ -81,6 +82,11 @@ export function FormFillerPage() {
   const [generating, setGenerating] = useState(false);
   const [statusMsg, setStatusMsg] = useState('');
   const [error, setError] = useState('');
+  const [showGuideModal, setShowGuideModal] = useState(false);
+  const [customLocFields, setCustomLocFields] = useState<Record<string, boolean>>({});
+  const [expandedOptionalSections, setExpandedOptionalSections] = useState<Record<string, boolean>>({});
+  const [sameNativeAddr, setSameNativeAddr] = useState(false);
+  const [sameBusinessAddr, setSameBusinessAddr] = useState(false);
 
   useEffect(() => {
     const uid = activeVaultUserId();
@@ -156,6 +162,63 @@ export function FormFillerPage() {
     const reader = new FileReader();
     reader.onload = () => setPhotoDataUrl(String(reader.result));
     reader.readAsDataURL(file);
+  };
+
+  const resetForm = () => {
+    setValues({});
+    setPhotoDataUrl(undefined);
+    setLastPdfBytes(null);
+    setLastCompiledHtml(null);
+    setSameNativeAddr(false);
+    setSameBusinessAddr(false);
+    setCustomLocFields({});
+    setStatusMsg(t('ફોર્મ સાફ કરવામાં આવ્યું છે. નવી વિગતો ભરો.', 'Form reset. You can enter fresh details now.'));
+    setError('');
+  };
+
+  const getPairedDistrictValue = (talukaKey: string): string => {
+    const k = talukaKey.toLowerCase();
+    const prefix = k.startsWith('current_')
+      ? 'current_'
+      : k.startsWith('permanent_')
+        ? 'permanent_'
+        : k.startsWith('native_')
+          ? 'native_'
+          : k.startsWith('address_')
+            ? 'address_'
+            : '';
+    const candidate =
+      values[`${prefix}district`] ||
+      values.district ||
+      values.address_district ||
+      values.current_district ||
+      values.permanent_district ||
+      '';
+    return candidate;
+  };
+
+  const toggleSameNativeAddress = (checked: boolean) => {
+    setSameNativeAddr(checked);
+    if (!checked) return;
+    const next = { ...values };
+    const srcAddr = next.residence_address || next.current_address || '';
+    if (srcAddr) {
+      if ('native_address' in next || fields.some((f) => f.field_key === 'native_address')) next.native_address = srcAddr;
+      if ('permanent_address' in next || fields.some((f) => f.field_key === 'permanent_address')) next.permanent_address = srcAddr;
+    }
+    if (next.current_village && fields.some((f) => f.field_key === 'permanent_village')) next.permanent_village = next.current_village;
+    if (next.current_taluka && fields.some((f) => f.field_key === 'permanent_taluka')) next.permanent_taluka = next.current_taluka;
+    if (next.current_district && fields.some((f) => f.field_key === 'permanent_district')) next.permanent_district = next.current_district;
+    setValues(next);
+  };
+
+  const toggleSameBusinessAddress = (checked: boolean) => {
+    setSameBusinessAddr(checked);
+    if (!checked) return;
+    const srcAddr = values.residence_address || values.current_address || '';
+    if (srcAddr) {
+      setValues((v) => ({ ...v, business_address: srcAddr }));
+    }
   };
 
   const generatePdf = async (e: React.FormEvent) => {
@@ -358,9 +421,69 @@ export function FormFillerPage() {
           sublabel={t('કૃપા કરી થોડી સેકન્ડ રાહ જુઓ', 'Please wait a moment')}
         />
       )}
-      <Link to={`/forms/${form.slug}`} className="inline-flex items-center gap-1.5 text-sm font-semibold text-brand-blue hover:underline mb-4">
-        <ArrowLeft className="w-4 h-4" /> {t('ફોર્મ વિગત પર પાછા જાઓ', 'Back to Form Summary')}
-      </Link>
+      <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
+        <div className="flex flex-wrap items-center gap-3">
+          <Link to="/all-forms" className="inline-flex items-center gap-1.5 text-sm font-semibold text-brand-blue hover:underline">
+            <ArrowLeft className="w-4 h-4" /> {t('All Forms પર પાછા જાઓ', 'Back to All Forms')}
+          </Link>
+          <span className="text-slate-300">|</span>
+          <Link to={`/forms/${form.slug}`} className="text-xs font-semibold text-slate-600 hover:text-brand-blue hover:underline">
+            {t('ફોર્મ વિગત', 'Form Summary')}
+          </Link>
+        </div>
+        <button
+          type="button"
+          onClick={() => setShowGuideModal(true)}
+          className="inline-flex items-center gap-1.5 rounded-lg border border-brand-blue/30 bg-blue-50 px-3 py-1.5 text-xs font-bold text-brand-blue hover:bg-blue-100 cursor-pointer"
+        >
+          <Info className="w-3.5 h-3.5" /> {t('ફોર્મ સૂચના જુઓ', 'Form Instructions')}
+        </button>
+      </div>
+
+      {showGuideModal && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4" role="dialog" aria-modal="true" aria-label={t('સૂચના', 'Instructions')}>
+          <div className="w-full max-w-lg rounded-2xl border border-slate-200 bg-white p-5 shadow-xl space-y-3">
+            <div className="flex items-center justify-between border-b border-slate-100 pb-2.5">
+              <h2 className="text-base font-extrabold text-brand-blue">{t('સૂચના', 'Form Instructions')}</h2>
+              <button type="button" onClick={() => setShowGuideModal(false)} aria-label="Close instructions" className="rounded-lg p-1 text-slate-500 hover:bg-slate-100 cursor-pointer">
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+            <div className="space-y-2.5 text-xs text-slate-700 leading-relaxed">
+              <p className="font-semibold text-slate-800">
+                {t('આ એક મહત્વપૂર્ણ સત્તાવાર ફોર્મ છે. કૃપા કરીને બધી વિગતો ઉદાહરણ મુજબ કાળજીપૂર્વક અને ચોકસાઈથી ભરો.', 'This is an official form. Please fill all details carefully following the examples shown.')}
+              </p>
+              <ul className="list-disc pl-4 space-y-1">
+                <li>{t('નાના ખાલી ભાગોમાં માત્ર માંગેલી ટૂંકી વિગત (દા.ત. મકાન નંબર, પીનકોડ, વર્ષ, ઉંમર) જ લખો.', 'For small blanks, enter only concise values matching the character hint (e.g. house no, PIN, year).')}</li>
+                <li>{t('જીલ્લો પસંદ કર્યા પછી તાલુકો આપમેળે લિસ્ટમાં આવશે (અથવા "જાતે લખો" પસંદ કરી શકો છો).', 'Pick District first to filter Talukas cleanly, or switch to manual typing anytime.')}</li>
+                <li>{t('તમારી ભરેલી વિગતો ફક્ત તમારા ડિવાઇસમાં જ પ્રોસેસ થાય છે અને સર્વર પર સેવ થતી નથી.', 'Your filled answers are processed safely and never stored on the server.')}</li>
+              </ul>
+              {(() => {
+                try {
+                  const docs = JSON.parse(form.required_docs_json || '{}') as { gu?: string[]; en?: string[] };
+                  const list = lang === 'en' ? docs.en || docs.gu || [] : docs.gu || docs.en || [];
+                  if (!list.length) return null;
+                  return (
+                    <div className="rounded-xl bg-orange-50 border border-orange-200 p-3 space-y-1">
+                      <p className="font-bold text-brand-orange">{t('સાથે જોડવાના જરૂરી આધાર-પુરાવા:', 'Required Supporting Documents:')}</p>
+                      <ul className="list-disc pl-4 space-y-0.5 text-[11px] text-slate-700">
+                        {list.map((d) => <li key={d}>{d}</li>)}
+                      </ul>
+                    </div>
+                  );
+                } catch {
+                  return null;
+                }
+              })()}
+            </div>
+            <div className="flex justify-end pt-1">
+              <button type="button" onClick={() => setShowGuideModal(false)} className="rounded-lg bg-brand-blue px-4 py-1.5 text-xs font-bold text-white cursor-pointer">
+                {t('સમજાયું', 'Got it')}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         <form onSubmit={generatePdf} className="lg:col-span-7 space-y-5">
@@ -371,13 +494,22 @@ export function FormFillerPage() {
                 <h1 className="text-xl font-extrabold text-brand-blue">{lang === 'en' ? form.title_en : form.title_gu}</h1>
                 <p className="text-xs text-slate-500">{lang === 'en' ? form.title_gu : form.title_en}</p>
               </div>
-              <button
-                type="button"
-                onClick={() => setValues(generateRandomQaData(fields))}
-                className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-semibold text-slate-700 hover:border-brand-orange cursor-pointer"
-              >
-                <Zap className="w-3.5 h-3.5 text-brand-orange" /> {t('ડેમો ભરો', 'Sample Demo Fill')}
-              </button>
+              <div className="flex flex-wrap items-center gap-2">
+                <button
+                  type="button"
+                  onClick={resetForm}
+                  className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-600 hover:border-slate-400 cursor-pointer"
+                >
+                  <RotateCcw className="w-3.5 h-3.5" /> {t('નવું ફોર્મ ભરો', 'Reset')}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setValues(generateRandomQaData(fields))}
+                  className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-semibold text-slate-700 hover:border-brand-orange cursor-pointer"
+                >
+                  <Zap className="w-3.5 h-3.5 text-brand-orange" /> {t('ડેમો ભરો', 'Sample Demo Fill')}
+                </button>
+              </div>
             </div>
 
             {profiles.length > 0 && (
@@ -399,105 +531,261 @@ export function FormFillerPage() {
             )}
           </div>
 
-          {sections.map(([sid, sec]) => (
-            <div key={sid} className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs space-y-4">
-              <h2 className="font-bold text-sm text-brand-blue border-b border-slate-100 pb-2">{sec.title}</h2>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                {sec.fields.map((f) => {
-                  if (f.field_type === 'photo') {
-                    return (
-                      <div key={f.id} className="sm:col-span-2 rounded-xl border border-dashed border-brand-blue/50 bg-blue-50/40 p-4 flex flex-col sm:flex-row items-center gap-4">
-                        <div className="w-20 h-24 rounded-lg border border-slate-300 bg-white flex items-center justify-center overflow-hidden shrink-0">
-                          {photoDataUrl ? (
-                            <img src={photoDataUrl} alt="Passport preview" className="w-full h-full object-cover" />
-                          ) : (
-                            <ImageIcon className="w-7 h-7 text-slate-400" />
+          {sections.map(([sid, sec]) => {
+            const isOptionalTableSection =
+              ['family_table', 'multi_employer', 'land_details', 'members_table'].includes(sid) &&
+              sec.fields.length >= 4 &&
+              sec.fields.every((sf) => sf.is_required === 0);
+            const hasSectionData = sec.fields.some((sf) => Boolean((values[sf.field_key] || '').trim()));
+            const isSectionOpen = !isOptionalTableSection || expandedOptionalSections[sid] || hasSectionData;
+
+            return (
+              <div key={sid} className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs space-y-4">
+                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-2">
+                  <h2 className="font-bold text-sm text-brand-blue">{sec.title}</h2>
+                  {isOptionalTableSection && (
+                    <label className="inline-flex items-center gap-2 text-xs font-semibold text-slate-700 cursor-pointer">
+                      <input
+                        type="checkbox"
+                        checked={isSectionOpen}
+                        onChange={(e) => setExpandedOptionalSections((prev) => ({ ...prev, [sid]: e.target.checked }))}
+                        className="h-4 w-4 accent-brand-orange"
+                      />
+                      <span>{t('વધારાની / સભ્યોની વિગત ઉમેરવી હોય તો ટીક કરો', 'Add optional table details')}</span>
+                    </label>
+                  )}
+                </div>
+                {isSectionOpen && (
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    {sec.fields.map((f) => {
+                      const fkLower = f.field_key.toLowerCase();
+                      const showSameNativeCopy =
+                        (fkLower === 'native_address' || fkLower === 'permanent_address') &&
+                        Boolean(fields.some((x) => x.field_key === 'residence_address' || x.field_key === 'current_address'));
+                      const showSameBizCopy =
+                        fkLower === 'business_address' &&
+                        Boolean(fields.some((x) => x.field_key === 'residence_address' || x.field_key === 'current_address'));
+
+                      if (f.field_type === 'photo') {
+                        return (
+                          <div key={f.id} className="sm:col-span-2 rounded-xl border border-dashed border-brand-blue/50 bg-blue-50/40 p-4 flex flex-col sm:flex-row items-center gap-4">
+                            <div className="w-20 h-24 rounded-lg border border-slate-300 bg-white flex items-center justify-center overflow-hidden shrink-0">
+                              {photoDataUrl ? (
+                                <img src={photoDataUrl} alt="Passport preview" className="w-full h-full object-cover" />
+                              ) : (
+                                <ImageIcon className="w-7 h-7 text-slate-400" />
+                              )}
+                            </div>
+                            <div className="flex-1 text-xs space-y-2">
+                              <p className="font-bold text-slate-800">{f.label_gu} ({f.label_en})</p>
+                              <p className="text-slate-500">Processed locally on your device — never uploaded to server.</p>
+                              <input type="file" accept="image/*" onChange={handlePhotoUpload} className="block text-xs" />
+                            </div>
+                          </div>
+                        );
+                      }
+
+                      if (f.field_type === 'checkbox') {
+                        const checked = values[f.field_key] === 'true';
+                        return (
+                          <label key={f.id} className="sm:col-span-2 flex items-center gap-2.5 rounded-xl border border-slate-200 px-3.5 py-2.5 cursor-pointer hover:bg-slate-50">
+                            <input
+                              type="checkbox"
+                              checked={checked}
+                              onChange={(e) => setValues((v) => ({ ...v, [f.field_key]: e.target.checked ? 'true' : '' }))}
+                              className="h-4 w-4 accent-brand-orange"
+                            />
+                            <span className="text-xs font-semibold text-slate-700">{f.label_gu} ({f.label_en})</span>
+                          </label>
+                        );
+                      }
+
+                      let opts: string[] = [];
+                      if (f.field_type === 'dropdown') {
+                        try {
+                          opts = JSON.parse(f.options_json || '[]') as string[];
+                        } catch {
+                          opts = [];
+                        }
+                      }
+
+                      const guidance = getFieldGuidance(f, lang);
+                      const curVal = values[f.field_key] ?? '';
+                      const hasAnyDistrictField = fields.some((df) => {
+                        const dk = df.field_key.toLowerCase();
+                        return dk === 'district' || dk.endsWith('_district') || dk.includes('jillo');
+                      });
+                      const isDistrictField =
+                        f.field_type === 'text' &&
+                        (fkLower === 'district' || fkLower.endsWith('_district') || fkLower.includes('jillo'));
+                      const isTalukaField =
+                        hasAnyDistrictField &&
+                        f.field_type === 'text' &&
+                        (fkLower === 'taluka' || fkLower.endsWith('_taluka'));
+                      const pairedDistrict = isTalukaField ? findDistrictEntry(getPairedDistrictValue(f.field_key)) : undefined;
+                      const useManualInput =
+                        Boolean(customLocFields[f.field_key]) ||
+                        (isDistrictField && Boolean(curVal) && !findDistrictEntry(curVal)) ||
+                        (isTalukaField &&
+                          Boolean(curVal) &&
+                          Boolean(pairedDistrict) &&
+                          !pairedDistrict!.talukas.some((tk) => tk.gu === curVal || tk.en === curVal));
+
+                      return (
+                        <React.Fragment key={f.id}>
+                          {showSameNativeCopy && (
+                            <label className="sm:col-span-2 flex items-center gap-2.5 rounded-xl bg-blue-50/70 border border-blue-200 px-3.5 py-2 cursor-pointer text-xs font-bold text-brand-blue">
+                              <input
+                                type="checkbox"
+                                checked={sameNativeAddr}
+                                onChange={(e) => toggleSameNativeAddress(e.target.checked)}
+                                className="h-4 w-4 accent-brand-blue"
+                              />
+                              <span>{t('હાલનું અને મૂળ વતનનું / કાયમી સરનામું સરખું હોય તો ટીક કરો.', 'Same as current / residence address')}</span>
+                            </label>
                           )}
-                        </div>
-                        <div className="flex-1 text-xs space-y-2">
-                          <p className="font-bold text-slate-800">{f.label_gu} ({f.label_en})</p>
-                          <p className="text-slate-500">Processed locally on your device — never uploaded to server.</p>
-                          <input type="file" accept="image/*" onChange={handlePhotoUpload} className="block text-xs" />
-                        </div>
-                      </div>
-                    );
-                  }
+                          {showSameBizCopy && (
+                            <label className="sm:col-span-2 flex items-center gap-2.5 rounded-xl bg-blue-50/70 border border-blue-200 px-3.5 py-2 cursor-pointer text-xs font-bold text-brand-blue">
+                              <input
+                                type="checkbox"
+                                checked={sameBusinessAddr}
+                                onChange={(e) => toggleSameBusinessAddress(e.target.checked)}
+                                className="h-4 w-4 accent-brand-blue"
+                              />
+                              <span>{t('ધંધાનું સરનામું રહેઠાણના સરનામા જેવું જ છે.', 'Business address is same as residence address')}</span>
+                            </label>
+                          )}
+                          <div className={f.field_key.includes('address') ? 'sm:col-span-2' : ''}>
+                            <div className="flex flex-wrap items-start justify-between gap-1 mb-1">
+                              <label className="block text-xs font-bold text-slate-700">
+                                {lang === 'en' ? f.label_en : f.label_gu}
+                                <span className="block text-[11px] font-normal text-slate-500">{lang === 'en' ? f.label_gu : f.label_en}</span>
+                              </label>
+                              <div className="flex items-center gap-1.5">
+                                {(isDistrictField || isTalukaField) && (
+                                  <button
+                                    type="button"
+                                    onClick={() => setCustomLocFields((prev) => ({ ...prev, [f.field_key]: !useManualInput }))}
+                                    className="text-[10px] font-bold text-brand-blue underline cursor-pointer"
+                                  >
+                                    {useManualInput ? t('લિસ્ટમાંથી પસંદ કરો', 'Use List') : t('જાતે લખો', 'Type Manually')}
+                                  </button>
+                                )}
+                                {guidance.isShortBlank && guidance.maxChars && (
+                                  <span className="inline-flex items-center rounded-md bg-amber-50 border border-amber-200 px-1.5 py-0.5 text-[10px] font-bold text-amber-800">
+                                    {t(`નાનો ખાલી ભાગ: ટૂંકું લખો (${curVal.length}/${guidance.maxChars})`, `Short blank (${curVal.length}/${guidance.maxChars})`)}
+                                  </span>
+                                )}
+                              </div>
+                            </div>
 
-                  if (f.field_type === 'checkbox') {
-                    const checked = values[f.field_key] === 'true';
-                    return (
-                      <label key={f.id} className="sm:col-span-2 flex items-center gap-2.5 rounded-xl border border-slate-200 px-3.5 py-2.5 cursor-pointer hover:bg-slate-50">
-                        <input
-                          type="checkbox"
-                          checked={checked}
-                          onChange={(e) => setValues((v) => ({ ...v, [f.field_key]: e.target.checked ? 'true' : '' }))}
-                          className="h-4 w-4 accent-brand-orange"
-                        />
-                        <span className="text-xs font-semibold text-slate-700">{f.label_gu} ({f.label_en})</span>
-                      </label>
-                    );
-                  }
-
-                  let opts: string[] = [];
-                  if (f.field_type === 'dropdown') {
-                    try {
-                      opts = JSON.parse(f.options_json || '[]') as string[];
-                    } catch {
-                      opts = [];
-                    }
-                  }
-
-                  const guidance = getFieldGuidance(f, lang);
-                  const curVal = values[f.field_key] ?? '';
-
-                  return (
-                    <div key={f.id} className={f.field_key.includes('address') ? 'sm:col-span-2' : ''}>
-                      <div className="flex flex-wrap items-start justify-between gap-1 mb-1">
-                        <label className="block text-xs font-bold text-slate-700">
-                          {lang === 'en' ? f.label_en : f.label_gu}
-                          <span className="block text-[11px] font-normal text-slate-500">{lang === 'en' ? f.label_gu : f.label_en}</span>
-                        </label>
-                        {guidance.isShortBlank && guidance.maxChars && (
-                          <span className="inline-flex items-center rounded-md bg-amber-50 border border-amber-200 px-1.5 py-0.5 text-[10px] font-bold text-amber-800">
-                            {t(`નાનો ખાલી ભાગ: ટૂંકું લખો (${curVal.length}/${guidance.maxChars})`, `Short blank (${curVal.length}/${guidance.maxChars})`)}
-                          </span>
-                        )}
-                      </div>
-                      {f.field_type === 'dropdown' && opts.length > 0 ? (
-                        <select
-                          required={f.is_required === 1}
-                          value={curVal}
-                          onChange={(e) => setValues((v) => ({ ...v, [f.field_key]: e.target.value }))}
-                          className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm focus:border-brand-blue outline-none"
-                        >
-                          <option value="">-- પસંદ કરો --</option>
-                          {opts.map((o) => (
-                            <option key={o} value={o}>{o}</option>
-                          ))}
-                        </select>
-                      ) : (
-                        <>
-                          <input
-                            type={f.field_type === 'number' ? 'number' : f.field_type === 'phone' ? 'tel' : 'text'}
-                            required={f.is_required === 1}
-                            maxLength={guidance.isShortBlank && guidance.maxChars ? guidance.maxChars : undefined}
-                            placeholder={t(`દા.ત. ${guidance.exampleText}`, `e.g. ${guidance.exampleText}`)}
-                            value={curVal}
-                            onChange={(e) => setValues((v) => ({ ...v, [f.field_key]: e.target.value }))}
-                            className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm focus:border-brand-blue outline-none"
-                          />
-                          <p className="mt-1 text-[11px] text-slate-500">
-                            {t('ઉદાહરણ:', 'Example:')}{' '}
-                            <span className="font-semibold text-slate-700">{guidance.exampleText}</span>
-                          </p>
-                        </>
-                      )}
-                    </div>
-                  );
-                })}
+                            {f.field_type === 'dropdown' && opts.length > 0 ? (
+                              <select
+                                required={f.is_required === 1}
+                                value={curVal}
+                                onChange={(e) => setValues((v) => ({ ...v, [f.field_key]: e.target.value }))}
+                                className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm focus:border-brand-blue outline-none"
+                              >
+                                <option value="">-- પસંદ કરો --</option>
+                                {opts.map((o) => (
+                                  <option key={o} value={o}>{o}</option>
+                                ))}
+                              </select>
+                            ) : isDistrictField && !useManualInput ? (
+                              <select
+                                required={f.is_required === 1}
+                                value={findDistrictEntry(curVal)?.[lang === 'en' ? 'en' : 'gu'] || ''}
+                                onChange={(e) => {
+                                  const nextDist = e.target.value;
+                                  const nextDistEntry = findDistrictEntry(nextDist);
+                                  const pairedTalukaKey = f.field_key.replace(/district|jillo/i, 'taluka');
+                                  setValues((v) => {
+                                    const next = { ...v, [f.field_key]: nextDist };
+                                    if (
+                                      pairedTalukaKey !== f.field_key &&
+                                      next[pairedTalukaKey] &&
+                                      (!nextDistEntry ||
+                                        !nextDistEntry.talukas.some(
+                                          (tk) => tk.gu === next[pairedTalukaKey] || tk.en === next[pairedTalukaKey],
+                                        ))
+                                    ) {
+                                      next[pairedTalukaKey] = '';
+                                    }
+                                    return next;
+                                  });
+                                }}
+                                className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm focus:border-brand-blue outline-none"
+                              >
+                                <option value="">{t('-- જીલ્લો પસંદ કરો --', '-- Select District --')}</option>
+                                {GUJARAT_DISTRICTS.map((d) => {
+                                  const val = lang === 'en' ? d.en : d.gu;
+                                  return (
+                                    <option key={d.en} value={val}>
+                                      {d.gu} ({d.en})
+                                    </option>
+                                  );
+                                })}
+                              </select>
+                            ) : isTalukaField && !useManualInput ? (
+                              <select
+                                required={f.is_required === 1}
+                                disabled={!pairedDistrict}
+                                value={curVal}
+                                onChange={(e) => setValues((v) => ({ ...v, [f.field_key]: e.target.value }))}
+                                className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm focus:border-brand-blue outline-none disabled:bg-slate-100 disabled:text-slate-500"
+                              >
+                                <option value="">
+                                  {pairedDistrict
+                                    ? t('-- તાલુકો પસંદ કરો --', '-- Select Taluka --')
+                                    : t('પહેલા જીલ્લો પસંદ કરો', 'Select District first')}
+                                </option>
+                                {pairedDistrict?.talukas.map((tk) => {
+                                  const val = lang === 'en' ? tk.en : tk.gu;
+                                  return (
+                                    <option key={tk.en} value={val}>
+                                      {tk.gu} ({tk.en})
+                                    </option>
+                                  );
+                                })}
+                              </select>
+                            ) : (
+                              <>
+                                <input
+                                  type={f.field_type === 'number' ? 'number' : f.field_type === 'phone' ? 'tel' : 'text'}
+                                  required={f.is_required === 1}
+                                  maxLength={guidance.isShortBlank && guidance.maxChars ? guidance.maxChars : undefined}
+                                  placeholder={t(`ઉદાહરણ: ${guidance.exampleText}`, `Example: ${guidance.exampleText}`)}
+                                  value={curVal}
+                                  onChange={(e) => setValues((v) => ({ ...v, [f.field_key]: e.target.value }))}
+                                  className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm focus:border-brand-blue outline-none"
+                                />
+                                <p className="mt-1 text-[11px] text-slate-500">
+                                  {t('ઉદાહરણ:', 'Example:')}{' '}
+                                  <span className="font-semibold text-slate-700">{guidance.exampleText}</span>
+                                </p>
+                              </>
+                            )}
+                          </div>
+                        </React.Fragment>
+                      );
+                    })}
+                  </div>
+                )}
               </div>
-            </div>
-          ))}
+            );
+          })}
+
+          <div className="rounded-2xl border border-amber-200 bg-amber-50/70 p-4 text-xs text-slate-700 space-y-1">
+            <p className="font-extrabold text-amber-900">
+              {t('📢 મહત્વપૂર્ણ સૂચના :', '📢 Important Notice :')}
+            </p>
+            <p>
+              {t(
+                'ફોર્મની વિગતો PDF બનાવવા માટે તમારા ડિવાઇસ પર જ process થાય છે અને completed form record તરીકે સર્વર પર store થતી નથી. ભરેલી વિગતોની ચોકસાઈની જવાબદારી તમારી રહેશે.',
+                'Your form entries are processed on your device to generate the PDF and are never stored on our server. Please verify all filled details before printing or submitting.',
+              )}
+            </p>
+          </div>
 
           <div className="rounded-2xl border border-slate-200 bg-white p-5 space-y-3">
             {error && <p className="text-xs font-bold text-red-600">{error}</p>}
@@ -507,9 +795,16 @@ export function FormFillerPage() {
               </p>
             )}
             <div className="flex flex-wrap gap-3 pt-1">
+              <button
+                type="button"
+                onClick={resetForm}
+                className="inline-flex items-center gap-1.5 rounded-[0.3rem] border border-slate-300 bg-slate-50 px-4 py-2 text-sm font-bold text-slate-700 hover:bg-slate-100 cursor-pointer"
+              >
+                <RotateCcw className="w-4 h-4" /> {t('નવું ફોર્મ ભરો', 'Start Fresh')}
+              </button>
               <SkewButton type="submit" size="lg" disabled={generating}>
                 {generating ? <Loader2 className="w-4 h-4 animate-spin" /> : <FileText className="w-4 h-4" />}
-                {generating ? t('PDF બની રહી છે...', 'Generating PDF...') : t('PDF બનાવો અને સેવ કરો', 'Generate & Save PDF')}
+                {generating ? t('PDF બની રહી છે...', 'Generating PDF...') : t('PDF બનાવો અને ડાઉનલોડ કરો', 'Generate & Download PDF')}
               </SkewButton>
               {lastPdfBytes && (
                 <>
