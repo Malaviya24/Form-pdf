@@ -252,7 +252,11 @@ export default function renderScStCertificate(d = {}) {
       </td>
       <td style="width:58%; vertical-align:middle; line-height:1.5;">
         <div>નામ:&nbsp;${field(d.name, 175)}</div>
-        <div>સરનામું:&nbsp;${field(addrSummary, 165)}</div>
+        <div>સરનામું:&nbsp;${
+          clean(addrSummary)
+            ? field(addrSummary, 165)
+            : `${field('', 165)}</div><div>${field('', 222)}`
+        }</div>
         <div>તારીખ :&nbsp;${field(formattedDate, 155)}</div>
       </td>
     </tr>
