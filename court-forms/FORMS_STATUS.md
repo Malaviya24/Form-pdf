@@ -49,7 +49,7 @@ Each form is converted one by one from `source-forms/` / `r2-seed/pdfs/` as clea
 | 22 | `ration-card-new-form-2` | નવું બારકોડેડ રેશનકાર્ડ (નમૂના નં. ૨) | **approved** | 2026-12-14 |
 | 23 | `ration-card-transfer-form-6b` | રેશનકાર્ડ ટ્રાન્સફર (નમૂના નં. ૬-બ) | **approved** | 2026-12-15 |
 | 24 | `revenue-certified-copy-application` | મહેસૂલી પ્રમાણિત નકલ અરજી | **approved** | 2026-12-15 |
-| 25 | `rti-first-appeal-prescribed-format` | RTI પ્રથમ અપીલ | pending | — |
+| 25 | `rti-first-appeal-prescribed-format` | RTI પ્રથમ અપીલ | **approved** | 2026-12-15 |
 | 26 | `sebc-certificate-form-39` | SEBC / OBC પ્રમાણપત્ર | pending | — |
 | 27 | `senior-citizen-certificate-form-96` | સિનિયર સિટીઝન પ્રમાણપત્ર | pending | — |
 
@@ -68,3 +68,4 @@ Each form is converted one by one from `source-forms/` / `r2-seed/pdfs/` as clea
 - **Form 22 (`ration-card-new-form-2`):** Verbatim scan spellings preserved — P1: `નમૂના નં.૨`, `વિનામુલ્યે`, `પુરૂ નામ`, `સર્નામે રહુ છું.`, `પુરુ સરનામુ`, `ફળીયુ`, `પત્રકમા રજૂ કરુ છું`, `થઇશ`; P2: `નવા બારકોડેડ રેશનકાર્ડ માટે કુટુંબના સભ્યોની વિગતો`, `પૂરાવા`, `નકલા`, `ન6બર`, `ફરજીયાત`, `એફીડેવીડ`; P3–P5: `મામલતદાશ્રી`, `સતા`, `છી ?`, `આવકા દાખલો`, `ઉતરો`, `પુખ્તવયાના`, `પુરાવઓ`, `શકો છે`, `ઘાસફુશ`, `કાચી ઇટ`, `વળતજ`, duplicate items 7 & 8 in `પત્રક-૨`.
 - **Form 23 (`ration-card-transfer-form-6b`):** Verbatim scan spellings preserved — P1: `નમૂના નં: ૬-બ`, `જીલ્લામાં`, `અરજદાર નું નામ`, `હોઇ`, `આધાર પૂરાવો`, `પુરૂ સરનામું`, `ફળીયું`, `ગેસ એજંન્સી નામ`, `ઝૂપડપટ્ટીનાં`, `ચુકવવાની રહેશે નહિ.`, `રજૂ કરૂ છું.`, `થઇશ`; P2: `અરજી મંજૂર /નામંજૂર`; P3: `સભ્યોની વિગતમાં ભૂલ છે`, `ઉમેરી શકાશે નહી`, `સ્ત્રી /પુરૂષ / ટ્રાન્સજેન્ડર`, `અંગુઠાનું નિશાન`.
 - **Form 24 (`revenue-certified-copy-application`):** Restored photocopy-faded `જી` / `જિ` glyphs cleanly (`અરજી`, `પ્રમાણિત નકલો મેળવવા બાબતનું અરજીપત્ર` without duplicate `બાબતનુ`, `કલેકટર અને જિલ્લા મેજીસ્ટ્રેટશ્રીની કચેરી,`, and `અરજીપત્રક સ્વીકાર્યું`), kept `અરજદારની સહી / નામ / અંગુઠાનું નિશાન` on one right-aligned line, and preserved remaining original text verbatim (`મુદા`, `જબનાં`, `સનદના કિસ્સામા`, `વિગેરે ના`, `હીત સંબંધી`, `રજુ`, `પુર્તતા`, `નહી`).
+- **Form 25 (`rti-first-appeal-prescribed-format`):** Verbatim printed wording preserved (`નમૂનો-ચ`, `કલેકટર કચેરી, વડોદરા.`, `મારા અરજીની`, `પુરૂં સરનામું`, `કેસ ની`, `/ ૨૦૧` on P2 bottom date); removed outdated `૨૦૧૪` year in P1 top-right `કચેરીના ઉપયોગ માટે` box (left blank for any year), and omitted decorative clip-art stamp and `D:\RTI\APPEAL FORM.doc` file-path artifact cleanly.

@@ -44,6 +44,8 @@ import rcTransferSchema from './ration-card-transfer-form-6b/schema.js';
 import rcTransferTemplate from './ration-card-transfer-form-6b/template.js';
 import revCopySchema from './revenue-certified-copy-application/schema.js';
 import revCopyTemplate from './revenue-certified-copy-application/template.js';
+import rtiAppealSchema from './rti-first-appeal-prescribed-format/schema.js';
+import rtiAppealTemplate from './rti-first-appeal-prescribed-format/template.js';
 
 export const forms = {
   'sc-st-certificate': {
@@ -386,6 +388,20 @@ export const forms = {
     officialSourceLabel: 'Digital Gujarat / Revenue Department (Appendix 1/38)',
     schema: revCopySchema,
     template: revCopyTemplate,
+  },
+  'rti-first-appeal-prescribed-format': {
+    id: 'rti-first-appeal-prescribed-format',
+    formNumber: 25,
+    title: 'પ્રથમ અપીલનો નમૂનો - RTI (નમૂનો-ચ, નિયમ ૬(૧))',
+    titleEn: 'RTI First Appeal Prescribed Format (Form Ch / Rule 6(1))',
+    version: '1.0.0',
+    updatedAt: '2026-12-15',
+    status: 'approved',
+    replacesSlugs: ['rti-first-appeal-prescribed-format'],
+    officialSourceUrl: 'https://www.digitalgujarat.gov.in/',
+    officialSourceLabel: 'Gujarat Information Commission / Revenue Office (Form Ch)',
+    schema: rtiAppealSchema,
+    template: rtiAppealTemplate,
   },
 };
 

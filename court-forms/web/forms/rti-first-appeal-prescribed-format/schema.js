@@ -1,0 +1,146 @@
+import { useCommonField } from '../../shared/fields.js';
+
+export default [
+  {
+    id: 'appellate_officer_designation',
+    label: 'અપીલ સત્તાધિકારીનો હોદ્દો / વિભાગ (કલેકટર કચેરી, વડોદરા — વૈકલ્પિક)',
+    example: 'દા.ત. અધિક કલેકટરશ્રી / નાયબ કલેકટરશ્રી (જમીન સુધારણા)',
+    type: 'text',
+    required: false,
+  },
+  {
+    id: 'pio_decision_ref',
+    label: 'જાહેર માહિતી અધિકારી / નિર્ણય સંદર્ભ (જો નિર્ણયથી નારાજ હોવ તો — વૈકલ્પિક)',
+    example: 'દા.ત. મામલતદાર કચેરીના જાહેર માહિતી અધિકારીના',
+    type: 'text',
+    required: false,
+  },
+  useCommonField('name', {
+    label: '૧. અપીલ કરનારનું પૂરું નામ (પાના ૧ અને પાના ૨ માં ભરાશે)',
+    required: true,
+  }),
+  useCommonField('current_address', {
+    label: '૨. અપીલ કરનારનું પૂરું સરનામું',
+    required: true,
+  }),
+  {
+    id: 'pio_name',
+    label: '૩.(ક) જાહેર માહિતી અધિકારીશ્રીનું નામ',
+    example: 'દા.ત. શ્રી એ. બી. પટેલ (જાહેર માહિતી અધિકારી અને નાયબ મામલતદાર)',
+    type: 'text',
+    required: true,
+  },
+  {
+    id: 'pio_address',
+    label: '૩.(ક) જાહેર માહિતી અધિકારીશ્રીનું સરનામું',
+    example: 'દા.ત. મામલતદાર કચેરી, તા. વડોદરા ગ્રામ્ય, કલેકટર કચેરી સંકુલ, વડોદરા',
+    type: 'textarea',
+    required: true,
+  },
+  {
+    id: 'department_office_address',
+    label: '૩.(ખ) વિભાગ / કચેરી અને સરનામું',
+    example: 'દા.ત. મહેસૂલ વિભાગ, કલેકટર કચેરી, કોઠી, વડોદરા - ૩૯૦૦૦૧',
+    type: 'textarea',
+    required: true,
+  },
+  {
+    id: 'decision_details',
+    label: '૩.(ગ) જે નિર્ણય સામે અપીલ કરી હોય તે નિર્ણયના ક્રમાંક, તારીખ અને વિગતો (વૈકલ્પિક)',
+    example: 'દા.ત. પત્ર નં. આરટીઆઇ/વશી/૨૪૫/૨૦૨૬, તા. ૨૦/૧૧/૨૦૨૬ દ્વારા માંગેલ માહિતી નકારવામાં આવેલ છે.',
+    type: 'textarea',
+    required: false,
+  },
+  {
+    id: 'rti_application_date',
+    label: '૪. નમૂના-ક માં રજૂ કરેલી અરજીની તારીખ',
+    type: 'date',
+    required: true,
+  },
+  {
+    id: 'requested_information',
+    label: '૫.(૧) માંગવામાં આવેલ માહિતી',
+    example: 'દા.ત. મોજે અકોટાના સર્વે નં. ૨૧૪ ના હક્ક પત્રક ફેરફાર નોંધ નં. ૪૫૨૧ ની પ્રમાણિત નકલ અને ફાઇલ નોટિંગ્સ',
+    type: 'textarea',
+    required: true,
+  },
+  {
+    id: 'information_period',
+    label: '૫.(૨) જેના માટે માહિતી માંગવામાં આવતી હોય તેનો સમયગાળો (વૈકલ્પિક)',
+    example: 'દા.ત. તા. ૦૧/૦૧/૨૦૨૦ થી તા. ૩૧/૧૦/૨૦૨૬ સુધી',
+    type: 'text',
+    required: false,
+  },
+  {
+    id: 'thirty_days_expiry_date',
+    label: '૬. નમૂના-ક માં અરજી સાદર કર્યા પછી ત્રીસ દિવસ પૂરા થતા હોય તે તારીખ (વૈકલ્પિક)',
+    type: 'date',
+    required: false,
+  },
+  {
+    id: 'appeal_ground',
+    label: '૭. અપીલ માટેનું કારણ (પસંદ કરેલ વિકલ્પ પર ✓ લાગશે)',
+    type: 'select',
+    options: [
+      '(ક) ૩૦ દિવસમાં નિર્ણય મળેલ નથી',
+      '(ખ) જાહેર માહિતી અધિકારીના નિર્ણયથી નારાજ હોવાથી',
+    ],
+    required: true,
+  },
+  {
+    id: 'pio_decision_date',
+    label: '૭.(ખ) જાહેર માહિતી અધિકારીના નિર્ણયની તારીખ (જો વિકલ્પ (ખ) હોય તો — વૈકલ્પિક)',
+    type: 'date',
+    required: false,
+  },
+  {
+    id: 'brief_facts',
+    label: '૮. અપીલ માટેનું કારણ અને કેસની સંક્ષિપ્ત હકીકતો',
+    example: 'દા.ત. અરજદારે તા. ૧૦/૧૦/૨૦૨૬ ના રોજ નમૂના-ક હેઠળ આર.ટી.આઇ. અરજી દાખલ કરેલ, જેનો ૩૦ દિવસમાં કોઇ જવાબ કે માહિતી મળેલ નથી.',
+    type: 'textarea',
+    required: true,
+  },
+  {
+    id: 'appeal_last_date',
+    label: '૯. અપીલ દાખલ કરવા માટેની છેલ્લી તારીખ (વૈકલ્પિક)',
+    type: 'date',
+    required: false,
+  },
+  {
+    id: 'relief_sought',
+    label: '૧૦. જેના માટે વિનંતી કરી હોય / દાદ માંગવામાં આવી હોય તે માહિતી',
+    example: 'દા.ત. માંગવામાં આવેલ તમામ પ્રમાણિત નકલો નિયમાનુસાર વિના વિલંબે પૂરી પાડવા હુકમ કરવા વિનંતી છે.',
+    type: 'textarea',
+    required: true,
+  },
+  useCommonField('email', {
+    label: 'અપીલ કરનારનું ઇ-મેઇલ એડ્રેસ (વૈકલ્પિક)',
+    required: false,
+  }),
+  {
+    id: 'office_phone',
+    label: 'ફોન નં. (કચેરી) (વૈકલ્પિક)',
+    example: 'દા.ત. 02652410000',
+    type: 'tel',
+    required: false,
+  },
+  {
+    id: 'residence_phone',
+    label: 'ફોન નં. (નિવાસ) (વૈકલ્પિક)',
+    example: 'દા.ત. 02652320000',
+    type: 'tel',
+    required: false,
+  },
+  useCommonField('mobile', {
+    label: 'મોબાઇલ નંબર',
+    required: true,
+  }),
+  useCommonField('place', {
+    label: 'સ્થળ',
+    required: true,
+  }),
+  useCommonField('date', {
+    label: 'અપીલની તારીખ',
+    required: true,
+  }),
+];
