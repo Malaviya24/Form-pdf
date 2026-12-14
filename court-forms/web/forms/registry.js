@@ -1,0 +1,36 @@
+import scStSchema from './sc-st-certificate/schema.js';
+import scStTemplate from './sc-st-certificate/template.js';
+
+export const forms = {
+  'sc-st-certificate': {
+    id: 'sc-st-certificate',
+    formNumber: 1,
+    title: 'અનુસુચિત જાતિ / અનુસુચિત જનજાતિ પ્રમાણપત્ર (પરિશિષ્ટ : ૧/૪૦)',
+    titleEn: 'SC / ST Caste Certificate Application (Appendix 1/40)',
+    version: '1.0.0',
+    updatedAt: '2026-12-14',
+    status: 'approved',
+    replacesSlugs: [
+      'sc-caste-certificate-form',
+      'st-caste-certificate-form',
+      'caste-certificate-application',
+    ],
+    officialSourceUrl: 'https://www.digitalgujarat.gov.in/',
+    officialSourceLabel: 'Digital Gujarat Portal (Revenue Department Form 1/40)',
+    schema: scStSchema,
+    template: scStTemplate,
+  },
+};
+
+export function getApprovedForms() {
+  return Object.values(forms).filter((f) => f.status === 'approved');
+}
+
+export function findApprovedHtmlFormBySlug(slug) {
+  if (!slug) return null;
+  return (
+    getApprovedForms().find(
+      (f) => f.id === slug || (Array.isArray(f.replacesSlugs) && f.replacesSlugs.includes(slug)),
+    ) ?? null
+  );
+}

@@ -1,0 +1,105 @@
+import puppeteer from '@cloudflare/puppeteer';
+import { forms } from '../../forms/registry.js';
+import css from '../../shared/print.css.js';
+
+const RATE_WINDOW_MS = 60_000;
+const RATE_MAX_REQUESTS = 15;
+const ipHits = new Map();
+
+function checkMemoryRateLimit(ip) {
+  const now = Date.now();
+  const entry = ipHits.get(ip);
+  if (!entry || now - entry.windowStart >= RATE_WINDOW_MS) {
+    ipHits.set(ip, { windowStart: now, count: 1 });
+    return { allowed: true, retryAfterSec: 0 };
+  }
+  entry.count += 1;
+  if (entry.count > RATE_MAX_REQUESTS) {
+    const retryAfterSec = Math.max(1, Math.ceil((entry.windowStart + RATE_WINDOW_MS - now) / 1000));
+    return { allowed: false, retryAfterSec };
+  }
+  return { allowed: true, retryAfterSec: 0 };
+}
+
+export function buildFormHtmlDocument(form, data) {
+  const bodyHtml = form.template(data ?? {});
+  return `<!doctype html><html lang="gu"><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+Gujarati:wght@400;700&display=swap" rel="stylesheet">
+<style>${css}</style></head><body>${bodyHtml}</body></html>`;
+}
+
+export async function onRequestPost({ request, env }) {
+  const clientIp =
+    request.headers.get('CF-Connecting-IP') ||
+    request.headers.get('X-Forwarded-For') ||
+    'unknown';
+
+  if (env.PDF_RATE_LIMITER && typeof env.PDF_RATE_LIMITER.limit === 'function') {
+    const { success } = await env.PDF_RATE_LIMITER.limit({ key: `pdf:${clientIp}` });
+    if (!success) {
+      return Response.json(
+        { error: 'Too many PDF requests. Please wait a minute and try again.' },
+        { status: 429, headers: { 'Retry-After': '60', 'Cache-Control': 'no-store' } },
+      );
+    }
+  } else {
+    const rate = checkMemoryRateLimit(clientIp);
+    if (!rate.allowed) {
+      return Response.json(
+        { error: 'Too many PDF requests. Please wait a minute and try again.' },
+        { status: 429, headers: { 'Retry-After': String(rate.retryAfterSec), 'Cache-Control': 'no-store' } },
+      );
+    }
+  }
+
+  let body;
+  try {
+    body = await request.json();
+  } catch {
+    return Response.json({ error: 'Invalid JSON request body' }, { status: 400 });
+  }
+
+  const { formId, data, previewKey } = body ?? {};
+  const form = Object.hasOwn(forms, formId) ? forms[formId] : null;
+  const isOwner = Boolean(env.PREVIEW_KEY && previewKey === env.PREVIEW_KEY);
+  if (!form || (form.status !== 'approved' && !isOwner)) {
+    return new Response('Form not available', { status: 404 });
+  }
+
+  if (!isOwner) {
+    const missing = (form.schema || []).filter(
+      (f) => f.required && !String(data?.[f.id] ?? '').trim(),
+    );
+    if (missing.length > 0) {
+      return Response.json(
+        { error: `Missing required fields: ${missing.map((f) => f.label).join(', ')}` },
+        { status: 400 },
+      );
+    }
+  }
+
+  if (!env.BROWSER) {
+    return Response.json(
+      { error: 'Cloudflare BROWSER binding is not configured on this environment.' },
+      { status: 503 },
+    );
+  }
+
+  const html = buildFormHtmlDocument(form, data ?? {});
+  const browser = await puppeteer.launch(env.BROWSER);
+  try {
+    const page = await browser.newPage();
+    await page.setContent(html, { waitUntil: 'networkidle0' });
+    await page.evaluate(() => document.fonts.ready);
+    const pdf = await page.pdf({ preferCSSPageSize: true, printBackground: true });
+    return new Response(pdf, {
+      headers: {
+        'Content-Type': 'application/pdf',
+        'Cache-Control': 'no-store',
+        'Content-Disposition': `attachment; filename="${formId}.pdf"`,
+      },
+    });
+  } finally {
+    await browser.close();
+  }
+}

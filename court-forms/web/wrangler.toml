@@ -21,3 +21,6 @@ database_id = "794decd2-c811-4c67-be7c-71b0fa0f0b5c"
 [[r2_buckets]]
 binding = "PDF_BUCKET"
 bucket_name = "court-forms-pdfs"
+
+[browser]
+binding = "BROWSER"

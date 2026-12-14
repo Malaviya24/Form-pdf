@@ -1,10 +1,11 @@
 import React, { useEffect, useState } from 'react';
-import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom';
+import { BrowserRouter, Navigate, Route, Routes, useLocation, useParams } from 'react-router-dom';
 import { Navbar } from './components/Navbar';
 import { Footer } from './components/Footer';
 import { MobileBottomNav } from './components/MobileBottomNav';
 import { getStoredUser } from './lib/api';
 import { LanguageProvider } from './lib/LanguageContext';
+import { findApprovedHtmlFormBySlug } from '../forms/registry.js';
 import type { AuthUser } from './types';
 import { HomePage } from './pages/HomePage';
 import { AllFormsPage } from './pages/AllFormsPage';
@@ -15,6 +16,7 @@ import { MyPdfsPage, ProfilesPage } from './pages/VaultPages';
 import { ToolsPage } from './pages/ToolsPage';
 import { ToolRunnerPage } from './pages/ToolRunnerPage';
 import { AdminPage } from './pages/AdminPage';
+import { HtmlFormPage } from './pages/HtmlFormPage';
 import { AboutPage, ContactPage, PrivacyPage, TermsPage } from './pages/StaticPages';
 
 const SECRET_ADMIN_PATH = import.meta.env.VITE_ADMIN_PATH || '/cf-ctrl-8f4k9m2x7p';
@@ -31,6 +33,12 @@ function RequireAuth({ user, children }: { user: AuthUser | null; children: Reac
   return children;
 }
 
+function SmartFormFillerRoute() {
+  const { slug = '' } = useParams();
+  const approvedHtml = findApprovedHtmlFormBySlug(slug) as { id: string } | null;
+  return approvedHtml ? <HtmlFormPage forcedId={approvedHtml.id} /> : <FormFillerPage />;
+}
+
 function AppShell({ user, setUser }: { user: AuthUser | null; setUser: React.Dispatch<React.SetStateAction<AuthUser | null>> }) {
   const location = useLocation();
   const [drawerOpen, setDrawerOpen] = useState(false);
@@ -39,7 +47,7 @@ function AppShell({ user, setUser }: { user: AuthUser | null; setUser: React.Dis
     setDrawerOpen(false);
   }, [location.pathname]);
   const isToolRunner = /^\/tools\/[^/]+$/.test(location.pathname);
-  const isFormFiller = /^\/forms\/[^/]+\/fill$/.test(location.pathname);
+  const isFormFiller = /^\/forms\/[^/]+\/fill$/.test(location.pathname) || /^\/v2\/forms\/[^/]+$/.test(location.pathname);
   const isWorkspaceRunner = isToolRunner || isFormFiller;
 
   return (
@@ -54,7 +62,7 @@ function AppShell({ user, setUser }: { user: AuthUser | null; setUser: React.Dis
             path="/forms/:slug/fill"
             element={
               <RequireAuth user={user}>
-                <FormFillerPage />
+                <SmartFormFillerRoute />
               </RequireAuth>
             }
           />
@@ -94,6 +102,7 @@ function AppShell({ user, setUser }: { user: AuthUser | null; setUser: React.Dis
               </RequireAuth>
             }
           />
+          <Route path="/v2/forms/:id" element={<HtmlFormPage />} />
           <Route path={SECRET_ADMIN_PATH} element={<AdminPage />} />
           <Route path="/about" element={<AboutPage />} />
           <Route path="/contact-us" element={<ContactPage />} />
