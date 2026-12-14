@@ -260,6 +260,13 @@ export default [
     required: false,
   },
   {
+    id: 'affidavit_deponent_occupation',
+    label: 'સોગંદનામું કરનારનો ધંધો / વ્યવસાય (પાન ૪)',
+    example: 'દા.ત. ખેતી અને વેપાર',
+    type: 'text',
+    required: false,
+  },
+  {
     id: 'ward_name',
     label: 'પુત્ર / પુત્રી / પાલ્યનું નામ (પાન ૪ — જેમના માટે અરજી કરેલ છે)',
     example: 'દા.ત. પટેલ વિજયકુમાર રમેશભાઈ',
