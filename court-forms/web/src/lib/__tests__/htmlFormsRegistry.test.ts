@@ -43,7 +43,7 @@ describe('shared/helpers.js & new Chromium HTML forms', () => {
     expect(useCommonField('mobile', { required: false }).required).toBe(false);
   });
 
-  it('registers approved forms 1 to 12 cleanly', () => {
+  it('registers approved forms 1 to 13 cleanly', () => {
     expect(forms['sc-st-certificate'].status).toBe('approved');
     expect(forms['income-certificate-application'].status).toBe('approved');
     expect(forms['domicile-residence-certificate'].status).toBe('approved');
@@ -56,6 +56,7 @@ describe('shared/helpers.js & new Chromium HTML forms', () => {
     expect(forms['na-permission-section-65-bharuch'].status).toBe('approved');
     expect(forms['nationality-certificate-vadodara'].status).toBe('approved');
     expect(forms['non-creamy-layer-certificate'].status).toBe('approved');
+    expect(forms['official-affidavit-form-gandhinagar'].status).toBe('approved');
     const approvedIds = getApprovedForms().map((f) => f.id);
     expect(approvedIds).toContain('sc-st-certificate');
     expect(approvedIds).toContain('income-certificate-application');
@@ -69,6 +70,7 @@ describe('shared/helpers.js & new Chromium HTML forms', () => {
     expect(approvedIds).toContain('na-permission-section-65-bharuch');
     expect(approvedIds).toContain('nationality-certificate-vadodara');
     expect(approvedIds).toContain('non-creamy-layer-certificate');
+    expect(approvedIds).toContain('official-affidavit-form-gandhinagar');
     expect(findApprovedHtmlFormBySlug('sc-caste-certificate-form')?.id).toBe('sc-st-certificate');
     expect(findApprovedHtmlFormBySlug('st-caste-certificate-form')?.id).toBe('sc-st-certificate');
     expect(findApprovedHtmlFormBySlug('caste-certificate-application')?.id).toBe('sc-st-certificate');
@@ -83,6 +85,7 @@ describe('shared/helpers.js & new Chromium HTML forms', () => {
     expect(findApprovedHtmlFormBySlug('na-permission-section-65-bharuch')?.id).toBe('na-permission-section-65-bharuch');
     expect(findApprovedHtmlFormBySlug('nationality-certificate-vadodara')?.id).toBe('nationality-certificate-vadodara');
     expect(findApprovedHtmlFormBySlug('non-creamy-layer-certificate')?.id).toBe('non-creamy-layer-certificate');
+    expect(findApprovedHtmlFormBySlug('official-affidavit-form-gandhinagar')?.id).toBe('official-affidavit-form-gandhinagar');
     expect(findApprovedHtmlFormBySlug('non-existent-form')).toBeNull();
   });
 
@@ -269,5 +272,46 @@ describe('shared/helpers.js & new Chromium HTML forms', () => {
       env: baseEnv,
     });
     expect(validAgeResp.status).toBe(503);
+
+    // 7. Form 13 (official-affidavit-form-gandhinagar) enforces min age 18+
+    const underageAffResp = await onRequestPost({
+      request: new Request('https://example.com/api/pdf', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${tokenB}` },
+        body: JSON.stringify({
+          formId: 'official-affidavit-form-gandhinagar',
+          previewKey: 'secret-preview',
+          data: {
+            surname: 'પટેલ',
+            first_name: 'વિજયકુમાર',
+            father_or_husband_name: 'રમેશભાઈ',
+            age: '૧૭',
+          },
+        }),
+      }),
+      env: baseEnv,
+    });
+    expect(underageAffResp.status).toBe(400);
+    const underageAffJson = (await underageAffResp.json()) as { error: string };
+    expect(underageAffJson.error).toContain('૧૮');
+
+    const validAffResp = await onRequestPost({
+      request: new Request('https://example.com/api/pdf', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${tokenB}` },
+        body: JSON.stringify({
+          formId: 'official-affidavit-form-gandhinagar',
+          previewKey: 'secret-preview',
+          data: {
+            surname: 'પટેલ',
+            first_name: 'વિજયકુમાર',
+            father_or_husband_name: 'રમેશભાઈ',
+            age: '18',
+          },
+        }),
+      }),
+      env: baseEnv,
+    });
+    expect(validAffResp.status).toBe(503);
   });
 });

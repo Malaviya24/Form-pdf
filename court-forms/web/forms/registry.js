@@ -22,6 +22,8 @@ import nationalitySchema from './nationality-certificate-vadodara/schema.js';
 import nationalityTemplate from './nationality-certificate-vadodara/template.js';
 import nclSchema from './non-creamy-layer-certificate/schema.js';
 import nclTemplate from './non-creamy-layer-certificate/template.js';
+import affGandhinagarSchema from './official-affidavit-form-gandhinagar/schema.js';
+import affGandhinagarTemplate from './official-affidavit-form-gandhinagar/template.js';
 
 export const forms = {
   'sc-st-certificate': {
@@ -195,6 +197,20 @@ export const forms = {
     officialSourceLabel: 'Social Justice & Empowerment Dept, Gujarat (SEBC NCL Appendix 3)',
     schema: nclSchema,
     template: nclTemplate,
+  },
+  'official-affidavit-form-gandhinagar': {
+    id: 'official-affidavit-form-gandhinagar',
+    formNumber: 13,
+    title: 'સત્તાવાર સોગંદનામું / એફીડેવીટ (મુદ્દા નં. ૮૨)',
+    titleEn: 'Official Affidavit Form (Item No. 82 - Jan Seva Kendra)',
+    version: '1.0.0',
+    updatedAt: '2026-12-14',
+    status: 'approved',
+    replacesSlugs: ['official-affidavit-form-gandhinagar'],
+    officialSourceUrl: 'https://www.digitalgujarat.gov.in/',
+    officialSourceLabel: 'Revenue Department / Jan Seva Kendra, Gujarat (Item 82)',
+    schema: affGandhinagarSchema,
+    template: affGandhinagarTemplate,
   },
 };
 
