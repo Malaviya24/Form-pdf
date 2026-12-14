@@ -7,6 +7,21 @@ Each form is converted one by one from `source-forms/` / `r2-seed/pdfs/` as clea
 2. **Question Integrity:** Never add, remove, or merge questions without user approval. Every user blank must appear in the table. Same word with different legal meaning (e.g., applicant vs. father, current vs. permanent address) must remain separate questions. Ask repeated information once and fill it everywhere. Signature, stamp, photo, and office-use blanks are not questions.
 3. **Form Audit Gate:** Match every blank on the original page image with `schema.js` and `template.js` (`Form | Page | Blank text | Question ID | Result: OK / MISSING / EXTRA / WRONG PLACE`), verify rendered tagged PDF values land in the exact expected places, check for duplicate questions and `shared/fields.js` usage, and report honestly before changing approved forms. After user approves any fix, retest and show the updated PDFs.
 4. **Post-Approval Immutability & Git:** Do not modify approved forms unless explicitly approved (if a shared style/helper must change, ask first and retest all approved forms). Save each approved form as its own git commit, keep old versions live until approved, and do not deploy unless asked. Run the full audit on all 29 forms and deliver one final report before deployment.
+5. **Standard Form UI & Deployment Gate:** All approved forms must use the standard `HtmlFormPage` UI and work identically on Preview and Production with the same questions (old forms not yet rebuilt stay on `FormFillerPage` until approved). `"ડેમો ભરો (Auto-Fill)"` stays Preview-only (`VITE_IS_PREVIEW=true`), while `"સાફ કરો"` is allowed on both. Test every new form on Preview first; deploy to Production only when explicitly instructed (`"deploy"`).
+
+## Per-Form Loop (Forms #8–#27, One at a Time)
+1. **STEP 1 - QUESTIONS:** Read every page as an image. Show the question table (`blank text`, `page`, `question`, `type`, `required`, `EXISTING / NEW / UNSURE`). STOP and wait for `"questions approved"`.
+2. **STEP 2 - BUILD:** Status `"draft"`. Copy every word exactly. Use the same form page design (`HtmlFormPage`), shared helpers (`shared/helpers.js`), and print style (`shared/print.css.js`).
+3. **STEP 3 - TEST:** Make empty, normal, and very long PDFs with fake data. Compare every page with the original and fix differences.
+4. **STEP 4 - PREVIEW:** Update Preview only. Give the user the form link and comparison images. STOP and wait for `"approved"`.
+5. **STEP 5 - SAVE:** After `"approved"`: set status `"approved"`, commit, push `feat/html-chromium-forms`, update `FORMS_STATUS.md`, then start STEP 1 for the next form.
+
+## ALWAYS
+- Never deploy to production unless explicitly instructed (`"deploy"`).
+- Never change approved forms or shared files without asking first.
+- Login is required for PDFs (`POST /api/pdf`). Never store or log user details.
+- If something fails, report honestly — never mark it as passed.
+- If the chat restarts, read `FORMS_STATUS.md` and continue from there.
 
 | # | Form ID / Slug | Form Name (Gujarati) | Status | Date |
 |---:|---|---|---|---:|
@@ -16,7 +31,7 @@ Each form is converted one by one from `source-forms/` / `r2-seed/pdfs/` as clea
 | 4 | `ews-certificate-state-gujarat` | EWS પ્રમાણપત્ર (રાજ્ય સરકાર - પરિશિષ્ટ ક) | **approved** | 2026-12-14 |
 | 5 | `apostille-document-verification` | એપોસ્ટાઇલ દસ્તાવેજ ચકાસણી | **approved** | 2026-12-14 |
 | 6 | `bin-anamat-jati-pramanpatra` | બિન અનામત જાતિ પ્રમાણપત્ર | **approved** | 2026-12-14 |
-| 7 | `ews-10-percent-income-asset-form` | EWS ૧૦% આવક અને મિલકત પ્રમાણપત્ર | pending | — |
+| 7 | `ews-10-percent-income-asset-form` | EWS ૧૦% આવક અને મિલકત પ્રમાણપત્ર | **approved** | 2026-12-14 |
 | 8 | `marriage-declaration-bride-groom-gu` | લગ્ન જાહેરાત (વધૂ / વર) | pending | — |
 | 9 | `marriage-registration-form-gujarat` | લગ્ન નોંધણી ફોર્મ | pending | — |
 | 10 | `na-permission-section-65-bharuch` | બીનખેતી (NA) પરવાનગી કલમ ૬૫ | pending | — |

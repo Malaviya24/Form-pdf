@@ -10,6 +10,8 @@ import apostilleSchema from './apostille-document-verification/schema.js';
 import apostilleTemplate from './apostille-document-verification/template.js';
 import binAnamatSchema from './bin-anamat-jati-pramanpatra/schema.js';
 import binAnamatTemplate from './bin-anamat-jati-pramanpatra/template.js';
+import ews10Schema from './ews-10-percent-income-asset-form/schema.js';
+import ews10Template from './ews-10-percent-income-asset-form/template.js';
 
 export const forms = {
   'sc-st-certificate': {
@@ -99,6 +101,20 @@ export const forms = {
     officialSourceLabel: 'Social Justice & Empowerment Dept, Gujarat (GR 30/05/2018)',
     schema: binAnamatSchema,
     template: binAnamatTemplate,
+  },
+  'ews-10-percent-income-asset-form': {
+    id: 'ews-10-percent-income-asset-form',
+    formNumber: 7,
+    title: 'EWS ૧૦% આવક અને અસ્કયામત પ્રમાણપત્ર અરજી (ભારત સરકાર - Annexure II)',
+    titleEn: 'EWS 10% Income & Asset Certificate Application (Central Govt - Annexure II)',
+    version: '1.0.0',
+    updatedAt: '2026-12-14',
+    status: 'approved',
+    replacesSlugs: ['ews-10-percent-income-asset-form'],
+    officialSourceUrl: 'https://sje.gujarat.gov.in/',
+    officialSourceLabel: 'Social Justice & Empowerment Dept, Gujarat (Central EWS Annexure II)',
+    schema: ews10Schema,
+    template: ews10Template,
   },
 };
 

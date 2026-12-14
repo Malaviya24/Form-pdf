@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { Link, useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom';
-import { AlertTriangle, ArrowLeft, Download, ExternalLink, Eye, FileText, Loader2, RotateCcw, ShieldAlert, Zap } from 'lucide-react';
+import { AlertTriangle, ArrowLeft, Download, ExternalLink, Eye, FileText, Loader2, Plus, RotateCcw, ShieldAlert, Trash2, Zap } from 'lucide-react';
 import { forms } from '../../forms/registry.js';
 import printCss from '../../shared/print.css.js';
 import { apiUrl, getAuthToken } from '../lib/api';
@@ -15,6 +15,8 @@ type SchemaField = {
   type: 'text' | 'textarea' | 'date' | 'tel' | 'number' | 'select';
   options?: string[];
   required?: boolean;
+  extraGroup?: string;
+  extraGroupLabel?: string;
 };
 
 type FormDef = {
@@ -42,6 +44,7 @@ export function HtmlFormPage({ forcedId }: { forcedId?: string } = {}) {
   const canAccess = Boolean(form && (form.status === 'approved' || previewKey));
 
   const [values, setValues] = useState<Record<string, string>>({});
+  const [expandedGroups, setExpandedGroups] = useState<Record<string, boolean>>({});
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
   const [formError, setFormError] = useState<string | null>(null);
   const [showPreview, setShowPreview] = useState(false);
@@ -109,15 +112,32 @@ export function HtmlFormPage({ forcedId }: { forcedId?: string } = {}) {
 
   const handleDemoFill = () => {
     setValues(buildRandomHtmlFormData(form.schema));
+    const allGroups: Record<string, boolean> = {};
+    for (const f of form.schema) {
+      if (f.extraGroup) allGroups[f.extraGroup] = true;
+    }
+    setExpandedGroups(allGroups);
     setFieldErrors({});
     setFormError(null);
   };
 
   const handleReset = () => {
     setValues({});
+    setExpandedGroups({});
     setFieldErrors({});
     setFormError(null);
     setShowPreview(false);
+  };
+
+  const removeExtraGroup = (groupKey: string) => {
+    setExpandedGroups((prev) => ({ ...prev, [groupKey]: false }));
+    setValues((prev) => {
+      const next = { ...prev };
+      for (const f of form.schema) {
+        if (f.extraGroup === groupKey) delete next[f.id];
+      }
+      return next;
+    });
   };
 
   const handleDownloadPdf = async () => {
@@ -244,62 +264,99 @@ export function HtmlFormPage({ forcedId }: { forcedId?: string } = {}) {
         )}
 
         <div className="space-y-4">
-          {form.schema.map((f) => {
-            const val = values[f.id] ?? '';
-            const err = fieldErrors[f.id];
-            const inputCls = `w-full rounded-xl border px-3.5 py-3 text-[16px] leading-normal text-slate-900 bg-white focus:outline-none focus:ring-2 focus:ring-brand-blue ${
-              err ? 'border-red-500 bg-red-50/40' : 'border-slate-300'
-            }`;
+          {(() => {
+            const seenCollapsed = new Set<string>();
+            const seenExpandedHeader = new Set<string>();
 
-            return (
-              <div key={f.id} className="space-y-1.5">
-                <label htmlFor={`hf-${f.id}`} className="block text-[15px] font-bold text-slate-800">
-                  {f.label}
-                  {f.required && <span className="text-red-600 ml-1">*</span>}
-                </label>
-
-                {f.type === 'textarea' ? (
-                  <textarea
-                    id={`hf-${f.id}`}
-                    rows={3}
-                    value={val}
-                    placeholder={f.example || ''}
-                    onChange={(e) => handleChange(f.id, e.target.value)}
-                    className={inputCls}
-                  />
-                ) : f.type === 'select' ? (
-                  <select
-                    id={`hf-${f.id}`}
-                    value={val}
-                    onChange={(e) => handleChange(f.id, e.target.value)}
-                    className={inputCls}
+            return form.schema.map((f) => {
+              if (f.extraGroup && !expandedGroups[f.extraGroup]) {
+                if (seenCollapsed.has(f.extraGroup)) return null;
+                seenCollapsed.add(f.extraGroup);
+                return (
+                  <button
+                    key={`add-${f.extraGroup}`}
+                    type="button"
+                    onClick={() => setExpandedGroups((prev) => ({ ...prev, [f.extraGroup!]: true }))}
+                    className="w-full flex items-center justify-center gap-1.5 rounded-xl border border-dashed border-brand-blue/50 bg-blue-50/50 px-3 py-2.5 text-sm font-bold text-brand-blue hover:bg-blue-50 cursor-pointer"
                   >
-                    <option value="">-- પસંદ કરો --</option>
-                    {(f.options || []).map((opt) => (
-                      <option key={opt} value={opt}>
-                        {opt}
-                      </option>
-                    ))}
-                  </select>
-                ) : (
-                  <input
-                    id={`hf-${f.id}`}
-                    type={f.type === 'number' ? 'text' : f.type}
-                    inputMode={f.type === 'tel' ? 'tel' : f.type === 'number' ? 'numeric' : undefined}
-                    value={val}
-                    placeholder={f.example || ''}
-                    onChange={(e) => handleChange(f.id, e.target.value)}
-                    className={inputCls}
-                  />
-                )}
+                    <Plus className="w-4 h-4" /> {f.extraGroupLabel || 'Add member'}
+                  </button>
+                );
+              }
 
-                {f.example && f.type !== 'select' && f.type !== 'date' && (
-                  <p className="text-xs text-slate-500">{f.example}</p>
-                )}
-                {err && <p className="text-xs font-bold text-red-600">{err}</p>}
-              </div>
-            );
-          })}
+              const showGroupHeader = Boolean(f.extraGroup && !seenExpandedHeader.has(f.extraGroup));
+              if (f.extraGroup) seenExpandedHeader.add(f.extraGroup);
+
+              const val = values[f.id] ?? '';
+              const err = fieldErrors[f.id];
+              const inputCls = `w-full rounded-xl border px-3.5 py-3 text-[16px] leading-normal text-slate-900 bg-white focus:outline-none focus:ring-2 focus:ring-brand-blue ${
+                err ? 'border-red-500 bg-red-50/40' : 'border-slate-300'
+              }`;
+
+              return (
+                <div key={f.id} className="space-y-1.5">
+                  {showGroupHeader && f.extraGroup && (
+                    <div className="flex items-center justify-between pt-2 border-t border-slate-200">
+                      <span className="text-xs font-extrabold text-brand-blue uppercase tracking-wide">
+                        {f.extraGroupLabel || 'વધારાના સભ્યની વિગત'}
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => removeExtraGroup(f.extraGroup!)}
+                        className="inline-flex items-center gap-1 text-xs font-bold text-red-600 hover:underline cursor-pointer"
+                      >
+                        <Trash2 className="w-3.5 h-3.5" /> દૂર કરો
+                      </button>
+                    </div>
+                  )}
+                  <label htmlFor={`hf-${f.id}`} className="block text-[15px] font-bold text-slate-800">
+                    {f.label}
+                    {f.required && <span className="text-red-600 ml-1">*</span>}
+                  </label>
+
+                  {f.type === 'textarea' ? (
+                    <textarea
+                      id={`hf-${f.id}`}
+                      rows={3}
+                      value={val}
+                      placeholder={f.example || ''}
+                      onChange={(e) => handleChange(f.id, e.target.value)}
+                      className={inputCls}
+                    />
+                  ) : f.type === 'select' ? (
+                    <select
+                      id={`hf-${f.id}`}
+                      value={val}
+                      onChange={(e) => handleChange(f.id, e.target.value)}
+                      className={inputCls}
+                    >
+                      <option value="">-- પસંદ કરો --</option>
+                      {(f.options || []).map((opt) => (
+                        <option key={opt} value={opt}>
+                          {opt}
+                        </option>
+                      ))}
+                    </select>
+                  ) : (
+                    <input
+                      id={`hf-${f.id}`}
+                      type={f.type === 'number' ? 'text' : f.type}
+                      inputMode={f.type === 'tel' ? 'tel' : f.type === 'number' ? 'numeric' : undefined}
+                      value={val}
+                      placeholder={f.example || ''}
+                      onChange={(e) => handleChange(f.id, e.target.value)}
+                      className={inputCls}
+                    />
+                  )}
+
+                  {f.example && f.type !== 'select' && f.type !== 'date' && (
+                    <p className="text-xs text-slate-500">{f.example}</p>
+                  )}
+                  {err && <p className="text-xs font-bold text-red-600">{err}</p>}
+                </div>
+              );
+            });
+          })()}
         </div>
 
         <div className="pt-2 space-y-3">
