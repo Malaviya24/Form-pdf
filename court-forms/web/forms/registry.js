@@ -36,6 +36,8 @@ import rcDupSchema from './ration-card-duplicate-form-9/schema.js';
 import rcDupTemplate from './ration-card-duplicate-form-9/template.js';
 import rcGuardSchema from './ration-card-guardian-form-7/schema.js';
 import rcGuardTemplate from './ration-card-guardian-form-7/template.js';
+import rcAddSchema from './ration-card-name-addition/schema.js';
+import rcAddTemplate from './ration-card-name-addition/template.js';
 
 export const forms = {
   'sc-st-certificate': {
@@ -307,6 +309,35 @@ export const forms = {
     officialSourceLabel: 'Food, Civil Supplies & Consumer Affairs Dept, Gujarat (Form 7)',
     schema: rcGuardSchema,
     template: rcGuardTemplate,
+  },
+  'ration-card-member-deletion-form-4': {
+    id: 'ration-card-member-deletion-form-4',
+    formNumber: 20,
+    title: 'રેશનકાર્ડમાંથી નામ કમી કરવાનું ફોર્મ (નમુનો નં. ૪)',
+    titleEn: 'Ration Card Member Deletion Application (Form No. 4)',
+    version: '1.0.0',
+    updatedAt: '2026-12-14',
+    status: 'on_hold',
+    holdReason: 'Missing real નમૂનો નં. ૪ Member Deletion PDF — repo source file duplicates Form 3 (ration-card-name-addition).',
+    replacesSlugs: ['ration-card-member-deletion-form-4'],
+    officialSourceUrl: 'https://dcs-dof.gujarat.gov.in/',
+    officialSourceLabel: 'Food, Civil Supplies & Consumer Affairs Dept, Gujarat (Form 4)',
+    schema: [],
+    template: () => '',
+  },
+  'ration-card-name-addition': {
+    id: 'ration-card-name-addition',
+    formNumber: 21,
+    title: 'ચાલુ બારકોડેડ રેશનકાર્ડમાં નામ ઉમેરવા માટેનું ફોર્મ (નમૂનો નં:- ૩)',
+    titleEn: 'Ration Card Member / Name Addition Application (Form No. 3)',
+    version: '1.0.0',
+    updatedAt: '2026-12-14',
+    status: 'approved',
+    replacesSlugs: ['ration-card-name-addition'],
+    officialSourceUrl: 'https://dcs-dof.gujarat.gov.in/',
+    officialSourceLabel: 'Food, Civil Supplies & Consumer Affairs Dept, Gujarat (Form 3)',
+    schema: rcAddSchema,
+    template: rcAddTemplate,
   },
 };
 

@@ -44,8 +44,8 @@ Each form is converted one by one from `source-forms/` / `r2-seed/pdfs/` as clea
 | 17 | `ration-card-division-form-5` | રેશનકાર્ડ વિભાજન (નમૂના નં. ૫) | **approved** | 2026-12-14 |
 | 18 | `ration-card-duplicate-form-9` | ડુપ્લીકેટ રેશનકાર્ડ (નમૂના નં. ૯) | **approved** | 2026-12-14 |
 | 19 | `ration-card-guardian-form-7` | રેશનકાર્ડ વાલી નિમણૂક (નમૂના નં. ૭) | **approved** | 2026-12-14 |
-| 20 | `ration-card-member-deletion-form-4` | રેશનકાર્ડ સભ્ય કમી (નમૂના નં. ૪) | pending | — |
-| 21 | `ration-card-name-addition` | રેશનકાર્ડ નામ ઉમેરો | pending | — |
+| 20 | `ration-card-member-deletion-form-4` | રેશનકાર્ડ સભ્ય કમી (નમૂના નં. ૪) | **on_hold** *(Missing real નમૂનો નં. ૪ PDF — repo PDF duplicates Form 3)* | 2026-12-14 |
+| 21 | `ration-card-name-addition` | રેશનકાર્ડ નામ ઉમેરો | **approved** | 2026-12-14 |
 | 22 | `ration-card-new-form-2` | નવું બારકોડેડ રેશનકાર્ડ (નમૂના નં. ૨) | pending | — |
 | 23 | `ration-card-transfer-form-6b` | રેશનકાર્ડ ટ્રાન્સફર (નમૂના નં. ૬-બ) | pending | — |
 | 24 | `revenue-certified-copy-application` | મહેસૂલી પ્રમાણિત નકલ અરજી | pending | — |
@@ -64,3 +64,4 @@ Each form is converted one by one from `source-forms/` / `r2-seed/pdfs/` as clea
 - **Form 17 (`ration-card-division-form-5`):** Verbatim scan spellings preserved — P1: `વિનામુલ્યે`, `નોફોટો`, `રહિએ`, `અમારુ`, `રેશનકાર્ડે`, `માલીકીના`, `પ્રોપટી કાર્ડ`, `ભાદા કરાર`, `સંમતી`, `ચૂંટણીકાર્ડની નકલા`, `ફરજીયાત`, `એફીડેવીડ`, `અંગુઠાનું નિશાણ`; P2: `મામલતદાશ્રી`, `છી ?`, `આવકા દાખલો`, `ઉતરો રજુ`, `પુખ્તવયાના`, `કરવુ`; P3–P4: `પુરાવઓ`, `શકો છે`, `ઘાસફુશ`, `કાચી ઇટ`, `ઓરડો`, `ઓછુ`, `ભીખારી`, `ચુકવામાં`, `વળતજ મેળવે છે.?`, duplicate items 7 & 8 in `પત્રક-૨`.
 - **Form 18 (`ration-card-duplicate-form-9`):** Verbatim scan spellings preserved — P1: `નમૂના નં: ૯`, `વિના મૂલ્યે`, `ફળીયું/ઝોનલનું નામ`, `કરૂ છું`, `ભીંજાઇ`, `ફાટી ગયુ છે`, `ખોવાઇ`, `સદરહુ`, `પ્રતિજ્ઞાપુર્વક`, `થઇશ`; P2: `અરજી મંજૂર /નામંજૂર`, `સતા`, `એફીડેવીટ રજુ`, `રહેશે નહિ.`.
 - **Form 19 (`ration-card-guardian-form-7`):** Verbatim scan spellings preserved — P1: `નમૂના નં:- ૭`, `નિમણૂંક`, `બિમારીના`, `વસાત`, `ધરાવતાં ઇસમને`, `નિમવા`, `પુરૂ નામ`, `નિમણુક`, `ચુકવવાની રહેશે નહિ.`; P2: `મંજુર`, `તદ્દનુસાર`.
+- **Form 21 (`ration-card-name-addition`):** Verbatim scan spellings preserved — P1: `નમૂનો નં:- ૩`, `/૨૦૧`, `પુરૂ સરનામુ`, `ફળીયું`, `ઇ-મેઇલ આઇડી`, `સભ્યોસભ્યોનું`, `હોઇ`, `સામેલ છે`, `સ્ત્રી/પુરૂષ/ ટ્રાન્સજેન્ડર`, `વિશેષ માહિતી (નોંધ 3 માટે)`; P2: `મરજીયાત`, `પ્રમાણીત` / `પ્રામાણીત`, `ફરજીયાત`, `એફીડેવીટ`, `થઇશ`; P3: `અરજી મંજૂર /નામંજૂર`, `રહેશે નહિ.`. Accidental blank Page 4 omitted cleanly.
