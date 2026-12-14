@@ -8,6 +8,8 @@ import ewsStateSchema from './ews-certificate-state-gujarat/schema.js';
 import ewsStateTemplate from './ews-certificate-state-gujarat/template.js';
 import apostilleSchema from './apostille-document-verification/schema.js';
 import apostilleTemplate from './apostille-document-verification/template.js';
+import binAnamatSchema from './bin-anamat-jati-pramanpatra/schema.js';
+import binAnamatTemplate from './bin-anamat-jati-pramanpatra/template.js';
 
 export const forms = {
   'sc-st-certificate': {
@@ -83,6 +85,20 @@ export const forms = {
     officialSourceLabel: 'District Magistrate Office, Vadodara (Appendix 4)',
     schema: apostilleSchema,
     template: apostilleTemplate,
+  },
+  'bin-anamat-jati-pramanpatra': {
+    id: 'bin-anamat-jati-pramanpatra',
+    formNumber: 6,
+    title: 'બિન અનામત વર્ગો માટે જાતિ પ્રમાણપત્ર અરજી (પરિશિષ્ટ - બ / ક)',
+    titleEn: 'Unreserved (Bin Anamat) Category Certificate Application',
+    version: '1.0.0',
+    updatedAt: '2026-12-14',
+    status: 'approved',
+    replacesSlugs: ['bin-anamat-jati-pramanpatra'],
+    officialSourceUrl: 'https://sje.gujarat.gov.in/',
+    officialSourceLabel: 'Social Justice & Empowerment Dept, Gujarat (GR 30/05/2018)',
+    schema: binAnamatSchema,
+    template: binAnamatTemplate,
   },
 };
 
