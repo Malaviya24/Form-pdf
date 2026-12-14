@@ -20,6 +20,8 @@ import naPermSchema from './na-permission-section-65-bharuch/schema.js';
 import naPermTemplate from './na-permission-section-65-bharuch/template.js';
 import nationalitySchema from './nationality-certificate-vadodara/schema.js';
 import nationalityTemplate from './nationality-certificate-vadodara/template.js';
+import nclSchema from './non-creamy-layer-certificate/schema.js';
+import nclTemplate from './non-creamy-layer-certificate/template.js';
 
 export const forms = {
   'sc-st-certificate': {
@@ -179,6 +181,20 @@ export const forms = {
     officialSourceLabel: 'Additional District Magistrate Office, Vadodara',
     schema: nationalitySchema,
     template: nationalityTemplate,
+  },
+  'non-creamy-layer-certificate': {
+    id: 'non-creamy-layer-certificate',
+    formNumber: 12,
+    title: 'નોન-ક્રિમી લેયર પ્રમાણપત્ર અરજી (SEBC - પરિશિષ્ટ.૩)',
+    titleEn: 'Non-Creamy Layer (SEBC) Certificate Application (Appendix 3)',
+    version: '1.0.0',
+    updatedAt: '2026-12-14',
+    status: 'approved',
+    replacesSlugs: ['non-creamy-layer-certificate'],
+    officialSourceUrl: 'https://sje.gujarat.gov.in/',
+    officialSourceLabel: 'Social Justice & Empowerment Dept, Gujarat (SEBC NCL Appendix 3)',
+    schema: nclSchema,
+    template: nclTemplate,
   },
 };
 

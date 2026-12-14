@@ -43,7 +43,7 @@ describe('shared/helpers.js & new Chromium HTML forms', () => {
     expect(useCommonField('mobile', { required: false }).required).toBe(false);
   });
 
-  it('registers approved forms 1 to 11 cleanly', () => {
+  it('registers approved forms 1 to 12 cleanly', () => {
     expect(forms['sc-st-certificate'].status).toBe('approved');
     expect(forms['income-certificate-application'].status).toBe('approved');
     expect(forms['domicile-residence-certificate'].status).toBe('approved');
@@ -55,6 +55,7 @@ describe('shared/helpers.js & new Chromium HTML forms', () => {
     expect(forms['marriage-registration-form-gujarat'].status).toBe('approved');
     expect(forms['na-permission-section-65-bharuch'].status).toBe('approved');
     expect(forms['nationality-certificate-vadodara'].status).toBe('approved');
+    expect(forms['non-creamy-layer-certificate'].status).toBe('approved');
     const approvedIds = getApprovedForms().map((f) => f.id);
     expect(approvedIds).toContain('sc-st-certificate');
     expect(approvedIds).toContain('income-certificate-application');
@@ -67,6 +68,7 @@ describe('shared/helpers.js & new Chromium HTML forms', () => {
     expect(approvedIds).toContain('marriage-registration-form-gujarat');
     expect(approvedIds).toContain('na-permission-section-65-bharuch');
     expect(approvedIds).toContain('nationality-certificate-vadodara');
+    expect(approvedIds).toContain('non-creamy-layer-certificate');
     expect(findApprovedHtmlFormBySlug('sc-caste-certificate-form')?.id).toBe('sc-st-certificate');
     expect(findApprovedHtmlFormBySlug('st-caste-certificate-form')?.id).toBe('sc-st-certificate');
     expect(findApprovedHtmlFormBySlug('caste-certificate-application')?.id).toBe('sc-st-certificate');
@@ -80,6 +82,7 @@ describe('shared/helpers.js & new Chromium HTML forms', () => {
     expect(findApprovedHtmlFormBySlug('marriage-registration-form-gujarat')?.id).toBe('marriage-registration-form-gujarat');
     expect(findApprovedHtmlFormBySlug('na-permission-section-65-bharuch')?.id).toBe('na-permission-section-65-bharuch');
     expect(findApprovedHtmlFormBySlug('nationality-certificate-vadodara')?.id).toBe('nationality-certificate-vadodara');
+    expect(findApprovedHtmlFormBySlug('non-creamy-layer-certificate')?.id).toBe('non-creamy-layer-certificate');
     expect(findApprovedHtmlFormBySlug('non-existent-form')).toBeNull();
   });
 

@@ -36,7 +36,7 @@ Each form is converted one by one from `source-forms/` / `r2-seed/pdfs/` as clea
 | 9 | `marriage-registration-form-gujarat` | લગ્ન નોંધણી ફોર્મ | **approved** | 2026-12-14 |
 | 10 | `na-permission-section-65-bharuch` | બીનખેતી (NA) પરવાનગી કલમ ૬૫ | **approved** | 2026-12-14 |
 | 11 | `nationality-certificate-vadodara` | રાષ્ટ્રીયતા પ્રમાણપત્ર | **approved** | 2026-12-14 |
-| 12 | `non-creamy-layer-certificate` | નોન-ક્રિમી લેયર પ્રમાણપત્ર | pending | — |
+| 12 | `non-creamy-layer-certificate` | નોન-ક્રિમી લેયર પ્રમાણપત્ર | **approved** | 2026-12-14 |
 | 13 | `official-affidavit-form-gandhinagar` | સત્તાવાર સોગંદનામું | pending | — |
 | 14 | `profession-tax-enrolment-form-3` | વ્યવસાય વેરો નોંધણી (FORM - 3) | pending | — |
 | 15 | `ration-card-cancellation-form-8` | રેશનકાર્ડ રદ કરવા (નમૂના નં. ૮) | pending | — |
@@ -56,3 +56,4 @@ Each form is converted one by one from `source-forms/` / `r2-seed/pdfs/` as clea
 ## Preserved Original Typos Log
 - **Form 10 (`na-permission-section-65-bharuch`):** Verbatim scan spellings preserved as approved — Page 1: `કલેકરશ્રી` (3(1) & 3(2)), `(૨) રહેણાંકના હેતુ માટે` repeated for 45 days instead of બિન-રહેણાંક; Page 2: `મહેૂલ` (`વિષય` line), `કયા આવેલી છે`; Page 3: `પ્રશ્ન તળેની` (item 11); Page 5: `અઘતન` (items 2, 3), `કુલમુખત્યારનેં` (item 12); Page 6: `હવી જોઈએ` (item 1), `જોડવાન` (subtitle), `ઝોનીના` (item 3), `ઔધિગક` (item 6), `મેજીસ્ટુટની` (item 9), `માગંવામાં`, `સીવીલ અસવીએશન`, `મેળવવાન`, `નિયમોન પાલન કરવાન` (item 13), `વાયુસુનાના` (item 14), `સબંધીત` (item 15).
 - **Form 11 (`nationality-certificate-vadodara`):** Verbatim scan spellings preserved as approved — `સંબેધમાં`, `સહજણાવવાનું`, `છે.મારે`, `અંગેનુ`, `ચુંટણી`, `સર્ટીફીકેટ`, printed `વડોદરા` / `વડોદરા છે.`.
+- **Form 12 (`non-creamy-layer-certificate`):** Verbatim scan spellings preserved as approved — Page 1–2: `સોગંદનામુ`, `ઉલ્લેખ હોય તે  ગમે તે એક`, `શાળા છોડયાનું`, `દર્શાવતુ`, `અંગેનુ`, `પરણિત`, `ઓપરેટશ્રીએ`, `આપવાનુ`; Page 3–7: `પુરુ`, `દરજજો`, `નાંણા`, `નાટયકારો`, `દરજજાના`, `અઘતન`/`અદ્યતન`, `મેહસુલી`, `agglemeration`, `હકદાર` (P7) vs `હક્કદાર` (P11), `ખોટુ`, `વાયુસુના`-style `માગુ` / `સમજુ`; Page 8–11: `પંચનામુ`, `રૂબરૂ પુછવાથી`, `કોનુ`, `આવકર સલાહકાર`, `દુર`, `સોગંદનામુ`, `તા. ૧/૧૧/૯૫`.
