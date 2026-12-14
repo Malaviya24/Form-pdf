@@ -30,6 +30,8 @@ import rcCancelSchema from './ration-card-cancellation-form-8/schema.js';
 import rcCancelTemplate from './ration-card-cancellation-form-8/template.js';
 import rcCorrSchema from './ration-card-correction-form-6a/schema.js';
 import rcCorrTemplate from './ration-card-correction-form-6a/template.js';
+import rcDivSchema from './ration-card-division-form-5/schema.js';
+import rcDivTemplate from './ration-card-division-form-5/template.js';
 
 export const forms = {
   'sc-st-certificate': {
@@ -259,6 +261,20 @@ export const forms = {
     officialSourceLabel: 'Food, Civil Supplies & Consumer Affairs Dept, Gujarat (Form 6-A)',
     schema: rcCorrSchema,
     template: rcCorrTemplate,
+  },
+  'ration-card-division-form-5': {
+    id: 'ration-card-division-form-5',
+    formNumber: 17,
+    title: 'નવું બારકોડેડ રેશનકાર્ડ વિભાજનથી મેળવવા બાબત (નમૂના નં. ૫)',
+    titleEn: 'Ration Card Division / Split Application (Form No. 5)',
+    version: '1.0.0',
+    updatedAt: '2026-12-14',
+    status: 'approved',
+    replacesSlugs: ['ration-card-division-form-5'],
+    officialSourceUrl: 'https://dcs-dof.gujarat.gov.in/',
+    officialSourceLabel: 'Food, Civil Supplies & Consumer Affairs Dept, Gujarat (Form 5)',
+    schema: rcDivSchema,
+    template: rcDivTemplate,
   },
 };
 
