@@ -43,7 +43,7 @@ describe('shared/helpers.js & new Chromium HTML forms', () => {
     expect(useCommonField('mobile', { required: false }).required).toBe(false);
   });
 
-  it('registers approved forms 1 to 19, 21, and 22 cleanly (with Form 20 on_hold)', () => {
+  it('registers all 26 approved forms cleanly (with Form 20 removed)', () => {
     expect(forms['sc-st-certificate'].status).toBe('approved');
     expect(forms['income-certificate-application'].status).toBe('approved');
     expect(forms['domicile-residence-certificate'].status).toBe('approved');
@@ -63,7 +63,7 @@ describe('shared/helpers.js & new Chromium HTML forms', () => {
     expect(forms['ration-card-division-form-5'].status).toBe('approved');
     expect(forms['ration-card-duplicate-form-9'].status).toBe('approved');
     expect(forms['ration-card-guardian-form-7'].status).toBe('approved');
-    expect(forms['ration-card-member-deletion-form-4'].status).toBe('on_hold');
+    expect(Object.hasOwn(forms, 'ration-card-member-deletion-form-4')).toBe(false);
     expect(forms['ration-card-name-addition'].status).toBe('approved');
     expect(forms['ration-card-new-form-2'].status).toBe('approved');
     expect(forms['ration-card-transfer-form-6b'].status).toBe('approved');

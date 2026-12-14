@@ -44,7 +44,7 @@ Each form is converted one by one from `source-forms/` / `r2-seed/pdfs/` as clea
 | 17 | `ration-card-division-form-5` | રેશનકાર્ડ વિભાજન (નમૂના નં. ૫) | **approved** | 2026-12-14 |
 | 18 | `ration-card-duplicate-form-9` | ડુપ્લીકેટ રેશનકાર્ડ (નમૂના નં. ૯) | **approved** | 2026-12-14 |
 | 19 | `ration-card-guardian-form-7` | રેશનકાર્ડ વાલી નિમણૂક (નમૂના નં. ૭) | **approved** | 2026-12-14 |
-| 20 | `ration-card-member-deletion-form-4` | રેશનકાર્ડ સભ્ય કમી (નમૂના નં. ૪) | **on_hold** *(Missing real નમૂનો નં. ૪ PDF — repo PDF duplicates Form 3)* | 2026-12-14 |
+| 20 | `ration-card-member-deletion-form-4` | રેશનકાર્ડ સભ્ય કમી (નમૂના નં. ૪) | **removed** *(Archived in D1 & removed from registry — duplicate of Form 3)* | 2026-12-15 |
 | 21 | `ration-card-name-addition` | રેશનકાર્ડ નામ ઉમેરો | **approved** | 2026-12-14 |
 | 22 | `ration-card-new-form-2` | નવું બારકોડેડ રેશનકાર્ડ (નમૂના નં. ૨) | **approved** | 2026-12-14 |
 | 23 | `ration-card-transfer-form-6b` | રેશનકાર્ડ ટ્રાન્સફર (નમૂના નં. ૬-બ) | **approved** | 2026-12-15 |
