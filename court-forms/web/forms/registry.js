@@ -40,6 +40,8 @@ import rcAddSchema from './ration-card-name-addition/schema.js';
 import rcAddTemplate from './ration-card-name-addition/template.js';
 import rcNewSchema from './ration-card-new-form-2/schema.js';
 import rcNewTemplate from './ration-card-new-form-2/template.js';
+import rcTransferSchema from './ration-card-transfer-form-6b/schema.js';
+import rcTransferTemplate from './ration-card-transfer-form-6b/template.js';
 
 export const forms = {
   'sc-st-certificate': {
@@ -354,6 +356,20 @@ export const forms = {
     officialSourceLabel: 'Food, Civil Supplies & Consumer Affairs Dept, Gujarat (Form 2)',
     schema: rcNewSchema,
     template: rcNewTemplate,
+  },
+  'ration-card-transfer-form-6b': {
+    id: 'ration-card-transfer-form-6b',
+    formNumber: 23,
+    title: 'બારકોડેડ રેશનકાર્ડમાં સુધારો કરાવવા બાબત - સ્થળાંતર (નમૂના નં: ૬-બ)',
+    titleEn: 'Ration Card Transfer Application (Form No. 6-B)',
+    version: '1.0.0',
+    updatedAt: '2026-12-15',
+    status: 'approved',
+    replacesSlugs: ['ration-card-transfer-form-6b'],
+    officialSourceUrl: 'https://dcs-dof.gujarat.gov.in/',
+    officialSourceLabel: 'Food, Civil Supplies & Consumer Affairs Dept, Gujarat (Form 6-B)',
+    schema: rcTransferSchema,
+    template: rcTransferTemplate,
   },
 };
 
