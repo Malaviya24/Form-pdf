@@ -32,6 +32,8 @@ import rcCorrSchema from './ration-card-correction-form-6a/schema.js';
 import rcCorrTemplate from './ration-card-correction-form-6a/template.js';
 import rcDivSchema from './ration-card-division-form-5/schema.js';
 import rcDivTemplate from './ration-card-division-form-5/template.js';
+import rcDupSchema from './ration-card-duplicate-form-9/schema.js';
+import rcDupTemplate from './ration-card-duplicate-form-9/template.js';
 
 export const forms = {
   'sc-st-certificate': {
@@ -275,6 +277,20 @@ export const forms = {
     officialSourceLabel: 'Food, Civil Supplies & Consumer Affairs Dept, Gujarat (Form 5)',
     schema: rcDivSchema,
     template: rcDivTemplate,
+  },
+  'ration-card-duplicate-form-9': {
+    id: 'ration-card-duplicate-form-9',
+    formNumber: 18,
+    title: 'ડુપ્લીકેટ રેશનકાર્ડ મેળવવા માટેનું ફોર્મ (નમૂના નં: ૯)',
+    titleEn: 'Duplicate Ration Card Application (Form No. 9)',
+    version: '1.0.0',
+    updatedAt: '2026-12-14',
+    status: 'approved',
+    replacesSlugs: ['ration-card-duplicate-form-9'],
+    officialSourceUrl: 'https://dcs-dof.gujarat.gov.in/',
+    officialSourceLabel: 'Food, Civil Supplies & Consumer Affairs Dept, Gujarat (Form 9)',
+    schema: rcDupSchema,
+    template: rcDupTemplate,
   },
 };
 

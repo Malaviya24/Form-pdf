@@ -42,7 +42,7 @@ Each form is converted one by one from `source-forms/` / `r2-seed/pdfs/` as clea
 | 15 | `ration-card-cancellation-form-8` | રેશનકાર્ડ રદ કરવા (નમૂના નં. ૮) | **approved** | 2026-12-14 |
 | 16 | `ration-card-correction-form-6a` | રેશનકાર્ડ સુધારા (નમૂના નં. ૬-અ) | **approved** | 2026-12-14 |
 | 17 | `ration-card-division-form-5` | રેશનકાર્ડ વિભાજન (નમૂના નં. ૫) | **approved** | 2026-12-14 |
-| 18 | `ration-card-duplicate-form-9` | ડુપ્લીકેટ રેશનકાર્ડ (નમૂના નં. ૯) | pending | — |
+| 18 | `ration-card-duplicate-form-9` | ડુપ્લીકેટ રેશનકાર્ડ (નમૂના નં. ૯) | **approved** | 2026-12-14 |
 | 19 | `ration-card-guardian-form-7` | રેશનકાર્ડ વાલી નિમણૂક (નમૂના નં. ૭) | pending | — |
 | 20 | `ration-card-member-deletion-form-4` | રેશનકાર્ડ સભ્ય કમી (નમૂના નં. ૪) | pending | — |
 | 21 | `ration-card-name-addition` | રેશનકાર્ડ નામ ઉમેરો | pending | — |
@@ -62,3 +62,4 @@ Each form is converted one by one from `source-forms/` / `r2-seed/pdfs/` as clea
 - **Form 15 (`ration-card-cancellation-form-8`):** Verbatim scan spellings preserved — Page 1: `નમૂના નં: ૮`, `ઓફીસરશ્રી`, `નિવૃતિના`, `ચુકવવાની રહેશે નહિ.`, `પાછળ.................`; Page 2: `અરજી મંજૂર /નામંજૂર`, `સર્ટીફીકેટ ઇસ્યુ`; Page 3: `Ration card Cancellation Certificate`, `Shri /Smt /Miss`, `Relations`, `dtd:`, `Date: / /20`.
 - **Form 16 (`ration-card-correction-form-6a`):** Verbatim scan spellings preserved — Page 1: `નમૂના નં: ૬-અ`, `વિના મુલ્યે`, `ક્લેરીકલ`, `હોઇ`, `પુરૂ સરનામુ`, `ફળીયું`, `ગેસ એજંન્સી નામ`, `કરુ છું`, `પ્રતિજ્ઞાપૂર્વક`, `થઇશ`, `નામ :-`; Page 2: `અરજી મંજૂર /નામંજૂર`, `રહેશે નહિ.`; Page 3: `સભ્યોની વિગતમાં ભૂલ છે`, `ઉમેરી શકાશે નહી`, `સ્ત્રી /પુરૂષ / ટ્રાન્સજેન્ડર`, `અંગુઠાનું નિશાન`.
 - **Form 17 (`ration-card-division-form-5`):** Verbatim scan spellings preserved — P1: `વિનામુલ્યે`, `નોફોટો`, `રહિએ`, `અમારુ`, `રેશનકાર્ડે`, `માલીકીના`, `પ્રોપટી કાર્ડ`, `ભાદા કરાર`, `સંમતી`, `ચૂંટણીકાર્ડની નકલા`, `ફરજીયાત`, `એફીડેવીડ`, `અંગુઠાનું નિશાણ`; P2: `મામલતદાશ્રી`, `છી ?`, `આવકા દાખલો`, `ઉતરો રજુ`, `પુખ્તવયાના`, `કરવુ`; P3–P4: `પુરાવઓ`, `શકો છે`, `ઘાસફુશ`, `કાચી ઇટ`, `ઓરડો`, `ઓછુ`, `ભીખારી`, `ચુકવામાં`, `વળતજ મેળવે છે.?`, duplicate items 7 & 8 in `પત્રક-૨`.
+- **Form 18 (`ration-card-duplicate-form-9`):** Verbatim scan spellings preserved — P1: `નમૂના નં: ૯`, `વિના મૂલ્યે`, `ફળીયું/ઝોનલનું નામ`, `કરૂ છું`, `ભીંજાઇ`, `ફાટી ગયુ છે`, `ખોવાઇ`, `સદરહુ`, `પ્રતિજ્ઞાપુર્વક`, `થઇશ`; P2: `અરજી મંજૂર /નામંજૂર`, `સતા`, `એફીડેવીટ રજુ`, `રહેશે નહિ.`.
