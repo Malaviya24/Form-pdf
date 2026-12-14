@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { clean, date, esc, field, tick } from '../../../shared/helpers.js';
+import { COMMON_FIELDS, useCommonField } from '../../../shared/fields.js';
 import { findApprovedHtmlFormBySlug, forms, getApprovedForms } from '../../../forms/registry.js';
 import { onRequestPost } from '../../../functions/api/pdf.js';
 
@@ -12,19 +13,24 @@ describe('shared/helpers.js & new Chromium HTML forms', () => {
     expect(date('2026-12-14')).toBe('14/12/2026');
     expect(tick(true)).toBe('✓');
     expect(tick(false)).toBe('');
+    expect(COMMON_FIELDS.name.id).toBe('name');
+    expect(useCommonField('mobile', { required: false }).required).toBe(false);
   });
 
-  it('registers approved forms 1 to 3 cleanly', () => {
+  it('registers approved forms 1 to 4 cleanly', () => {
     expect(forms['sc-st-certificate'].status).toBe('approved');
     expect(forms['income-certificate-application'].status).toBe('approved');
     expect(forms['domicile-residence-certificate'].status).toBe('approved');
+    expect(forms['ews-certificate-state-gujarat'].status).toBe('approved');
     expect(getApprovedForms().map((f) => f.id)).toContain('sc-st-certificate');
     expect(getApprovedForms().map((f) => f.id)).toContain('income-certificate-application');
     expect(getApprovedForms().map((f) => f.id)).toContain('domicile-residence-certificate');
+    expect(getApprovedForms().map((f) => f.id)).toContain('ews-certificate-state-gujarat');
     expect(findApprovedHtmlFormBySlug('sc-caste-certificate-form')?.id).toBe('sc-st-certificate');
     expect(findApprovedHtmlFormBySlug('st-caste-certificate-form')?.id).toBe('sc-st-certificate');
     expect(findApprovedHtmlFormBySlug('income-certificate-application')?.id).toBe('income-certificate-application');
     expect(findApprovedHtmlFormBySlug('domicile-residence-certificate')?.id).toBe('domicile-residence-certificate');
+    expect(findApprovedHtmlFormBySlug('ews-certificate-state-gujarat')?.id).toBe('ews-certificate-state-gujarat');
     expect(findApprovedHtmlFormBySlug('non-existent-form')).toBeNull();
   });
 

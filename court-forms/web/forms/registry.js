@@ -4,6 +4,8 @@ import incomeSchema from './income-certificate-application/schema.js';
 import incomeTemplate from './income-certificate-application/template.js';
 import domicileSchema from './domicile-residence-certificate/schema.js';
 import domicileTemplate from './domicile-residence-certificate/template.js';
+import ewsStateSchema from './ews-certificate-state-gujarat/schema.js';
+import ewsStateTemplate from './ews-certificate-state-gujarat/template.js';
 
 export const forms = {
   'sc-st-certificate': {
@@ -51,6 +53,20 @@ export const forms = {
     officialSourceLabel: 'Digital Gujarat Portal (Revenue Department Form 1/42)',
     schema: domicileSchema,
     template: domicileTemplate,
+  },
+  'ews-certificate-state-gujarat': {
+    id: 'ews-certificate-state-gujarat',
+    formNumber: 4,
+    title: 'આર્થિક રીતે નબળા વર્ગો (EWS - રાજ્ય સરકાર) પાત્રતા પ્રમાણપત્ર અરજી (પરિશિષ્ટ–ક)',
+    titleEn: 'EWS Certificate Application - Gujarat State (Appendix K)',
+    version: '1.0.0',
+    updatedAt: '2026-12-14',
+    status: 'approved',
+    replacesSlugs: ['ews-certificate-state-gujarat'],
+    officialSourceUrl: 'https://sje.gujarat.gov.in/',
+    officialSourceLabel: 'Social Justice & Empowerment Dept, Gujarat (EWS Appendix K)',
+    schema: ewsStateSchema,
+    template: ewsStateTemplate,
   },
 };
 
