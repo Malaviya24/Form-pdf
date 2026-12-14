@@ -2,6 +2,8 @@ import scStSchema from './sc-st-certificate/schema.js';
 import scStTemplate from './sc-st-certificate/template.js';
 import incomeSchema from './income-certificate-application/schema.js';
 import incomeTemplate from './income-certificate-application/template.js';
+import domicileSchema from './domicile-residence-certificate/schema.js';
+import domicileTemplate from './domicile-residence-certificate/template.js';
 
 export const forms = {
   'sc-st-certificate': {
@@ -35,6 +37,20 @@ export const forms = {
     officialSourceLabel: 'Digital Gujarat Portal (Revenue Department Form 1/36)',
     schema: incomeSchema,
     template: incomeTemplate,
+  },
+  'domicile-residence-certificate': {
+    id: 'domicile-residence-certificate',
+    formNumber: 3,
+    title: 'ડોમીસાઇલ / વસવાટ હક્ક પ્રમાણપત્ર અરજી (પરિશિષ્ટ : ૧/૪૨)',
+    titleEn: 'Domicile / Residence Certificate Application (Appendix 1/42)',
+    version: '1.0.0',
+    updatedAt: '2026-12-14',
+    status: 'approved',
+    replacesSlugs: ['domicile-residence-certificate'],
+    officialSourceUrl: 'https://www.digitalgujarat.gov.in/',
+    officialSourceLabel: 'Digital Gujarat Portal (Revenue Department Form 1/42)',
+    schema: domicileSchema,
+    template: domicileTemplate,
   },
 };
 
