@@ -477,7 +477,7 @@ export default function renderIncomeCertificate(d = {}) {
 </p>
 
 <div style="line-height:1.65; margin:4px 0;">
-  <div>૧. ટેલીફોન જોડાણ ધરાવે છે./નથી. હા તો આવક બાબતે ${field(d.monthly_telephone_bill, 95)} ચુકવેલ રકમ ${field(d.monthly_electricity_bill, 95)}</div>
+  <div>૧. ટેલીફોન જોડાણ ધરાવે છે./નથી. હા તો આવક બાબતે ${field('', 95)} ચુકવેલ રકમ ${field(d.monthly_telephone_bill, 95)}</div>
   <div>૨. ટેલીવિઝન છે/નથી. જો હોય તો માસિક કેટલો ચાર્જ ${field(d.cable_charge, 105)} ચુકવે છે.</div>
 </div>
 
