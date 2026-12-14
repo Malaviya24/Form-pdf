@@ -14,6 +14,8 @@ import ews10Schema from './ews-10-percent-income-asset-form/schema.js';
 import ews10Template from './ews-10-percent-income-asset-form/template.js';
 import marriageDeclSchema from './marriage-declaration-bride-groom-gu/schema.js';
 import marriageDeclTemplate from './marriage-declaration-bride-groom-gu/template.js';
+import marriageRegSchema from './marriage-registration-form-gujarat/schema.js';
+import marriageRegTemplate from './marriage-registration-form-gujarat/template.js';
 
 export const forms = {
   'sc-st-certificate': {
@@ -131,6 +133,20 @@ export const forms = {
     officialSourceLabel: 'District Marriage Officer Office, Vadodara',
     schema: marriageDeclSchema,
     template: marriageDeclTemplate,
+  },
+  'marriage-registration-form-gujarat': {
+    id: 'marriage-registration-form-gujarat',
+    formNumber: 9,
+    title: 'લગ્ન નોંધણી અરજી (કલમ-૧૫, નિયમ-૧૩)',
+    titleEn: 'Marriage Registration Application (Section 15, Rule 13)',
+    version: '1.0.0',
+    updatedAt: '2026-12-14',
+    status: 'approved',
+    replacesSlugs: ['marriage-registration-form-gujarat'],
+    officialSourceUrl: 'https://vadodara.nic.in/',
+    officialSourceLabel: 'District Marriage Officer Office, Vadodara',
+    schema: marriageRegSchema,
+    template: marriageRegTemplate,
   },
 };
 

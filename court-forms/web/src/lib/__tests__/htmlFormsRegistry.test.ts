@@ -43,7 +43,7 @@ describe('shared/helpers.js & new Chromium HTML forms', () => {
     expect(useCommonField('mobile', { required: false }).required).toBe(false);
   });
 
-  it('registers approved forms 1 to 8 cleanly', () => {
+  it('registers approved forms 1 to 9 cleanly', () => {
     expect(forms['sc-st-certificate'].status).toBe('approved');
     expect(forms['income-certificate-application'].status).toBe('approved');
     expect(forms['domicile-residence-certificate'].status).toBe('approved');
@@ -52,6 +52,7 @@ describe('shared/helpers.js & new Chromium HTML forms', () => {
     expect(forms['bin-anamat-jati-pramanpatra'].status).toBe('approved');
     expect(forms['ews-10-percent-income-asset-form'].status).toBe('approved');
     expect(forms['marriage-declaration-bride-groom-gu'].status).toBe('approved');
+    expect(forms['marriage-registration-form-gujarat'].status).toBe('approved');
     const approvedIds = getApprovedForms().map((f) => f.id);
     expect(approvedIds).toContain('sc-st-certificate');
     expect(approvedIds).toContain('income-certificate-application');
@@ -61,6 +62,7 @@ describe('shared/helpers.js & new Chromium HTML forms', () => {
     expect(approvedIds).toContain('bin-anamat-jati-pramanpatra');
     expect(approvedIds).toContain('ews-10-percent-income-asset-form');
     expect(approvedIds).toContain('marriage-declaration-bride-groom-gu');
+    expect(approvedIds).toContain('marriage-registration-form-gujarat');
     expect(findApprovedHtmlFormBySlug('sc-caste-certificate-form')?.id).toBe('sc-st-certificate');
     expect(findApprovedHtmlFormBySlug('st-caste-certificate-form')?.id).toBe('sc-st-certificate');
     expect(findApprovedHtmlFormBySlug('caste-certificate-application')?.id).toBe('sc-st-certificate');
@@ -71,6 +73,7 @@ describe('shared/helpers.js & new Chromium HTML forms', () => {
     expect(findApprovedHtmlFormBySlug('bin-anamat-jati-pramanpatra')?.id).toBe('bin-anamat-jati-pramanpatra');
     expect(findApprovedHtmlFormBySlug('ews-10-percent-income-asset-form')?.id).toBe('ews-10-percent-income-asset-form');
     expect(findApprovedHtmlFormBySlug('marriage-declaration-bride-groom-gu')?.id).toBe('marriage-declaration-bride-groom-gu');
+    expect(findApprovedHtmlFormBySlug('marriage-registration-form-gujarat')?.id).toBe('marriage-registration-form-gujarat');
     expect(findApprovedHtmlFormBySlug('non-existent-form')).toBeNull();
   });
 
