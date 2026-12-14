@@ -15,9 +15,19 @@ type SchemaField = {
   type: 'text' | 'textarea' | 'date' | 'tel' | 'number' | 'select';
   options?: string[];
   required?: boolean;
+  min?: number;
+  minError?: string;
   extraGroup?: string;
   extraGroupLabel?: string;
 };
+
+function parseNumericValue(raw: string): number {
+  const normalized = raw
+    .trim()
+    .replace(/[૦-૯]/g, (d) => String('૦૧૨૩૪૫૬૭૮૯'.indexOf(d)));
+  if (!normalized || !/^\d+(\.\d+)?$/.test(normalized)) return Number.NaN;
+  return Number(normalized);
+}
 
 type FormDef = {
   id: string;
@@ -90,16 +100,28 @@ export function HtmlFormPage({ forcedId }: { forcedId?: string } = {}) {
   };
 
   const validateRequired = (): boolean => {
-    const missing: Record<string, string> = {};
+    const errors: Record<string, string> = {};
     for (const f of form.schema) {
-      if (f.required && !String(values[f.id] ?? '').trim()) {
-        missing[f.id] = `કૃપા કરીને "${f.label}" ભરો.`;
+      const raw = String(values[f.id] ?? '').trim();
+      if (f.required && !raw) {
+        errors[f.id] = `કૃપા કરીને "${f.label}" ભરો.`;
+        continue;
+      }
+      if (raw && typeof f.min === 'number') {
+        const num = parseNumericValue(raw);
+        if (Number.isNaN(num) || num < f.min) {
+          errors[f.id] = f.minError || `"${f.label}" ઓછામાં ઓછું ${f.min} હોવું જરૂરી છે.`;
+        }
       }
     }
-    setFieldErrors(missing);
-    const count = Object.keys(missing).length;
-    if (count > 0) {
-      setFormError(`કૃપા કરીને નીચે દર્શાવેલ ${count} જરૂરી વિગતો ભરો.`);
+    setFieldErrors(errors);
+    const errorMessages = Object.values(errors);
+    if (errorMessages.length > 0) {
+      setFormError(
+        errorMessages.length === 1
+          ? errorMessages[0]
+          : `કૃપા કરીને નીચે દર્શાવેલ ${errorMessages.length} વિગતો સુધારો / ભરો.`,
+      );
       return false;
     }
     return true;

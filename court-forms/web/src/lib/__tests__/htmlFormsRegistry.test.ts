@@ -43,7 +43,7 @@ describe('shared/helpers.js & new Chromium HTML forms', () => {
     expect(useCommonField('mobile', { required: false }).required).toBe(false);
   });
 
-  it('registers approved forms 1 to 7 cleanly', () => {
+  it('registers approved forms 1 to 8 cleanly', () => {
     expect(forms['sc-st-certificate'].status).toBe('approved');
     expect(forms['income-certificate-application'].status).toBe('approved');
     expect(forms['domicile-residence-certificate'].status).toBe('approved');
@@ -51,6 +51,7 @@ describe('shared/helpers.js & new Chromium HTML forms', () => {
     expect(forms['apostille-document-verification'].status).toBe('approved');
     expect(forms['bin-anamat-jati-pramanpatra'].status).toBe('approved');
     expect(forms['ews-10-percent-income-asset-form'].status).toBe('approved');
+    expect(forms['marriage-declaration-bride-groom-gu'].status).toBe('approved');
     const approvedIds = getApprovedForms().map((f) => f.id);
     expect(approvedIds).toContain('sc-st-certificate');
     expect(approvedIds).toContain('income-certificate-application');
@@ -59,6 +60,7 @@ describe('shared/helpers.js & new Chromium HTML forms', () => {
     expect(approvedIds).toContain('apostille-document-verification');
     expect(approvedIds).toContain('bin-anamat-jati-pramanpatra');
     expect(approvedIds).toContain('ews-10-percent-income-asset-form');
+    expect(approvedIds).toContain('marriage-declaration-bride-groom-gu');
     expect(findApprovedHtmlFormBySlug('sc-caste-certificate-form')?.id).toBe('sc-st-certificate');
     expect(findApprovedHtmlFormBySlug('st-caste-certificate-form')?.id).toBe('sc-st-certificate');
     expect(findApprovedHtmlFormBySlug('caste-certificate-application')?.id).toBe('sc-st-certificate');
@@ -68,6 +70,7 @@ describe('shared/helpers.js & new Chromium HTML forms', () => {
     expect(findApprovedHtmlFormBySlug('apostille-document-verification')?.id).toBe('apostille-document-verification');
     expect(findApprovedHtmlFormBySlug('bin-anamat-jati-pramanpatra')?.id).toBe('bin-anamat-jati-pramanpatra');
     expect(findApprovedHtmlFormBySlug('ews-10-percent-income-asset-form')?.id).toBe('ews-10-percent-income-asset-form');
+    expect(findApprovedHtmlFormBySlug('marriage-declaration-bride-groom-gu')?.id).toBe('marriage-declaration-bride-groom-gu');
     expect(findApprovedHtmlFormBySlug('non-existent-form')).toBeNull();
   });
 
@@ -192,5 +195,67 @@ describe('shared/helpers.js & new Chromium HTML forms', () => {
       env: baseEnv,
     });
     expect(respB.status).toBe(400);
+
+    // 6. Form 8 (marriage-declaration-bride-groom-gu) enforces min age (groom >= 21, bride >= 18)
+    const underageGroomResp = await onRequestPost({
+      request: new Request('https://example.com/api/pdf', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${tokenB}` },
+        body: JSON.stringify({
+          formId: 'marriage-declaration-bride-groom-gu',
+          previewKey: 'secret-preview',
+          data: {
+            groom_name: 'પટેલ વિજય',
+            groom_age: '20',
+            bride_name: 'શાહ અંજલી',
+            bride_age: '20',
+          },
+        }),
+      }),
+      env: baseEnv,
+    });
+    expect(underageGroomResp.status).toBe(400);
+    const underageGroomJson = (await underageGroomResp.json()) as { error: string };
+    expect(underageGroomJson.error).toContain('૨૧');
+
+    const underageBrideResp = await onRequestPost({
+      request: new Request('https://example.com/api/pdf', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${tokenB}` },
+        body: JSON.stringify({
+          formId: 'marriage-declaration-bride-groom-gu',
+          previewKey: 'secret-preview',
+          data: {
+            groom_name: 'પટેલ વિજય',
+            groom_age: '૨૫',
+            bride_name: 'શાહ અંજલી',
+            bride_age: '૧૭',
+          },
+        }),
+      }),
+      env: baseEnv,
+    });
+    expect(underageBrideResp.status).toBe(400);
+    const underageBrideJson = (await underageBrideResp.json()) as { error: string };
+    expect(underageBrideJson.error).toContain('૧૮');
+
+    const validAgeResp = await onRequestPost({
+      request: new Request('https://example.com/api/pdf', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${tokenB}` },
+        body: JSON.stringify({
+          formId: 'marriage-declaration-bride-groom-gu',
+          previewKey: 'secret-preview',
+          data: {
+            groom_name: 'પટેલ વિજય',
+            groom_age: '૨૧',
+            bride_name: 'શાહ અંજલી',
+            bride_age: '૧૮',
+          },
+        }),
+      }),
+      env: baseEnv,
+    });
+    expect(validAgeResp.status).toBe(503);
   });
 });

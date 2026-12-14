@@ -32,7 +32,7 @@ Each form is converted one by one from `source-forms/` / `r2-seed/pdfs/` as clea
 | 5 | `apostille-document-verification` | એપોસ્ટાઇલ દસ્તાવેજ ચકાસણી | **approved** | 2026-12-14 |
 | 6 | `bin-anamat-jati-pramanpatra` | બિન અનામત જાતિ પ્રમાણપત્ર | **approved** | 2026-12-14 |
 | 7 | `ews-10-percent-income-asset-form` | EWS ૧૦% આવક અને મિલકત પ્રમાણપત્ર | **approved** | 2026-12-14 |
-| 8 | `marriage-declaration-bride-groom-gu` | લગ્ન જાહેરાત (વધૂ / વર) | pending | — |
+| 8 | `marriage-declaration-bride-groom-gu` | લગ્ન જાહેરાત (વધૂ / વર) | **approved** | 2026-12-14 |
 | 9 | `marriage-registration-form-gujarat` | લગ્ન નોંધણી ફોર્મ | pending | — |
 | 10 | `na-permission-section-65-bharuch` | બીનખેતી (NA) પરવાનગી કલમ ૬૫ | pending | — |
 | 11 | `nationality-certificate-vadodara` | રાષ્ટ્રીયતા પ્રમાણપત્ર | pending | — |

@@ -12,6 +12,8 @@ import binAnamatSchema from './bin-anamat-jati-pramanpatra/schema.js';
 import binAnamatTemplate from './bin-anamat-jati-pramanpatra/template.js';
 import ews10Schema from './ews-10-percent-income-asset-form/schema.js';
 import ews10Template from './ews-10-percent-income-asset-form/template.js';
+import marriageDeclSchema from './marriage-declaration-bride-groom-gu/schema.js';
+import marriageDeclTemplate from './marriage-declaration-bride-groom-gu/template.js';
 
 export const forms = {
   'sc-st-certificate': {
@@ -115,6 +117,20 @@ export const forms = {
     officialSourceLabel: 'Social Justice & Empowerment Dept, Gujarat (Central EWS Annexure II)',
     schema: ews10Schema,
     template: ews10Template,
+  },
+  'marriage-declaration-bride-groom-gu': {
+    id: 'marriage-declaration-bride-groom-gu',
+    formNumber: 8,
+    title: 'લગ્ન જાહેરાત (વરે અને કન્યાએ કરવાનો એકરાર)',
+    titleEn: 'Marriage Declaration (Groom & Bride Affidavit)',
+    version: '1.0.0',
+    updatedAt: '2026-12-14',
+    status: 'approved',
+    replacesSlugs: ['marriage-declaration-bride-groom-gu'],
+    officialSourceUrl: 'https://vadodara.nic.in/',
+    officialSourceLabel: 'District Marriage Officer Office, Vadodara',
+    schema: marriageDeclSchema,
+    template: marriageDeclTemplate,
   },
 };
 

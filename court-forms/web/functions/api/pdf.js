@@ -84,6 +84,14 @@ function checkUserRateLimit(userId) {
   return { allowed: true, retryAfterSec: 0 };
 }
 
+function parseNumericInput(raw) {
+  const normalized = String(raw ?? '')
+    .trim()
+    .replace(/[૦-૯]/g, (d) => String('૦૧૨૩૪૫૬૭૮૯'.indexOf(d)));
+  if (!normalized || !/^\d+(\.\d+)?$/.test(normalized)) return Number.NaN;
+  return Number(normalized);
+}
+
 export function buildFormHtmlDocument(form, data) {
   const bodyHtml = form.template(data ?? {});
   return `<!doctype html><html lang="gu"><head><meta charset="utf-8">
@@ -173,6 +181,19 @@ export async function onRequestPost({ request, env }) {
     if (missing.length > 0) {
       return Response.json(
         { error: `Missing required fields: ${missing.map((f) => f.label).join(', ')}` },
+        { status: 400 },
+      );
+    }
+  }
+
+  for (const f of form.schema || []) {
+    if (typeof f.min !== 'number') continue;
+    const raw = String(data?.[f.id] ?? '').trim();
+    if (!raw) continue;
+    const num = parseNumericInput(raw);
+    if (Number.isNaN(num) || num < f.min) {
+      return Response.json(
+        { error: f.minError || `${f.label} must be at least ${f.min}` },
         { status: 400 },
       );
     }
