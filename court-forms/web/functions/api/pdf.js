@@ -28,6 +28,33 @@ export function buildFormHtmlDocument(form, data) {
 <style>${css}</style></head><body>${bodyHtml}</body></html>`;
 }
 
+async function acquireBrowser(browserBinding) {
+  try {
+    const sessions = await puppeteer.sessions(browserBinding);
+    const freeIds = (sessions || [])
+      .filter((s) => s && !s.connectionId && s.sessionId)
+      .map((s) => s.sessionId);
+    for (const sessionId of freeIds) {
+      try {
+        return await puppeteer.connect(browserBinding, sessionId);
+      } catch {
+        // Session may have just closed or been acquired by another worker
+      }
+    }
+  } catch {
+    // Fall back to launch
+  }
+
+  for (let attempt = 0; attempt < 2; attempt += 1) {
+    try {
+      return await puppeteer.launch(browserBinding, { keep_alive: 60000 });
+    } catch (err) {
+      if (attempt === 1) throw err;
+      await new Promise((r) => setTimeout(r, 1500));
+    }
+  }
+}
+
 export async function onRequestPost({ request, env }) {
   const clientIp =
     request.headers.get('CF-Connecting-IP') ||
@@ -86,9 +113,11 @@ export async function onRequestPost({ request, env }) {
   }
 
   const html = buildFormHtmlDocument(form, data ?? {});
-  const browser = await puppeteer.launch(env.BROWSER);
+  let browser;
+  let page;
   try {
-    const page = await browser.newPage();
+    browser = await acquireBrowser(env.BROWSER);
+    page = await browser.newPage();
     await page.setContent(html, { waitUntil: 'networkidle0' });
     await page.evaluate(() => document.fonts.ready);
     const pdf = await page.pdf({ preferCSSPageSize: true, printBackground: true });
@@ -99,7 +128,23 @@ export async function onRequestPost({ request, env }) {
         'Content-Disposition': `attachment; filename="${formId}.pdf"`,
       },
     });
+  } catch (err) {
+    const msg = err instanceof Error ? err.message : 'PDF rendering failed';
+    return Response.json(
+      { error: `PDF browser service is temporarily busy. Please try again in a few seconds. (${msg})` },
+      { status: 503, headers: { 'Retry-After': '5', 'Cache-Control': 'no-store' } },
+    );
   } finally {
-    await browser.close();
+    try {
+      if (page) await page.close().catch(() => {});
+    } finally {
+      if (browser) {
+        if (typeof browser.disconnect === 'function') {
+          await browser.disconnect().catch(() => {});
+        } else if (typeof browser.close === 'function') {
+          await browser.close().catch(() => {});
+        }
+      }
+    }
   }
 }
