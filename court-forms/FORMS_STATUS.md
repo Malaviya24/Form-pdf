@@ -50,7 +50,7 @@ Each form is converted one by one from `source-forms/` / `r2-seed/pdfs/` as clea
 | 23 | `ration-card-transfer-form-6b` | રેશનકાર્ડ ટ્રાન્સફર (નમૂના નં. ૬-બ) | **approved** | 2026-12-15 |
 | 24 | `revenue-certified-copy-application` | મહેસૂલી પ્રમાણિત નકલ અરજી | **approved** | 2026-12-15 |
 | 25 | `rti-first-appeal-prescribed-format` | RTI પ્રથમ અપીલ | **approved** | 2026-12-15 |
-| 26 | `sebc-certificate-form-39` | SEBC / OBC પ્રમાણપત્ર | pending | — |
+| 26 | `sebc-certificate-form-39` | SEBC / OBC પ્રમાણપત્ર | **approved** | 2026-12-15 |
 | 27 | `senior-citizen-certificate-form-96` | સિનિયર સિટીઝન પ્રમાણપત્ર | pending | — |
 
 ## Preserved Original Typos Log
@@ -69,3 +69,4 @@ Each form is converted one by one from `source-forms/` / `r2-seed/pdfs/` as clea
 - **Form 23 (`ration-card-transfer-form-6b`):** Verbatim scan spellings preserved — P1: `નમૂના નં: ૬-બ`, `જીલ્લામાં`, `અરજદાર નું નામ`, `હોઇ`, `આધાર પૂરાવો`, `પુરૂ સરનામું`, `ફળીયું`, `ગેસ એજંન્સી નામ`, `ઝૂપડપટ્ટીનાં`, `ચુકવવાની રહેશે નહિ.`, `રજૂ કરૂ છું.`, `થઇશ`; P2: `અરજી મંજૂર /નામંજૂર`; P3: `સભ્યોની વિગતમાં ભૂલ છે`, `ઉમેરી શકાશે નહી`, `સ્ત્રી /પુરૂષ / ટ્રાન્સજેન્ડર`, `અંગુઠાનું નિશાન`.
 - **Form 24 (`revenue-certified-copy-application`):** Restored photocopy-faded `જી` / `જિ` glyphs cleanly (`અરજી`, `પ્રમાણિત નકલો મેળવવા બાબતનું અરજીપત્ર` without duplicate `બાબતનુ`, `કલેકટર અને જિલ્લા મેજીસ્ટ્રેટશ્રીની કચેરી,`, and `અરજીપત્રક સ્વીકાર્યું`), kept `અરજદારની સહી / નામ / અંગુઠાનું નિશાન` on one right-aligned line, and preserved remaining original text verbatim (`મુદા`, `જબનાં`, `સનદના કિસ્સામા`, `વિગેરે ના`, `હીત સંબંધી`, `રજુ`, `પુર્તતા`, `નહી`).
 - **Form 25 (`rti-first-appeal-prescribed-format`):** Verbatim printed wording preserved (`નમૂનો-ચ`, `કલેકટર કચેરી, વડોદરા.`, `મારા અરજીની`, `પુરૂં સરનામું`, `કેસ ની`, `/ ૨૦૧` on P2 bottom date); removed outdated `૨૦૧૪` year in P1 top-right `કચેરીના ઉપયોગ માટે` box (left blank for any year), and omitted decorative clip-art stamp and `D:\RTI\APPEAL FORM.doc` file-path artifact cleanly.
+- **Form 26 (`sebc-certificate-form-39`):** Verbatim scan wording & typos preserved — P1: `મુદા નં. ૩૯`, `મજુર સમાજકલ્યાણ`, `સતાધિકારી`, `મુજબ નાં`, `સ્કુલ લિવિંગ સર્ટીફીકેટ`; P2: `મુળ વતનનું નામ`, `ફોજદારી ગુન્હો`, `રજુ`; P3: `દર્શાવિલ`/P4: `પુછવાથી`, `કબુલ`, `રહીશ હોવા`; P5: `એક્ઝિક્યુટીવ`, `જ્ઞાતિવર્ગ સમક્ષના`, `દર્શાવિલ`; P6: `લાથગુ પડતું નથી`, `પુર્તતા`, `અરજી પત્રક સ્વીકાર્યુ`; wrapped `.` on checklist row `૧૦.` kept cleanly inside its cell.

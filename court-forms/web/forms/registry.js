@@ -46,6 +46,8 @@ import revCopySchema from './revenue-certified-copy-application/schema.js';
 import revCopyTemplate from './revenue-certified-copy-application/template.js';
 import rtiAppealSchema from './rti-first-appeal-prescribed-format/schema.js';
 import rtiAppealTemplate from './rti-first-appeal-prescribed-format/template.js';
+import sebcSchema from './sebc-certificate-form-39/schema.js';
+import sebcTemplate from './sebc-certificate-form-39/template.js';
 
 export const forms = {
   'sc-st-certificate': {
@@ -402,6 +404,20 @@ export const forms = {
     officialSourceLabel: 'Gujarat Information Commission / Revenue Office (Form Ch)',
     schema: rtiAppealSchema,
     template: rtiAppealTemplate,
+  },
+  'sebc-certificate-form-39': {
+    id: 'sebc-certificate-form-39',
+    formNumber: 26,
+    title: 'સામાજીક અને શૈક્ષણિક રીતે પછાત વર્ગનું પ્રમાણપત્ર (મુદા નં. ૩૯ / પરિશિષ્ટ:- ૧/૩૯)',
+    titleEn: 'SEBC / OBC Caste Certificate Application (Form 39 / Appendix 1/39)',
+    version: '1.0.0',
+    updatedAt: '2026-12-15',
+    status: 'approved',
+    replacesSlugs: ['sebc-certificate-form-39'],
+    officialSourceUrl: 'https://www.digitalgujarat.gov.in/',
+    officialSourceLabel: 'Digital Gujarat / Revenue Department (Form 39)',
+    schema: sebcSchema,
+    template: sebcTemplate,
   },
 };
 
