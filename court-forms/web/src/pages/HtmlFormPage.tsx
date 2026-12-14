@@ -1,9 +1,10 @@
 import React, { useMemo, useState } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
-import { AlertTriangle, ArrowLeft, Download, ExternalLink, Eye, FileText, Loader2, ShieldAlert } from 'lucide-react';
+import { AlertTriangle, ArrowLeft, Download, ExternalLink, Eye, FileText, Loader2, RotateCcw, ShieldAlert, Zap } from 'lucide-react';
 import { forms } from '../../forms/registry.js';
 import printCss from '../../shared/print.css.js';
 import { apiUrl } from '../lib/api';
+import { buildRandomHtmlFormData } from '../lib/htmlFormDemoFill';
 
 type SchemaField = {
   id: string;
@@ -102,6 +103,19 @@ export function HtmlFormPage({ forcedId }: { forcedId?: string } = {}) {
     setShowPreview(true);
   };
 
+  const handleDemoFill = () => {
+    setValues(buildRandomHtmlFormData(form.schema));
+    setFieldErrors({});
+    setFormError(null);
+  };
+
+  const handleReset = () => {
+    setValues({});
+    setFieldErrors({});
+    setFormError(null);
+    setShowPreview(false);
+  };
+
   const handleDownloadPdf = async () => {
     if (!validateRequired()) return;
     setDownloading(true);
@@ -180,11 +194,29 @@ export function HtmlFormPage({ forcedId }: { forcedId?: string } = {}) {
       </div>
 
       <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm space-y-5">
-        <div>
-          <h1 className="text-xl font-bold text-slate-900 leading-snug">{form.title}</h1>
-          <p className="text-xs text-slate-500 mt-1">
-            {form.titleEn} • આવૃત્તિ v{form.version} ({form.updatedAt})
-          </p>
+        <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3">
+          <div>
+            <h1 className="text-xl font-bold text-slate-900 leading-snug">{form.title}</h1>
+            <p className="text-xs text-slate-500 mt-1">
+              {form.titleEn} • આવૃત્તિ v{form.version} ({form.updatedAt})
+            </p>
+          </div>
+          <div className="flex flex-wrap items-center gap-2 shrink-0">
+            <button
+              type="button"
+              onClick={handleReset}
+              className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-600 hover:border-slate-400 cursor-pointer"
+            >
+              <RotateCcw className="w-3.5 h-3.5" /> સાફ કરો
+            </button>
+            <button
+              type="button"
+              onClick={handleDemoFill}
+              className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-semibold text-slate-700 hover:border-brand-orange cursor-pointer"
+            >
+              <Zap className="w-3.5 h-3.5 text-brand-orange" /> ડેમો ભરો (Auto-Fill)
+            </button>
+          </div>
         </div>
 
         {formError && (

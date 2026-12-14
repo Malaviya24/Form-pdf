@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { clean, date, esc, field, tick } from '../../../shared/helpers.js';
 import { COMMON_FIELDS, useCommonField } from '../../../shared/fields.js';
 import { findApprovedHtmlFormBySlug, forms, getApprovedForms } from '../../../forms/registry.js';
+import { buildRandomHtmlFormData } from '../htmlFormDemoFill';
 import { onRequestPost } from '../../../functions/api/pdf.js';
 
 describe('shared/helpers.js & new Chromium HTML forms', () => {
@@ -40,6 +41,17 @@ describe('shared/helpers.js & new Chromium HTML forms', () => {
     expect(findApprovedHtmlFormBySlug('apostille-document-verification')?.id).toBe('apostille-document-verification');
     expect(findApprovedHtmlFormBySlug('bin-anamat-jati-pramanpatra')?.id).toBe('bin-anamat-jati-pramanpatra');
     expect(findApprovedHtmlFormBySlug('non-existent-form')).toBeNull();
+  });
+
+  it('generates valid randomized demo values for all required fields of approved forms', () => {
+    for (const form of getApprovedForms()) {
+      const demo = buildRandomHtmlFormData(form.schema);
+      for (const f of form.schema) {
+        if (f.required) {
+          expect(String(demo[f.id] ?? '').trim().length, `${form.id}.${f.id}`).toBeGreaterThan(0);
+        }
+      }
+    }
   });
 
   it('rejects unknown forms with 404, missing required fields with 400, and returns 503 when BROWSER binding is absent', async () => {
