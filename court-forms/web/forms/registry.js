@@ -18,6 +18,8 @@ import marriageRegSchema from './marriage-registration-form-gujarat/schema.js';
 import marriageRegTemplate from './marriage-registration-form-gujarat/template.js';
 import naPermSchema from './na-permission-section-65-bharuch/schema.js';
 import naPermTemplate from './na-permission-section-65-bharuch/template.js';
+import nationalitySchema from './nationality-certificate-vadodara/schema.js';
+import nationalityTemplate from './nationality-certificate-vadodara/template.js';
 
 export const forms = {
   'sc-st-certificate': {
@@ -163,6 +165,20 @@ export const forms = {
     officialSourceLabel: 'Revenue Department, Gujarat (Land Revenue Code Section 65, Appendix 1/16)',
     schema: naPermSchema,
     template: naPermTemplate,
+  },
+  'nationality-certificate-vadodara': {
+    id: 'nationality-certificate-vadodara',
+    formNumber: 11,
+    title: 'નેશનાલીટી પ્રમાણપત્ર અરજી (એજયુકેશન હેતુ - વડોદરા)',
+    titleEn: 'Nationality Certificate Application (Education Purpose - Vadodara)',
+    version: '1.0.0',
+    updatedAt: '2026-12-14',
+    status: 'approved',
+    replacesSlugs: ['nationality-certificate-vadodara'],
+    officialSourceUrl: 'https://vadodara.nic.in/',
+    officialSourceLabel: 'Additional District Magistrate Office, Vadodara',
+    schema: nationalitySchema,
+    template: nationalityTemplate,
   },
 };
 
