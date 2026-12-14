@@ -42,6 +42,8 @@ import rcNewSchema from './ration-card-new-form-2/schema.js';
 import rcNewTemplate from './ration-card-new-form-2/template.js';
 import rcTransferSchema from './ration-card-transfer-form-6b/schema.js';
 import rcTransferTemplate from './ration-card-transfer-form-6b/template.js';
+import revCopySchema from './revenue-certified-copy-application/schema.js';
+import revCopyTemplate from './revenue-certified-copy-application/template.js';
 
 export const forms = {
   'sc-st-certificate': {
@@ -370,6 +372,20 @@ export const forms = {
     officialSourceLabel: 'Food, Civil Supplies & Consumer Affairs Dept, Gujarat (Form 6-B)',
     schema: rcTransferSchema,
     template: rcTransferTemplate,
+  },
+  'revenue-certified-copy-application': {
+    id: 'revenue-certified-copy-application',
+    formNumber: 24,
+    title: 'પ્રમાણિત નકલો મેળવવા બાબતનું અરજીપત્ર (પરિશિષ્ટ:- ૧/૩૮)',
+    titleEn: 'Revenue Certified Copy Application (Appendix 1/38)',
+    version: '1.0.0',
+    updatedAt: '2026-12-15',
+    status: 'approved',
+    replacesSlugs: ['revenue-certified-copy-application'],
+    officialSourceUrl: 'https://www.digitalgujarat.gov.in/',
+    officialSourceLabel: 'Digital Gujarat / Revenue Department (Appendix 1/38)',
+    schema: revCopySchema,
+    template: revCopyTemplate,
   },
 };
 

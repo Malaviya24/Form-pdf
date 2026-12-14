@@ -67,6 +67,7 @@ describe('shared/helpers.js & new Chromium HTML forms', () => {
     expect(forms['ration-card-name-addition'].status).toBe('approved');
     expect(forms['ration-card-new-form-2'].status).toBe('approved');
     expect(forms['ration-card-transfer-form-6b'].status).toBe('approved');
+    expect(forms['revenue-certified-copy-application'].status).toBe('approved');
     const approvedIds = getApprovedForms().map((f) => f.id);
     expect(approvedIds).toContain('sc-st-certificate');
     expect(approvedIds).toContain('income-certificate-application');
@@ -91,6 +92,7 @@ describe('shared/helpers.js & new Chromium HTML forms', () => {
     expect(approvedIds).toContain('ration-card-name-addition');
     expect(approvedIds).toContain('ration-card-new-form-2');
     expect(approvedIds).toContain('ration-card-transfer-form-6b');
+    expect(approvedIds).toContain('revenue-certified-copy-application');
     expect(findApprovedHtmlFormBySlug('sc-caste-certificate-form')?.id).toBe('sc-st-certificate');
     expect(findApprovedHtmlFormBySlug('st-caste-certificate-form')?.id).toBe('sc-st-certificate');
     expect(findApprovedHtmlFormBySlug('caste-certificate-application')?.id).toBe('sc-st-certificate');
@@ -116,6 +118,7 @@ describe('shared/helpers.js & new Chromium HTML forms', () => {
     expect(findApprovedHtmlFormBySlug('ration-card-name-addition')?.id).toBe('ration-card-name-addition');
     expect(findApprovedHtmlFormBySlug('ration-card-new-form-2')?.id).toBe('ration-card-new-form-2');
     expect(findApprovedHtmlFormBySlug('ration-card-transfer-form-6b')?.id).toBe('ration-card-transfer-form-6b');
+    expect(findApprovedHtmlFormBySlug('revenue-certified-copy-application')?.id).toBe('revenue-certified-copy-application');
     expect(findApprovedHtmlFormBySlug('non-existent-form')).toBeNull();
   });
 
