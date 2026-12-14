@@ -1,10 +1,12 @@
 import React, { useMemo, useState } from 'react';
-import { Link, useParams, useSearchParams } from 'react-router-dom';
+import { Link, useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { AlertTriangle, ArrowLeft, Download, ExternalLink, Eye, FileText, Loader2, RotateCcw, ShieldAlert, Zap } from 'lucide-react';
 import { forms } from '../../forms/registry.js';
 import printCss from '../../shared/print.css.js';
-import { apiUrl } from '../lib/api';
+import { apiUrl, getAuthToken } from '../lib/api';
 import { buildRandomHtmlFormData } from '../lib/htmlFormDemoFill';
+
+const IS_PREVIEW_BUILD = import.meta.env.VITE_IS_PREVIEW === 'true';
 
 type SchemaField = {
   id: string;
@@ -32,6 +34,8 @@ export function HtmlFormPage({ forcedId }: { forcedId?: string } = {}) {
   const { id: paramId = '' } = useParams();
   const id = forcedId || paramId;
   const [searchParams] = useSearchParams();
+  const navigate = useNavigate();
+  const location = useLocation();
   const previewKey = (searchParams.get('previewKey') || '').trim();
 
   const form = (Object.hasOwn(forms, id) ? (forms as Record<string, FormDef>)[id] : null) ?? null;
@@ -118,18 +122,29 @@ export function HtmlFormPage({ forcedId }: { forcedId?: string } = {}) {
 
   const handleDownloadPdf = async () => {
     if (!validateRequired()) return;
+    const token = getAuthToken();
+    if (!token) {
+      navigate(`/login?next=${encodeURIComponent(location.pathname + location.search)}&reason=auth_required`);
+      return;
+    }
     setDownloading(true);
     setFormError(null);
     try {
       const resp = await fetch(apiUrl('/api/pdf'), {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token}`,
+        },
         body: JSON.stringify({
           formId: form.id,
           data: values,
           ...(previewKey ? { previewKey } : {}),
         }),
       });
+      if (resp.status === 401) {
+        throw new Error('તમારું લૉગિન સત્ર સમાપ્ત થયું છે. કૃપા કરીને ફરી લૉગિન કરો.');
+      }
       const ct = resp.headers.get('content-type') || '';
       if (!resp.ok || !ct.includes('application/pdf')) {
         const errPayload = (await resp.json().catch(() => ({}))) as { error?: string };
@@ -209,13 +224,15 @@ export function HtmlFormPage({ forcedId }: { forcedId?: string } = {}) {
             >
               <RotateCcw className="w-3.5 h-3.5" /> સાફ કરો
             </button>
-            <button
-              type="button"
-              onClick={handleDemoFill}
-              className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-semibold text-slate-700 hover:border-brand-orange cursor-pointer"
-            >
-              <Zap className="w-3.5 h-3.5 text-brand-orange" /> ડેમો ભરો (Auto-Fill)
-            </button>
+            {IS_PREVIEW_BUILD && (
+              <button
+                type="button"
+                onClick={handleDemoFill}
+                className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-semibold text-slate-700 hover:border-brand-orange cursor-pointer"
+              >
+                <Zap className="w-3.5 h-3.5 text-brand-orange" /> ડેમો ભરો (Auto-Fill)
+              </button>
+            )}
           </div>
         </div>
 

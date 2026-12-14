@@ -5,6 +5,31 @@ import { findApprovedHtmlFormBySlug, forms, getApprovedForms } from '../../../fo
 import { buildRandomHtmlFormData } from '../htmlFormDemoFill';
 import { onRequestPost } from '../../../functions/api/pdf.js';
 
+function b64u(bytes: Uint8Array): string {
+  return btoa(String.fromCharCode(...bytes)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/g, '');
+}
+
+async function makeTestJwt(payload: Record<string, unknown>, secret: string): Promise<string> {
+  const now = Math.floor(Date.now() / 1000);
+  const enc = new TextEncoder();
+  const h = b64u(enc.encode(JSON.stringify({ alg: 'HS256', typ: 'JWT' })));
+  const b = b64u(enc.encode(JSON.stringify({ ...payload, iss: 'court-forms', iat: now, exp: now + 3600 })));
+  const unsigned = `${h}.${b}`;
+  const key = await crypto.subtle.importKey('raw', enc.encode(secret), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
+  const sig = new Uint8Array(await crypto.subtle.sign('HMAC', key, enc.encode(unsigned)));
+  return `${unsigned}.${b64u(sig)}`;
+}
+
+function createMockDb(usersById: Record<string, { id: string; is_active: number; token_version: number }>) {
+  return {
+    prepare: () => ({
+      bind: (id: string) => ({
+        first: async () => usersById[id] ?? null,
+      }),
+    }),
+  };
+}
+
 describe('shared/helpers.js & new Chromium HTML forms', () => {
   it('escapes HTML safely and formats fields, dates, and ticks', () => {
     expect(esc('<script>"&\'</script>')).toBe('&lt;script&gt;&quot;&amp;&#39;&lt;/script&gt;');
@@ -54,35 +79,115 @@ describe('shared/helpers.js & new Chromium HTML forms', () => {
     }
   });
 
-  it('rejects unknown forms with 404, missing required fields with 400, and returns 503 when BROWSER binding is absent', async () => {
+  it('requires valid user login on /api/pdf, enforces per-user rate limit, and rejects missing/invalid/revoked sessions', async () => {
+    const secret = 'unit-test-jwt-secret-123456';
+    const baseEnv = {
+      ENVIRONMENT: 'production',
+      JWT_SECRET: secret,
+      JWT_ISSUER: 'court-forms',
+      PREVIEW_KEY: 'secret-preview',
+      DB: createMockDb({
+        usr_a: { id: 'usr_a', is_active: 1, token_version: 2 },
+        usr_b: { id: 'usr_b', is_active: 1, token_version: 1 },
+      }),
+    };
+
+    // 1. Unauthenticated -> 401
+    const unauthResp = await onRequestPost({
+      request: new Request('https://example.com/api/pdf', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ formId: 'sc-st-certificate', data: {} }),
+      }),
+      env: baseEnv,
+    });
+    expect(unauthResp.status).toBe(401);
+
+    // 2. Invalid token -> 401
+    const badTokenResp = await onRequestPost({
+      request: new Request('https://example.com/api/pdf', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: 'Bearer not.a.jwt' },
+        body: JSON.stringify({ formId: 'sc-st-certificate', data: {} }),
+      }),
+      env: baseEnv,
+    });
+    expect(badTokenResp.status).toBe(401);
+
+    // 3. Revoked token_version -> 401
+    const staleToken = await makeTestJwt({ sub: 'usr_a', kind: 'user', tv: 1 }, secret);
+    const staleResp = await onRequestPost({
+      request: new Request('https://example.com/api/pdf', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${staleToken}` },
+        body: JSON.stringify({ formId: 'sc-st-certificate', data: {} }),
+      }),
+      env: baseEnv,
+    });
+    expect(staleResp.status).toBe(401);
+
+    // 4. Valid logged-in user -> reaches form validation / browser check
+    const tokenA = await makeTestJwt({ sub: 'usr_a', kind: 'user', tv: 2 }, secret);
     const unknownResp = await onRequestPost({
       request: new Request('https://example.com/api/pdf', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'CF-Connecting-IP': '203.0.113.10' },
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${tokenA}` },
         body: JSON.stringify({ formId: 'unknown-draft-form', data: {} }),
       }),
-      env: { PREVIEW_KEY: 'secret-preview' },
+      env: baseEnv,
     });
     expect(unknownResp.status).toBe(404);
 
     const missingReqResp = await onRequestPost({
       request: new Request('https://example.com/api/pdf', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'CF-Connecting-IP': '203.0.113.11' },
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${tokenA}` },
         body: JSON.stringify({ formId: 'sc-st-certificate', data: {} }),
       }),
-      env: { PREVIEW_KEY: 'secret-preview' },
+      env: baseEnv,
     });
     expect(missingReqResp.status).toBe(400);
 
     const noBrowserResp = await onRequestPost({
       request: new Request('https://example.com/api/pdf', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'CF-Connecting-IP': '203.0.113.12' },
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${tokenA}` },
         body: JSON.stringify({ formId: 'sc-st-certificate', data: {}, previewKey: 'secret-preview' }),
       }),
-      env: { PREVIEW_KEY: 'secret-preview' },
+      env: baseEnv,
     });
     expect(noBrowserResp.status).toBe(503);
+
+    // 5. Per-user rate limit triggers at 16th call for usr_a while usr_b remains unaffected
+    for (let i = 0; i < 12; i += 1) {
+      await onRequestPost({
+        request: new Request('https://example.com/api/pdf', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${tokenA}` },
+          body: JSON.stringify({ formId: 'sc-st-certificate', data: {} }),
+        }),
+        env: baseEnv,
+      });
+    }
+    const limitedRespA = await onRequestPost({
+      request: new Request('https://example.com/api/pdf', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${tokenA}` },
+        body: JSON.stringify({ formId: 'sc-st-certificate', data: {} }),
+      }),
+      env: baseEnv,
+    });
+    expect(limitedRespA.status).toBe(429);
+
+    const tokenB = await makeTestJwt({ sub: 'usr_b', kind: 'user', tv: 1 }, secret);
+    const respB = await onRequestPost({
+      request: new Request('https://example.com/api/pdf', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${tokenB}` },
+        body: JSON.stringify({ formId: 'sc-st-certificate', data: {} }),
+      }),
+      env: baseEnv,
+    });
+    expect(respB.status).toBe(400);
   });
 });

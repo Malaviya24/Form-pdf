@@ -2,15 +2,78 @@ import puppeteer from '@cloudflare/puppeteer';
 import { forms } from '../../forms/registry.js';
 import css from '../../shared/print.css.js';
 
+function fromBase64Url(str) {
+  const b64 = str.replace(/-/g, '+').replace(/_/g, '/') + '==='.slice((str.length + 3) % 4);
+  const bin = atob(b64);
+  const out = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i += 1) out[i] = bin.charCodeAt(i);
+  return out;
+}
+
+function resolveJwtSecret(env) {
+  if (env?.JWT_SECRET && env.JWT_SECRET.length >= 16) return env.JWT_SECRET;
+  if (env?.ENVIRONMENT === 'development') return 'dev-only-court-forms-local-secret-change-in-prod';
+  throw new Error('JWT_SECRET must be configured in non-development environments');
+}
+
+async function verifyJwtToken(token, secret, expectedIssuer) {
+  const parts = String(token || '').split('.');
+  if (parts.length !== 3) return null;
+  try {
+    const unsigned = `${parts[0]}.${parts[1]}`;
+    const sig = fromBase64Url(parts[2]);
+    const key = await crypto.subtle.importKey(
+      'raw',
+      new TextEncoder().encode(secret),
+      { name: 'HMAC', hash: 'SHA-256' },
+      false,
+      ['verify'],
+    );
+    const valid = await crypto.subtle.verify('HMAC', key, sig, new TextEncoder().encode(unsigned));
+    if (!valid) return null;
+    const claims = JSON.parse(new TextDecoder().decode(fromBase64Url(parts[1])));
+    const now = Math.floor(Date.now() / 1000);
+    if (claims.iss !== expectedIssuer || claims.exp <= now) return null;
+    return claims;
+  } catch {
+    return null;
+  }
+}
+
+async function verifyUserRequest(headers, env) {
+  const authHeader = headers.get('Authorization') ?? '';
+  const bearer = authHeader.startsWith('Bearer ') ? authHeader.slice(7).trim() : '';
+  if (!bearer) return { error: 'Authentication required', status: 401 };
+
+  let secret;
+  try {
+    secret = resolveJwtSecret(env);
+  } catch (err) {
+    return { error: err instanceof Error ? err.message : 'Server auth is not configured', status: 500 };
+  }
+
+  const claims = await verifyJwtToken(bearer, secret, env?.JWT_ISSUER || 'court-forms');
+  if (!claims || claims.kind !== 'user') return { error: 'Invalid or expired token', status: 401 };
+  if (!env?.DB) return { error: 'Database binding is not configured', status: 500 };
+
+  const user = await env.DB.prepare('SELECT id, is_active, token_version FROM users WHERE id = ?')
+    .bind(claims.sub)
+    .first();
+  if (!user || user.is_active !== 1) return { error: 'Account inactive or not found', status: 401 };
+  if (user.token_version !== claims.tv) return { error: 'Session revoked. Please log in again.', status: 401 };
+
+  return { user, claims };
+}
+
 const RATE_WINDOW_MS = 60_000;
 const RATE_MAX_REQUESTS = 15;
-const ipHits = new Map();
+const userHits = new Map();
 
-function checkMemoryRateLimit(ip) {
+function checkUserRateLimit(userId) {
   const now = Date.now();
-  const entry = ipHits.get(ip);
+  const entry = userHits.get(userId);
   if (!entry || now - entry.windowStart >= RATE_WINDOW_MS) {
-    ipHits.set(ip, { windowStart: now, count: 1 });
+    userHits.set(userId, { windowStart: now, count: 1 });
     return { allowed: true, retryAfterSec: 0 };
   }
   entry.count += 1;
@@ -62,24 +125,28 @@ async function acquireBrowser(browserBinding) {
 }
 
 export async function onRequestPost({ request, env }) {
-  const clientIp =
-    request.headers.get('CF-Connecting-IP') ||
-    request.headers.get('X-Forwarded-For') ||
-    'unknown';
+  const auth = await verifyUserRequest(request.headers, env);
+  if ('error' in auth) {
+    return Response.json(
+      { error: auth.error },
+      { status: auth.status, headers: { 'Cache-Control': 'no-store' } },
+    );
+  }
 
+  const userKey = `pdf:user:${auth.user.id}`;
   if (env.PDF_RATE_LIMITER && typeof env.PDF_RATE_LIMITER.limit === 'function') {
-    const { success } = await env.PDF_RATE_LIMITER.limit({ key: `pdf:${clientIp}` });
+    const { success } = await env.PDF_RATE_LIMITER.limit({ key: userKey });
     if (!success) {
       return Response.json(
-        { error: 'Too many PDF requests. Please wait a minute and try again.' },
+        { error: 'Too many PDF requests for your account. Please wait a minute and try again.' },
         { status: 429, headers: { 'Retry-After': '60', 'Cache-Control': 'no-store' } },
       );
     }
   } else {
-    const rate = checkMemoryRateLimit(clientIp);
+    const rate = checkUserRateLimit(auth.user.id);
     if (!rate.allowed) {
       return Response.json(
-        { error: 'Too many PDF requests. Please wait a minute and try again.' },
+        { error: 'Too many PDF requests for your account. Please wait a minute and try again.' },
         { status: 429, headers: { 'Retry-After': String(rate.retryAfterSec), 'Cache-Control': 'no-store' } },
       );
     }

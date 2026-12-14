@@ -102,7 +102,14 @@ function AppShell({ user, setUser }: { user: AuthUser | null; setUser: React.Dis
               </RequireAuth>
             }
           />
-          <Route path="/v2/forms/:id" element={<HtmlFormPage />} />
+          <Route
+            path="/v2/forms/:id"
+            element={
+              <RequireAuth user={user}>
+                <HtmlFormPage />
+              </RequireAuth>
+            }
+          />
           <Route path={SECRET_ADMIN_PATH} element={<AdminPage />} />
           <Route path="/about" element={<AboutPage />} />
           <Route path="/contact-us" element={<ContactPage />} />
