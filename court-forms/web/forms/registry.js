@@ -16,6 +16,8 @@ import marriageDeclSchema from './marriage-declaration-bride-groom-gu/schema.js'
 import marriageDeclTemplate from './marriage-declaration-bride-groom-gu/template.js';
 import marriageRegSchema from './marriage-registration-form-gujarat/schema.js';
 import marriageRegTemplate from './marriage-registration-form-gujarat/template.js';
+import naPermSchema from './na-permission-section-65-bharuch/schema.js';
+import naPermTemplate from './na-permission-section-65-bharuch/template.js';
 
 export const forms = {
   'sc-st-certificate': {
@@ -147,6 +149,20 @@ export const forms = {
     officialSourceLabel: 'District Marriage Officer Office, Vadodara',
     schema: marriageRegSchema,
     template: marriageRegTemplate,
+  },
+  'na-permission-section-65-bharuch': {
+    id: 'na-permission-section-65-bharuch',
+    formNumber: 10,
+    title: 'બીનખેતી (NA) પરવાનગી અરજી (કલમ–૬૫, પરિશિષ્ટ–૧/૧૬)',
+    titleEn: 'Non-Agricultural (NA) Land Permission Application (Section 65)',
+    version: '1.0.0',
+    updatedAt: '2026-12-14',
+    status: 'approved',
+    replacesSlugs: ['na-permission-section-65-bharuch'],
+    officialSourceUrl: 'https://revenuedepartment.gujarat.gov.in/',
+    officialSourceLabel: 'Revenue Department, Gujarat (Land Revenue Code Section 65, Appendix 1/16)',
+    schema: naPermSchema,
+    template: naPermTemplate,
   },
 };
 
