@@ -1,0 +1,116 @@
+import scStSchema from './sc-st-certificate/schema.js';
+import scStTemplate from './sc-st-certificate/template.js';
+import incomeSchema from './income-certificate-application/schema.js';
+import incomeTemplate from './income-certificate-application/template.js';
+import domicileSchema from './domicile-residence-certificate/schema.js';
+import domicileTemplate from './domicile-residence-certificate/template.js';
+import ewsStateSchema from './ews-certificate-state-gujarat/schema.js';
+import ewsStateTemplate from './ews-certificate-state-gujarat/template.js';
+import apostilleSchema from './apostille-document-verification/schema.js';
+import apostilleTemplate from './apostille-document-verification/template.js';
+import binAnamatSchema from './bin-anamat-jati-pramanpatra/schema.js';
+import binAnamatTemplate from './bin-anamat-jati-pramanpatra/template.js';
+
+export const forms = {
+  'sc-st-certificate': {
+    id: 'sc-st-certificate',
+    formNumber: 1,
+    title: 'અનુસુચિત જાતિ / અનુસુચિત જનજાતિ પ્રમાણપત્ર (પરિશિષ્ટ : ૧/૪૦)',
+    titleEn: 'SC / ST Caste Certificate Application (Appendix 1/40)',
+    version: '1.0.0',
+    updatedAt: '2026-12-14',
+    status: 'approved',
+    replacesSlugs: [
+      'sc-caste-certificate-form',
+      'st-caste-certificate-form',
+      'caste-certificate-application',
+    ],
+    officialSourceUrl: 'https://www.digitalgujarat.gov.in/',
+    officialSourceLabel: 'Digital Gujarat Portal (Revenue Department Form 1/40)',
+    schema: scStSchema,
+    template: scStTemplate,
+  },
+  'income-certificate-application': {
+    id: 'income-certificate-application',
+    formNumber: 2,
+    title: 'આવક અંગેનું પ્રમાણપત્ર મેળવવા માટેની અરજી (પરિશિષ્ટ : ૧/૩૬)',
+    titleEn: 'Income Certificate Application (Appendix 1/36)',
+    version: '1.0.0',
+    updatedAt: '2026-12-14',
+    status: 'approved',
+    replacesSlugs: ['income-certificate-application'],
+    officialSourceUrl: 'https://www.digitalgujarat.gov.in/',
+    officialSourceLabel: 'Digital Gujarat Portal (Revenue Department Form 1/36)',
+    schema: incomeSchema,
+    template: incomeTemplate,
+  },
+  'domicile-residence-certificate': {
+    id: 'domicile-residence-certificate',
+    formNumber: 3,
+    title: 'ડોમીસાઇલ / વસવાટ હક્ક પ્રમાણપત્ર અરજી (પરિશિષ્ટ : ૧/૪૨)',
+    titleEn: 'Domicile / Residence Certificate Application (Appendix 1/42)',
+    version: '1.0.0',
+    updatedAt: '2026-12-14',
+    status: 'approved',
+    replacesSlugs: ['domicile-residence-certificate'],
+    officialSourceUrl: 'https://www.digitalgujarat.gov.in/',
+    officialSourceLabel: 'Digital Gujarat Portal (Revenue Department Form 1/42)',
+    schema: domicileSchema,
+    template: domicileTemplate,
+  },
+  'ews-certificate-state-gujarat': {
+    id: 'ews-certificate-state-gujarat',
+    formNumber: 4,
+    title: 'આર્થિક રીતે નબળા વર્ગો (EWS - રાજ્ય સરકાર) પાત્રતા પ્રમાણપત્ર અરજી (પરિશિષ્ટ–ક)',
+    titleEn: 'EWS Certificate Application - Gujarat State (Appendix K)',
+    version: '1.0.0',
+    updatedAt: '2026-12-14',
+    status: 'approved',
+    replacesSlugs: ['ews-certificate-state-gujarat'],
+    officialSourceUrl: 'https://sje.gujarat.gov.in/',
+    officialSourceLabel: 'Social Justice & Empowerment Dept, Gujarat (EWS Appendix K)',
+    schema: ewsStateSchema,
+    template: ewsStateTemplate,
+  },
+  'apostille-document-verification': {
+    id: 'apostille-document-verification',
+    formNumber: 5,
+    title: 'એપોસ્ટાઇલ દસ્તાવેજ ચકાસણી અરજી તથા ઓથોરીટી પત્ર (પરિશિષ્ટ-૪)',
+    titleEn: 'Apostille Document Verification & Authority Letter (Appendix 4)',
+    version: '1.0.0',
+    updatedAt: '2026-12-14',
+    status: 'approved',
+    replacesSlugs: ['apostille-document-verification'],
+    officialSourceUrl: 'https://vadodara.nic.in/',
+    officialSourceLabel: 'District Magistrate Office, Vadodara (Appendix 4)',
+    schema: apostilleSchema,
+    template: apostilleTemplate,
+  },
+  'bin-anamat-jati-pramanpatra': {
+    id: 'bin-anamat-jati-pramanpatra',
+    formNumber: 6,
+    title: 'બિન અનામત વર્ગો માટે જાતિ પ્રમાણપત્ર અરજી (પરિશિષ્ટ - બ / ક)',
+    titleEn: 'Unreserved (Bin Anamat) Category Certificate Application',
+    version: '1.0.0',
+    updatedAt: '2026-12-14',
+    status: 'approved',
+    replacesSlugs: ['bin-anamat-jati-pramanpatra'],
+    officialSourceUrl: 'https://sje.gujarat.gov.in/',
+    officialSourceLabel: 'Social Justice & Empowerment Dept, Gujarat (GR 30/05/2018)',
+    schema: binAnamatSchema,
+    template: binAnamatTemplate,
+  },
+};
+
+export function getApprovedForms() {
+  return Object.values(forms).filter((f) => f.status === 'approved');
+}
+
+export function findApprovedHtmlFormBySlug(slug) {
+  if (!slug) return null;
+  return (
+    getApprovedForms().find(
+      (f) => f.id === slug || (Array.isArray(f.replacesSlugs) && f.replacesSlugs.includes(slug)),
+    ) ?? null
+  );
+}

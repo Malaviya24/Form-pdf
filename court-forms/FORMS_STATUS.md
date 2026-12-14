@@ -1,0 +1,39 @@
+# Forms Conversion Status (`court-forms`)
+
+Each form is converted one by one from `source-forms/` / `r2-seed/pdfs/` as clean HTML rendered via `@cloudflare/puppeteer` + Chromium (`11pt` Noto Serif Gujarati), tested with empty, normal, and very long test values, and kept in `draft` until explicitly approved.
+
+## Workflow & Audit Rules
+1. **Question List Gate (Before Building):** Before building any new form, read every original PDF page as an image, reuse common questions from `shared/fields.js`, show the complete question table (`blank & page`, `question`, `type`, `required/optional`, `EXISTING / NEW / UNSURE`), and **wait** for `"questions approved"`.
+2. **Question Integrity:** Never add, remove, or merge questions without user approval. Every user blank must appear in the table. Same word with different legal meaning (e.g., applicant vs. father, current vs. permanent address) must remain separate questions. Ask repeated information once and fill it everywhere. Signature, stamp, photo, and office-use blanks are not questions.
+3. **Form Audit Gate:** Match every blank on the original page image with `schema.js` and `template.js` (`Form | Page | Blank text | Question ID | Result: OK / MISSING / EXTRA / WRONG PLACE`), verify rendered tagged PDF values land in the exact expected places, check for duplicate questions and `shared/fields.js` usage, and report honestly before changing approved forms. After user approves any fix, retest and show the updated PDFs.
+4. **Post-Approval Immutability & Git:** Do not modify approved forms unless explicitly approved (if a shared style/helper must change, ask first and retest all approved forms). Save each approved form as its own git commit, keep old versions live until approved, and do not deploy unless asked. Run the full audit on all 29 forms and deliver one final report before deployment.
+
+| # | Form ID / Slug | Form Name (Gujarati) | Status | Date |
+|---:|---|---|---|---:|
+| 1 | `sc-st-certificate` (`sc-caste-certificate-form`, `st-caste-certificate-form`, `caste-certificate-application`) | અનુસુચિત જાતિ / અનુસુચિત જનજાતિ પ્રમાણપત્ર (પરિશિષ્ટ : ૧/૪૦) | **approved** | 2026-12-14 |
+| 2 | `income-certificate-application` | આવકનું પ્રમાણપત્ર (પરિશિષ્ટ ૧/૩૬) | **approved** | 2026-12-14 |
+| 3 | `domicile-residence-certificate` | ડોમીસાઈલ / રહેઠાણ પ્રમાણપત્ર (પરિશિષ્ટ ૧/૪૨) | **approved** | 2026-12-14 |
+| 4 | `ews-certificate-state-gujarat` | EWS પ્રમાણપત્ર (રાજ્ય સરકાર - પરિશિષ્ટ ક) | **approved** | 2026-12-14 |
+| 5 | `apostille-document-verification` | એપોસ્ટાઇલ દસ્તાવેજ ચકાસણી | **approved** | 2026-12-14 |
+| 6 | `bin-anamat-jati-pramanpatra` | બિન અનામત જાતિ પ્રમાણપત્ર | **approved** | 2026-12-14 |
+| 7 | `ews-10-percent-income-asset-form` | EWS ૧૦% આવક અને મિલકત પ્રમાણપત્ર | pending | — |
+| 8 | `marriage-declaration-bride-groom-gu` | લગ્ન જાહેરાત (વધૂ / વર) | pending | — |
+| 9 | `marriage-registration-form-gujarat` | લગ્ન નોંધણી ફોર્મ | pending | — |
+| 10 | `na-permission-section-65-bharuch` | બીનખેતી (NA) પરવાનગી કલમ ૬૫ | pending | — |
+| 11 | `nationality-certificate-vadodara` | રાષ્ટ્રીયતા પ્રમાણપત્ર | pending | — |
+| 12 | `non-creamy-layer-certificate` | નોન-ક્રિમી લેયર પ્રમાણપત્ર | pending | — |
+| 13 | `official-affidavit-form-gandhinagar` | સત્તાવાર સોગંદનામું | pending | — |
+| 14 | `profession-tax-enrolment-form-3` | વ્યવસાય વેરો નોંધણી (FORM - 3) | pending | — |
+| 15 | `ration-card-cancellation-form-8` | રેશનકાર્ડ રદ કરવા (નમૂના નં. ૮) | pending | — |
+| 16 | `ration-card-correction-form-6a` | રેશનકાર્ડ સુધારા (નમૂના નં. ૬-અ) | pending | — |
+| 17 | `ration-card-division-form-5` | રેશનકાર્ડ વિભાજન (નમૂના નં. ૫) | pending | — |
+| 18 | `ration-card-duplicate-form-9` | ડુપ્લીકેટ રેશનકાર્ડ (નમૂના નં. ૯) | pending | — |
+| 19 | `ration-card-guardian-form-7` | રેશનકાર્ડ વાલી નિમણૂક (નમૂના નં. ૭) | pending | — |
+| 20 | `ration-card-member-deletion-form-4` | રેશનકાર્ડ સભ્ય કમી (નમૂના નં. ૪) | pending | — |
+| 21 | `ration-card-name-addition` | રેશનકાર્ડ નામ ઉમેરો | pending | — |
+| 22 | `ration-card-new-form-2` | નવું બારકોડેડ રેશનકાર્ડ (નમૂના નં. ૨) | pending | — |
+| 23 | `ration-card-transfer-form-6b` | રેશનકાર્ડ ટ્રાન્સફર (નમૂના નં. ૬-બ) | pending | — |
+| 24 | `revenue-certified-copy-application` | મહેસૂલી પ્રમાણિત નકલ અરજી | pending | — |
+| 25 | `rti-first-appeal-prescribed-format` | RTI પ્રથમ અપીલ | pending | — |
+| 26 | `sebc-certificate-form-39` | SEBC / OBC પ્રમાણપત્ર | pending | — |
+| 27 | `senior-citizen-certificate-form-96` | સિનિયર સિટીઝન પ્રમાણપત્ર | pending | — |
