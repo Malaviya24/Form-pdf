@@ -42,7 +42,7 @@ export const COMMON_FIELDS = {
   mobile: {
     id: 'mobile',
     label: 'મોબાઇલ નંબર',
-    example: 'દા.ત. 8866353250',
+    example: 'દા.ત. 9XXXXXXXXX',
     type: 'tel',
     required: true,
   },

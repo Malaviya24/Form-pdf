@@ -79,7 +79,7 @@ export default [
   {
     id: 'phone_or_mobile',
     label: '૯. ટેલીફોન / મોબાઈલ નંબર',
-    example: 'દા.ત. 8866353250',
+    example: 'દા.ત. 9XXXXXXXXX',
     type: 'tel',
     required: false,
   },

@@ -44,7 +44,7 @@ export default [
   {
     id: 'mobile_no',
     label: 'ફોન અને મોબાઇલ નંબર',
-    example: 'દા.ત. 8866353250',
+    example: 'દા.ત. 9XXXXXXXXX',
     type: 'tel',
     required: true,
   },
