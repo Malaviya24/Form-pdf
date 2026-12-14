@@ -34,6 +34,8 @@ import rcDivSchema from './ration-card-division-form-5/schema.js';
 import rcDivTemplate from './ration-card-division-form-5/template.js';
 import rcDupSchema from './ration-card-duplicate-form-9/schema.js';
 import rcDupTemplate from './ration-card-duplicate-form-9/template.js';
+import rcGuardSchema from './ration-card-guardian-form-7/schema.js';
+import rcGuardTemplate from './ration-card-guardian-form-7/template.js';
 
 export const forms = {
   'sc-st-certificate': {
@@ -291,6 +293,20 @@ export const forms = {
     officialSourceLabel: 'Food, Civil Supplies & Consumer Affairs Dept, Gujarat (Form 9)',
     schema: rcDupSchema,
     template: rcDupTemplate,
+  },
+  'ration-card-guardian-form-7': {
+    id: 'ration-card-guardian-form-7',
+    formNumber: 19,
+    title: 'પાલક/ગાર્ડીયનની નિમણૂંક માટેનું અરજી ફોર્મ (નમૂના નં:- ૭)',
+    titleEn: 'Ration Card Guardian Appointment Application (Form No. 7)',
+    version: '1.0.0',
+    updatedAt: '2026-12-14',
+    status: 'approved',
+    replacesSlugs: ['ration-card-guardian-form-7'],
+    officialSourceUrl: 'https://dcs-dof.gujarat.gov.in/',
+    officialSourceLabel: 'Food, Civil Supplies & Consumer Affairs Dept, Gujarat (Form 7)',
+    schema: rcGuardSchema,
+    template: rcGuardTemplate,
   },
 };
 

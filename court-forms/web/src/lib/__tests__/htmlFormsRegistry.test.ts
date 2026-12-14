@@ -43,7 +43,7 @@ describe('shared/helpers.js & new Chromium HTML forms', () => {
     expect(useCommonField('mobile', { required: false }).required).toBe(false);
   });
 
-  it('registers approved forms 1 to 18 cleanly', () => {
+  it('registers approved forms 1 to 19 cleanly', () => {
     expect(forms['sc-st-certificate'].status).toBe('approved');
     expect(forms['income-certificate-application'].status).toBe('approved');
     expect(forms['domicile-residence-certificate'].status).toBe('approved');
@@ -62,6 +62,7 @@ describe('shared/helpers.js & new Chromium HTML forms', () => {
     expect(forms['ration-card-correction-form-6a'].status).toBe('approved');
     expect(forms['ration-card-division-form-5'].status).toBe('approved');
     expect(forms['ration-card-duplicate-form-9'].status).toBe('approved');
+    expect(forms['ration-card-guardian-form-7'].status).toBe('approved');
     const approvedIds = getApprovedForms().map((f) => f.id);
     expect(approvedIds).toContain('sc-st-certificate');
     expect(approvedIds).toContain('income-certificate-application');
@@ -81,6 +82,7 @@ describe('shared/helpers.js & new Chromium HTML forms', () => {
     expect(approvedIds).toContain('ration-card-correction-form-6a');
     expect(approvedIds).toContain('ration-card-division-form-5');
     expect(approvedIds).toContain('ration-card-duplicate-form-9');
+    expect(approvedIds).toContain('ration-card-guardian-form-7');
     expect(findApprovedHtmlFormBySlug('sc-caste-certificate-form')?.id).toBe('sc-st-certificate');
     expect(findApprovedHtmlFormBySlug('st-caste-certificate-form')?.id).toBe('sc-st-certificate');
     expect(findApprovedHtmlFormBySlug('caste-certificate-application')?.id).toBe('sc-st-certificate');
@@ -101,6 +103,7 @@ describe('shared/helpers.js & new Chromium HTML forms', () => {
     expect(findApprovedHtmlFormBySlug('ration-card-correction-form-6a')?.id).toBe('ration-card-correction-form-6a');
     expect(findApprovedHtmlFormBySlug('ration-card-division-form-5')?.id).toBe('ration-card-division-form-5');
     expect(findApprovedHtmlFormBySlug('ration-card-duplicate-form-9')?.id).toBe('ration-card-duplicate-form-9');
+    expect(findApprovedHtmlFormBySlug('ration-card-guardian-form-7')?.id).toBe('ration-card-guardian-form-7');
     expect(findApprovedHtmlFormBySlug('non-existent-form')).toBeNull();
   });
 
