@@ -1,0 +1,243 @@
+import { useCommonField } from '../../shared/fields.js';
+
+function memberCorrectionGroup(start, end, groupId, groupLabel) {
+  const guNums = ['૧', '૨', '૩', '૪', '૫', '૬', '૭', '૮', '૯', '૧૦'];
+  const fields = [];
+  for (let i = start; i <= end; i++) {
+    const g = guNums[i - 1];
+    fields.push(
+      {
+        id: `mem_${i}_old_name`,
+        label: `ક્રમ ${g} (હાલની) — સભ્યનું નામ`,
+        example: i === 1 ? 'દા.ત. પટેલ રમેશભાઇ મગનભાઇ' : 'દા.ત. (વૈકલ્પિક)',
+        type: 'text',
+        required: false,
+        extraGroup: groupId,
+        extraGroupLabel: groupLabel,
+      },
+      {
+        id: `mem_${i}_old_dob`,
+        label: `ક્રમ ${g} (હાલની) — જન્મ તારીખ`,
+        type: 'date',
+        required: false,
+        extraGroup: groupId,
+        extraGroupLabel: groupLabel,
+      },
+      {
+        id: `mem_${i}_old_gender`,
+        label: `ક્રમ ${g} (હાલની) — સ્ત્રી / પુરૂષ`,
+        type: 'select',
+        options: ['સ્ત્રી', 'પુરૂષ'],
+        required: false,
+        extraGroup: groupId,
+        extraGroupLabel: groupLabel,
+      },
+      {
+        id: `mem_${i}_old_relation`,
+        label: `ક્રમ ${g} (હાલની) — કુટુંબના મુખ્ય વ્યક્તિ સાથે સંબંધ`,
+        example: i === 1 ? 'દા.ત. સ્વયં / પત્ની' : 'દા.ત. (વૈકલ્પિક)',
+        type: 'text',
+        required: false,
+        extraGroup: groupId,
+        extraGroupLabel: groupLabel,
+      },
+      {
+        id: `mem_${i}_new_name`,
+        label: `ક્રમ ${g} (સુધારેલ) — સભ્યનું સુધારેલ નામ`,
+        example: i === 1 ? 'દા.ત. પટેલ રમેશભાઈ મગનભાઈ' : 'દા.ત. (વૈકલ્પિક)',
+        type: 'text',
+        required: false,
+        extraGroup: groupId,
+        extraGroupLabel: groupLabel,
+      },
+      {
+        id: `mem_${i}_new_dob`,
+        label: `ક્રમ ${g} (સુધારેલ) — સુધારેલ જન્મ તારીખ`,
+        type: 'date',
+        required: false,
+        extraGroup: groupId,
+        extraGroupLabel: groupLabel,
+      },
+      {
+        id: `mem_${i}_new_gender`,
+        label: `ક્રમ ${g} (સુધારેલ) — સ્ત્રી / પુરૂષ / ટ્રાન્સજેન્ડર`,
+        type: 'select',
+        options: ['સ્ત્રી', 'પુરૂષ', 'ટ્રાન્સજેન્ડર'],
+        required: false,
+        extraGroup: groupId,
+        extraGroupLabel: groupLabel,
+      },
+      {
+        id: `mem_${i}_new_relation`,
+        label: `ક્રમ ${g} (સુધારેલ) — સુધારેલ સંબંધ`,
+        example: i === 1 ? 'દા.ત. સ્વયં (મુખ્ય)' : 'દા.ત. (વૈકલ્પિક)',
+        type: 'text',
+        required: false,
+        extraGroup: groupId,
+        extraGroupLabel: groupLabel,
+      },
+      {
+        id: `mem_${i}_voter_id`,
+        label: `ક્રમ ${g} (સુધારેલ) — ચૂંટણી ઓળખકાર્ડ નંબર`,
+        example: i === 1 ? 'દા.ત. GJX1234567' : 'દા.ત. (વૈકલ્પિક)',
+        type: 'text',
+        required: false,
+        extraGroup: groupId,
+        extraGroupLabel: groupLabel,
+      },
+      {
+        id: `mem_${i}_aadhaar`,
+        label: `ક્રમ ${g} (સુધારેલ) — આધાર કાર્ડ નંબર (વૈકલ્પિક)`,
+        example: i === 1 ? 'દા.ત. 123456789012' : 'દા.ત. (વૈકલ્પિક)',
+        type: 'text',
+        required: false,
+        extraGroup: groupId,
+        extraGroupLabel: groupLabel,
+      },
+      {
+        id: `mem_${i}_mobile`,
+        label: `ક્રમ ${g} (સુધારેલ) — મોબાઇલ નંબર`,
+        example: 'દા.ત. 9XXXXXXXXX',
+        type: 'tel',
+        required: false,
+        extraGroup: groupId,
+        extraGroupLabel: groupLabel,
+      },
+    );
+  }
+  return fields;
+}
+
+export default [
+  useCommonField('office_taluka', {
+    label: 'મામલતદારશ્રી / ઝોનલ અધિકારીશ્રી — તાલુકો / ઝોન',
+    example: 'દા.ત. ગળતેશ્વર / ઝોન-૩',
+    required: true,
+  }),
+  useCommonField('district', {
+    label: 'જિલ્લો',
+    required: true,
+  }),
+  useCommonField('name', {
+    label: 'અરજદારનું પૂરું નામ (પાના ૧ નીચે અને પાના ૩ માં પણ ભરાશે)',
+    required: true,
+  }),
+  {
+    id: 'ration_card_no',
+    label: 'બારકોડેડ રેશનકાર્ડ નંબર (પાના ૩ માં પણ ભરાશે)',
+    example: 'દા.ત. GJ-1402-88451230',
+    type: 'text',
+    required: true,
+  },
+  {
+    id: 'applicant_aadhaar',
+    label: 'અરજદારનો આધાર નંબર (પાન ૧ કોષ્ટક માટે — વૈકલ્પિક)',
+    example: 'દા.ત. 123456789012',
+    type: 'text',
+    required: false,
+  },
+  useCommonField('mobile', {
+    label: 'અરજદારનો મોબાઇલ નંબર (પાન ૧ કોષ્ટક માટે)',
+    required: true,
+  }),
+  {
+    id: 'old_name',
+    label: '૧. નામમાં સુધારો — હાલની વિગતો (લાગુ પડતું હોય તો)',
+    example: 'દા.ત. પટેલ રમેશભાઇ',
+    type: 'text',
+    required: false,
+  },
+  {
+    id: 'new_name',
+    label: '૧. નામમાં સુધારો — સુધારાની વિગતો',
+    example: 'દા.ત. પટેલ રમેશભાઈ મગનભાઈ',
+    type: 'text',
+    required: false,
+  },
+  {
+    id: 'old_age',
+    label: '૨. ઉંમરમાં સુધારો — હાલની ઉંમર',
+    example: 'દા.ત. 40',
+    type: 'number',
+    required: false,
+  },
+  {
+    id: 'new_age',
+    label: '૨. ઉંમરમાં સુધારો — સુધારાની ઉંમર',
+    example: 'દા.ત. 42',
+    type: 'number',
+    required: false,
+  },
+  {
+    id: 'old_father_husband_name',
+    label: '૩. પિતા / પતિના નામમાં સુધારો — હાલની વિગતો',
+    example: 'દા.ત. મગનભાઇ પટેલ',
+    type: 'text',
+    required: false,
+  },
+  {
+    id: 'new_father_husband_name',
+    label: '૩. પિતા / પતિના નામમાં સુધારો — સુધારાની વિગતો',
+    example: 'દા.ત. પટેલ મગનભાઈ હરિભાઈ',
+    type: 'text',
+    required: false,
+  },
+  {
+    id: 'old_address',
+    label: '૪. સરનામામાં સુધારો — હાલનું પૂરું સરનામું',
+    example: 'દા.ત. ૧૨, જૂનું ફળિયું, પાલી, ગળતેશ્વર, ખેડા - ૩૮૮૨૩૫',
+    type: 'textarea',
+    required: false,
+  },
+  {
+    id: 'new_address',
+    label: '૪. સરનામામાં સુધારો — સુધારેલ પૂરું સરનામું',
+    example: 'દા.ત. ૧૪, શાંતિનગર સોસાયટી, પાલી, તા. ગળતેશ્વર, જિ. ખેડા - ૩૮૮૨૩૫',
+    type: 'textarea',
+    required: false,
+  },
+  {
+    id: 'old_gas_details',
+    label: '૫. ગેસ કનેક્શન વિગતમાં સુધારો — હાલની વિગતો',
+    example: 'દા.ત. ઇન્ડેન ગેસ એજન્સી, પાલી, ગ્રાહક નં. 123456',
+    type: 'textarea',
+    required: false,
+  },
+  {
+    id: 'new_gas_details',
+    label: '૫. ગેસ કનેક્શન વિગતમાં સુધારો — સુધારાની વિગતો',
+    example: 'દા.ત. ભારત ગેસ એજન્સી, ગળતેશ્વર, ગ્રાહક નં. 654321',
+    type: 'textarea',
+    required: false,
+  },
+  {
+    id: 'old_head_name',
+    label: '૬. કુટુંબના વડાના નામમાં સુધારો — હાલની વિગતો',
+    example: 'દા.ત. પટેલ મગનભાઇ',
+    type: 'text',
+    required: false,
+  },
+  {
+    id: 'new_head_name',
+    label: '૬. કુટુંબના વડાના નામમાં સુધારો — સુધારાની વિગતો',
+    example: 'દા.ત. પટેલ રમેશભાઈ મગનભાઈ',
+    type: 'text',
+    required: false,
+  },
+  useCommonField('date', {
+    label: 'અરજીની તારીખ (પાના ૧ અને પાના ૩ માં ભરાશે)',
+    required: true,
+  }),
+  ...memberCorrectionGroup(
+    1,
+    5,
+    'section_members_1_5',
+    'લાગુ પડતું હોય તો ઉમેરો — પાન ૩: સભ્યની વિગતમાં સુધારો (ક્રમ ૧ થી ૫)',
+  ),
+  ...memberCorrectionGroup(
+    6,
+    10,
+    'section_members_6_10',
+    'લાગુ પડતું હોય તો ઉમેરો — પાન ૩: સભ્યની વિગતમાં સુધારો (ક્રમ ૬ થી ૧૦)',
+  ),
+];

@@ -43,7 +43,7 @@ describe('shared/helpers.js & new Chromium HTML forms', () => {
     expect(useCommonField('mobile', { required: false }).required).toBe(false);
   });
 
-  it('registers approved forms 1 to 15 cleanly', () => {
+  it('registers approved forms 1 to 16 cleanly', () => {
     expect(forms['sc-st-certificate'].status).toBe('approved');
     expect(forms['income-certificate-application'].status).toBe('approved');
     expect(forms['domicile-residence-certificate'].status).toBe('approved');
@@ -59,6 +59,7 @@ describe('shared/helpers.js & new Chromium HTML forms', () => {
     expect(forms['official-affidavit-form-gandhinagar'].status).toBe('approved');
     expect(forms['profession-tax-enrolment-form-3'].status).toBe('approved');
     expect(forms['ration-card-cancellation-form-8'].status).toBe('approved');
+    expect(forms['ration-card-correction-form-6a'].status).toBe('approved');
     const approvedIds = getApprovedForms().map((f) => f.id);
     expect(approvedIds).toContain('sc-st-certificate');
     expect(approvedIds).toContain('income-certificate-application');
@@ -75,6 +76,7 @@ describe('shared/helpers.js & new Chromium HTML forms', () => {
     expect(approvedIds).toContain('official-affidavit-form-gandhinagar');
     expect(approvedIds).toContain('profession-tax-enrolment-form-3');
     expect(approvedIds).toContain('ration-card-cancellation-form-8');
+    expect(approvedIds).toContain('ration-card-correction-form-6a');
     expect(findApprovedHtmlFormBySlug('sc-caste-certificate-form')?.id).toBe('sc-st-certificate');
     expect(findApprovedHtmlFormBySlug('st-caste-certificate-form')?.id).toBe('sc-st-certificate');
     expect(findApprovedHtmlFormBySlug('caste-certificate-application')?.id).toBe('sc-st-certificate');
@@ -92,6 +94,7 @@ describe('shared/helpers.js & new Chromium HTML forms', () => {
     expect(findApprovedHtmlFormBySlug('official-affidavit-form-gandhinagar')?.id).toBe('official-affidavit-form-gandhinagar');
     expect(findApprovedHtmlFormBySlug('profession-tax-enrolment-form-3')?.id).toBe('profession-tax-enrolment-form-3');
     expect(findApprovedHtmlFormBySlug('ration-card-cancellation-form-8')?.id).toBe('ration-card-cancellation-form-8');
+    expect(findApprovedHtmlFormBySlug('ration-card-correction-form-6a')?.id).toBe('ration-card-correction-form-6a');
     expect(findApprovedHtmlFormBySlug('non-existent-form')).toBeNull();
   });
 

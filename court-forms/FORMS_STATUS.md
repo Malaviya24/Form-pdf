@@ -40,7 +40,7 @@ Each form is converted one by one from `source-forms/` / `r2-seed/pdfs/` as clea
 | 13 | `official-affidavit-form-gandhinagar` | સત્તાવાર સોગંદનામું | **approved** | 2026-12-14 |
 | 14 | `profession-tax-enrolment-form-3` | વ્યવસાય વેરો નોંધણી (FORM - 3) | **approved** | 2026-12-14 |
 | 15 | `ration-card-cancellation-form-8` | રેશનકાર્ડ રદ કરવા (નમૂના નં. ૮) | **approved** | 2026-12-14 |
-| 16 | `ration-card-correction-form-6a` | રેશનકાર્ડ સુધારા (નમૂના નં. ૬-અ) | pending | — |
+| 16 | `ration-card-correction-form-6a` | રેશનકાર્ડ સુધારા (નમૂના નં. ૬-અ) | **approved** | 2026-12-14 |
 | 17 | `ration-card-division-form-5` | રેશનકાર્ડ વિભાજન (નમૂના નં. ૫) | pending | — |
 | 18 | `ration-card-duplicate-form-9` | ડુપ્લીકેટ રેશનકાર્ડ (નમૂના નં. ૯) | pending | — |
 | 19 | `ration-card-guardian-form-7` | રેશનકાર્ડ વાલી નિમણૂક (નમૂના નં. ૭) | pending | — |
@@ -60,3 +60,4 @@ Each form is converted one by one from `source-forms/` / `r2-seed/pdfs/` as clea
 - **Form 13 (`official-affidavit-form-gandhinagar`):** Verbatim scan spellings preserved as approved — `રજુ`, `મારુ પુરું`, `એક્ઝીકયુટીવ`, `ઉંમર`, `ફોટાવાળું`, `અંગૂઠાનું નિશાન`, `આ ફોર્મ મે. જાતે ભરેલું છે.`, `ઈસ્યુ કરેલ આઈડેન્ટીટી`. Page 1 Dena Bank sponsor ad omitted cleanly.
 - **Form 14 (`profession-tax-enrolment-form-3`):** Verbatim scan spellings preserved — Page 1: `નમુનો – ૩`, `Profession, Traders, Callings`, `રાજય`, `apply or a certificate`, `કરૂં છું`, `પીનકોડ`; Page 2: `Annual turnover of all State / Purchases`, `Number of taxes, three wheeler of goods vehicles`, `motor Vehicles Act`, `વ્યકિત`, `સરનામાં સંબંધી`, `જગ્યા પુરતી`; Page 3: `or other places of work`, `પુરેપુરા`, `ઉત્તોત્તમ`, duplicate Voter ID checklist lines (`૨. ચૂંટણી કાર્ડ ઝેરોક્ષ`, `૩. મતદાર કાર્ડ ની ઝેરોક્ષ`), `ડોકયુમેન્ટ્સ`; Page 4: `From - 3 From`, `પુરેપુરૂં`.
 - **Form 15 (`ration-card-cancellation-form-8`):** Verbatim scan spellings preserved — Page 1: `નમૂના નં: ૮`, `ઓફીસરશ્રી`, `નિવૃતિના`, `ચુકવવાની રહેશે નહિ.`, `પાછળ.................`; Page 2: `અરજી મંજૂર /નામંજૂર`, `સર્ટીફીકેટ ઇસ્યુ`; Page 3: `Ration card Cancellation Certificate`, `Shri /Smt /Miss`, `Relations`, `dtd:`, `Date: / /20`.
+- **Form 16 (`ration-card-correction-form-6a`):** Verbatim scan spellings preserved — Page 1: `નમૂના નં: ૬-અ`, `વિના મુલ્યે`, `ક્લેરીકલ`, `હોઇ`, `પુરૂ સરનામુ`, `ફળીયું`, `ગેસ એજંન્સી નામ`, `કરુ છું`, `પ્રતિજ્ઞાપૂર્વક`, `થઇશ`, `નામ :-`; Page 2: `અરજી મંજૂર /નામંજૂર`, `રહેશે નહિ.`; Page 3: `સભ્યોની વિગતમાં ભૂલ છે`, `ઉમેરી શકાશે નહી`, `સ્ત્રી /પુરૂષ / ટ્રાન્સજેન્ડર`, `અંગુઠાનું નિશાન`.

@@ -28,6 +28,8 @@ import profTaxSchema from './profession-tax-enrolment-form-3/schema.js';
 import profTaxTemplate from './profession-tax-enrolment-form-3/template.js';
 import rcCancelSchema from './ration-card-cancellation-form-8/schema.js';
 import rcCancelTemplate from './ration-card-cancellation-form-8/template.js';
+import rcCorrSchema from './ration-card-correction-form-6a/schema.js';
+import rcCorrTemplate from './ration-card-correction-form-6a/template.js';
 
 export const forms = {
   'sc-st-certificate': {
@@ -243,6 +245,20 @@ export const forms = {
     officialSourceLabel: 'Food, Civil Supplies & Consumer Affairs Dept, Gujarat (Form 8)',
     schema: rcCancelSchema,
     template: rcCancelTemplate,
+  },
+  'ration-card-correction-form-6a': {
+    id: 'ration-card-correction-form-6a',
+    formNumber: 16,
+    title: 'બારકોડેડ રેશનકાર્ડમાં સુધારો કરાવવા બાબત (નમૂના નં: ૬-અ)',
+    titleEn: 'Ration Card Correction Application (Form No. 6-A)',
+    version: '1.0.0',
+    updatedAt: '2026-12-14',
+    status: 'approved',
+    replacesSlugs: ['ration-card-correction-form-6a'],
+    officialSourceUrl: 'https://dcs-dof.gujarat.gov.in/',
+    officialSourceLabel: 'Food, Civil Supplies & Consumer Affairs Dept, Gujarat (Form 6-A)',
+    schema: rcCorrSchema,
+    template: rcCorrTemplate,
   },
 };
 
