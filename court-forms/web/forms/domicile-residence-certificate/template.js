@@ -686,7 +686,10 @@ export default function renderDomicileCertificate(d = {}) {
 </p>
 
 <p class="dom-para" style="text-indent:34px;">
-  અમો ${field(d.property_place, 135)} ખાતે સ્થાવર / જંગમ મિલકત પણ ધારણ કરીએ છીએ. મારા પિતાશ્રી ${field(d.father_job_place, 135)} નોકરી કરતા હતા. જેઓ હાલ નોકરીમાં ચાલુ ${field(d.father_job_status, 90)} છે/નિવૃત છે.
+  અમો ${field(d.property_place, 135)} ખાતે સ્થાવર / જંગમ મિલકત પણ ધારણ કરીએ છીએ. મારા પિતાશ્રી ${field(d.father_job_place, 135)} નોકરી કરતા હતા. જેઓ હાલ નોકરીમાં ચાલુ ${field(
+    clean(d.father_job_status).replace(/^ચાલુ(?:[\s,:-]+|$)/u, '').trim(),
+    90,
+  )} છે/નિવૃત છે.
 </p>
 
 <p class="dom-para" style="text-indent:34px;">

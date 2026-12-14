@@ -464,8 +464,8 @@ export default [
   },
   {
     id: 'father_job_status',
-    label: 'પિતાશ્રીની નોકરીની સ્થિતિ (ચાલુ / નિવૃત)',
-    example: 'દા.ત. નિવૃત',
+    label: 'પિતાશ્રીની નોકરીની સ્થિતિ (વધુ વિગત, વૈકલ્પિક) (પાન ૭)',
+    example: 'દા.ત. કાયમી / સરકારી સેવા',
     type: 'text',
     required: false,
   },
