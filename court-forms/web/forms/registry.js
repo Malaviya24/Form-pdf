@@ -6,6 +6,8 @@ import domicileSchema from './domicile-residence-certificate/schema.js';
 import domicileTemplate from './domicile-residence-certificate/template.js';
 import ewsStateSchema from './ews-certificate-state-gujarat/schema.js';
 import ewsStateTemplate from './ews-certificate-state-gujarat/template.js';
+import apostilleSchema from './apostille-document-verification/schema.js';
+import apostilleTemplate from './apostille-document-verification/template.js';
 
 export const forms = {
   'sc-st-certificate': {
@@ -67,6 +69,20 @@ export const forms = {
     officialSourceLabel: 'Social Justice & Empowerment Dept, Gujarat (EWS Appendix K)',
     schema: ewsStateSchema,
     template: ewsStateTemplate,
+  },
+  'apostille-document-verification': {
+    id: 'apostille-document-verification',
+    formNumber: 5,
+    title: 'એપોસ્ટાઇલ દસ્તાવેજ ચકાસણી અરજી તથા ઓથોરીટી પત્ર (પરિશિષ્ટ-૪)',
+    titleEn: 'Apostille Document Verification & Authority Letter (Appendix 4)',
+    version: '1.0.0',
+    updatedAt: '2026-12-14',
+    status: 'approved',
+    replacesSlugs: ['apostille-document-verification'],
+    officialSourceUrl: 'https://vadodara.nic.in/',
+    officialSourceLabel: 'District Magistrate Office, Vadodara (Appendix 4)',
+    schema: apostilleSchema,
+    template: apostilleTemplate,
   },
 };
 
