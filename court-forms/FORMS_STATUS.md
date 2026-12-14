@@ -5,12 +5,12 @@ Each form is converted one by one from `source-forms/` / `r2-seed/pdfs/` as clea
 | # | Form ID / Slug | Form Name (Gujarati) | Status | Date |
 |---:|---|---|---|---:|
 | 1 | `sc-st-certificate` (`sc-caste-certificate-form`, `st-caste-certificate-form`, `caste-certificate-application`) | અનુસુચિત જાતિ / અનુસુચિત જનજાતિ પ્રમાણપત્ર (પરિશિષ્ટ : ૧/૪૦) | **approved** | 2026-12-14 |
-| 2 | `apostille-document-verification` | એપોસ્ટાઇલ દસ્તાવેજ ચકાસણી | pending | — |
-| 3 | `bin-anamat-jati-pramanpatra` | બિન અનામત જાતિ પ્રમાણપત્ર | pending | — |
-| 4 | `domicile-residence-certificate` | ડોમીસાઈલ / રહેઠાણ પ્રમાણપત્ર (પરિશિષ્ટ ૧/૪૨) | pending | — |
-| 5 | `ews-10-percent-income-asset-form` | EWS ૧૦% આવક અને મિલકત પ્રમાણપત્ર | pending | — |
-| 6 | `ews-certificate-state-gujarat` | EWS પ્રમાણપત્ર (રાજ્ય સરકાર - પરિશિષ્ટ ક) | pending | — |
-| 7 | `income-certificate-application` | આવકનું પ્રમાણપત્ર (પરિશિષ્ટ ૧/૩૬) | pending | — |
+| 2 | `income-certificate-application` | આવકનું પ્રમાણપત્ર (પરિશિષ્ટ ૧/૩૬) | **approved** | 2026-12-14 |
+| 3 | `apostille-document-verification` | એપોસ્ટાઇલ દસ્તાવેજ ચકાસણી | pending | — |
+| 4 | `bin-anamat-jati-pramanpatra` | બિન અનામત જાતિ પ્રમાણપત્ર | pending | — |
+| 5 | `domicile-residence-certificate` | ડોમીસાઈલ / રહેઠાણ પ્રમાણપત્ર (પરિશિષ્ટ ૧/૪૨) | pending | — |
+| 6 | `ews-10-percent-income-asset-form` | EWS ૧૦% આવક અને મિલકત પ્રમાણપત્ર | pending | — |
+| 7 | `ews-certificate-state-gujarat` | EWS પ્રમાણપત્ર (રાજ્ય સરકાર - પરિશિષ્ટ ક) | pending | — |
 | 8 | `marriage-declaration-bride-groom-gu` | લગ્ન જાહેરાત (વધૂ / વર) | pending | — |
 | 9 | `marriage-registration-form-gujarat` | લગ્ન નોંધણી ફોર્મ | pending | — |
 | 10 | `na-permission-section-65-bharuch` | બીનખેતી (NA) પરવાનગી કલમ ૬૫ | pending | — |

@@ -14,11 +14,14 @@ describe('shared/helpers.js & new Chromium HTML forms', () => {
     expect(tick(false)).toBe('');
   });
 
-  it('registers approved sc-st-certificate form and maps legacy SC/ST slugs cleanly', () => {
+  it('registers approved sc-st-certificate and income-certificate-application forms cleanly', () => {
     expect(forms['sc-st-certificate'].status).toBe('approved');
+    expect(forms['income-certificate-application'].status).toBe('approved');
     expect(getApprovedForms().map((f) => f.id)).toContain('sc-st-certificate');
+    expect(getApprovedForms().map((f) => f.id)).toContain('income-certificate-application');
     expect(findApprovedHtmlFormBySlug('sc-caste-certificate-form')?.id).toBe('sc-st-certificate');
     expect(findApprovedHtmlFormBySlug('st-caste-certificate-form')?.id).toBe('sc-st-certificate');
+    expect(findApprovedHtmlFormBySlug('income-certificate-application')?.id).toBe('income-certificate-application');
     expect(findApprovedHtmlFormBySlug('non-existent-form')).toBeNull();
   });
 

@@ -1,5 +1,7 @@
 import scStSchema from './sc-st-certificate/schema.js';
 import scStTemplate from './sc-st-certificate/template.js';
+import incomeSchema from './income-certificate-application/schema.js';
+import incomeTemplate from './income-certificate-application/template.js';
 
 export const forms = {
   'sc-st-certificate': {
@@ -19,6 +21,20 @@ export const forms = {
     officialSourceLabel: 'Digital Gujarat Portal (Revenue Department Form 1/40)',
     schema: scStSchema,
     template: scStTemplate,
+  },
+  'income-certificate-application': {
+    id: 'income-certificate-application',
+    formNumber: 2,
+    title: 'આવક અંગેનું પ્રમાણપત્ર મેળવવા માટેની અરજી (પરિશિષ્ટ : ૧/૩૬)',
+    titleEn: 'Income Certificate Application (Appendix 1/36)',
+    version: '1.0.0',
+    updatedAt: '2026-12-14',
+    status: 'approved',
+    replacesSlugs: ['income-certificate-application'],
+    officialSourceUrl: 'https://www.digitalgujarat.gov.in/',
+    officialSourceLabel: 'Digital Gujarat Portal (Revenue Department Form 1/36)',
+    schema: incomeSchema,
+    template: incomeTemplate,
   },
 };
 
