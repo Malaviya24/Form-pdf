@@ -131,7 +131,7 @@ export default function renderEws10PercentIncomeAssetForm(d = {}) {
       <td style="width:65%; padding:0; font-size:10pt; line-height:1.55;">
         <div>પ્રતિ</div>
         <div>${field(d.to_officer, 155)}</div>
-        <div>${field(d.to_office_address_line1, 155)}</div>
+        <div>${field(d.office_taluka, 155)}</div>
         <div>${field(d.district, 155)}</div>
       </td>
       <td style="width:35%; padding:0;">
