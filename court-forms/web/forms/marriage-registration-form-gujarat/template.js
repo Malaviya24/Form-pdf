@@ -53,13 +53,13 @@ export default function renderMarriageRegistrationFormGujarat(d = {}) {
   }
   .mr-to {
     line-height: 1.28;
-    margin-bottom: 5px;
+    margin-bottom: 8px;
   }
   .mr-to-en {
     font-weight: 700;
   }
   .mr-en-line1 {
-    padding-left: 30%;
+    padding-left: 27%;
     margin: 3px 0 2px 0;
     overflow-wrap: anywhere;
   }
@@ -68,7 +68,7 @@ export default function renderMarriageRegistrationFormGujarat(d = {}) {
     overflow-wrap: anywhere;
   }
   .mr-gu-open {
-    margin: 2px 0 6px 6%;
+    margin: 2px 0 6px 8%;
     text-indent: 24px;
     overflow-wrap: anywhere;
   }
@@ -177,7 +177,7 @@ export default function renderMarriageRegistrationFormGujarat(d = {}) {
     Having fulfilled the following condition we${husband ? ` ${field(husband, 10)}` : ''}
   </div>
   <div class="mr-en-line2">
-    &amp; ${field(d.wife_name, 245)} here by apply to you for the registration of our marriage under section 15 of the Special Marriage Act 1954 (XLIII 1954)
+    &amp; ${field(d.wife_name, 305)} here by apply to you for the registration of our marriage under section 15 of the Special Marriage Act 1954 (XLIII 1954)
   </div>
 
   <div class="mr-gu-open">
