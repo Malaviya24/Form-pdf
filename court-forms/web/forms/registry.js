@@ -48,6 +48,8 @@ import rtiAppealSchema from './rti-first-appeal-prescribed-format/schema.js';
 import rtiAppealTemplate from './rti-first-appeal-prescribed-format/template.js';
 import sebcSchema from './sebc-certificate-form-39/schema.js';
 import sebcTemplate from './sebc-certificate-form-39/template.js';
+import seniorSchema from './senior-citizen-certificate-form-96/schema.js';
+import seniorTemplate from './senior-citizen-certificate-form-96/template.js';
 
 export const forms = {
   'sc-st-certificate': {
@@ -418,6 +420,20 @@ export const forms = {
     officialSourceLabel: 'Digital Gujarat / Revenue Department (Form 39)',
     schema: sebcSchema,
     template: sebcTemplate,
+  },
+  'senior-citizen-certificate-form-96': {
+    id: 'senior-citizen-certificate-form-96',
+    formNumber: 27,
+    title: 'સીનીયર સીટીઝન હોવા અંગેનું પ્રમાણપત્ર (મુદ્દા નં. ૯૬.૧ / પરિશિષ્ટ:-૧/૯૬.૧)',
+    titleEn: 'Senior Citizen Certificate Application (Form 96.1 / Appendix 1/96.1)',
+    version: '1.0.0',
+    updatedAt: '2026-12-15',
+    status: 'approved',
+    replacesSlugs: ['senior-citizen-certificate-form-96'],
+    officialSourceUrl: 'https://www.digitalgujarat.gov.in/',
+    officialSourceLabel: 'Digital Gujarat / Revenue Department (Form 96.1)',
+    schema: seniorSchema,
+    template: seniorTemplate,
   },
 };
 

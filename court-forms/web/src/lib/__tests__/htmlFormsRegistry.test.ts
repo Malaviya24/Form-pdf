@@ -70,6 +70,7 @@ describe('shared/helpers.js & new Chromium HTML forms', () => {
     expect(forms['revenue-certified-copy-application'].status).toBe('approved');
     expect(forms['rti-first-appeal-prescribed-format'].status).toBe('approved');
     expect(forms['sebc-certificate-form-39'].status).toBe('approved');
+    expect(forms['senior-citizen-certificate-form-96'].status).toBe('approved');
     const approvedIds = getApprovedForms().map((f) => f.id);
     expect(approvedIds).toContain('sc-st-certificate');
     expect(approvedIds).toContain('income-certificate-application');
@@ -97,6 +98,7 @@ describe('shared/helpers.js & new Chromium HTML forms', () => {
     expect(approvedIds).toContain('revenue-certified-copy-application');
     expect(approvedIds).toContain('rti-first-appeal-prescribed-format');
     expect(approvedIds).toContain('sebc-certificate-form-39');
+    expect(approvedIds).toContain('senior-citizen-certificate-form-96');
     expect(findApprovedHtmlFormBySlug('sc-caste-certificate-form')?.id).toBe('sc-st-certificate');
     expect(findApprovedHtmlFormBySlug('st-caste-certificate-form')?.id).toBe('sc-st-certificate');
     expect(findApprovedHtmlFormBySlug('caste-certificate-application')?.id).toBe('sc-st-certificate');
@@ -125,6 +127,7 @@ describe('shared/helpers.js & new Chromium HTML forms', () => {
     expect(findApprovedHtmlFormBySlug('revenue-certified-copy-application')?.id).toBe('revenue-certified-copy-application');
     expect(findApprovedHtmlFormBySlug('rti-first-appeal-prescribed-format')?.id).toBe('rti-first-appeal-prescribed-format');
     expect(findApprovedHtmlFormBySlug('sebc-certificate-form-39')?.id).toBe('sebc-certificate-form-39');
+    expect(findApprovedHtmlFormBySlug('senior-citizen-certificate-form-96')?.id).toBe('senior-citizen-certificate-form-96');
     expect(findApprovedHtmlFormBySlug('non-existent-form')).toBeNull();
   });
 
