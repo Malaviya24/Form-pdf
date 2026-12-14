@@ -29,30 +29,36 @@ export function buildFormHtmlDocument(form, data) {
 }
 
 async function acquireBrowser(browserBinding) {
-  try {
-    const sessions = await puppeteer.sessions(browserBinding);
-    const freeIds = (sessions || [])
-      .filter((s) => s && !s.connectionId && s.sessionId)
-      .map((s) => s.sessionId);
-    for (const sessionId of freeIds) {
-      try {
-        return await puppeteer.connect(browserBinding, sessionId);
-      } catch {
-        // Session may have just closed or been acquired by another worker
-      }
-    }
-  } catch {
-    // Fall back to launch
-  }
+  const backoffMs = [2000, 3500, 5500];
+  let lastErr;
 
-  for (let attempt = 0; attempt < 2; attempt += 1) {
+  for (let attempt = 0; attempt <= backoffMs.length; attempt += 1) {
+    try {
+      const sessions = await puppeteer.sessions(browserBinding);
+      const freeIds = (sessions || [])
+        .filter((s) => s && !s.connectionId && s.sessionId)
+        .map((s) => s.sessionId);
+      for (const sessionId of freeIds) {
+        try {
+          return await puppeteer.connect(browserBinding, sessionId);
+        } catch {
+          // Session may have just closed or been acquired by another request
+        }
+      }
+    } catch {
+      // Fall through to launch
+    }
+
     try {
       return await puppeteer.launch(browserBinding, { keep_alive: 60000 });
     } catch (err) {
-      if (attempt === 1) throw err;
-      await new Promise((r) => setTimeout(r, 1500));
+      lastErr = err;
+      if (attempt === backoffMs.length) throw err;
+      await new Promise((r) => setTimeout(r, backoffMs[attempt]));
     }
   }
+
+  throw lastErr || new Error('Unable to acquire browser session');
 }
 
 export async function onRequestPost({ request, env }) {
