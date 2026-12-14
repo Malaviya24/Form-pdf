@@ -6,8 +6,6 @@ import printCss from '../../shared/print.css.js';
 import { apiUrl, getAuthToken } from '../lib/api';
 import { buildRandomHtmlFormData } from '../lib/htmlFormDemoFill';
 
-const IS_PREVIEW_BUILD = import.meta.env.VITE_IS_PREVIEW === 'true';
-
 type SchemaField = {
   id: string;
   label: string;
@@ -266,15 +264,13 @@ export function HtmlFormPage({ forcedId }: { forcedId?: string } = {}) {
             >
               <RotateCcw className="w-3.5 h-3.5" /> સાફ કરો
             </button>
-            {IS_PREVIEW_BUILD && (
-              <button
-                type="button"
-                onClick={handleDemoFill}
-                className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-semibold text-slate-700 hover:border-brand-orange cursor-pointer"
-              >
-                <Zap className="w-3.5 h-3.5 text-brand-orange" /> ડેમો ભરો (Auto-Fill)
-              </button>
-            )}
+            <button
+              type="button"
+              onClick={handleDemoFill}
+              className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-semibold text-slate-700 hover:border-brand-orange cursor-pointer"
+            >
+              <Zap className="w-3.5 h-3.5 text-brand-orange" /> ડેમો ભરો (Auto-Fill)
+            </button>
           </div>
         </div>
 
