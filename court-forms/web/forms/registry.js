@@ -24,6 +24,8 @@ import nclSchema from './non-creamy-layer-certificate/schema.js';
 import nclTemplate from './non-creamy-layer-certificate/template.js';
 import affGandhinagarSchema from './official-affidavit-form-gandhinagar/schema.js';
 import affGandhinagarTemplate from './official-affidavit-form-gandhinagar/template.js';
+import profTaxSchema from './profession-tax-enrolment-form-3/schema.js';
+import profTaxTemplate from './profession-tax-enrolment-form-3/template.js';
 
 export const forms = {
   'sc-st-certificate': {
@@ -211,6 +213,20 @@ export const forms = {
     officialSourceLabel: 'Revenue Department / Jan Seva Kendra, Gujarat (Item 82)',
     schema: affGandhinagarSchema,
     template: affGandhinagarTemplate,
+  },
+  'profession-tax-enrolment-form-3': {
+    id: 'profession-tax-enrolment-form-3',
+    formNumber: 14,
+    title: 'ધંધા રોજગાર વેરા પ્રમાણપત્ર અરજી (FORM - 3 / નમુનો – ૩)',
+    titleEn: 'Profession Tax Certificate of Enrolment Application (Form 3)',
+    version: '1.0.0',
+    updatedAt: '2026-12-14',
+    status: 'approved',
+    replacesSlugs: ['profession-tax-enrolment-form-3'],
+    officialSourceUrl: 'https://commercialtax.gujarat.gov.in/',
+    officialSourceLabel: 'Gujarat State Tax on Professions, Trades, Callings and Employments Act, 1976 (Form 3)',
+    schema: profTaxSchema,
+    template: profTaxTemplate,
   },
 };
 

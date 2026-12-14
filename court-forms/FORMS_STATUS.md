@@ -38,7 +38,7 @@ Each form is converted one by one from `source-forms/` / `r2-seed/pdfs/` as clea
 | 11 | `nationality-certificate-vadodara` | રાષ્ટ્રીયતા પ્રમાણપત્ર | **approved** | 2026-12-14 |
 | 12 | `non-creamy-layer-certificate` | નોન-ક્રિમી લેયર પ્રમાણપત્ર | **approved** | 2026-12-14 |
 | 13 | `official-affidavit-form-gandhinagar` | સત્તાવાર સોગંદનામું | **approved** | 2026-12-14 |
-| 14 | `profession-tax-enrolment-form-3` | વ્યવસાય વેરો નોંધણી (FORM - 3) | pending | — |
+| 14 | `profession-tax-enrolment-form-3` | વ્યવસાય વેરો નોંધણી (FORM - 3) | **approved** | 2026-12-14 |
 | 15 | `ration-card-cancellation-form-8` | રેશનકાર્ડ રદ કરવા (નમૂના નં. ૮) | pending | — |
 | 16 | `ration-card-correction-form-6a` | રેશનકાર્ડ સુધારા (નમૂના નં. ૬-અ) | pending | — |
 | 17 | `ration-card-division-form-5` | રેશનકાર્ડ વિભાજન (નમૂના નં. ૫) | pending | — |
@@ -58,3 +58,4 @@ Each form is converted one by one from `source-forms/` / `r2-seed/pdfs/` as clea
 - **Form 11 (`nationality-certificate-vadodara`):** Verbatim scan spellings preserved as approved — `સંબેધમાં`, `સહજણાવવાનું`, `છે.મારે`, `અંગેનુ`, `ચુંટણી`, `સર્ટીફીકેટ`, printed `વડોદરા` / `વડોદરા છે.`.
 - **Form 12 (`non-creamy-layer-certificate`):** Verbatim scan spellings preserved as approved — Page 1–2: `સોગંદનામુ`, `ઉલ્લેખ હોય તે  ગમે તે એક`, `શાળા છોડયાનું`, `દર્શાવતુ`, `અંગેનુ`, `પરણિત`, `ઓપરેટશ્રીએ`, `આપવાનુ`; Page 3–7: `પુરુ`, `દરજજો`, `નાંણા`, `નાટયકારો`, `દરજજાના`, `અઘતન`/`અદ્યતન`, `મેહસુલી`, `agglemeration`, `હકદાર` (P7) vs `હક્કદાર` (P11), `ખોટુ`, `વાયુસુના`-style `માગુ` / `સમજુ`; Page 8–11: `પંચનામુ`, `રૂબરૂ પુછવાથી`, `કોનુ`, `આવકર સલાહકાર`, `દુર`, `સોગંદનામુ`, `તા. ૧/૧૧/૯૫`.
 - **Form 13 (`official-affidavit-form-gandhinagar`):** Verbatim scan spellings preserved as approved — `રજુ`, `મારુ પુરું`, `એક્ઝીકયુટીવ`, `ઉંમર`, `ફોટાવાળું`, `અંગૂઠાનું નિશાન`, `આ ફોર્મ મે. જાતે ભરેલું છે.`, `ઈસ્યુ કરેલ આઈડેન્ટીટી`. Page 1 Dena Bank sponsor ad omitted cleanly.
+- **Form 14 (`profession-tax-enrolment-form-3`):** Verbatim scan spellings preserved — Page 1: `નમુનો – ૩`, `Profession, Traders, Callings`, `રાજય`, `apply or a certificate`, `કરૂં છું`, `પીનકોડ`; Page 2: `Annual turnover of all State / Purchases`, `Number of taxes, three wheeler of goods vehicles`, `motor Vehicles Act`, `વ્યકિત`, `સરનામાં સંબંધી`, `જગ્યા પુરતી`; Page 3: `or other places of work`, `પુરેપુરા`, `ઉત્તોત્તમ`, duplicate Voter ID checklist lines (`૨. ચૂંટણી કાર્ડ ઝેરોક્ષ`, `૩. મતદાર કાર્ડ ની ઝેરોક્ષ`), `ડોકયુમેન્ટ્સ`; Page 4: `From - 3 From`, `પુરેપુરૂં`.
