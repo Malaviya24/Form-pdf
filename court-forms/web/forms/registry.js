@@ -38,6 +38,8 @@ import rcGuardSchema from './ration-card-guardian-form-7/schema.js';
 import rcGuardTemplate from './ration-card-guardian-form-7/template.js';
 import rcAddSchema from './ration-card-name-addition/schema.js';
 import rcAddTemplate from './ration-card-name-addition/template.js';
+import rcNewSchema from './ration-card-new-form-2/schema.js';
+import rcNewTemplate from './ration-card-new-form-2/template.js';
 
 export const forms = {
   'sc-st-certificate': {
@@ -338,6 +340,20 @@ export const forms = {
     officialSourceLabel: 'Food, Civil Supplies & Consumer Affairs Dept, Gujarat (Form 3)',
     schema: rcAddSchema,
     template: rcAddTemplate,
+  },
+  'ration-card-new-form-2': {
+    id: 'ration-card-new-form-2',
+    formNumber: 22,
+    title: 'નવું બારકોડેડ રેશનકાર્ડ મેળવવા માટેનું અરજી ફોર્મ (નમૂના નં.૨)',
+    titleEn: 'New Barcoded Ration Card Application (Form No. 2)',
+    version: '1.0.0',
+    updatedAt: '2026-12-14',
+    status: 'approved',
+    replacesSlugs: ['ration-card-new-form-2'],
+    officialSourceUrl: 'https://dcs-dof.gujarat.gov.in/',
+    officialSourceLabel: 'Food, Civil Supplies & Consumer Affairs Dept, Gujarat (Form 2)',
+    schema: rcNewSchema,
+    template: rcNewTemplate,
   },
 };
 
