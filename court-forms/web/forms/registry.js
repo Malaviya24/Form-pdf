@@ -26,6 +26,8 @@ import affGandhinagarSchema from './official-affidavit-form-gandhinagar/schema.j
 import affGandhinagarTemplate from './official-affidavit-form-gandhinagar/template.js';
 import profTaxSchema from './profession-tax-enrolment-form-3/schema.js';
 import profTaxTemplate from './profession-tax-enrolment-form-3/template.js';
+import rcCancelSchema from './ration-card-cancellation-form-8/schema.js';
+import rcCancelTemplate from './ration-card-cancellation-form-8/template.js';
 
 export const forms = {
   'sc-st-certificate': {
@@ -227,6 +229,20 @@ export const forms = {
     officialSourceLabel: 'Gujarat State Tax on Professions, Trades, Callings and Employments Act, 1976 (Form 3)',
     schema: profTaxSchema,
     template: profTaxTemplate,
+  },
+  'ration-card-cancellation-form-8': {
+    id: 'ration-card-cancellation-form-8',
+    formNumber: 15,
+    title: 'કૌટુંબિક રેશનકાર્ડ રદ કરવા માટેનું અરજી ફોર્મ (નમૂના નં: ૮)',
+    titleEn: 'Ration Card Cancellation Application (Form No. 8 & Appendix 2)',
+    version: '1.0.0',
+    updatedAt: '2026-12-14',
+    status: 'approved',
+    replacesSlugs: ['ration-card-cancellation-form-8'],
+    officialSourceUrl: 'https://dcs-dof.gujarat.gov.in/',
+    officialSourceLabel: 'Food, Civil Supplies & Consumer Affairs Dept, Gujarat (Form 8)',
+    schema: rcCancelSchema,
+    template: rcCancelTemplate,
   },
 };
 
