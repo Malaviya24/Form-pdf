@@ -2,6 +2,12 @@
 
 Each form is converted one by one from `source-forms/` / `r2-seed/pdfs/` as clean HTML rendered via `@cloudflare/puppeteer` + Chromium (`11pt` Noto Serif Gujarati), tested with empty, normal, and very long test values, and kept in `draft` until explicitly approved.
 
+## Workflow & Audit Rules
+1. **Question List Gate (Before Building):** Before building any new form, read every original PDF page as an image, reuse common questions from `shared/fields.js`, show the complete question table (`blank & page`, `question`, `type`, `required/optional`, `EXISTING / NEW / UNSURE`), and **wait** for `"questions approved"`.
+2. **Question Integrity:** Never add, remove, or merge questions without user approval. Every user blank must appear in the table. Same word with different legal meaning (e.g., applicant vs. father, current vs. permanent address) must remain separate questions. Ask repeated information once and fill it everywhere. Signature, stamp, photo, and office-use blanks are not questions.
+3. **Form Audit Gate:** Match every blank on the original page image with `schema.js` and `template.js` (`Form | Page | Blank text | Question ID | Result: OK / MISSING / EXTRA / WRONG PLACE`), verify rendered tagged PDF values land in the exact expected places, check for duplicate questions and `shared/fields.js` usage, and report honestly before changing approved forms. After user approves any fix, retest and show the updated PDFs.
+4. **Post-Approval Immutability & Git:** Do not modify approved forms unless explicitly approved (if a shared style/helper must change, ask first and retest all approved forms). Save each approved form as its own git commit, keep old versions live until approved, and do not deploy unless asked. Run the full audit on all 29 forms and deliver one final report before deployment.
+
 | # | Form ID / Slug | Form Name (Gujarati) | Status | Date |
 |---:|---|---|---|---:|
 | 1 | `sc-st-certificate` (`sc-caste-certificate-form`, `st-caste-certificate-form`, `caste-certificate-application`) | અનુસુચિત જાતિ / અનુસુચિત જનજાતિ પ્રમાણપત્ર (પરિશિષ્ટ : ૧/૪૦) | **approved** | 2026-12-14 |
