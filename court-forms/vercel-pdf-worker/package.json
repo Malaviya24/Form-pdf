@@ -1,0 +1,16 @@
+{
+  "name": "court-forms-vercel-pdf-worker",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": "22.x"
+  },
+  "scripts": {
+    "test": "node tests/render-test.mjs"
+  },
+  "dependencies": {
+    "@sparticuz/chromium": "158.0.1",
+    "puppeteer-core": "^26.1.0"
+  }
+}
