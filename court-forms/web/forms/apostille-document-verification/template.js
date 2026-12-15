@@ -55,7 +55,8 @@ export default function renderApostilleDocumentVerification(d = {}) {
     margin-left: auto;
     width: 34%;
     text-align: center;
-    line-height: 2.1;
+    line-height: 2.5;
+    margin-top: 12px;
   }
   .apo-p2-head {
     text-align: center;

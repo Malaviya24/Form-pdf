@@ -205,7 +205,7 @@ export default function renderRationCardDivisionForm5(d = {}) {
   }
   .rc5-sig-right {
     text-align: right;
-    margin: 5px 0 2px 0;
+    margin: 22px 0 4px 0;
     line-height: 1.32;
     break-inside: avoid;
   }
@@ -248,7 +248,7 @@ export default function renderRationCardDivisionForm5(d = {}) {
   }
   .rc5-off-sig {
     margin-left: 52%;
-    margin-top: 6px;
+    margin-top: 28px;
     line-height: 1.38;
   }
   .rc5-notes {
@@ -468,7 +468,7 @@ export default function renderRationCardDivisionForm5(d = {}) {
     </div>
     <div class="rc5-patrak-foot">
       <div>તારીખ ${field(appDate, 110)}</div>
-      <div style="text-align:center; margin-top:4px;">અરજદારશ્રીની સહી</div>
+      <div style="text-align:center; margin-top:26px;">અરજદારશ્રીની સહી</div>
     </div>
   </div>
 
@@ -499,7 +499,7 @@ export default function renderRationCardDivisionForm5(d = {}) {
     </div>
     <div class="rc5-patrak-foot">
       <div>તારીખ ${field(appDate, 110)}</div>
-      <div style="text-align:center; margin-top:4px;">અરજદારશ્રીની સહી</div>
+      <div style="text-align:center; margin-top:26px;">અરજદારશ્રીની સહી</div>
     </div>
   </div>
 </div>

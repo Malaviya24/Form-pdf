@@ -135,7 +135,7 @@ export default function renderRevenueCertifiedCopyApplication(d = {}) {
     display: flex;
     justify-content: space-between;
     align-items: flex-end;
-    margin-top: 16px;
+    margin-top: 30px;
     break-inside: avoid;
   }
   .rc38-foot-left {
@@ -352,7 +352,7 @@ export default function renderRevenueCertifiedCopyApplication(d = {}) {
 
   <div class="rc38-p3-office">
     <div class="rc38-bold">અરજીપત્રક સ્વીકાર્યું</div>
-    <div>........................................................</div>
+    <div style="margin-top:24px;">........................................................</div>
     <div>
       જન સેવા કેન્દ્ર ફરજ પરના<br>
       કર્મચારીની સહી / નામ / સિક્કો / તારીખ

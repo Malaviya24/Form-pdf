@@ -104,7 +104,7 @@ export default function renderScStCertificate(d = {}) {
     display: inline-block;
     min-width: 185px;
     border-bottom: 1.2px dotted #000;
-    height: 1em;
+    height: 1.9em;
   }
   .scst-ekrar-title {
     text-align: center;

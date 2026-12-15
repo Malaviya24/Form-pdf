@@ -250,16 +250,16 @@ export default function renderEwsStateCertificate(d = {}) {
   &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; હું આથી પ્રમાણિત કરૂ છું કે હું અનુસૂચિત જાતિઓ, અનુસુચિત જનજાતિઓ અને સામાજિક અને શૈક્ષણિક રીતે પછાત વર્ગો/અન્ય પછાત વર્ગો પૈકીની જાતિનો નથી. તેમજ ઉપર દર્શાવેલી વિગતો મારી જાણકારી અને માન્યતા મુજબ સાચી છે. તેમજ મારો આર્થિક રીતે નબળા વર્ગમાં સમાવેશ થાય છે. અને આર્થિક રીતે નબળા વર્ગના અનામતનો લાભ માટે હું હક્કદાર છું. મે રજૂ કરેલ કોઇ પણ માહિતી ખોટી કે અપૂરતી માલૂમ પડશે અથવા કોઇ અયોગ્યતા અનામતના લાભ પહેલાં કે પછી માલૂમ પડશે તે સંજોગોમાં મારી ઉમેદવારી/નિમણૂંક અથવા શૈક્ષણિક પ્રવેશ રદ થવાને પાત્ર છે તે, અને પ્રવર્તમાન કાયદા અને/અથવા નિયમો હેઠળ મારી સામે પગલા લઇ શકાશે તે હું સમજું છું. અમો મેળવેલ પાત્રતા પ્રમાણપત્ર અધિકૃત સત્તાધિકારી દ્વારા કોઇ પણ સમયે ચકાસણી કરવામાં આવે અને ખોટું સાબિત થાય તો મારો પ્રવેશ/ નિમણુંક કોઇપણ જાતની જાણ કર્યા સિવાય અથવા નોટીસ આપ્યા સિવાય રદ થવા પાત્ર છે અને ભારતીય ફોજદારી ધારા હેઠળ ખોટુ પ્રમાણપત્ર/ વિગતો રજૂ કરવા બાબતે જે કાર્યવાહી હાથ ધરવામાં આવે તે મને બંધનકર્તા છે.
 </p>
 
-<table class="ews-borderless signature" style="font-size:10.2pt; line-height:1.5; margin-top:14px;">
+<table class="ews-borderless signature" style="font-size:10.2pt; line-height:1.5; margin-top:24px;">
   <tbody>
     <tr>
-      <td style="width:42%; padding:2px 0;">
+      <td style="width:42%; padding:2px 0; vertical-align:bottom;">
         <div>તારીખ: ${field(formattedDate, 105)}</div>
         <div>સ્થળ: ${field(d.place, 110)}</div>
       </td>
       <td style="width:58%; padding:2px 0;">
-        <div>(અરજદારની સહી- જ્યાં અરજદાર પુખ્ત વયનો હોય)</div>
-        <div>(અરજદારના પિતા અથવા માતા અથવા વાલીની સહી જ્યાં અરજદાર સગીર હોય.)</div>
+        <div style="margin-top:20px;">(અરજદારની સહી- જ્યાં અરજદાર પુખ્ત વયનો હોય)</div>
+        <div style="margin-top:24px;">(અરજદારના પિતા અથવા માતા અથવા વાલીની સહી જ્યાં અરજદાર સગીર હોય.)</div>
       </td>
     </tr>
   </tbody>
@@ -346,16 +346,16 @@ export default function renderEwsStateCertificate(d = {}) {
   હું/અમે આથી પ્રમાણિત કરૂ છું કે ઉપર દર્શાવેલી વિગતો મારી/અમારી જાણકારી અને માન્યતા મુજબ સાચી છે. તેમજ મારો /અમારો આર્થિક રીતે નબળા વર્ગમાં સમાવેશ થાય છે.
 </p>
 
-<table class="ews-borderless signature" style="font-size:10.2pt; line-height:1.5; margin-top:14px;">
+<table class="ews-borderless signature" style="font-size:10.2pt; line-height:1.5; margin-top:24px;">
   <tbody>
     <tr>
-      <td style="width:42%; padding:2px 0;">
+      <td style="width:42%; padding:2px 0; vertical-align:bottom;">
         <div>તારીખ: ${field(formattedDate, 105)}</div>
         <div>સ્થળ: ${field(d.place, 110)}</div>
       </td>
       <td style="width:58%; padding:2px 0;">
-        <div>(અરજદારની સહી- જ્યાં અરજદાર પુખ્ત વયનો હોય)</div>
-        <div>(અરજદારના પિતા અથવા માતા અથવા વાલીની સહી જ્યાં અરજદાર સગીર હોય.)</div>
+        <div style="margin-top:20px;">(અરજદારની સહી- જ્યાં અરજદાર પુખ્ત વયનો હોય)</div>
+        <div style="margin-top:24px;">(અરજદારના પિતા અથવા માતા અથવા વાલીની સહી જ્યાં અરજદાર સગીર હોય.)</div>
       </td>
     </tr>
   </tbody>

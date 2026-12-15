@@ -291,7 +291,7 @@ export default function renderRtiFirstAppealPrescribedFormat(d = {}) {
   <div class="rti-foot-wrap">
     <div class="rti-contact-block">
       <div>અપીલ કરનારનું નામ : ${clean(d.name) ? field(d.name, 165) : ''}</div>
-      <div>અપીલ કરનારની સહી :</div>
+      <div style="margin:12px 0 8px 0;">અપીલ કરનારની સહી : <span style="display:inline-block; min-width:190px; border-bottom:1px dotted #000;"></span></div>
       <div>તેનું કોઇ ઇ-મેઇલ એડ્રેસ હોય તો તે : ${clean(d.email) ? field(d.email, 150) : ''}</div>
     </div>
     <div class="rti-place-row">

@@ -561,8 +561,8 @@ export default function renderNonCreamyLayerCertificate(d = {}) {
     </div>
     <div style="width:44%;line-height:2;">
       <div>આપનો વિશ્વાસુ</div>
-      <div>ઉમેદવારની સહી /-</div>
-      <div>પિતા અથવા માતાની સહી /-</div>
+      <div style="margin-top:24px;">ઉમેદવારની સહી /-</div>
+      <div style="margin-top:24px;">પિતા અથવા માતાની સહી /-</div>
     </div>
   </div>
 
@@ -620,7 +620,7 @@ export default function renderNonCreamyLayerCertificate(d = {}) {
   </table>
 
   <div style="margin-left:36px;margin-bottom:6px;">ઉપર દર્શાવેલ વિગતો સાચી છે. જેની ખાતરી બદલ અમોએ નીચે સહી કરેલ છે.</div>
-  <div style="display:flex;justify-content:space-between;margin:0 12px 6px 36px;">
+  <div style="display:flex;justify-content:space-between;margin:24px 12px 10px 36px;">
     <span>પંચોની સહી</span>
     <span>ઉમેદવારની સહી</span>
     <span>પિતા અથવા માતાની સહી</span>
@@ -632,7 +632,7 @@ export default function renderNonCreamyLayerCertificate(d = {}) {
     <div>તારીખ :${openVal(appDate)}</div>
     <div style="width:32%;">(રૂબરૂ)</div>
   </div>
-  <div style="display:flex;justify-content:space-between;margin:8px 0 12px 0;">
+  <div style="display:flex;justify-content:space-between;margin:22px 0 12px 0;">
     <div>સ્થળ :${openVal(d.place)}</div>
     <div style="width:42%;text-align:center;">તલાટીની સહી/નામ/સિક્કો</div>
   </div>
@@ -706,9 +706,9 @@ export default function renderNonCreamyLayerCertificate(d = {}) {
       <div>તારીખ :-${openVal(appDate)}</div>
       <div>સ્થળ :-${openVal(d.place)}</div>
     </div>
-    <div style="width:52%;line-height:2.2;">
+    <div style="width:52%;line-height:2.2;padding-top:18px;">
       <div>(અરજદારના માતા/પિતા અથવા કુદરતી વાલીની સહી)</div>
-      <div>(અરજદારની સહી)</div>
+      <div style="margin-top:26px;">(અરજદારની સહી)</div>
     </div>
   </div>
 

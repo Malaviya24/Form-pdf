@@ -198,7 +198,7 @@ export default function renderSebcCertificateForm39(d = {}) {
     display: flex;
     justify-content: space-between;
     align-items: flex-end;
-    margin-top: 6px;
+    margin-top: 24px;
     break-inside: avoid;
     font-size: 9.3pt;
     line-height: 1.5;
@@ -224,7 +224,7 @@ export default function renderSebcCertificateForm39(d = {}) {
   }
   .sebc-ru {
     text-align: center;
-    margin-top: 14px;
+    margin-top: 26px;
     line-height: 1.45;
     break-inside: avoid;
   }
@@ -243,7 +243,7 @@ export default function renderSebcCertificateForm39(d = {}) {
   }
   .sebc-circle-sig {
     margin-left: 44%;
-    margin-top: 22px;
+    margin-top: 34px;
     text-align: center;
     line-height: 1.4;
     break-inside: avoid;
@@ -461,7 +461,7 @@ export default function renderSebcCertificateForm39(d = {}) {
 
   <div class="sebc-ru">
     રૂબરૂ<br>
-    .......................................<br>
+    <span style="display:inline-block; margin-top:22px;">.......................................</span><br>
     તલાટી ની સહી /નામ/ સિક્કો
   </div>
 
@@ -510,9 +510,9 @@ export default function renderSebcCertificateForm39(d = {}) {
     </div>
   </div>
 
-  <div class="sebc-ru" style="margin-top:14px;">
+  <div class="sebc-ru" style="margin-top:22px;">
     રૂબરૂ<br>
-    ...............................<br>
+    <span style="display:inline-block; margin-top:22px;">...............................</span><br>
     તલાટી ની સહી /નામ /સિક્કો
   </div>
 
@@ -636,7 +636,7 @@ export default function renderSebcCertificateForm39(d = {}) {
 
   <div class="sebc-office-accept">
     અરજી પત્રક સ્વીકાર્યુ<br>
-    ..........................................<br>
+    <span style="display:inline-block; margin-top:22px;">..........................................</span><br>
     જન સેવા કેન્દ્ર ફરજ પરના<br>
     કર્મચારીની સહી / નામ / સિક્કો / તારીખ
   </div>

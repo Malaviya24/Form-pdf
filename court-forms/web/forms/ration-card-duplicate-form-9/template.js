@@ -49,7 +49,7 @@ export default function renderRationCardDuplicateForm9(d = {}) {
   }
   .rc9-sig-right {
     text-align: right;
-    margin: 6px 0 6px 0;
+    margin: 24px 0 8px 0;
     line-height: 1.72;
     break-inside: avoid;
   }
@@ -84,7 +84,7 @@ export default function renderRationCardDuplicateForm9(d = {}) {
   }
   .rc9-p2-off {
     margin-left: 55%;
-    margin-top: 22px;
+    margin-top: 40px;
     line-height: 1.65;
     font-size: 10pt;
   }
@@ -150,6 +150,7 @@ export default function renderRationCardDuplicateForm9(d = {}) {
   </div>
 
   <div class="rc9-sig-right">
+    <div>...............................................</div>
     <div>(અરજદારની સહી/અંગૂઠાનું નિશાન)</div>
     <div>નામ :- ${field(d.name, 200)}</div>
   </div>

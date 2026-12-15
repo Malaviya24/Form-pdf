@@ -231,7 +231,7 @@ export default function renderProfessionTaxForm3(d = {}) {
     display: flex;
     justify-content: space-between;
     align-items: flex-end;
-    margin: 18px 0 10px 0;
+    margin: 28px 0 12px 0;
     break-inside: avoid;
   }
   .pt3-sign-left {
@@ -309,7 +309,7 @@ export default function renderProfessionTaxForm3(d = {}) {
   .pt3-p4-sig {
     text-align: right;
     font-size: 9.5pt;
-    margin: 12px 0 8px 0;
+    margin: 26px 0 10px 0;
   }
   .pt3-op-tbl {
     width: 100%;
@@ -368,7 +368,7 @@ export default function renderProfessionTaxForm3(d = {}) {
     display: flex;
     justify-content: space-between;
     align-items: flex-end;
-    margin-top: 12px;
+    margin-top: 26px;
     font-size: 9.6pt;
     line-height: 1.6;
   }

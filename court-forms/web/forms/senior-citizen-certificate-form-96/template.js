@@ -116,7 +116,7 @@ export default function renderSeniorCitizenCertificateForm96(d = {}) {
     display: flex;
     justify-content: space-between;
     align-items: flex-end;
-    margin-top: 8px;
+    margin-top: 28px;
     break-inside: avoid;
     line-height: 1.5;
   }
@@ -273,7 +273,7 @@ export default function renderSeniorCitizenCertificateForm96(d = {}) {
 
   <div class="sr96-office-accept">
     અરજીપત્રક સ્વીકાર્યુ<br>
-    ..........................................<br>
+    <span style="display:inline-block; margin-top:22px;">..........................................</span><br>
     જન સેવા કેન્દ્ર ફરજ પરના<br>
     કર્મચારીની સહી / નામ / સિક્કો / તારીખ
   </div>
@@ -328,7 +328,7 @@ export default function renderSeniorCitizenCertificateForm96(d = {}) {
     અમો અરજદાર અમારા ધર્મના સોગંદ ઉપર પ્રતિજ્ઞાપૂર્વક એકરાર કરી આથી જણાવીએ છીએ કે, ઉપર અરજીમાં જણાવેલ તમામ વિગતો/હકીકત અમારી જાણ તેમજ માનવા મુજબ ખરી અને બરાબર છે. તેમજ અમારી તમામ સ્ત્રોતોમાંથી થતી કુલ આવક અમોએ જે દર્શાવી છે તે ખરી અને બરાબર છે. જો અરજીમાં જણાવેલ હકીકત ખોટી જણાય કે અમોએ જાણી બુઝીને ખોટી હકીકત/વિગત રજુ કરેલ હોવાનું ધ્યાને આવે તો ખોટા દસ્તાવેજો રજુ કરવા બદલ અમારી સામે કાયદેસરની કાર્યવાહી હાથ ધરી શકાશે. તેમજ ખોટી હકીકત રજુ કરવી તે ફોજદારી ગુન્હો બને છે. તે હકીકત અમો સારી રીતે જાણીએ છીએ.
   </p>
 
-  <div class="sr96-sig-row" style="margin-top:14px;">
+  <div class="sr96-sig-row" style="margin-top:28px;">
     <div>
       <div>સ્થળ &nbsp;&nbsp;: ${clean(d.place) ? field(d.place, 120) : ''}</div>
       <div>તારીખ : ${appDate ? field(appDate, 120) : ''}</div>

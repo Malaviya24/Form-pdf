@@ -116,7 +116,7 @@ export default function renderDomicileCertificate(d = {}) {
     display: inline-block;
     min-width: 195px;
     border-bottom: 1.2px dotted #000;
-    height: 1em;
+    height: 2.1em;
   }
   .dom-q-tbl {
     font-size: 10.2pt;
@@ -768,7 +768,7 @@ export default function renderDomicileCertificate(d = {}) {
 
 <div style="text-align:center; line-height:1.35; font-size:10.2pt;" class="signature">
   <div>અરજી પત્ર સ્વીકાર્યુ</div>
-  <div style="margin-top:10px;">............................................</div>
+  <div style="margin-top:24px;">............................................</div>
   <div>જન સેવા કેન્દ્ર ફરજ પરની</div>
   <div>કર્મચારીની સહી / નામ / સિક્કો / તારીખ</div>
 </div>

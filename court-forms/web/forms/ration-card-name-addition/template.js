@@ -194,7 +194,7 @@ export default function renderRationCardNameAddition(d = {}) {
   }
   .rc3-sig-right {
     text-align: right;
-    margin: 18px 0 6px 0;
+    margin: 28px 0 8px 0;
     line-height: 1.65;
     break-inside: avoid;
   }
@@ -220,7 +220,7 @@ export default function renderRationCardNameAddition(d = {}) {
   }
   .rc3-p3-off {
     margin-left: 55%;
-    margin-top: 22px;
+    margin-top: 40px;
     line-height: 1.65;
     font-size: 10pt;
   }

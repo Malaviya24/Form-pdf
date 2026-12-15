@@ -92,7 +92,7 @@ export default function renderRationCardCancellationForm8(d = {}) {
     margin: 4px 0 6px 28px;
   }
   .rc8-sig-block {
-    margin-top: 18px;
+    margin-top: 28px;
     break-inside: avoid;
   }
   .rc8-dots {
@@ -100,7 +100,7 @@ export default function renderRationCardCancellationForm8(d = {}) {
   }
   .rc8-recv-sig {
     margin-left: 38%;
-    margin-top: 2px;
+    margin-top: 10px;
   }
   .rc8-name-line-wrap {
     margin-top: 30px;
@@ -142,7 +142,7 @@ export default function renderRationCardCancellationForm8(d = {}) {
   }
   .rc8-p2-off {
     margin-left: 52%;
-    margin-top: 32px;
+    margin-top: 44px;
     line-height: 1.65;
   }
   .rc8-p3-wrap {
@@ -216,7 +216,7 @@ export default function renderRationCardCancellationForm8(d = {}) {
     display: flex;
     justify-content: space-between;
     align-items: flex-start;
-    margin-top: 22px;
+    margin-top: 38px;
     break-inside: avoid;
   }
   .rc8-cert-date {
@@ -273,7 +273,7 @@ export default function renderRationCardCancellationForm8(d = {}) {
     <div class="rc8-dots">...................................</div>
     <div>અરજદારની સહી / અંગૂઠાનું નિશાન</div>
     <div class="rc8-recv-sig">અરજીપત્ર સ્વીકારનારની સહી અને તારીખ</div>
-    <div class="rc8-dots" style="margin-top:14px;">..............................</div>
+    <div class="rc8-dots" style="margin-top:26px;">..............................</div>
     <div class="rc8-name-line-wrap">નામ.........................................</div>
     <hr class="rc8-bottom-hr">
   </div>

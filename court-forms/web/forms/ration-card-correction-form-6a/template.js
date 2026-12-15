@@ -153,7 +153,7 @@ export default function renderRationCardCorrectionForm6a(d = {}) {
     margin: 6px 0 2px 0;
   }
   .rc6a-sig-wrap {
-    margin-top: 8px;
+    margin-top: 24px;
     break-inside: avoid;
   }
   .rc6a-sig-right {
@@ -197,7 +197,7 @@ export default function renderRationCardCorrectionForm6a(d = {}) {
   }
   .rc6a-p2-off {
     margin-left: 55%;
-    margin-top: 24px;
+    margin-top: 42px;
     line-height: 1.65;
     font-size: 10pt;
   }
@@ -260,7 +260,7 @@ export default function renderRationCardCorrectionForm6a(d = {}) {
     display: flex;
     justify-content: space-between;
     align-items: flex-end;
-    margin-top: 14px;
+    margin-top: 28px;
     font-size: 9.2pt;
     break-inside: avoid;
   }

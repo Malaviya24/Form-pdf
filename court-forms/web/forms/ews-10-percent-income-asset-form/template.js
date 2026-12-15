@@ -513,16 +513,16 @@ export default function renderEws10PercentIncomeAssetForm(d = {}) {
     હું આથી પ્રમાણિત કરું છું કે હું અનુસૂચિત જાતિઓ, અનુસૂચિત જનજાતિઓ અને સામાજિક અને શૈક્ષણિક રીતે પછાત વર્ગો / અન્ય પછાત વર્ગો(ભારત સરકાર હેઠળની યાદી) પૈકીની જાતિનો નથી. તેમજ ઉપર દર્શાવેલી વિગતો મારી જાણકારી અને માન્યતા મુજબ સાચી છે. તેમજ મારો આર્થિક રીતે નબળા વર્ગમાં સમાવેશ થાય છે અને આર્થિક રીતે નબળા વર્ગના અનામતના લાભ માટે હું હક્કદાર છું. મેં રજૂ કરેલ કોઇ પણ માહિતી ખોટી, અપૂરતી કે છુપાવેલી માલૂમ પડશે અથવા કોઇ અયોગ્યતા અનામતના લાભ પહેલા કે પછી માલુમ પડશે તો તે સંજોગોમાં મારી ઉમેદવારી/નિમણૂંક અથવા શૈક્ષણિક પ્રવેશ રદ થવાને પાત્ર છે તે, અને જે તે સમયે પ્રવર્તમાન કાયદા અને/અથવા નિયમો હેઠળ મારી સામે પગલા લઇ શકાશે તે હું સમજું છું. અમો મેળવેલ પાત્રતા પ્રમાણપત્ર અધિકૃત સત્તાધિકારી દ્વારા કોઇ પણ સમયે ચકાસણી કરવામાં આવે અને ખોટું સાબિત થાય તો મારો પ્રવેશ/ નિમણૂંક કોઇપણ જાતની જાણ કર્યા સિવાય અથવા નોટીસ આપ્યા સિવાય રદ થવા પાત્ર છે અને ભારતીય ફોજદારી ધારા હેઠળ ખોટું પ્રમાણપત્ર/ વિગતો રજૂ કરવા બાબતે જે કાર્યવાહી હાથ ધરવામાં આવે તે મને બંધનકર્તા છે.
   </p>
 
-  <table class="e10-borderless signature" style="font-size:10pt; margin-top:26px; line-height:1.8;">
+  <table class="e10-borderless signature" style="font-size:10pt; margin-top:28px; line-height:1.8;">
     <tbody>
       <tr>
-        <td style="width:45%; padding:0;">
+        <td style="width:45%; padding:0; vertical-align:bottom;">
           <div>તારીખ: ${clean(formattedDate) ? field(formattedDate, 95) : ''}</div>
           <div>સ્થળ: ${clean(d.place) ? field(d.place, 95) : ''}</div>
         </td>
-        <td style="width:55%; padding:0; text-align:center;">
+        <td style="width:55%; padding:18px 0 0 0; text-align:center;">
           <div>(અરજદારની સહી જ્યાં અરજદાર પુખ્ત વયનો હોય)</div>
-          <div>(અરજદારના પિતા અથવા માતા અથવા વાલીની સહી</div>
+          <div style="margin-top:24px;">(અરજદારના પિતા અથવા માતા અથવા વાલીની સહી</div>
           <div>જ્યાં અરજદાર સગીર હોય)</div>
         </td>
       </tr>
@@ -597,16 +597,16 @@ export default function renderEws10PercentIncomeAssetForm(d = {}) {
     આથી હું/અમો પ્રમાણિત કરું છું કે ઉપર દર્શાવેલી વિગતો મારી/અમારી જાણકારી અને માન્યતા મુજબ સાચી છે. મારો/ અમારો આર્થિક રીતે નબળા વર્ગમાં સમાવેશ થાય છે. અમોએ દર્શાવેલ વિગતોની ભવિષ્યમાં ગમે ત્યારે અધિકૃત અધિકારી દ્વારા ચકાસણી કરતાં ખોટી માલુમ પડશે અથવા અનામતના લાભ પહેલાં કે પછી ખોટી માલુમ પડશે તો તે સંજોગોમાં મારી ઉમેદવારી/પ્રવેશ/ નિમણૂંક રદ થવા પાત્ર છે અને તે અંગે તે સમયે પ્રવર્તતા કાયદા અને /અથવા નિયમો હેઠળ મારી/અમારી સામે પગલાં લઇ શકાય તે હું/અમે સમજુ છું અને તે મને/અમોને બંધનકર્તા છે.
   </p>
 
-  <table class="e10-borderless signature" style="font-size:10pt; margin-top:26px; line-height:1.8;">
+  <table class="e10-borderless signature" style="font-size:10pt; margin-top:28px; line-height:1.8;">
     <tbody>
       <tr>
-        <td style="width:45%; padding:0;">
+        <td style="width:45%; padding:0; vertical-align:bottom;">
           <div>તારીખ: ${clean(formattedDate) ? field(formattedDate, 95) : ''}</div>
           <div>સ્થળ: ${clean(d.place) ? field(d.place, 95) : ''}</div>
         </td>
-        <td style="width:55%; padding:0; text-align:center;">
+        <td style="width:55%; padding:18px 0 0 0; text-align:center;">
           <div>(અરજદારની સહી જ્યાં અરજદાર પુખ્ત વયનો હોય)</div>
-          <div>(અરજદારના પિતા અથવા માતા અથવા વાલીની સહી</div>
+          <div style="margin-top:24px;">(અરજદારના પિતા અથવા માતા અથવા વાલીની સહી</div>
           <div>જ્યાં અરજદાર સગીર હોય)</div>
         </td>
       </tr>

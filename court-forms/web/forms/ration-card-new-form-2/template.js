@@ -194,7 +194,7 @@ export default function renderRationCardNewForm2(d = {}) {
   }
   .rc2-sig-right {
     text-align: right;
-    margin: 10px 0 4px 0;
+    margin: 24px 0 6px 0;
     line-height: 1.4;
     break-inside: avoid;
   }
@@ -268,7 +268,7 @@ export default function renderRationCardNewForm2(d = {}) {
   }
   .rc2-off-sig {
     margin-left: 55%;
-    margin-top: 14px;
+    margin-top: 34px;
     line-height: 1.5;
   }
   .rc2-notes {
@@ -322,7 +322,7 @@ export default function renderRationCardNewForm2(d = {}) {
   .rc2-patrak-foot {
     display: flex;
     justify-content: space-between;
-    margin-top: 16px;
+    margin-top: 34px;
     break-inside: avoid;
   }
 </style>
@@ -440,7 +440,7 @@ export default function renderRationCardNewForm2(d = {}) {
     </tbody>
   </table>
 
-  <div class="rc2-sig-right" style="margin-top:6px;">
+  <div class="rc2-sig-right" style="margin-top:22px;">
     ........................................<br>
     (અરજદારની સહી/અંગૂઠાનું નિશાન)
   </div>

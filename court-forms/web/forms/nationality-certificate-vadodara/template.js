@@ -72,8 +72,8 @@ export default function renderNationalityCertificateVadodara(d = {}) {
     margin-left: auto;
     width: 34%;
     text-align: center;
-    line-height: 2.1;
-    margin-top: 10px;
+    line-height: 2.5;
+    margin-top: 22px;
     break-inside: avoid;
   }
   .nat-sign-brackets {

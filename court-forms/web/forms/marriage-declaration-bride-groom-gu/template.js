@@ -53,7 +53,7 @@ export default function renderMarriageDeclarationBrideGroom(d = {}) {
     display: flex;
     justify-content: space-between;
     align-items: flex-end;
-    margin: 14px 0 14px 0;
+    margin: 24px 0 14px 0;
     break-inside: avoid;
   }
   .md-officer-left {
@@ -103,7 +103,7 @@ export default function renderMarriageDeclarationBrideGroom(d = {}) {
     display: inline-block;
     width: 135px;
     border-bottom: 1px dotted #000;
-    height: 1em;
+    height: 1.55em;
   }
   .md-bottom-row {
     display: flex;

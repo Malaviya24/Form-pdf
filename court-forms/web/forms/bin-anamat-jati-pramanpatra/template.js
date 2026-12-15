@@ -182,15 +182,15 @@ export default function renderBinAnamatJatiPramanpatra(d = {}) {
   <table class="ba-borderless signature" style="font-size:10.5pt; line-height:1.65; margin-bottom:14px;">
     <tbody>
       <tr>
-        <td style="width:48%; padding:0;">
+        <td style="width:48%; padding:0; vertical-align:bottom;">
           <div>સ્થળ: ${field(d.place, 125)}</div>
           <div style="margin-top:22px;">તારીખ: ${field(formattedDate, 120)}</div>
         </td>
         <td style="width:52%; padding:0;">
-          <div>અરજદારની પુરી સહી:</div>
-          <div>(નામ) .........................................</div>
-          <div style="margin-top:12px;">પિતા/માતા/વાલીની પુરી સહી:</div>
-          <div>(નામ) .........................................</div>
+          <div style="margin-top:20px;">અરજદારની પુરી સહી:</div>
+          <div style="margin-top:12px;">(નામ) .........................................</div>
+          <div style="margin-top:24px;">પિતા/માતા/વાલીની પુરી સહી:</div>
+          <div style="margin-top:12px;">(નામ) .........................................</div>
         </td>
       </tr>
     </tbody>
@@ -247,13 +247,13 @@ export default function renderBinAnamatJatiPramanpatra(d = {}) {
     </tbody>
   </table>
 
-  <table class="ba-borderless signature" style="font-size:10.2pt; line-height:1.5;">
+  <table class="ba-borderless signature" style="font-size:10.2pt; line-height:1.5; margin-top:22px;">
     <tbody>
       <tr>
-        <td style="width:54%; padding:0;">તૈયાર કરનારનું પુરૂ નામ/પુરી સહી</td>
-        <td style="width:46%; padding:0;">
+        <td style="width:54%; padding:24px 0 0 0; vertical-align:bottom;">તૈયાર કરનારનું પુરૂ નામ/પુરી સહી</td>
+        <td style="width:46%; padding:24px 0 0 0;">
           <div>સક્ષમ અધિકારીનું પુરૂ નામ અને હોદ્દો</div>
-          <div>અધિકારીની સહી અને સિક્કો</div>
+          <div style="margin-top:24px;">અધિકારીની સહી અને સિક્કો</div>
         </td>
       </tr>
     </tbody>

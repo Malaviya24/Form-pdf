@@ -312,7 +312,7 @@ export default function renderOfficialAffidavitGandhinagar(d = {}) {
 
   <div class="aff-office-ack">
     <div>અરજીપત્રક સ્વીકાર્યું</div>
-    <div>${field('', 120)}</div>
+    <div style="margin-top:22px;">${field('', 120)}</div>
     <div>જન સેવા કેન્દ્ર ફરજ પરના કર્મચારીની</div>
     <div>સહી/નામ/સિક્કો/તારીખ</div>
   </div>

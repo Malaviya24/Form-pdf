@@ -127,7 +127,7 @@ export default function renderIncomeCertificate(d = {}) {
     display: inline-block;
     min-width: 195px;
     border-bottom: 1.2px dotted #000;
-    height: 1em;
+    height: 2.1em;
   }
   .inc-tbl-grid th, .inc-tbl-grid td {
     padding: 3px 6px;
@@ -565,7 +565,7 @@ export default function renderIncomeCertificate(d = {}) {
 
 <div style="text-align:center; line-height:1.42;" class="signature">
   <div>અરજીપત્રક સ્વીકાર્યુ</div>
-  <div style="margin-top:14px;">............................................</div>
+  <div style="margin-top:26px;">............................................</div>
   <div>જન સેવા કેન્દ્ર ફરજ પરના</div>
   <div>કર્મચારીની સહી / નામ / સિક્કો / તારીખ</div>
 </div>

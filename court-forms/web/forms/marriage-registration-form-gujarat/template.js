@@ -122,7 +122,7 @@ export default function renderMarriageRegistrationFormGujarat(d = {}) {
     line-height: 1.28;
   }
   .mr-sign-box {
-    margin-top: 12px;
+    margin-top: 20px;
   }
   .mr-sign-line {
     border-top: 1px solid #000;

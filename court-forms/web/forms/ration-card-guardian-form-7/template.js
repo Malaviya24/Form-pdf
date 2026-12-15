@@ -83,7 +83,7 @@ export default function renderRationCardGuardianForm7(d = {}) {
   }
   .rc7-sig-right {
     text-align: right;
-    margin: 14px 0 8px 0;
+    margin: 28px 0 8px 0;
     line-height: 1.5;
     break-inside: avoid;
   }
@@ -121,7 +121,7 @@ export default function renderRationCardGuardianForm7(d = {}) {
   }
   .rc7-p2-off {
     margin-left: 55%;
-    margin-top: 22px;
+    margin-top: 38px;
     line-height: 1.68;
     font-size: 10pt;
   }
@@ -187,7 +187,7 @@ export default function renderRationCardGuardianForm7(d = {}) {
     ઉપરોક્ત વિગતોએ અમારા પાલક/ગાર્ડીયનનું નામ દાખલ કરવા જરૂરી કાર્યવાહી કરવા વિનંતી છે.
   </div>
 
-  <div class="rc7-sig-right" style="margin-top:8px;">
+  <div class="rc7-sig-right" style="margin-top:24px;">
     ......................................................<br>
     અરજદારની સહી/અંગૂઠો &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
   </div>

@@ -159,7 +159,7 @@ export default function renderRationCardTransferForm6b(d = {}) {
     margin: 6px 0 4px 0;
   }
   .rc6b-sig-wrap {
-    margin-top: 10px;
+    margin-top: 26px;
     break-inside: avoid;
   }
   .rc6b-sig-right {
@@ -196,7 +196,7 @@ export default function renderRationCardTransferForm6b(d = {}) {
   }
   .rc6b-p2-off {
     margin-left: 55%;
-    margin-top: 24px;
+    margin-top: 42px;
     line-height: 1.65;
     font-size: 10pt;
   }
@@ -259,7 +259,7 @@ export default function renderRationCardTransferForm6b(d = {}) {
     display: flex;
     justify-content: space-between;
     align-items: flex-end;
-    margin-top: 14px;
+    margin-top: 28px;
     font-size: 9.2pt;
     break-inside: avoid;
   }

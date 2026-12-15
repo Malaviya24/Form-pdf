@@ -507,8 +507,8 @@ export default function renderNaPermissionSection65(d = {}) {
       <div>તારીખ &nbsp; ${field(appDate, 165)}</div>
     </div>
     <div class="na-sign-right">
-      <div>ખાતેદાર / કબજેદારની સહી</div>
-      <div>
+      <div style="margin-top:24px;">ખાતેદાર / કબજેદારની સહી</div>
+      <div style="margin-top:6px;">
         અરજદારનું નામ:${applicantName ? field(applicantName, 175) : `${field('', 175)}<br>${field('', 255)}<br>${field('', 255)}`}
       </div>
     </div>
