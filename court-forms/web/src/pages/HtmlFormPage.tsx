@@ -1,8 +1,8 @@
-import React, { useMemo, useState } from 'react';
+import React, { useMemo, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { AlertTriangle, ArrowLeft, CheckCircle2, Download, ExternalLink, Eye, FileText, Loader2, Plus, RotateCcw, ShieldAlert, Trash2, Zap } from 'lucide-react';
 import { forms } from '../../forms/registry.js';
-import printCss from '../../shared/print.css.js';
+import { HtmlA4Preview } from '../components/HtmlA4Preview';
 import { apiUrl, getAuthToken } from '../lib/api';
 import { downloadBlobFile } from '../lib/downloadFile';
 import { buildRandomHtmlFormData } from '../lib/htmlFormDemoFill';
@@ -57,16 +57,14 @@ export function HtmlFormPage({ forcedId }: { forcedId?: string } = {}) {
   const [expandedGroups, setExpandedGroups] = useState<Record<string, boolean>>({});
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
   const [formError, setFormError] = useState<string | null>(null);
-  const [showPreview, setShowPreview] = useState(false);
+  const previewSectionRef = useRef<HTMLDivElement | null>(null);
   const [downloading, setDownloading] = useState(false);
   const [downloadStatus, setDownloadStatus] = useState<string | null>(null);
   const [lastPdf, setLastPdf] = useState<{ blob: Blob; fileName: string } | null>(null);
 
-  const previewDocHtml = useMemo(() => {
+  const previewBodyHtml = useMemo(() => {
     if (!form) return '';
-    return `<!doctype html><html lang="gu"><head><meta charset="utf-8">
-<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+Gujarati:wght@400;700&display=swap" rel="stylesheet">
-<style>${printCss}</style></head><body>${form.template(values)}</body></html>`;
+    return form.template(values);
   }, [form, values]);
 
   if (!form || !canAccess) {
@@ -129,9 +127,8 @@ export function HtmlFormPage({ forcedId }: { forcedId?: string } = {}) {
     return true;
   };
 
-  const handlePreview = () => {
-    if (!validateRequired()) return;
-    setShowPreview(true);
+  const scrollToPreview = () => {
+    previewSectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   };
 
   const handleDemoFill = () => {
@@ -152,7 +149,6 @@ export function HtmlFormPage({ forcedId }: { forcedId?: string } = {}) {
     setFormError(null);
     setDownloadStatus(null);
     setLastPdf(null);
-    setShowPreview(false);
   };
 
   const removeExtraGroup = (groupKey: string) => {
@@ -241,7 +237,7 @@ export function HtmlFormPage({ forcedId }: { forcedId?: string } = {}) {
   };
 
   return (
-    <div className="container-app py-5 max-w-2xl space-y-5 font-sans">
+    <div className="container-app py-5 max-w-7xl space-y-5 font-sans">
       <div className="flex items-center justify-between gap-2">
         <Link to="/all-forms" className="inline-flex items-center gap-1.5 text-sm font-bold text-brand-blue">
           <ArrowLeft className="w-4 h-4" /> પાછા જાઓ
@@ -280,7 +276,8 @@ export function HtmlFormPage({ forcedId }: { forcedId?: string } = {}) {
         </div>
       </div>
 
-      <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm space-y-5">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <div className="lg:col-span-6 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm space-y-5">
         <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3">
           <div>
             <h1 className="text-xl font-bold text-slate-900 leading-snug">{form.title}</h1>
@@ -412,10 +409,10 @@ export function HtmlFormPage({ forcedId }: { forcedId?: string } = {}) {
         <div className="pt-2 space-y-3">
           <button
             type="button"
-            onClick={handlePreview}
-            className="w-full flex items-center justify-center gap-2 rounded-xl border-2 border-brand-blue bg-blue-50 text-brand-blue font-bold text-[16px] py-3.5 px-4 active:scale-[0.99] transition"
+            onClick={scrollToPreview}
+            className="lg:hidden w-full flex items-center justify-center gap-2 rounded-xl border-2 border-brand-blue bg-blue-50 text-brand-blue font-bold text-[16px] py-3 px-4 active:scale-[0.99] transition"
           >
-            <Eye className="w-5 h-5" /> PDF ડાઉનલોડ પહેલા પૂર્વાવલોકન જુઓ (Preview)
+            <Eye className="w-5 h-5" /> નીચે A4 પૂર્વાવલોકન જુઓ (A4 Preview)
           </button>
 
           <button
@@ -452,29 +449,24 @@ export function HtmlFormPage({ forcedId }: { forcedId?: string } = {}) {
             </div>
           )}
         </div>
-      </div>
+        </div>
 
-      {showPreview && (
-        <div className="rounded-2xl border border-slate-300 bg-white p-4 shadow-md space-y-3">
-          <div className="flex items-center justify-between">
-            <h2 className="text-base font-bold text-slate-900">પૂર્વાવલોકન (A4 Print Preview)</h2>
-            <button
-              type="button"
-              onClick={() => setShowPreview(false)}
-              className="text-xs font-bold text-slate-600 underline"
-            >
-              બંધ કરો
-            </button>
+        <div
+          ref={previewSectionRef}
+          id="form-a4-preview"
+          className="lg:col-span-6 lg:sticky lg:top-20 rounded-2xl border border-slate-300 bg-white p-4 shadow-md space-y-3"
+        >
+          <div className="flex items-center justify-between gap-2 border-b border-slate-100 pb-2">
+            <h2 className="text-sm sm:text-base font-bold text-slate-900">પૂર્વાવલોકન (A4 Live Preview)</h2>
+            <span className="shrink-0 whitespace-nowrap rounded-full bg-blue-50 border border-blue-200 px-2.5 py-0.5 text-[11px] font-bold text-brand-blue">
+              A4 સાઇઝ • આ જ પેજ પર
+            </span>
           </div>
-          <div className="border border-slate-300 rounded-xl overflow-hidden bg-slate-100">
-            <iframe
-              title="Form A4 Preview"
-              srcDoc={previewDocHtml}
-              className="w-full h-[640px] bg-white border-0"
-            />
+          <div className="lg:max-h-[calc(100vh-9.5rem)] lg:overflow-y-auto rounded-xl">
+            <HtmlA4Preview formId={form.id} bodyHtml={previewBodyHtml} />
           </div>
         </div>
-      )}
+      </div>
     </div>
   );
 }
