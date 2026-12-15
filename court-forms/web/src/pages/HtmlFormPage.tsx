@@ -3,6 +3,7 @@ import { Link, useLocation, useNavigate, useParams, useSearchParams } from 'reac
 import { AlertTriangle, ArrowLeft, CheckCircle2, Download, ExternalLink, Eye, FileText, Loader2, Plus, RotateCcw, ShieldAlert, Trash2, Zap } from 'lucide-react';
 import { forms } from '../../forms/registry.js';
 import { HtmlA4Preview } from '../components/HtmlA4Preview';
+import { PdfPagesCanvasPreview } from '../components/PdfPagesCanvasPreview';
 import { apiUrl, getAuthToken } from '../lib/api';
 import { downloadBlobFile } from '../lib/downloadFile';
 import { buildRandomHtmlFormData } from '../lib/htmlFormDemoFill';
@@ -60,7 +61,8 @@ export function HtmlFormPage({ forcedId }: { forcedId?: string } = {}) {
   const previewSectionRef = useRef<HTMLDivElement | null>(null);
   const [downloading, setDownloading] = useState(false);
   const [downloadStatus, setDownloadStatus] = useState<string | null>(null);
-  const [lastPdf, setLastPdf] = useState<{ blob: Blob; fileName: string } | null>(null);
+  const [lastPdf, setLastPdf] = useState<{ blob: Blob; bytes: Uint8Array; fileName: string } | null>(null);
+  const [previewMode, setPreviewMode] = useState<'live' | 'pdf'>('live');
 
   const previewBodyHtml = useMemo(() => {
     if (!form) return '';
@@ -97,6 +99,7 @@ export function HtmlFormPage({ forcedId }: { forcedId?: string } = {}) {
       });
     }
     setFormError(null);
+    if (previewMode === 'pdf') setPreviewMode('live');
   };
 
   const validateRequired = (): boolean => {
@@ -140,6 +143,7 @@ export function HtmlFormPage({ forcedId }: { forcedId?: string } = {}) {
     setExpandedGroups(allGroups);
     setFieldErrors({});
     setFormError(null);
+    if (previewMode === 'pdf') setPreviewMode('live');
   };
 
   const handleReset = () => {
@@ -149,6 +153,7 @@ export function HtmlFormPage({ forcedId }: { forcedId?: string } = {}) {
     setFormError(null);
     setDownloadStatus(null);
     setLastPdf(null);
+    setPreviewMode('live');
   };
 
   const removeExtraGroup = (groupKey: string) => {
@@ -222,7 +227,8 @@ export function HtmlFormPage({ forcedId }: { forcedId?: string } = {}) {
         // IndexedDB may be unavailable in private browsing; continue download
       }
 
-      setLastPdf({ blob, fileName });
+      setLastPdf({ blob, bytes: pdfBytes, fileName });
+      setPreviewMode('pdf');
       const mode = await downloadBlobFile(blob, fileName, 'application/pdf');
       setDownloadStatus(
         mode === 'android-bridge'
@@ -456,14 +462,37 @@ export function HtmlFormPage({ forcedId }: { forcedId?: string } = {}) {
           id="form-a4-preview"
           className="lg:col-span-6 lg:sticky lg:top-20 rounded-2xl border border-slate-300 bg-white p-4 shadow-md space-y-3"
         >
-          <div className="flex items-center justify-between gap-2 border-b border-slate-100 pb-2">
-            <h2 className="text-sm sm:text-base font-bold text-slate-900">પૂર્વાવલોકન (A4 Live Preview)</h2>
-            <span className="shrink-0 whitespace-nowrap rounded-full bg-blue-50 border border-blue-200 px-2.5 py-0.5 text-[11px] font-bold text-brand-blue">
-              A4 સાઇઝ • આ જ પેજ પર
-            </span>
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-2">
+            <h2 className="text-sm sm:text-base font-bold text-slate-900">પૂર્વાવલોકન (A4 Preview)</h2>
+            {lastPdf ? (
+              <div className="inline-flex rounded-lg border border-slate-200 bg-slate-100 p-0.5 text-[11px] font-bold">
+                <button
+                  type="button"
+                  onClick={() => setPreviewMode('pdf')}
+                  className={`px-2.5 py-1 rounded-md transition ${previewMode === 'pdf' ? 'bg-brand-blue text-white shadow-xs' : 'text-slate-600'}`}
+                >
+                  અસલ PDF
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setPreviewMode('live')}
+                  className={`px-2.5 py-1 rounded-md transition ${previewMode === 'live' ? 'bg-brand-blue text-white shadow-xs' : 'text-slate-600'}`}
+                >
+                  લાઇવ ફોર્મ
+                </button>
+              </div>
+            ) : (
+              <span className="shrink-0 whitespace-nowrap rounded-full bg-blue-50 border border-blue-200 px-2.5 py-0.5 text-[11px] font-bold text-brand-blue">
+                A4 સાઇઝ • આ જ પેજ પર
+              </span>
+            )}
           </div>
           <div className="lg:max-h-[calc(100vh-9.5rem)] lg:overflow-y-auto rounded-xl">
-            <HtmlA4Preview formId={form.id} bodyHtml={previewBodyHtml} />
+            {previewMode === 'pdf' && lastPdf ? (
+              <PdfPagesCanvasPreview pdfBytes={lastPdf.bytes} />
+            ) : (
+              <HtmlA4Preview formId={form.id} bodyHtml={previewBodyHtml} />
+            )}
           </div>
         </div>
       </div>
