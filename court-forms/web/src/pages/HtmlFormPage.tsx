@@ -1,10 +1,12 @@
 import React, { useMemo, useState } from 'react';
 import { Link, useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom';
-import { AlertTriangle, ArrowLeft, Download, ExternalLink, Eye, FileText, Loader2, Plus, RotateCcw, ShieldAlert, Trash2, Zap } from 'lucide-react';
+import { AlertTriangle, ArrowLeft, CheckCircle2, Download, ExternalLink, Eye, FileText, Loader2, Plus, RotateCcw, ShieldAlert, Trash2, Zap } from 'lucide-react';
 import { forms } from '../../forms/registry.js';
 import printCss from '../../shared/print.css.js';
 import { apiUrl, getAuthToken } from '../lib/api';
+import { downloadBlobFile } from '../lib/downloadFile';
 import { buildRandomHtmlFormData } from '../lib/htmlFormDemoFill';
+import { saveCreatedPdfToVault } from '../lib/localVault';
 
 type SchemaField = {
   id: string;
@@ -57,6 +59,8 @@ export function HtmlFormPage({ forcedId }: { forcedId?: string } = {}) {
   const [formError, setFormError] = useState<string | null>(null);
   const [showPreview, setShowPreview] = useState(false);
   const [downloading, setDownloading] = useState(false);
+  const [downloadStatus, setDownloadStatus] = useState<string | null>(null);
+  const [lastPdf, setLastPdf] = useState<{ blob: Blob; fileName: string } | null>(null);
 
   const previewDocHtml = useMemo(() => {
     if (!form) return '';
@@ -146,6 +150,8 @@ export function HtmlFormPage({ forcedId }: { forcedId?: string } = {}) {
     setExpandedGroups({});
     setFieldErrors({});
     setFormError(null);
+    setDownloadStatus(null);
+    setLastPdf(null);
     setShowPreview(false);
   };
 
@@ -169,6 +175,7 @@ export function HtmlFormPage({ forcedId }: { forcedId?: string } = {}) {
     }
     setDownloading(true);
     setFormError(null);
+    setDownloadStatus(null);
     try {
       const resp = await fetch(apiUrl('/api/pdf'), {
         method: 'POST',
@@ -192,15 +199,40 @@ export function HtmlFormPage({ forcedId }: { forcedId?: string } = {}) {
           errPayload.error || `PDF બનાવવામાં ભૂલ આવી (HTTP ${resp.status}). તમારી ભરેલી વિગતો સુરક્ષિત છે — ફરી પ્રયાસ કરો.`,
         );
       }
-      const blob = await resp.blob();
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `${form.id}.pdf`;
-      document.body.appendChild(a);
-      a.click();
-      a.remove();
-      URL.revokeObjectURL(url);
+      const pdfBytes = new Uint8Array(await resp.arrayBuffer());
+      const blob = new Blob([pdfBytes], { type: 'application/pdf' });
+      const fileName = `${form.id}-${new Date().toISOString().slice(0, 10)}.pdf`;
+
+      let pageCount = 1;
+      try {
+        const { PDFDocument } = await import('pdf-lib');
+        const doc = await PDFDocument.load(pdfBytes, { ignoreEncryption: true });
+        pageCount = Math.max(1, doc.getPageCount());
+      } catch {
+        // Keep fallback 1 page if pdf-lib metadata inspection fails
+      }
+
+      try {
+        await saveCreatedPdfToVault({
+          formId: form.id,
+          formSlug: form.id,
+          formTitleEn: form.titleEn,
+          formTitleGu: form.title,
+          fileName,
+          pageCount,
+          pdfBytes,
+        });
+      } catch {
+        // IndexedDB may be unavailable in private browsing; continue download
+      }
+
+      setLastPdf({ blob, fileName });
+      const mode = await downloadBlobFile(blob, fileName, 'application/pdf');
+      setDownloadStatus(
+        mode === 'android-bridge'
+          ? 'PDF તૈયાર છે! ફોનના Downloads/CourtForms ફોલ્ડરમાં અને એપના "મારી PDF" વિભાગમાં સેવ થઈ ગઈ છે.'
+          : 'PDF તૈયાર છે! ડાઉનલોડ શરૂ થઈ ગયો છે અને "મારી PDF" વિભાગમાં પણ સેવ થઈ ગઈ છે.',
+      );
     } catch (err) {
       setFormError((err as Error).message);
     } finally {
@@ -395,6 +427,30 @@ export function HtmlFormPage({ forcedId }: { forcedId?: string } = {}) {
             {downloading ? <Loader2 className="w-5 h-5 animate-spin" /> : <Download className="w-5 h-5" />}
             {downloading ? 'A4 PDF બની રહી છે...' : 'A4 PDF ડાઉનલોડ કરો (Download PDF)'}
           </button>
+
+          {downloadStatus && lastPdf && (
+            <div className="rounded-xl border border-emerald-300 bg-emerald-50 px-4 py-3.5 text-emerald-950 space-y-2.5">
+              <div className="flex items-start gap-2 text-sm font-bold">
+                <CheckCircle2 className="w-5 h-5 text-emerald-600 shrink-0 mt-0.5" />
+                <span>{downloadStatus}</span>
+              </div>
+              <div className="flex flex-wrap gap-2">
+                <button
+                  type="button"
+                  onClick={() => downloadBlobFile(lastPdf.blob, lastPdf.fileName, 'application/pdf')}
+                  className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-700 text-white px-3.5 py-2 text-xs font-bold shadow-sm active:scale-[0.98]"
+                >
+                  <Download className="w-4 h-4" /> PDF ફરી ડાઉનલોડ કરો
+                </button>
+                <Link
+                  to="/my-pdfs"
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-emerald-700 bg-white text-emerald-800 px-3.5 py-2 text-xs font-bold active:scale-[0.98]"
+                >
+                  <FileText className="w-4 h-4" /> મારી PDF જુઓ
+                </Link>
+              </div>
+            </div>
+          )}
         </div>
       </div>
 

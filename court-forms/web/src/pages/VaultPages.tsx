@@ -13,6 +13,7 @@ import {
   type SavedProfile,
 } from '../lib/localVault';
 import { useLang } from '../lib/LanguageContext';
+import { downloadBlobFile } from '../lib/downloadFile';
 import { sanitizeMobileInput } from '../lib/fieldConstraints';
 import { SectionWatermark } from '../components/SectionWatermark';
 
@@ -36,12 +37,8 @@ export function MyPdfsPage() {
         blob = new Blob([bytes as unknown as BlobPart], { type: 'application/pdf' });
       }
       if (!blob) return;
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = rec.fileName;
-      a.click();
-      window.setTimeout(() => URL.revokeObjectURL(url), 4000);
+      await downloadBlobFile(blob, rec.fileName, 'application/pdf');
+      setMsg(t('PDF ફાઈલ ડાઉનલોડ થઈ ગઈ છે.', 'PDF downloaded to your device.'));
     } catch {
       window.alert(t('ખોટો PIN અથવા ફાઈલ ખૂલી શકી નથી.', 'Incorrect PIN or file could not be unlocked.'));
     }
@@ -54,11 +51,11 @@ export function MyPdfsPage() {
 
   const handleBackupExport = async () => {
     const json = await exportLocalBackupJson(activeVaultUserId());
-    const url = URL.createObjectURL(new Blob([json], { type: 'application/json' }));
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = `court-forms-backup-${new Date().toISOString().slice(0, 10)}.json`;
-    a.click();
+    await downloadBlobFile(
+      new Blob([json], { type: 'application/json' }),
+      `court-forms-backup-${new Date().toISOString().slice(0, 10)}.json`,
+      'application/json',
+    );
     setMsg(t('બેકઅપ ફાઈલ ડાઉનલોડ થઈ ગઈ છે.', 'Backup file downloaded safely to your device.'));
   };
 
