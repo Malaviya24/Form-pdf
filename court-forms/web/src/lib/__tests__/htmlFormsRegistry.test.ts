@@ -355,5 +355,47 @@ describe('shared/helpers.js & new Chromium HTML forms', () => {
       env: baseEnv,
     });
     expect(validAffResp.status).toBe(503);
+
+    // 8. Remote HTML Chromium renderer (e.g. Hugging Face Space) works when HTML_PDF_RENDERER_URL is configured
+    const origFetch = globalThis.fetch;
+    let calledUrl = '';
+    let calledAuth = '';
+    globalThis.fetch = (async (url: string | URL | Request, init?: RequestInit) => {
+      calledUrl = String(url);
+      calledAuth = String((init?.headers as Record<string, string>)?.Authorization || '');
+      return new Response(new Uint8Array([0x25, 0x50, 0x44, 0x46, 0x2d, 0x31, 0x2e, 0x34]), {
+        status: 200,
+        headers: { 'Content-Type': 'application/pdf' },
+      });
+    }) as typeof fetch;
+
+    try {
+      const hfResp = await onRequestPost({
+        request: new Request('https://example.com/api/pdf', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${tokenB}` },
+          body: JSON.stringify({
+            formId: 'nationality-certificate-vadodara',
+            data: {
+              name: 'પટેલ રમેશ',
+              current_address: '૧૪, શાંતિનગર, વડોદરા',
+              mobile: '9825012345',
+              destination_place: 'મુંબઈ',
+            },
+          }),
+        }),
+        env: {
+          ...baseEnv,
+          HTML_PDF_RENDERER_URL: 'https://demo-court-forms-pdf.hf.space',
+          HTML_PDF_RENDERER_TOKEN: 'hf-secret-token',
+        },
+      });
+      expect(hfResp.status).toBe(200);
+      expect(hfResp.headers.get('X-PDF-Renderer')).toBe('remote-chromium');
+      expect(calledUrl).toBe('https://demo-court-forms-pdf.hf.space/render-html-pdf');
+      expect(calledAuth).toBe('Bearer hf-secret-token');
+    } finally {
+      globalThis.fetch = origFetch;
+    }
   });
 });

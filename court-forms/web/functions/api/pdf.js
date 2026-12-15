@@ -99,6 +99,48 @@ export function buildFormHtmlDocument(form, data) {
 <style>${css}</style></head><body>${bodyHtml}</body></html>`;
 }
 
+function resolveHtmlRendererUrl(env) {
+  const raw = String(env?.HTML_PDF_RENDERER_URL || '').trim().replace(/\/+$/, '');
+  if (!raw) return '';
+  return /\/render-html-pdf$/i.test(raw) ? raw : `${raw}/render-html-pdf`;
+}
+
+function isValidPdfBytes(bytes) {
+  return (
+    bytes &&
+    bytes.byteLength >= 5 &&
+    bytes[0] === 0x25 &&
+    bytes[1] === 0x50 &&
+    bytes[2] === 0x44 &&
+    bytes[3] === 0x46 &&
+    bytes[4] === 0x2d
+  );
+}
+
+async function renderWithRemoteChromium(rendererUrl, token, formId, html) {
+  const headers = { 'Content-Type': 'application/json' };
+  if (token) headers.Authorization = `Bearer ${token}`;
+
+  const resp = await fetch(rendererUrl, {
+    method: 'POST',
+    headers,
+    body: JSON.stringify({ slug: formId, html }),
+    signal: typeof AbortSignal !== 'undefined' && typeof AbortSignal.timeout === 'function'
+      ? AbortSignal.timeout(40000)
+      : undefined,
+  });
+  if (!resp.ok) {
+    const errText = await resp.text().catch(() => '');
+    throw new Error(`Remote Chromium HTTP ${resp.status}${errText ? `: ${errText.slice(0, 140)}` : ''}`);
+  }
+  const buf = await resp.arrayBuffer();
+  const bytes = new Uint8Array(buf);
+  if (!isValidPdfBytes(bytes)) {
+    throw new Error('Remote Chromium did not return a valid PDF');
+  }
+  return bytes;
+}
+
 async function acquireBrowser(browserBinding) {
   const backoffMs = [2000, 3500, 5500];
   let lastErr;
@@ -130,6 +172,30 @@ async function acquireBrowser(browserBinding) {
   }
 
   throw lastErr || new Error('Unable to acquire browser session');
+}
+
+async function renderWithCloudflareBrowser(browserBinding, html) {
+  let browser;
+  let page;
+  try {
+    browser = await acquireBrowser(browserBinding);
+    page = await browser.newPage();
+    await page.setContent(html, { waitUntil: 'load' });
+    await page.evaluate(() => document.fonts.ready);
+    return await page.pdf({ preferCSSPageSize: true, printBackground: true });
+  } finally {
+    try {
+      if (page) await page.close().catch(() => {});
+    } finally {
+      if (browser) {
+        if (typeof browser.disconnect === 'function') {
+          await browser.disconnect().catch(() => {});
+        } else if (typeof browser.close === 'function') {
+          await browser.close().catch(() => {});
+        }
+      }
+    }
+  }
 }
 
 export async function onRequestPost({ request, env }) {
@@ -199,46 +265,55 @@ export async function onRequestPost({ request, env }) {
     }
   }
 
-  if (!env.BROWSER) {
+  const rendererUrl = resolveHtmlRendererUrl(env);
+  const hasBrowser = Boolean(env.BROWSER);
+
+  if (!rendererUrl && !hasBrowser) {
     return Response.json(
-      { error: 'Cloudflare BROWSER binding is not configured on this environment.' },
+      { error: 'No PDF renderer (HTML_PDF_RENDERER_URL or BROWSER binding) is configured.' },
       { status: 503 },
     );
   }
 
   const html = buildFormHtmlDocument(form, data ?? {});
-  let browser;
-  let page;
-  try {
-    browser = await acquireBrowser(env.BROWSER);
-    page = await browser.newPage();
-    await page.setContent(html, { waitUntil: 'networkidle0' });
-    await page.evaluate(() => document.fonts.ready);
-    const pdf = await page.pdf({ preferCSSPageSize: true, printBackground: true });
-    return new Response(pdf, {
-      headers: {
-        'Content-Type': 'application/pdf',
-        'Cache-Control': 'no-store',
-        'Content-Disposition': `attachment; filename="${formId}.pdf"`,
-      },
-    });
-  } catch (err) {
-    const msg = err instanceof Error ? err.message : 'PDF rendering failed';
-    return Response.json(
-      { error: `PDF browser service is temporarily busy. Please try again in a few seconds. (${msg})` },
-      { status: 503, headers: { 'Retry-After': '5', 'Cache-Control': 'no-store' } },
-    );
-  } finally {
+  const rendererToken = String(env?.HTML_PDF_RENDERER_TOKEN || env?.PDF_RENDER_SERVICE_TOKEN || '').trim();
+  let lastErr;
+
+  if (rendererUrl) {
     try {
-      if (page) await page.close().catch(() => {});
-    } finally {
-      if (browser) {
-        if (typeof browser.disconnect === 'function') {
-          await browser.disconnect().catch(() => {});
-        } else if (typeof browser.close === 'function') {
-          await browser.close().catch(() => {});
-        }
-      }
+      const pdf = await renderWithRemoteChromium(rendererUrl, rendererToken, formId, html);
+      return new Response(pdf, {
+        headers: {
+          'Content-Type': 'application/pdf',
+          'Cache-Control': 'no-store',
+          'X-PDF-Renderer': 'remote-chromium',
+          'Content-Disposition': `attachment; filename="${formId}.pdf"`,
+        },
+      });
+    } catch (err) {
+      lastErr = err;
     }
   }
+
+  if (hasBrowser) {
+    try {
+      const pdf = await renderWithCloudflareBrowser(env.BROWSER, html);
+      return new Response(pdf, {
+        headers: {
+          'Content-Type': 'application/pdf',
+          'Cache-Control': 'no-store',
+          'X-PDF-Renderer': 'cloudflare-browser',
+          'Content-Disposition': `attachment; filename="${formId}.pdf"`,
+        },
+      });
+    } catch (err) {
+      lastErr = err;
+    }
+  }
+
+  const msg = lastErr instanceof Error ? lastErr.message : 'PDF rendering failed';
+  return Response.json(
+    { error: `PDF browser service is temporarily busy. Please try again in a few seconds. (${msg})` },
+    { status: 503, headers: { 'Retry-After': '5', 'Cache-Control': 'no-store' } },
+  );
 }
