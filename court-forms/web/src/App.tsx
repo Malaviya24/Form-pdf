@@ -55,7 +55,7 @@ function AppShell({ user, setUser }: { user: AuthUser | null; setUser: React.Dis
       <Navbar user={user} onUserChange={setUser} drawerOpen={drawerOpen} onDrawerChange={setDrawerOpen} />
       <main className={`flex-1 flex flex-col ${!isWorkspaceRunner ? 'pb-20 md:pb-0' : ''}`}>
         <Routes>
-          <Route path="/" element={<HomePage user={user} />} />
+          <Route path="/" element={user ? <Navigate to="/all-forms" replace /> : <HomePage user={null} />} />
           <Route path="/all-forms" element={<AllFormsPage user={user} />} />
           <Route path="/forms/:slug" element={<FormDetailPage user={user} />} />
           <Route
@@ -115,7 +115,7 @@ function AppShell({ user, setUser }: { user: AuthUser | null; setUser: React.Dis
           <Route path="/contact-us" element={<ContactPage />} />
           <Route path="/privacy" element={<PrivacyPage />} />
           <Route path="/terms" element={<TermsPage />} />
-          <Route path="*" element={<Navigate to="/" replace />} />
+          <Route path="*" element={<Navigate to={user ? '/all-forms' : '/'} replace />} />
         </Routes>
       </main>
       {!isWorkspaceRunner && <Footer />}

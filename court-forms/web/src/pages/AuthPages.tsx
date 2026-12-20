@@ -20,7 +20,8 @@ export function LoginPage({ onAuth }: AuthProps) {
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
 
-  const nextUrl = searchParams.get('next') || '/';
+  const rawNext = searchParams.get('next') || '/all-forms';
+  const nextUrl = rawNext === '/' ? '/all-forms' : rawNext;
   const authRequired = searchParams.get('reason') === 'auth_required';
   const registerHref = searchParams.get('next') ? `/register?next=${encodeURIComponent(nextUrl)}` : '/register';
 
@@ -33,7 +34,7 @@ export function LoginPage({ onAuth }: AuthProps) {
       setAuthSession(res.token, res.user);
       onAuth(res.user);
       if (res.user.force_password_change) navigate('/force-password-change');
-      else navigate(nextUrl.startsWith('/') ? nextUrl : '/');
+      else navigate(nextUrl.startsWith('/') ? nextUrl : '/all-forms');
     } catch (err) {
       setError((err as Error).message);
     } finally {
@@ -136,7 +137,8 @@ export function RegisterPage({ onAuth }: AuthProps) {
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
 
-  const nextUrl = searchParams.get('next') || '/';
+  const rawNext = searchParams.get('next') || '/all-forms';
+  const nextUrl = rawNext === '/' ? '/all-forms' : rawNext;
   const loginHref = searchParams.get('next') ? `/login?next=${encodeURIComponent(nextUrl)}` : '/login';
 
   const submit = async (e: React.FormEvent) => {
@@ -156,7 +158,7 @@ export function RegisterPage({ onAuth }: AuthProps) {
       });
       setAuthSession(res.token, res.user);
       onAuth(res.user);
-      navigate(nextUrl.startsWith('/') ? nextUrl : '/');
+      navigate(nextUrl.startsWith('/') ? nextUrl : '/all-forms');
     } catch (err) {
       setError((err as Error).message);
     } finally {
@@ -299,7 +301,7 @@ export function ForcePasswordChangePage({ onAuth }: AuthProps) {
       const res = await api.changePassword({ current_password: currentPassword, new_password: newPassword });
       setAuthSession(res.token, res.user);
       onAuth(res.user);
-      navigate('/');
+      navigate('/all-forms');
     } catch (err) {
       setError((err as Error).message);
     }

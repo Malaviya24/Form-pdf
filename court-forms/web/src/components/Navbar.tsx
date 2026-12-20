@@ -60,8 +60,10 @@ export function Navbar({ user, onUserChange, drawerOpen, onDrawerChange }: Navba
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
+  const homeTarget = user ? '/all-forms' : '/';
+
   const navLinks = [
-    { to: '/', label: t('હોમ', 'Home'), icon: Home },
+    ...(user ? [] : [{ to: '/', label: t('હોમ', 'Home'), icon: Home }]),
     { to: '/all-forms', label: t('બધા ફોર્મ', 'All Forms'), icon: FileText },
     { to: '/tools', label: t('ટૂલ્સ', 'Tools'), icon: Wrench },
     { to: '/my-pdfs', label: t('મારી PDF', 'My PDFs'), icon: FileCheck2 },
@@ -144,9 +146,9 @@ export function Navbar({ user, onUserChange, drawerOpen, onDrawerChange }: Navba
       <header className="sticky top-0 z-40 w-full bg-white border-b border-slate-200 shadow-xs safe-top">
         <div className="container-app flex h-14 sm:h-16 items-center justify-between gap-2 sm:gap-3">
           <Link
-            to="/"
+            to={homeTarget}
             onClick={handleGoHome}
-            aria-label="Court Forms Home"
+            aria-label={user ? 'Court Forms All Forms' : 'Court Forms Home'}
             className="flex items-center shrink-0 min-w-0 cursor-pointer hover:opacity-90 active:scale-[0.98] transition"
           >
             <BrandMark />
@@ -248,7 +250,7 @@ export function Navbar({ user, onUserChange, drawerOpen, onDrawerChange }: Navba
         }`}
       >
         <div className="flex items-center justify-between px-4 h-14 sm:h-16 border-b border-slate-200 shrink-0">
-          <Link to="/" onClick={handleGoHome} className="flex items-center gap-2 min-w-0 cursor-pointer">
+          <Link to={homeTarget} onClick={handleGoHome} className="flex items-center gap-2 min-w-0 cursor-pointer">
             <BrandMark compact />
           </Link>
           <button
