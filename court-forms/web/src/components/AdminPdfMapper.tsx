@@ -458,7 +458,7 @@ export function AdminPdfMapper({
             <span className="text-xs font-semibold text-slate-500">({form.title_en})</span>
             <span
               className={`rounded-full px-2.5 py-0.5 text-[11px] font-bold ${
-                form.status === 'published' ? 'bg-green-100 text-green-800' : 'bg-amber-100 text-amber-800'
+                form.status === 'published' ? 'bg-green-100 text-green-800' : 'bg-blue-100 text-brand-blue'
               }`}
             >
               {form.status === 'published' ? 'Published to Users' : 'Draft'}
@@ -467,7 +467,7 @@ export function AdminPdfMapper({
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          <label className="inline-flex items-center gap-1.5 rounded-xl bg-orange-50 border border-orange-300 px-3 py-2 text-xs font-bold text-brand-orange hover:bg-orange-100 cursor-pointer">
+          <label className="inline-flex items-center gap-1.5 rounded-xl bg-blue-50 border border-blue-300 px-3 py-2 text-xs font-bold text-brand-blue hover:bg-blue-100 cursor-pointer">
             <Upload className="w-3.5 h-3.5" /> Upload PDF & Auto-Scan
             <input
               type="file"
@@ -666,7 +666,7 @@ export function AdminPdfMapper({
                         drawMode ? 'pointer-events-none opacity-65' : 'cursor-move'
                       } ${
                         isSelected
-                          ? 'border-2 border-brand-orange bg-orange-400/20 ring-2 ring-orange-300/60 z-20'
+                          ? 'border-2 border-brand-blue bg-blue-400/20 ring-2 ring-blue-300/60 z-20'
                           : 'border border-blue-600/80 bg-blue-500/12 hover:bg-blue-500/20 z-10'
                       }`}
                     >
@@ -794,7 +794,7 @@ export function AdminPdfMapper({
                         if (firstPage && firstPage !== currentPage) setCurrentPage(firstPage);
                       }}
                       className={`px-3 py-2 text-xs flex items-center justify-between gap-2 cursor-pointer ${
-                        active ? 'bg-orange-50 text-brand-blue font-bold' : 'hover:bg-slate-50 text-slate-700'
+                        active ? 'bg-blue-50 text-brand-blue font-bold' : 'hover:bg-slate-50 text-slate-700'
                       }`}
                     >
                       <div className="min-w-0 flex-1">
@@ -1023,7 +1023,7 @@ export function AdminPdfMapper({
           )}
 
           {/* Save, QA Test & Release to Users */}
-          <div className="rounded-2xl border border-[#ffad7a] bg-orange-50/40 p-4 space-y-2.5 shadow-xs">
+          <div className="rounded-2xl border border-blue-200 bg-blue-50/40 p-4 space-y-2.5 shadow-xs">
             <p className="text-[11px] font-bold text-slate-700">
               Workflow: 1. Scan / Edit Blanks → 2. Save → 3. Test PDF (QA) → 4. Release to Users
             </p>
@@ -1049,7 +1049,7 @@ export function AdminPdfMapper({
                 type="button"
                 disabled={!pdfBytes}
                 onClick={handleQaFillPreview}
-                className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-brand-orange px-3 py-2.5 text-xs font-bold text-white hover:bg-orange-600 disabled:opacity-40 cursor-pointer"
+                className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-brand-blue px-3 py-2.5 text-xs font-bold text-white hover:bg-blue-800 disabled:opacity-40 cursor-pointer"
               >
                 <Zap className="w-3.5 h-3.5" /> Test Generate PDF
               </button>

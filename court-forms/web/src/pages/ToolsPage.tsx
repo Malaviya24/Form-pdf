@@ -18,7 +18,7 @@ function toolCategoryMeta(cat: string) {
   if (cat === 'image') return { Icon: ImageIcon, tint: 'bg-violet-50 text-violet-600' };
   if (cat === 'land') return { Icon: Mountain, tint: 'bg-emerald-50 text-emerald-600' };
   if (cat === 'calculator') return { Icon: Calculator, tint: 'bg-blue-50 text-brand-blue' };
-  return { Icon: Wrench, tint: 'bg-orange-50 text-brand-orange' };
+  return { Icon: Wrench, tint: 'bg-blue-50 text-brand-blue' };
 }
 
 function ToolCard({ tool, lang, compact = false }: { tool: ToolItem; lang: 'gu' | 'en'; compact?: boolean }) {
@@ -41,7 +41,7 @@ function ToolCard({ tool, lang, compact = false }: { tool: ToolItem; lang: 'gu' 
               {title}
             </h3>
             {tool.badge === 'New' && (
-              <span className="rounded bg-orange-100 px-1.5 py-0.5 text-[10px] font-bold text-brand-orange">
+              <span className="rounded bg-blue-100 px-1.5 py-0.5 text-[10px] font-bold text-brand-blue">
                 New
               </span>
             )}

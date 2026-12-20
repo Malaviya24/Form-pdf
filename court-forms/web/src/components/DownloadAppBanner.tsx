@@ -67,7 +67,7 @@ export function DownloadAppBanner() {
         <a
           href="/downloads/CourtForms.apk"
           download="CourtForms.apk"
-          className="inline-flex h-9 items-center justify-center gap-1.5 rounded-lg bg-brand-orange px-3 text-xs font-bold text-white shadow-sm hover:bg-orange-600 transition"
+          className="inline-flex h-9 items-center justify-center gap-1.5 rounded-lg bg-brand-blue px-3 text-xs font-bold text-white shadow-sm hover:bg-blue-800 transition"
         >
           <Download className="w-3.5 h-3.5" />
           {t('APK ડાઉનલોડ કરો', 'Download APK')}

@@ -41,8 +41,8 @@ export function PwaInstallBanner() {
         >
           <X className="w-4 h-4" />
         </button>
-        <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-orange-50 ring-1 ring-orange-100">
-          <Smartphone className="w-6 h-6 text-brand-orange" />
+        <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-blue-50 ring-1 ring-blue-100">
+          <Smartphone className="w-6 h-6 text-brand-blue" />
         </div>
         <div className="min-w-0 flex-1 pr-5">
           <p className="text-[15px] font-black leading-5 text-slate-950 font-exo">Install Court Forms</p>
@@ -55,7 +55,7 @@ export function PwaInstallBanner() {
         <button
           type="button"
           onClick={handleInstall}
-          className="inline-flex h-10 items-center justify-center gap-2 rounded-xl bg-brand-orange px-4 text-sm font-bold text-white shadow-lg shadow-orange-200/70 transition hover:bg-orange-600 cursor-pointer"
+          className="inline-flex h-10 items-center justify-center gap-2 rounded-xl bg-brand-blue px-4 text-sm font-bold text-white shadow-lg shadow-blue-200/70 transition hover:bg-blue-800 cursor-pointer"
         >
           <Download className="w-4 h-4" /> Install App
         </button>

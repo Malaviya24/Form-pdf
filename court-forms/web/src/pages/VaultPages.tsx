@@ -82,19 +82,6 @@ export function MyPdfsPage() {
     <div className="container-app py-8 space-y-6">
       <SectionWatermark watermark="MY PDFs" title={t('મારી બનાવેલી PDF (સુરક્ષિત લોકલ સેવ)', 'My Created PDFs (Saved Privately on Device)')} />
 
-      <div className="rounded-2xl border border-blue-200 bg-blue-50/70 p-4 flex items-start gap-3 text-xs text-slate-700">
-        <ShieldCheck className="w-5 h-5 shrink-0 mt-0.5 text-brand-blue" />
-        <div>
-          <p className="font-bold text-brand-blue">{t('100% પ્રાઇવેટ અને ઓટો-સેવ:', '100% Private Auto-Save:')}</p>
-          <p className="mt-0.5">
-            {t(
-              'તમારી બનાવેલી તમામ PDF ફક્ત તમારા મોબાઇલ/કમ્પ્યુટરમાં જ આપમેળે સેવ થાય છે — અમારા સર્વર પર અપલોડ થતી નથી.',
-              'All generated PDFs save automatically on your own device only and are never uploaded to any server.',
-            )}
-          </p>
-        </div>
-      </div>
-
       <div className="rounded-2xl border border-slate-200 bg-white p-4 flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-wrap items-center gap-2">
           <button
@@ -130,7 +117,7 @@ export function MyPdfsPage() {
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
           {records.map((rec) => (
-            <div key={rec.id} className="rounded-2xl border border-[#ffad7a] bg-white p-4 shadow-sm flex flex-col justify-between gap-3">
+            <div key={rec.id} className="rounded-2xl border border-blue-200 bg-white p-4 shadow-sm flex flex-col justify-between gap-3">
               <div>
                 <div className="flex items-center justify-between gap-2 text-xs mb-1">
                   <span className="font-bold text-brand-orange">{rec.pageCount} Pages • {Math.round(rec.sizeBytes / 1024)} KB</span>
@@ -244,7 +231,7 @@ export function ProfilesPage() {
         <input value={district} onChange={(e) => setDistrict(e.target.value)} placeholder="District" className="rounded-xl border border-slate-300 px-3 py-2 text-sm" />
         <input value={address} onChange={(e) => setAddress(e.target.value)} placeholder="Full Residential Address" className="rounded-xl border border-slate-300 px-3 py-2 text-sm" />
         {mobileError && <p className="sm:col-span-2 text-xs font-bold text-red-600">{mobileError}</p>}
-        <button type="submit" className="sm:col-span-2 inline-flex items-center justify-center gap-1.5 rounded-xl bg-brand-orange py-2.5 text-sm font-bold text-white hover:bg-orange-600 cursor-pointer">
+        <button type="submit" className="sm:col-span-2 inline-flex items-center justify-center gap-1.5 rounded-xl bg-brand-blue py-2.5 text-sm font-bold text-white hover:bg-blue-800 cursor-pointer">
           <Plus className="w-4 h-4" /> Save Local Profile
         </button>
       </form>

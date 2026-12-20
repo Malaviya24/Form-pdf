@@ -259,7 +259,7 @@ export function HtmlFormPage({ forcedId }: { forcedId?: string } = {}) {
   };
 
   return (
-    <div className="flex-1 bg-[#fff7ef]/50">
+    <div className="flex-1 bg-[#f1f6fd]">
       {/* Info / Source & Disclaimer Modal */}
       {showInfoModal && (
         <div
@@ -319,18 +319,13 @@ export function HtmlFormPage({ forcedId }: { forcedId?: string } = {}) {
       )}
 
       <div className="container-app py-5 sm:py-6 max-w-7xl space-y-4 font-sans">
-        {/* GujaratForms-inspired Form Title Header (left orange accent bar + pill Back + orange Info icon) */}
+        {/* Form Title Header (left blue accent bar + pill Back + blue Info icon) */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div className="border-l-4 border-brand-orange pl-3.5 min-w-0">
+          <div className="border-l-4 border-brand-blue pl-3.5 min-w-0">
             <div className="flex flex-wrap items-center gap-2">
               <h1 className="text-lg sm:text-xl font-extrabold text-slate-900 leading-snug">
                 {form.title}
               </h1>
-              {form.status === 'draft' && (
-                <span className="rounded-full bg-amber-100 text-amber-800 px-2.5 py-0.5 text-[11px] font-bold">
-                  DRAFT v{form.version}
-                </span>
-              )}
             </div>
             <p className="text-xs text-slate-600 mt-0.5">{form.titleEn}</p>
           </div>
@@ -338,7 +333,7 @@ export function HtmlFormPage({ forcedId }: { forcedId?: string } = {}) {
           <div className="flex flex-wrap items-center justify-center sm:justify-end gap-2 shrink-0">
             <Link
               to="/all-forms"
-              className="inline-flex min-h-9 items-center gap-1.5 rounded-full border border-orange-300 bg-white px-4 text-xs sm:text-sm font-bold text-brand-orange hover:bg-orange-50 transition"
+              className="inline-flex min-h-9 items-center gap-1.5 rounded-full border border-blue-200 bg-white px-4 text-xs sm:text-sm font-bold text-brand-blue hover:bg-blue-50 transition"
             >
               <ArrowLeft className="w-4 h-4" /> Back
             </Link>
@@ -346,16 +341,16 @@ export function HtmlFormPage({ forcedId }: { forcedId?: string } = {}) {
               type="button"
               aria-label="Form source and info"
               onClick={() => setShowInfoModal(true)}
-              className="inline-flex h-9 w-9 items-center justify-center rounded-full bg-brand-orange text-white hover:bg-orange-600 shadow-xs transition cursor-pointer"
+              className="inline-flex h-9 w-9 items-center justify-center rounded-full bg-brand-blue text-white hover:bg-blue-800 shadow-xs transition cursor-pointer"
             >
               <Info className="w-4.5 h-4.5" />
             </button>
             <button
               type="button"
               onClick={handleDemoFill}
-              className="inline-flex min-h-9 items-center gap-1.5 rounded-full border border-slate-300 bg-white px-3.5 text-xs font-bold text-slate-700 hover:border-brand-orange hover:text-brand-orange transition cursor-pointer"
+              className="inline-flex min-h-9 items-center gap-1.5 rounded-full border border-slate-300 bg-white px-3.5 text-xs font-bold text-slate-700 hover:border-brand-blue hover:text-brand-blue transition cursor-pointer"
             >
-              <Zap className="w-3.5 h-3.5 text-brand-orange" /> ડેમો ભરો
+              <Zap className="w-3.5 h-3.5 text-brand-blue" /> ડેમો ભરો
             </button>
           </div>
         </div>
@@ -479,13 +474,7 @@ export function HtmlFormPage({ forcedId }: { forcedId?: string } = {}) {
               </div>
             </div>
 
-            {/* GujaratForms-style warm peach Notice Card */}
-            <div className="rounded-2xl border border-orange-200 bg-orange-50/70 px-4 py-3.5 text-xs text-slate-700 leading-relaxed">
-              <strong className="text-brand-orange">મહત્વપૂર્ણ સૂચના :</strong>{' '}
-              ફોર્મની વિગતો PDF બનાવવા માટે process થાય છે અને completed form record તરીકે સર્વર પર store થતી નથી. ભરેલી વિગતોની ચોકસાઈની જવાબદારી તમારી રહેશે.
-            </div>
-
-            {/* Bottom Actions matching GujaratForms (orange Reset + blue Download PDF) */}
+            {/* Bottom Actions */}
             <div className="space-y-3">
               <button
                 type="button"
@@ -499,7 +488,7 @@ export function HtmlFormPage({ forcedId }: { forcedId?: string } = {}) {
                 <button
                   type="button"
                   onClick={handleReset}
-                  className="flex-1 sm:flex-initial min-h-11 inline-flex items-center justify-center gap-1.5 rounded-xl bg-brand-orange hover:bg-orange-600 text-white font-bold text-sm px-5 shadow-xs transition cursor-pointer"
+                  className="flex-1 sm:flex-initial min-h-11 inline-flex items-center justify-center gap-1.5 rounded-xl border border-slate-300 bg-white hover:border-brand-blue hover:text-brand-blue text-slate-700 font-bold text-sm px-5 transition cursor-pointer"
                 >
                   <RotateCcw className="w-4 h-4" /> નવું ફોર્મ ભરો
                 </button>

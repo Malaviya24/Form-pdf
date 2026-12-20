@@ -36,7 +36,7 @@ export function MobileBottomNav({ user }: { user: AuthUser | null }) {
               end={item.end}
               className={({ isActive }) =>
                 `flex flex-col items-center justify-center gap-0.5 text-[11px] font-bold transition-colors ${
-                  isActive ? 'text-brand-orange' : 'text-slate-600 hover:text-brand-blue'
+                  isActive ? 'text-brand-blue' : 'text-slate-600 hover:text-brand-blue'
                 }`
               }
             >
@@ -44,7 +44,7 @@ export function MobileBottomNav({ user }: { user: AuthUser | null }) {
                 <>
                   <span
                     className={`flex items-center justify-center rounded-full px-3 py-0.5 transition ${
-                      isActive ? 'bg-orange-100/90 text-brand-orange' : ''
+                      isActive ? 'bg-blue-100/90 text-brand-blue' : ''
                     }`}
                   >
                     <Icon className="w-4.5 h-4.5" />

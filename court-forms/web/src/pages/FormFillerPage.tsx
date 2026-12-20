@@ -540,8 +540,8 @@ export function FormFillerPage() {
                   const list = lang === 'en' ? docs.en || docs.gu || [] : docs.gu || docs.en || [];
                   if (!list.length) return null;
                   return (
-                    <div className="rounded-xl bg-orange-50 border border-orange-200 p-3 space-y-1">
-                      <p className="font-bold text-brand-orange">{t('સાથે જોડવાના જરૂરી આધાર-પુરાવા:', 'Required Supporting Documents:')}</p>
+                    <div className="rounded-xl bg-blue-50 border border-blue-200 p-3 space-y-1">
+                      <p className="font-bold text-brand-blue">{t('સાથે જોડવાના જરૂરી આધાર-પુરાવા:', 'Required Supporting Documents:')}</p>
                       <ul className="list-disc pl-4 space-y-0.5 text-[11px] text-slate-700">
                         {list.map((d) => <li key={d}>{d}</li>)}
                       </ul>
@@ -563,7 +563,7 @@ export function FormFillerPage() {
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         <form onSubmit={generatePdf} className="lg:col-span-7 space-y-5">
-          <div className="rounded-2xl border border-[#ffad7a] bg-white p-5 shadow-md">
+          <div className="rounded-2xl border border-blue-200 bg-white p-5 shadow-md">
             <div className="flex flex-wrap justify-between items-start gap-2">
               <div>
                 <span className="text-xs font-bold text-brand-orange">{form.official_form_code} • v{form.current_version}</span>
@@ -951,7 +951,7 @@ export function FormFillerPage() {
                                   </span>
                                 </p>
                                 {!numConstraint && shouldDedupeField(f) && hasDuplicateText(curVal) && (
-                                  <div className="mt-1 flex items-center justify-between gap-2 rounded-lg border border-amber-200 bg-amber-50 px-2.5 py-1 text-[11px] text-amber-900">
+                                  <div className="mt-1 flex items-center justify-between gap-2 rounded-lg border border-blue-200 bg-blue-50 px-2.5 py-1 text-[11px] text-slate-800">
                                     <span>
                                       {t(
                                         'એક જ લાઇનમાં બે વાર લખાણ છે — PDF માં ૧ વાર જ આવશે.',
@@ -980,18 +980,6 @@ export function FormFillerPage() {
               </div>
             );
           })}
-
-          <div className="rounded-2xl border border-amber-200 bg-amber-50/70 p-4 text-xs text-slate-700 space-y-1">
-            <p className="font-extrabold text-amber-900">
-              {t('📢 મહત્વપૂર્ણ સૂચના :', '📢 Important Notice :')}
-            </p>
-            <p>
-              {t(
-                'ફોર્મની વિગતો PDF બનાવવા માટે તમારા ડિવાઇસ પર જ process થાય છે અને completed form record તરીકે સર્વર પર store થતી નથી. ભરેલી વિગતોની ચોકસાઈની જવાબદારી તમારી રહેશે.',
-                'Your form entries are processed on your device to generate the PDF and are never stored on our server. Please verify all filled details before printing or submitting.',
-              )}
-            </p>
-          </div>
 
           <div className="rounded-2xl border border-slate-200 bg-white p-5 space-y-3">
             {error && <p className="text-xs font-bold text-red-600">{error}</p>}

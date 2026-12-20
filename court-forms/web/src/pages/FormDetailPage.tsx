@@ -59,10 +59,10 @@ export function FormDetailPage({ user }: { user?: AuthUser | null }) {
         <ArrowLeft className="w-4 h-4" /> {t('ફોર્મ યાદી પર પાછા જાઓ', 'Back to Forms')}
       </Link>
 
-      <div className="rounded-2xl border border-[#ffad7a] bg-white p-6 md:p-8 shadow-lg">
+      <div className="rounded-2xl border border-blue-200 bg-white p-6 md:p-8 shadow-lg">
         <div className="flex flex-wrap items-center gap-2 text-xs font-bold mb-3">
           <span className="rounded-full bg-brand-blue/10 text-brand-blue px-3 py-1">{form.official_form_code}</span>
-          <span className="rounded-full bg-orange-100 text-brand-orange px-3 py-1">
+          <span className="rounded-full bg-blue-50 text-brand-blue px-3 py-1">
             {lang === 'en' ? form.category_name_en : form.category_name_gu}
           </span>
           <span className="rounded-full bg-slate-100 text-slate-700 px-3 py-1">

@@ -114,11 +114,11 @@ export function AllFormsPage({ user }: { user?: AuthUser | null }) {
   }, [totalPages, page]);
 
   return (
-    <div className="flex-1 bg-[#fff7ef] py-5 sm:py-7">
+    <div className="flex-1 bg-[#f1f6fd] py-5 sm:py-7">
       <div className="container-app">
         <div className="grid grid-cols-1 lg:grid-cols-[260px_1fr] gap-4 lg:gap-5 items-start">
           {/* Desktop Left Sticky Categories Sidebar */}
-          <aside className="hidden lg:block sticky top-20 rounded-2xl border border-orange-100 bg-white p-4 shadow-xs space-y-3">
+          <aside className="hidden lg:block sticky top-20 rounded-2xl border border-blue-100 bg-white p-4 shadow-xs space-y-3">
             <div className="flex items-start justify-between gap-2 pb-2 border-b border-slate-100">
               <div>
                 <h2 className="text-base font-extrabold text-slate-900 font-exo">
@@ -128,7 +128,7 @@ export function AllFormsPage({ user }: { user?: AuthUser | null }) {
                   {t('કેટેગરી પ્રમાણે શોધો', 'Browse by category')}
                 </p>
               </div>
-              <span className="rounded-full bg-orange-50 border border-orange-200 px-2 py-0.5 text-[11px] font-bold text-brand-orange">
+              <span className="rounded-full bg-blue-50 border border-blue-200 px-2 py-0.5 text-[11px] font-bold text-brand-blue">
                 {categories.length}
               </span>
             </div>
@@ -140,7 +140,7 @@ export function AllFormsPage({ user }: { user?: AuthUser | null }) {
                 className={`w-full flex items-center justify-between gap-2 rounded-xl px-3 py-2.5 text-sm font-bold transition cursor-pointer ${
                   cat === 'all'
                     ? 'bg-brand-blue text-white shadow-xs'
-                    : 'text-slate-700 hover:bg-orange-50/70'
+                    : 'text-slate-700 hover:bg-blue-50/70'
                 }`}
               >
                 <span className="flex items-center gap-2 min-w-0">
@@ -166,11 +166,11 @@ export function AllFormsPage({ user }: { user?: AuthUser | null }) {
                     className={`w-full flex items-center justify-between gap-2 rounded-xl px-3 py-2 text-sm font-semibold transition cursor-pointer ${
                       isActive
                         ? 'bg-brand-blue text-white shadow-xs'
-                        : 'text-slate-700 hover:bg-orange-50/70'
+                        : 'text-slate-700 hover:bg-blue-50/70'
                     }`}
                   >
                     <span className="flex items-center gap-2 min-w-0">
-                      <Folder className={`w-4 h-4 shrink-0 ${isActive ? 'text-white' : 'text-brand-orange'}`} />
+                      <Folder className={`w-4 h-4 shrink-0 ${isActive ? 'text-white' : 'text-brand-blue'}`} />
                       <span className="truncate">{lang === 'en' ? c.name_en : c.name_gu}</span>
                     </span>
                     <span
@@ -198,14 +198,14 @@ export function AllFormsPage({ user }: { user?: AuthUser | null }) {
               >
                 <span className="truncate">{activeCategoryLabel}</span>
                 {dropdownOpen ? (
-                  <ChevronUp className="w-4 h-4 text-brand-orange shrink-0" />
+                  <ChevronUp className="w-4 h-4 text-brand-blue shrink-0" />
                 ) : (
-                  <ChevronDown className="w-4 h-4 text-brand-orange shrink-0" />
+                  <ChevronDown className="w-4 h-4 text-brand-blue shrink-0" />
                 )}
               </button>
 
               {dropdownOpen && (
-                <div className="absolute left-0 right-0 top-full mt-1.5 z-30 rounded-2xl border border-slate-200 bg-white shadow-xl py-1.5 max-h-80 overflow-y-auto">
+                <div className="absolute left-0 right-0 top-full mt-1.5 z-30 rounded-2xl border border-blue-200 bg-white shadow-xl py-1.5 max-h-80 overflow-y-auto">
                   <button
                     type="button"
                     onClick={() => {
@@ -213,7 +213,7 @@ export function AllFormsPage({ user }: { user?: AuthUser | null }) {
                       setDropdownOpen(false);
                     }}
                     className={`w-full text-left px-4 py-2.5 text-sm font-bold transition cursor-pointer ${
-                      cat === 'all' ? 'bg-brand-blue text-white' : 'text-slate-700 hover:bg-orange-50'
+                      cat === 'all' ? 'bg-brand-blue text-white' : 'text-slate-700 hover:bg-blue-50'
                     }`}
                   >
                     {t(`બધી કેટેગરી (${allCount || total})`, `All categories (${allCount || total})`)}
@@ -229,7 +229,7 @@ export function AllFormsPage({ user }: { user?: AuthUser | null }) {
                           setDropdownOpen(false);
                         }}
                         className={`w-full text-left px-4 py-2.5 text-sm font-semibold transition cursor-pointer ${
-                          isActive ? 'bg-brand-blue text-white' : 'text-slate-700 hover:bg-orange-50'
+                          isActive ? 'bg-brand-blue text-white' : 'text-slate-700 hover:bg-blue-50'
                         }`}
                       >
                         {lang === 'en' ? c.name_en : c.name_gu} ({c.form_count ?? 0})
@@ -241,7 +241,7 @@ export function AllFormsPage({ user }: { user?: AuthUser | null }) {
             </div>
 
             {/* White Toolbar Card */}
-            <div className="rounded-2xl border border-orange-100 bg-white p-3.5 sm:p-4 shadow-xs space-y-3">
+            <div className="rounded-2xl border border-blue-100 bg-white p-3.5 sm:p-4 shadow-xs space-y-3">
               <div className="flex items-center justify-between gap-2">
                 <div className="flex items-center gap-2 min-w-0">
                   <h1 className="text-base sm:text-lg font-extrabold text-slate-900 font-exo truncate">
@@ -257,7 +257,7 @@ export function AllFormsPage({ user }: { user?: AuthUser | null }) {
                 <button
                   type="button"
                   onClick={handleReset}
-                  className="inline-flex min-h-9 items-center gap-1.5 rounded-lg bg-brand-orange hover:bg-orange-600 px-3 sm:px-3.5 text-xs sm:text-sm font-bold text-white shadow-xs transition cursor-pointer shrink-0"
+                  className="inline-flex min-h-9 items-center gap-1.5 rounded-lg bg-brand-blue hover:bg-blue-800 px-3 sm:px-3.5 text-xs sm:text-sm font-bold text-white shadow-xs transition cursor-pointer shrink-0"
                 >
                   <RotateCcw className="w-3.5 h-3.5" />
                   <span>{t('Reset', 'Reset')}</span>
@@ -272,7 +272,7 @@ export function AllFormsPage({ user }: { user?: AuthUser | null }) {
                     value={q}
                     onChange={(e) => setQ(e.target.value)}
                     placeholder={t('તમારું જરૂરી ફોર્મ અહીં શોધો...', 'Search your required form...')}
-                    className="w-full min-h-10 rounded-xl border border-orange-200/80 bg-white pl-9 pr-8 text-sm text-slate-800 focus:border-brand-blue outline-none"
+                    className="w-full min-h-10 rounded-xl border border-blue-200 bg-white pl-9 pr-8 text-sm text-slate-800 focus:border-brand-blue outline-none"
                   />
                   {q && (
                     <button
@@ -328,18 +328,18 @@ export function AllFormsPage({ user }: { user?: AuthUser | null }) {
               </div>
             </div>
 
-            {/* Warm Peach Table */}
-            <div className="overflow-hidden rounded-2xl border border-[#ffad7a] bg-white shadow-sm">
+            {/* Blue-Shaded Forms Table */}
+            <div className="overflow-hidden rounded-2xl border border-blue-200 bg-white shadow-sm">
               <div className="overflow-x-auto">
                 <table className="w-full text-left">
-                  <thead className="border-b border-[#ffad7a] bg-[#ffad7a] text-xs sm:text-sm font-bold uppercase text-[#572905]">
+                  <thead className="border-b border-blue-200 bg-[#dbeafe] text-xs sm:text-sm font-bold uppercase text-[#0f3460]">
                     <tr>
                       <th className="px-4 py-3.5">{t('TITLE', 'TITLE')}</th>
                       <th className="hidden md:table-cell px-4 py-3.5">{t('DESCRIPTION', 'DESCRIPTION')}</th>
                       <th className="w-24 sm:w-40 px-3 sm:px-4 py-3.5 text-center">{t('ACTION', 'ACTION')}</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-[#ffad7a]">
+                  <tbody className="divide-y divide-blue-100">
                     {loading && forms.length === 0 ? (
                       <tr>
                         <td colSpan={3} className="px-6 py-4">
@@ -365,10 +365,10 @@ export function AllFormsPage({ user }: { user?: AuthUser | null }) {
                       </tr>
                     ) : (
                       forms.map((f) => (
-                        <tr key={f.id} className="hover:bg-orange-50/50 transition-colors">
+                        <tr key={f.id} className="hover:bg-blue-50/50 transition-colors">
                           <td className="relative px-4 pb-4 pt-5">
                             {f.is_new === 1 ? (
-                              <span className="absolute -top-[1px] left-0 rounded-r-sm bg-orange-600 px-2 py-0.5 text-[10px] font-semibold text-white">
+                              <span className="absolute -top-[1px] left-0 rounded-r-sm bg-blue-600 px-2 py-0.5 text-[10px] font-semibold text-white">
                                 New
                               </span>
                             ) : f.is_trending === 1 ? (
@@ -410,7 +410,7 @@ export function AllFormsPage({ user }: { user?: AuthUser | null }) {
 
             {/* Numbered Pagination Footer Card */}
             {total > 0 && (
-              <div className="rounded-xl border border-orange-100 bg-white px-4 py-3 shadow-xs flex flex-col sm:flex-row items-center justify-between gap-3">
+              <div className="rounded-xl border border-blue-100 bg-white px-4 py-3 shadow-xs flex flex-col sm:flex-row items-center justify-between gap-3">
                 <p className="text-xs sm:text-sm text-slate-600">
                   Showing <strong className="text-slate-900">{startIdx}–{endIdx}</strong> of{' '}
                   <strong className="text-slate-900">{total}</strong> forms

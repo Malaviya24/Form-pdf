@@ -22,7 +22,6 @@ export function LoginPage({ onAuth }: AuthProps) {
 
   const rawNext = searchParams.get('next') || '/all-forms';
   const nextUrl = rawNext === '/' ? '/all-forms' : rawNext;
-  const authRequired = searchParams.get('reason') === 'auth_required';
   const registerHref = searchParams.get('next') ? `/register?next=${encodeURIComponent(nextUrl)}` : '/register';
 
   const submit = async (e: React.FormEvent) => {
@@ -44,12 +43,6 @@ export function LoginPage({ onAuth }: AuthProps) {
 
   return (
     <div className="container-app py-10">
-      {authRequired && (
-        <div className="mx-auto max-w-5xl mb-5 rounded-2xl border border-orange-200 bg-orange-50 px-5 py-3 text-xs sm:text-sm font-semibold text-amber-900">
-          ફોર્મ PDF બનાવવા અથવા ટૂલ્સ વાપરવા માટે કૃપા કરીને લૉગિન અથવા રજીસ્ટર કરો. (Please login or register to generate PDFs and use tools.)
-        </div>
-      )}
-
       <div className="mx-auto max-w-5xl overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-xl flex flex-col lg:flex-row">
         <div className="lg:w-1/2 w-full p-6 sm:p-10 lg:p-12 order-2 lg:order-1">
           <h2 className="text-center text-2xl lg:text-4xl font-bold mb-6 text-gray-800 font-exo">{t('લૉગિન', 'Login')}</h2>
@@ -87,8 +80,7 @@ export function LoginPage({ onAuth }: AuthProps) {
               </button>
             </div>
 
-            <div className="flex items-center justify-between text-xs px-2">
-              <span className="text-slate-500">Protected by Rate-Limit Lockout</span>
+            <div className="flex items-center justify-end text-xs px-2">
               <Link to="/forgot-password" className="font-semibold text-brand-blue hover:underline">
                 Forgot password?
               </Link>
@@ -249,7 +241,7 @@ export function RegisterPage({ onAuth }: AuthProps) {
             <button
               type="submit"
               disabled={busy}
-              className="w-full rounded-full bg-brand-orange py-3 text-sm font-bold text-white shadow-md hover:bg-orange-600 transition cursor-pointer disabled:opacity-60"
+              className="w-full rounded-full bg-brand-blue py-3 text-sm font-bold text-white shadow-md hover:bg-blue-800 transition cursor-pointer disabled:opacity-60"
             >
               {busy ? 'CREATING ACCOUNT...' : 'CREATE ACCOUNT'}
             </button>
@@ -264,7 +256,7 @@ export function ForgotPasswordPage() {
   return (
     <div className="container-app py-12 max-w-xl">
       <div className="rounded-3xl border border-slate-200 bg-white p-8 shadow-xl text-center space-y-4">
-        <div className="mx-auto w-14 h-14 rounded-2xl bg-orange-50 flex items-center justify-center text-brand-orange">
+        <div className="mx-auto w-14 h-14 rounded-2xl bg-blue-50 flex items-center justify-center text-brand-blue">
           <ShieldAlert className="w-7 h-7" />
         </div>
         <h1 className="text-2xl font-bold text-brand-blue font-exo">Admin-Only Password Reset</h1>

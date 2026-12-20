@@ -431,7 +431,7 @@ export function AdminPage() {
       {tab === 'forms' && (
         <div className="space-y-5">
           {/* Upload PDF + Auto-Detect Blanks Card */}
-          <form onSubmit={handleCreateFormSubmit} className="rounded-2xl border border-[#ffad7a] bg-white p-4 sm:p-5 space-y-3 shadow-xs">
+          <form onSubmit={handleCreateFormSubmit} className="rounded-2xl border border-blue-200 bg-white p-4 sm:p-5 space-y-3 shadow-xs">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div>
                 <h2 className="text-sm font-extrabold text-brand-blue flex items-center gap-1.5">
@@ -450,7 +450,7 @@ export function AdminPage() {
                   Auto-deskew scans, clean white/minor-black contrast &amp; normalize to straight A4 on upload
                 </label>
               </div>
-              <label className="inline-flex items-center gap-1.5 rounded-xl border border-dashed border-brand-orange bg-orange-50/70 px-3.5 py-2 text-xs font-bold text-brand-orange hover:bg-orange-100 cursor-pointer">
+              <label className="inline-flex items-center gap-1.5 rounded-xl border border-dashed border-brand-blue bg-blue-50/70 px-3.5 py-2 text-xs font-bold text-brand-blue hover:bg-blue-100 cursor-pointer">
                 <FileUp className="w-4 h-4" />
                 {newPdfFile ? `Selected: ${newPdfFile.name}` : 'Choose Blank PDF (Optional)'}
                 <input
@@ -483,7 +483,7 @@ export function AdminPage() {
               <button
                 type="submit"
                 disabled={creatingAndScanning}
-                className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-brand-orange px-4 py-2 text-xs font-bold text-white cursor-pointer hover:bg-orange-600 disabled:opacity-50"
+                className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-brand-blue px-4 py-2 text-xs font-bold text-white cursor-pointer hover:bg-blue-800 disabled:opacity-50"
               >
                 {creatingAndScanning ? <Loader2 className="w-4 h-4 animate-spin" /> : <Plus className="w-4 h-4" />}
                 {newPdfFile ? 'Upload, Scan & Open Studio' : 'Create & Open Studio'}
@@ -493,7 +493,7 @@ export function AdminPage() {
 
           <div className="overflow-x-auto rounded-2xl border border-slate-200 bg-white shadow-sm">
             <table className="w-full text-left text-xs">
-              <thead className="bg-[#ffad7a] text-[#572905] font-bold uppercase">
+              <thead className="bg-[#dbeafe] text-[#0f3460] font-bold uppercase">
                 <tr>
                   <th className="px-4 py-3">Code & Title</th>
                   <th className="hidden sm:table-cell px-4 py-3">Version / Blanks</th>
@@ -515,7 +515,7 @@ export function AdminPage() {
                       </span>
                     </td>
                     <td className="px-4 py-3">
-                      <span className={`rounded-full px-2.5 py-0.5 font-bold ${f.status === 'published' ? 'bg-green-100 text-green-800' : 'bg-amber-100 text-amber-800'}`}>
+                      <span className={`rounded-full px-2.5 py-0.5 font-bold ${f.status === 'published' ? 'bg-green-100 text-green-800' : 'bg-blue-100 text-brand-blue'}`}>
                         {f.status}
                       </span>
                     </td>
@@ -612,7 +612,7 @@ export function AdminPage() {
       {tab === 'users' && (
         <div className="overflow-x-auto rounded-2xl border border-slate-200 bg-white shadow-sm">
           <table className="w-full text-left text-xs">
-            <thead className="bg-[#ffad7a] text-[#572905] font-bold uppercase">
+            <thead className="bg-[#dbeafe] text-[#0f3460] font-bold uppercase">
               <tr>
                 <th className="px-4 py-3">User & Mobile</th>
                 <th className="px-4 py-3">Status</th>

@@ -22,7 +22,7 @@ export function PrivacyPage() {
     <div className="container-app py-8 max-w-4xl space-y-6">
       <SectionWatermark watermark="PRIVACY" title="Privacy Policy & Local Storage Notice" />
       <div className="rounded-2xl border border-slate-200 bg-white p-6 md:p-8 shadow-sm space-y-4 text-sm text-slate-700 leading-relaxed">
-        <div className="flex items-start gap-3 rounded-xl bg-amber-50 border border-amber-200 p-4 text-amber-900">
+        <div className="flex items-start gap-3 rounded-xl bg-blue-50 border border-blue-200 p-4 text-slate-800">
           <AlertTriangle className="w-5 h-5 shrink-0 mt-0.5" />
           <div>
             <p className="font-bold">Important Device Data-Loss Warning:</p>
@@ -70,11 +70,11 @@ export function ContactPage() {
               <a href="tel:+818866353250" className="font-bold text-slate-800 hover:text-brand-blue">+81 88663 53250</a>
             </div>
           </div>
-          <div className="rounded-xl bg-orange-50 p-4 flex items-center gap-3">
-            <Mail className="w-5 h-5 text-brand-orange" />
+          <div className="rounded-xl bg-blue-50 p-4 flex items-center gap-3">
+            <Mail className="w-5 h-5 text-brand-blue" />
             <div>
               <p className="text-xs text-slate-500">Email Support</p>
-              <a href="mailto:malaviyadhruv02@gmail.com" className="font-bold text-slate-800 hover:text-brand-orange break-all">malaviyadhruv02@gmail.com</a>
+              <a href="mailto:malaviyadhruv02@gmail.com" className="font-bold text-slate-800 hover:text-brand-blue break-all">malaviyadhruv02@gmail.com</a>
             </div>
           </div>
         </div>

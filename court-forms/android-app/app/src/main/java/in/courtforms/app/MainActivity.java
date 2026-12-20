@@ -106,7 +106,7 @@ public class MainActivity extends Activity {
             root.addView(fallback);
             return;
         }
-        webView.setBackgroundColor(Color.parseColor("#F8F9FA"));
+        webView.setBackgroundColor(Color.parseColor("#F1F6FD"));
         root.addView(webView, new FrameLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT,
                 ViewGroup.LayoutParams.MATCH_PARENT
@@ -114,7 +114,7 @@ public class MainActivity extends Activity {
 
         progressBar = new ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal);
         progressBar.setMax(100);
-        progressBar.setProgressTintList(android.content.res.ColorStateList.valueOf(Color.parseColor("#FF6200")));
+        progressBar.setProgressTintList(android.content.res.ColorStateList.valueOf(Color.parseColor("#1D4ED8")));
         progressBar.setVisibility(View.GONE);
         int barHeightPx = Math.round(3 * getResources().getDisplayMetrics().density);
         FrameLayout.LayoutParams barLp = new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, barHeightPx);
@@ -184,10 +184,10 @@ public class MainActivity extends Activity {
             public void onReceivedError(WebView view, WebResourceRequest request, WebResourceError error) {
                 if (request != null && request.isForMainFrame()) {
                     hideSplashOverlay();
-                    String html = "<html><body style='font-family:sans-serif;text-align:center;padding:48px 20px;background:#f8f9fa;color:#0f172a'>"
+                    String html = "<html><body style='font-family:sans-serif;text-align:center;padding:48px 20px;background:#f1f6fd;color:#0f172a'>"
                             + "<h2 style='color:#0f4ba1;margin-bottom:8px'>Court Forms</h2>"
                             + "<p style='color:#475569;font-size:14px;margin-bottom:20px'>Internet connection is required to load the latest forms.</p>"
-                            + "<button onclick=\"location.href='" + APP_URL + "'\" style='background:#ff6200;color:#fff;border:none;padding:12px 24px;border-radius:10px;font-weight:bold;font-size:15px'>Retry</button>"
+                            + "<button onclick=\"location.href='" + APP_URL + "'\" style='background:#0f4ba1;color:#fff;border:none;padding:12px 24px;border-radius:10px;font-weight:bold;font-size:15px'>Retry</button>"
                             + "</body></html>";
                     view.loadDataWithBaseURL(null, html, "text/html", "UTF-8", null);
                 }
@@ -306,7 +306,7 @@ public class MainActivity extends Activity {
 
         ProgressBar spinner = new ProgressBar(this);
         spinner.setIndeterminate(true);
-        spinner.setIndeterminateTintList(android.content.res.ColorStateList.valueOf(Color.parseColor("#FF6200")));
+        spinner.setIndeterminateTintList(android.content.res.ColorStateList.valueOf(Color.parseColor("#1D4ED8")));
         LinearLayout.LayoutParams spinLp = new LinearLayout.LayoutParams(
                 Math.round(32 * density),
                 Math.round(32 * density)
