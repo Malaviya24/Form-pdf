@@ -1,110 +1,464 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { FileDown, Search } from 'lucide-react';
+import {
+  CalendarClock,
+  ChevronDown,
+  ChevronLeft,
+  ChevronRight,
+  ChevronUp,
+  FileDown,
+  Folder,
+  LayoutGrid,
+  RotateCcw,
+  Search,
+  TrendingUp,
+  X,
+} from 'lucide-react';
 import { api } from '../lib/api';
 import { useLang } from '../lib/LanguageContext';
 import type { AuthUser, Category, FormItem } from '../types';
-import { SectionWatermark } from '../components/SectionWatermark';
 import { BrandLoader } from '../components/BrandLoader';
+
+const PAGE_SIZE = 10;
 
 export function AllFormsPage({ user }: { user?: AuthUser | null }) {
   const { lang, t } = useLang();
   const [forms, setForms] = useState<FormItem[]>([]);
+  const [total, setTotal] = useState(0);
+  const [allCount, setAllCount] = useState(0);
   const [categories, setCategories] = useState<Category[]>([]);
   const [q, setQ] = useState('');
   const [cat, setCat] = useState('all');
+  const [tab, setTab] = useState<'all' | 'most_downloaded' | 'upcoming'>('all');
+  const [page, setPage] = useState(1);
   const [loading, setLoading] = useState(true);
+  const [dropdownOpen, setDropdownOpen] = useState(false);
+  const dropdownRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
-    api.getCategories().then((r) => setCategories(r.categories)).catch(() => undefined);
+    api
+      .getCategories()
+      .then((r) => {
+        setCategories(r.categories);
+        const sum = r.categories.reduce((acc, c) => acc + (c.form_count ?? 0), 0);
+        if (sum > 0) setAllCount(sum);
+      })
+      .catch(() => undefined);
   }, []);
+
+  useEffect(() => {
+    setPage(1);
+  }, [q, cat, tab]);
 
   useEffect(() => {
     setLoading(true);
     api
-      .getForms({ q: q || undefined, category: cat !== 'all' ? cat : undefined, limit: 100 })
-      .then((res) => setForms(res.forms))
+      .getForms({
+        q: q.trim() || undefined,
+        category: cat !== 'all' ? cat : undefined,
+        filter: tab !== 'all' ? tab : undefined,
+        limit: PAGE_SIZE,
+        offset: (page - 1) * PAGE_SIZE,
+      })
+      .then((res) => {
+        setForms(res.forms);
+        setTotal(res.total);
+        if (!q.trim() && cat === 'all' && tab === 'all' && res.total > 0) {
+          setAllCount(res.total);
+        }
+      })
+      .catch(() => undefined)
       .finally(() => setLoading(false));
-  }, [q, cat]);
+  }, [q, cat, tab, page]);
+
+  useEffect(() => {
+    if (!dropdownOpen) return;
+    const onOutside = (e: MouseEvent) => {
+      if (dropdownRef.current && !dropdownRef.current.contains(e.target as Node)) {
+        setDropdownOpen(false);
+      }
+    };
+    document.addEventListener('mousedown', onOutside);
+    return () => document.removeEventListener('mousedown', onOutside);
+  }, [dropdownOpen]);
+
+  const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
+  const startIdx = total === 0 ? 0 : (page - 1) * PAGE_SIZE + 1;
+  const endIdx = Math.min(total, page * PAGE_SIZE);
+
+  const activeCategoryObj = useMemo(
+    () => categories.find((c) => c.slug === cat) || null,
+    [categories, cat],
+  );
+
+  const activeCategoryLabel = activeCategoryObj
+    ? `${lang === 'en' ? activeCategoryObj.name_en : activeCategoryObj.name_gu} (${activeCategoryObj.form_count ?? 0})`
+    : t(`બધી કેટેગરી (${allCount || total})`, `All categories (${allCount || total})`);
+
+  const handleReset = () => {
+    setQ('');
+    setCat('all');
+    setTab('all');
+    setPage(1);
+    setDropdownOpen(false);
+  };
+
+  const pageNumbers = useMemo(() => {
+    const out: number[] = [];
+    for (let i = 1; i <= totalPages; i++) {
+      if (i === 1 || i === totalPages || Math.abs(i - page) <= 2) {
+        out.push(i);
+      }
+    }
+    return out;
+  }, [totalPages, page]);
 
   return (
-    <div className="container-app py-8">
-      <SectionWatermark
-        watermark="ALL FORMS"
-        title={t('બધા કોર્ટ અને સરકારી ફોર્મ્સની યાદી', 'Complete Directory of Calibrated Court & Gov Forms')}
-      />
+    <div className="flex-1 bg-[#fff7ef] py-5 sm:py-7">
+      <div className="container-app">
+        <div className="grid grid-cols-1 lg:grid-cols-[260px_1fr] gap-4 lg:gap-5 items-start">
+          {/* Desktop Left Sticky Categories Sidebar */}
+          <aside className="hidden lg:block sticky top-20 rounded-2xl border border-orange-100 bg-white p-4 shadow-xs space-y-3">
+            <div className="flex items-start justify-between gap-2 pb-2 border-b border-slate-100">
+              <div>
+                <h2 className="text-base font-extrabold text-slate-900 font-exo">
+                  {t('Categories', 'Categories')}
+                </h2>
+                <p className="text-[11px] text-slate-500 mt-0.5">
+                  {t('કેટેગરી પ્રમાણે શોધો', 'Browse by category')}
+                </p>
+              </div>
+              <span className="rounded-full bg-orange-50 border border-orange-200 px-2 py-0.5 text-[11px] font-bold text-brand-orange">
+                {categories.length}
+              </span>
+            </div>
 
-      <div className="flex flex-col md:flex-row gap-3 items-stretch md:items-center justify-between mb-6">
-        <div className="relative flex-1 max-w-xl">
-          <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-3.5" />
-          <input
-            type="text"
-            value={q}
-            onChange={(e) => setQ(e.target.value)}
-            placeholder={t('ફોર્મ નામ અથવા કોડ શોધો (CF-001, આવક, જાતિ)...', 'Search by name or code (e.g. CF-001, Income, Caste)...')}
-            className="w-full rounded-xl border border-slate-300 bg-white pl-10 pr-4 py-2.5 text-sm shadow-xs focus:border-brand-blue outline-none"
-          />
-        </div>
-        <select
-          value={cat}
-          onChange={(e) => setCat(e.target.value)}
-          className="rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700"
-        >
-          <option value="all">{t('બધી શ્રેણીઓ', 'All Categories')}</option>
-          {categories.map((c) => (
-            <option key={c.id} value={c.slug}>
-              {lang === 'en' ? c.name_en : c.name_gu} ({c.form_count ?? 0})
-            </option>
-          ))}
-        </select>
-      </div>
+            <div className="space-y-1.5 max-h-[calc(100vh-14rem)] overflow-y-auto pr-0.5">
+              <button
+                type="button"
+                onClick={() => setCat('all')}
+                className={`w-full flex items-center justify-between gap-2 rounded-xl px-3 py-2.5 text-sm font-bold transition cursor-pointer ${
+                  cat === 'all'
+                    ? 'bg-brand-blue text-white shadow-xs'
+                    : 'text-slate-700 hover:bg-orange-50/70'
+                }`}
+              >
+                <span className="flex items-center gap-2 min-w-0">
+                  <LayoutGrid className="w-4 h-4 shrink-0" />
+                  <span className="truncate">{t('All categories', 'All categories')}</span>
+                </span>
+                <span
+                  className={`rounded-md px-2 py-0.5 text-[11px] font-bold shrink-0 ${
+                    cat === 'all' ? 'bg-white/20 text-white' : 'bg-slate-100 text-slate-600'
+                  }`}
+                >
+                  {allCount || total}
+                </span>
+              </button>
 
-      <div className="overflow-hidden rounded-2xl border border-[#ffad7a] bg-white shadow-xl">
-        <div className="overflow-x-auto">
-          <table className="w-full text-left">
-            <thead className="border-b border-[#ffad7a] bg-[#ffad7a] text-sm font-bold uppercase text-[#572905]">
-              <tr>
-                <th className="px-4 py-3.5">{t('કોડ', 'Code')}</th>
-                <th className="px-4 py-3.5">{t('ફોર્મનું નામ', 'Form Name')}</th>
-                <th className="hidden sm:table-cell px-4 py-3.5">{t('શ્રેણી અને પેજ', 'Category & Pages')}</th>
-                <th className="px-4 py-3.5 text-center">{t('ક્રિયા', 'Action')}</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-[#ffad7a]">
-              {loading ? (
-                <tr>
-                  <td colSpan={4} className="px-6 py-4">
-                    <BrandLoader label={t('ફોર્મ લોડ થઈ રહ્યા છે...', 'Loading forms...')} />
-                  </td>
-                </tr>
-              ) : (
-                forms.map((f) => (
-                  <tr key={f.id} className="hover:bg-orange-50/50 transition-colors">
-                    <td className="px-4 py-3.5 text-xs font-bold text-brand-blue whitespace-nowrap">{f.official_form_code}</td>
-                    <td className="px-4 py-3.5">
-                      <Link to={`/forms/${f.slug}`} className="font-bold text-slate-800 hover:text-brand-blue block">
-                        {lang === 'en' ? f.title_en : f.title_gu}
-                      </Link>
-                      <span className="text-xs text-slate-500">{lang === 'en' ? f.title_gu : f.title_en}</span>
-                    </td>
-                    <td className="hidden sm:table-cell px-4 py-3.5 text-xs text-slate-600">
-                      <span className="font-semibold text-brand-orange">{lang === 'en' ? f.category_name_en : f.category_name_gu}</span> • {f.page_count} {t('પેજ', 'pages')}
-                      {f.has_photo_box ? ' • Photo Box' : ''}
-                    </td>
-                    <td className="px-4 py-3.5 text-center">
-                      <Link
-                        to={`/forms/${f.slug}/fill`}
-                        title={user ? t('PDF બનાવો', 'Create PDF') : t('લૉગિન જરૂરી', 'Login required')}
-                        className="inline-flex min-h-9 items-center gap-1 rounded-lg border-2 border-green-700 bg-green-600 px-3 py-1.5 text-xs font-bold text-white hover:bg-green-700"
+              {categories.map((c) => {
+                const isActive = cat === c.slug;
+                return (
+                  <button
+                    key={c.id}
+                    type="button"
+                    onClick={() => setCat(c.slug)}
+                    className={`w-full flex items-center justify-between gap-2 rounded-xl px-3 py-2 text-sm font-semibold transition cursor-pointer ${
+                      isActive
+                        ? 'bg-brand-blue text-white shadow-xs'
+                        : 'text-slate-700 hover:bg-orange-50/70'
+                    }`}
+                  >
+                    <span className="flex items-center gap-2 min-w-0">
+                      <Folder className={`w-4 h-4 shrink-0 ${isActive ? 'text-white' : 'text-brand-orange'}`} />
+                      <span className="truncate">{lang === 'en' ? c.name_en : c.name_gu}</span>
+                    </span>
+                    <span
+                      className={`rounded-md px-2 py-0.5 text-[11px] font-bold shrink-0 ${
+                        isActive ? 'bg-white/20 text-white' : 'bg-slate-100 text-slate-600'
+                      }`}
+                    >
+                      {c.form_count ?? 0}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+          </aside>
+
+          {/* Right Main Area */}
+          <div className="space-y-4 min-w-0">
+            {/* Mobile Custom Category Dropdown (inspired by gujaratforms.com mobile) */}
+            <div ref={dropdownRef} className="lg:hidden relative">
+              <button
+                type="button"
+                aria-expanded={dropdownOpen}
+                onClick={() => setDropdownOpen((v) => !v)}
+                className="w-full min-h-11 flex items-center justify-between gap-2 rounded-xl border border-brand-blue/60 bg-white px-4 py-2.5 text-sm font-semibold text-slate-800 shadow-xs cursor-pointer"
+              >
+                <span className="truncate">{activeCategoryLabel}</span>
+                {dropdownOpen ? (
+                  <ChevronUp className="w-4 h-4 text-brand-orange shrink-0" />
+                ) : (
+                  <ChevronDown className="w-4 h-4 text-brand-orange shrink-0" />
+                )}
+              </button>
+
+              {dropdownOpen && (
+                <div className="absolute left-0 right-0 top-full mt-1.5 z-30 rounded-2xl border border-slate-200 bg-white shadow-xl py-1.5 max-h-80 overflow-y-auto">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setCat('all');
+                      setDropdownOpen(false);
+                    }}
+                    className={`w-full text-left px-4 py-2.5 text-sm font-bold transition cursor-pointer ${
+                      cat === 'all' ? 'bg-brand-blue text-white' : 'text-slate-700 hover:bg-orange-50'
+                    }`}
+                  >
+                    {t(`બધી કેટેગરી (${allCount || total})`, `All categories (${allCount || total})`)}
+                  </button>
+                  {categories.map((c) => {
+                    const isActive = cat === c.slug;
+                    return (
+                      <button
+                        key={c.id}
+                        type="button"
+                        onClick={() => {
+                          setCat(c.slug);
+                          setDropdownOpen(false);
+                        }}
+                        className={`w-full text-left px-4 py-2.5 text-sm font-semibold transition cursor-pointer ${
+                          isActive ? 'bg-brand-blue text-white' : 'text-slate-700 hover:bg-orange-50'
+                        }`}
                       >
-                        <FileDown className="w-3.5 h-3.5" /> {t('PDF બનાવો', 'Create PDF')}
-                      </Link>
-                    </td>
-                  </tr>
-                ))
+                        {lang === 'en' ? c.name_en : c.name_gu} ({c.form_count ?? 0})
+                      </button>
+                    );
+                  })}
+                </div>
               )}
-            </tbody>
-          </table>
+            </div>
+
+            {/* White Toolbar Card */}
+            <div className="rounded-2xl border border-orange-100 bg-white p-3.5 sm:p-4 shadow-xs space-y-3">
+              <div className="flex items-center justify-between gap-2">
+                <div className="flex items-center gap-2 min-w-0">
+                  <h1 className="text-base sm:text-lg font-extrabold text-slate-900 font-exo truncate">
+                    {activeCategoryObj
+                      ? lang === 'en' ? activeCategoryObj.name_en : activeCategoryObj.name_gu
+                      : t('All forms', 'All forms')}
+                  </h1>
+                  <span className="rounded-lg bg-blue-50 border border-blue-100 px-2.5 py-0.5 text-xs font-bold text-brand-blue shrink-0">
+                    {total} {t('forms', 'forms')}
+                  </span>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={handleReset}
+                  className="inline-flex min-h-9 items-center gap-1.5 rounded-lg bg-brand-orange hover:bg-orange-600 px-3 sm:px-3.5 text-xs sm:text-sm font-bold text-white shadow-xs transition cursor-pointer shrink-0"
+                >
+                  <RotateCcw className="w-3.5 h-3.5" />
+                  <span>{t('Reset', 'Reset')}</span>
+                </button>
+              </div>
+
+              <div className="flex flex-col md:flex-row gap-2.5 items-stretch md:items-center">
+                <div className="relative flex-1 min-w-0">
+                  <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                  <input
+                    type="text"
+                    value={q}
+                    onChange={(e) => setQ(e.target.value)}
+                    placeholder={t('તમારું જરૂરી ફોર્મ અહીં શોધો...', 'Search your required form...')}
+                    className="w-full min-h-10 rounded-xl border border-orange-200/80 bg-white pl-9 pr-8 text-sm text-slate-800 focus:border-brand-blue outline-none"
+                  />
+                  {q && (
+                    <button
+                      type="button"
+                      aria-label="Clear search"
+                      onClick={() => setQ('')}
+                      className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 cursor-pointer"
+                    >
+                      <X className="w-4 h-4" />
+                    </button>
+                  )}
+                </div>
+
+                <div className="grid grid-cols-3 md:flex items-center gap-1.5 shrink-0">
+                  <button
+                    type="button"
+                    onClick={() => setTab('all')}
+                    className={`inline-flex min-h-10 items-center justify-center gap-1.5 rounded-xl px-2.5 sm:px-3.5 text-xs font-bold transition cursor-pointer ${
+                      tab === 'all'
+                        ? 'bg-brand-blue text-white shadow-xs'
+                        : 'text-slate-700 hover:bg-slate-100 border border-slate-200 md:border-transparent'
+                    }`}
+                  >
+                    <LayoutGrid className="w-3.5 h-3.5 shrink-0" />
+                    <span className="truncate">{t('All forms', 'All forms')}</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setTab('most_downloaded')}
+                    className={`inline-flex min-h-10 items-center justify-center gap-1.5 rounded-xl px-2.5 sm:px-3.5 text-xs font-bold transition cursor-pointer ${
+                      tab === 'most_downloaded'
+                        ? 'bg-brand-blue text-white shadow-xs'
+                        : 'text-slate-700 hover:bg-slate-100 border border-slate-200 md:border-transparent'
+                    }`}
+                  >
+                    <TrendingUp className="w-3.5 h-3.5 shrink-0" />
+                    <span className="truncate md:hidden">{t('Most', 'Most')}</span>
+                    <span className="hidden md:inline whitespace-nowrap">{t('Most Downloaded', 'Most Downloaded')}</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setTab('upcoming')}
+                    className={`inline-flex min-h-10 items-center justify-center gap-1.5 rounded-xl px-2.5 sm:px-3.5 text-xs font-bold transition cursor-pointer ${
+                      tab === 'upcoming'
+                        ? 'bg-brand-blue text-white shadow-xs'
+                        : 'text-slate-700 hover:bg-slate-100 border border-slate-200 md:border-transparent'
+                    }`}
+                  >
+                    <CalendarClock className="w-3.5 h-3.5 shrink-0" />
+                    <span className="truncate">{t('Upcoming', 'Upcoming')}</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            {/* Warm Peach Table */}
+            <div className="overflow-hidden rounded-2xl border border-[#ffad7a] bg-white shadow-sm">
+              <div className="overflow-x-auto">
+                <table className="w-full text-left">
+                  <thead className="border-b border-[#ffad7a] bg-[#ffad7a] text-xs sm:text-sm font-bold uppercase text-[#572905]">
+                    <tr>
+                      <th className="px-4 py-3.5">{t('TITLE', 'TITLE')}</th>
+                      <th className="hidden md:table-cell px-4 py-3.5">{t('DESCRIPTION', 'DESCRIPTION')}</th>
+                      <th className="w-24 sm:w-40 px-3 sm:px-4 py-3.5 text-center">{t('ACTION', 'ACTION')}</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-[#ffad7a]">
+                    {loading && forms.length === 0 ? (
+                      <tr>
+                        <td colSpan={3} className="px-6 py-4">
+                          <BrandLoader label={t('ફોર્મ લોડ થઈ રહ્યા છે...', 'Loading forms...')} />
+                        </td>
+                      </tr>
+                    ) : forms.length === 0 ? (
+                      <tr>
+                        <td colSpan={3} className="px-6 py-10 text-center space-y-3">
+                          <p className="text-sm font-semibold text-slate-600">
+                            {tab === 'upcoming'
+                              ? t('નવા કોર્ટ અને સરકારી ફોર્મ ટૂંક સમયમાં ઉમેરવામાં આવશે!', 'New court & department forms are coming soon!')
+                              : t('કોઈ ફોર્મ મળ્યું નથી.', 'No matching forms found.')}
+                          </p>
+                          <button
+                            type="button"
+                            onClick={handleReset}
+                            className="rounded-lg bg-brand-blue px-4 py-2 text-xs font-bold text-white cursor-pointer"
+                          >
+                            {t('બધા ફોર્મ જુઓ', 'Show All Forms')}
+                          </button>
+                        </td>
+                      </tr>
+                    ) : (
+                      forms.map((f) => (
+                        <tr key={f.id} className="hover:bg-orange-50/50 transition-colors">
+                          <td className="relative px-4 pb-4 pt-5">
+                            {f.is_new === 1 ? (
+                              <span className="absolute -top-[1px] left-0 rounded-r-sm bg-orange-600 px-2 py-0.5 text-[10px] font-semibold text-white">
+                                New
+                              </span>
+                            ) : f.is_trending === 1 ? (
+                              <span className="absolute -top-[1px] left-0 rounded-r-sm bg-brand-blue px-2 py-0.5 text-[10px] font-semibold text-white">
+                                TRENDING
+                              </span>
+                            ) : null}
+                            <Link to={`/forms/${f.slug}`} className="font-bold text-sm sm:text-[15px] text-slate-900 hover:text-brand-blue block leading-snug">
+                              {lang === 'en' ? f.title_en : f.title_gu}
+                            </Link>
+                            <span className="text-xs text-slate-500 mt-0.5 block">
+                              {lang === 'en' ? f.title_gu : f.title_en}
+                            </span>
+                          </td>
+                          <td className="hidden md:table-cell px-4 py-4 text-sm text-slate-600">
+                            <p className="line-clamp-2">{lang === 'en' ? f.summary_en || f.summary_gu : f.summary_gu || f.summary_en}</p>
+                            <span className="inline-block mt-1 text-[11px] font-semibold text-brand-blue/80">
+                              {lang === 'en' ? f.category_name_en : f.category_name_gu} • {f.page_count} {t('પેજ', 'pages')}
+                            </span>
+                          </td>
+                          <td className="px-3 sm:px-4 py-4 text-center">
+                            <Link
+                              to={`/forms/${f.slug}/fill`}
+                              title={user ? t('PDF બનાવો', 'Create PDF') : t('લૉગિન જરૂરી', 'Login required')}
+                              className="inline-flex min-h-9 sm:min-h-10 items-center justify-center gap-1.5 rounded-lg border-2 border-green-700 bg-green-600 px-2.5 sm:px-3.5 text-xs font-bold text-white hover:bg-green-700 transition"
+                            >
+                              <FileDown className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" />
+                              <span className="sm:hidden">PDF</span>
+                              <span className="hidden sm:inline whitespace-nowrap">{t('Create PDF', 'Create PDF')}</span>
+                            </Link>
+                          </td>
+                        </tr>
+                      ))
+                    )}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            {/* Numbered Pagination Footer Card */}
+            {total > 0 && (
+              <div className="rounded-xl border border-orange-100 bg-white px-4 py-3 shadow-xs flex flex-col sm:flex-row items-center justify-between gap-3">
+                <p className="text-xs sm:text-sm text-slate-600">
+                  Showing <strong className="text-slate-900">{startIdx}–{endIdx}</strong> of{' '}
+                  <strong className="text-slate-900">{total}</strong> forms
+                </p>
+
+                <div className="flex flex-wrap items-center justify-center gap-1.5">
+                  <button
+                    type="button"
+                    disabled={page <= 1}
+                    onClick={() => setPage((p) => Math.max(1, p - 1))}
+                    aria-label="Previous page"
+                    className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-600 hover:border-brand-blue disabled:opacity-40 cursor-pointer disabled:cursor-default"
+                  >
+                    <ChevronLeft className="w-4 h-4" />
+                  </button>
+                  {pageNumbers.map((num, idx) => {
+                    const prev = pageNumbers[idx - 1];
+                    const showEllipsis = prev !== undefined && num - prev > 1;
+                    return (
+                      <span key={num} className="inline-flex items-center gap-1.5">
+                        {showEllipsis && <span className="px-1 text-xs text-slate-400">…</span>}
+                        <button
+                          type="button"
+                          onClick={() => setPage(num)}
+                          className={`inline-flex h-8 min-w-8 px-2 items-center justify-center rounded-lg text-xs font-bold transition cursor-pointer ${
+                            num === page
+                              ? 'bg-brand-blue text-white shadow-xs'
+                              : 'border border-slate-200 bg-white text-slate-700 hover:border-brand-blue'
+                          }`}
+                        >
+                          {num}
+                        </button>
+                      </span>
+                    );
+                  })}
+                  <button
+                    type="button"
+                    disabled={page >= totalPages}
+                    onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
+                    aria-label="Next page"
+                    className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-600 hover:border-brand-blue disabled:opacity-40 cursor-pointer disabled:cursor-default"
+                  >
+                    <ChevronRight className="w-4 h-4" />
+                  </button>
+                </div>
+              </div>
+            )}
+          </div>
         </div>
       </div>
     </div>

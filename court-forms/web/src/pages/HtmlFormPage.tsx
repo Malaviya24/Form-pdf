@@ -1,6 +1,21 @@
 import React, { useMemo, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom';
-import { AlertTriangle, ArrowLeft, CheckCircle2, Download, ExternalLink, Eye, FileText, Loader2, Plus, RotateCcw, ShieldAlert, Trash2, Zap } from 'lucide-react';
+import {
+  AlertTriangle,
+  ArrowLeft,
+  CheckCircle2,
+  Download,
+  ExternalLink,
+  Eye,
+  FileText,
+  Info,
+  Loader2,
+  Plus,
+  RotateCcw,
+  Trash2,
+  X,
+  Zap,
+} from 'lucide-react';
 import { forms } from '../../forms/registry.js';
 import { HtmlA4Preview } from '../components/HtmlA4Preview';
 import { PdfPagesCanvasPreview } from '../components/PdfPagesCanvasPreview';
@@ -58,6 +73,7 @@ export function HtmlFormPage({ forcedId }: { forcedId?: string } = {}) {
   const [expandedGroups, setExpandedGroups] = useState<Record<string, boolean>>({});
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
   const [formError, setFormError] = useState<string | null>(null);
+  const [showInfoModal, setShowInfoModal] = useState(false);
   const previewSectionRef = useRef<HTMLDivElement | null>(null);
   const [downloading, setDownloading] = useState(false);
   const [downloadStatus, setDownloadStatus] = useState<string | null>(null);
@@ -243,256 +259,327 @@ export function HtmlFormPage({ forcedId }: { forcedId?: string } = {}) {
   };
 
   return (
-    <div className="container-app py-5 max-w-7xl space-y-5 font-sans">
-      <div className="flex items-center justify-between gap-2">
-        <Link to="/all-forms" className="inline-flex items-center gap-1.5 text-sm font-bold text-brand-blue">
-          <ArrowLeft className="w-4 h-4" /> પાછા જાઓ
-        </Link>
-        {form.status === 'draft' && (
-          <span className="rounded-full bg-amber-100 text-amber-800 px-3 py-1 text-xs font-bold">
-            DRAFT PREVIEW v{form.version}
-          </span>
-        )}
-      </div>
-
-      {/* Play Store Non-Government Disclaimer + Official Source */}
-      <div className="rounded-2xl border border-amber-300 bg-amber-50 p-4 text-amber-950 space-y-1.5">
-        <div className="flex items-start gap-2.5">
-          <ShieldAlert className="w-5 h-5 text-amber-700 shrink-0 mt-0.5" />
-          <div className="text-xs leading-relaxed">
-            <p className="font-bold">
-              અસ્વીકરણ (Disclaimer): અમે સરકારી સંસ્થા નથી અને સરકારનું પ્રતિનિધિત્વ કરતા નથી.
-            </p>
-            <p className="mt-1">
-              સત્તાવાર સ્ત્રોત:{' '}
-              <a
-                href={form.officialSourceUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="font-bold text-brand-blue underline inline-flex items-center gap-1"
+    <div className="flex-1 bg-[#fff7ef]/50">
+      {/* Info / Source & Disclaimer Modal */}
+      {showInfoModal && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/45 p-4"
+          role="dialog"
+          aria-modal="true"
+          onClick={() => setShowInfoModal(false)}
+        >
+          <div
+            className="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-5 shadow-xl space-y-3"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-center justify-between border-b border-slate-100 pb-2.5">
+              <h2 className="text-base font-extrabold text-brand-blue">ફોર્મ માહિતી અને અસ્વીકરણ</h2>
+              <button
+                type="button"
+                aria-label="Close"
+                onClick={() => setShowInfoModal(false)}
+                className="rounded-lg p-1 text-slate-500 hover:bg-slate-100 cursor-pointer"
               >
-                {form.officialSourceLabel} <ExternalLink className="w-3 h-3" />
-              </a>{' '}
-              •{' '}
-              <Link to="/privacy" className="font-bold text-brand-blue underline">
-                Privacy Policy
-              </Link>
-            </p>
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+            <div className="text-xs text-slate-700 leading-relaxed space-y-2">
+              <p className="font-bold text-slate-900">
+                અસ્વીકરણ (Disclaimer): અમે સરકારી સંસ્થા નથી અને સરકારનું પ્રતિનિધિત્વ કરતા નથી.
+              </p>
+              <p>
+                સત્તાવાર સ્ત્રોત:{' '}
+                <a
+                  href={form.officialSourceUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="font-bold text-brand-blue underline inline-flex items-center gap-1"
+                >
+                  {form.officialSourceLabel} <ExternalLink className="w-3 h-3" />
+                </a>
+              </p>
+              <p>
+                <Link to="/privacy" className="font-bold text-brand-blue underline">
+                  Privacy Policy
+                </Link>{' '}
+                • આવૃત્તિ v{form.version} ({form.updatedAt})
+              </p>
+            </div>
+            <div className="flex justify-end pt-1">
+              <button
+                type="button"
+                onClick={() => setShowInfoModal(false)}
+                className="rounded-lg bg-brand-blue px-4 py-1.5 text-xs font-bold text-white cursor-pointer"
+              >
+                બંધ કરો
+              </button>
+            </div>
           </div>
         </div>
-      </div>
+      )}
 
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-        <div className="lg:col-span-6 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm space-y-5">
-        <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3">
-          <div>
-            <h1 className="text-xl font-bold text-slate-900 leading-snug">{form.title}</h1>
-            <p className="text-xs text-slate-500 mt-1">
-              {form.titleEn} • આવૃત્તિ v{form.version} ({form.updatedAt})
-            </p>
+      <div className="container-app py-5 sm:py-6 max-w-7xl space-y-4 font-sans">
+        {/* GujaratForms-inspired Form Title Header (left orange accent bar + pill Back + orange Info icon) */}
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div className="border-l-4 border-brand-orange pl-3.5 min-w-0">
+            <div className="flex flex-wrap items-center gap-2">
+              <h1 className="text-lg sm:text-xl font-extrabold text-slate-900 leading-snug">
+                {form.title}
+              </h1>
+              {form.status === 'draft' && (
+                <span className="rounded-full bg-amber-100 text-amber-800 px-2.5 py-0.5 text-[11px] font-bold">
+                  DRAFT v{form.version}
+                </span>
+              )}
+            </div>
+            <p className="text-xs text-slate-600 mt-0.5">{form.titleEn}</p>
           </div>
-          <div className="flex flex-wrap items-center gap-2 shrink-0">
+
+          <div className="flex flex-wrap items-center justify-center sm:justify-end gap-2 shrink-0">
+            <Link
+              to="/all-forms"
+              className="inline-flex min-h-9 items-center gap-1.5 rounded-full border border-orange-300 bg-white px-4 text-xs sm:text-sm font-bold text-brand-orange hover:bg-orange-50 transition"
+            >
+              <ArrowLeft className="w-4 h-4" /> Back
+            </Link>
             <button
               type="button"
-              onClick={handleReset}
-              className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-600 hover:border-slate-400 cursor-pointer"
+              aria-label="Form source and info"
+              onClick={() => setShowInfoModal(true)}
+              className="inline-flex h-9 w-9 items-center justify-center rounded-full bg-brand-orange text-white hover:bg-orange-600 shadow-xs transition cursor-pointer"
             >
-              <RotateCcw className="w-3.5 h-3.5" /> સાફ કરો
+              <Info className="w-4.5 h-4.5" />
             </button>
             <button
               type="button"
               onClick={handleDemoFill}
-              className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-semibold text-slate-700 hover:border-brand-orange cursor-pointer"
+              className="inline-flex min-h-9 items-center gap-1.5 rounded-full border border-slate-300 bg-white px-3.5 text-xs font-bold text-slate-700 hover:border-brand-orange hover:text-brand-orange transition cursor-pointer"
             >
-              <Zap className="w-3.5 h-3.5 text-brand-orange" /> ડેમો ભરો (Auto-Fill)
+              <Zap className="w-3.5 h-3.5 text-brand-orange" /> ડેમો ભરો
             </button>
           </div>
         </div>
 
-        {formError && (
-          <div className="rounded-xl border border-red-300 bg-red-50 p-3.5 text-sm font-semibold text-red-800 flex items-start gap-2">
-            <AlertTriangle className="w-5 h-5 shrink-0 mt-0.5" />
-            <span>{formError}</span>
-          </div>
-        )}
-
-        <div className="space-y-4">
-          {(() => {
-            const seenCollapsed = new Set<string>();
-            const seenExpandedHeader = new Set<string>();
-
-            return form.schema.map((f) => {
-              if (f.extraGroup && !expandedGroups[f.extraGroup]) {
-                if (seenCollapsed.has(f.extraGroup)) return null;
-                seenCollapsed.add(f.extraGroup);
-                return (
-                  <button
-                    key={`add-${f.extraGroup}`}
-                    type="button"
-                    onClick={() => setExpandedGroups((prev) => ({ ...prev, [f.extraGroup!]: true }))}
-                    className="w-full flex items-center justify-center gap-1.5 rounded-xl border border-dashed border-brand-blue/50 bg-blue-50/50 px-3 py-2.5 text-sm font-bold text-brand-blue hover:bg-blue-50 cursor-pointer"
-                  >
-                    <Plus className="w-4 h-4" /> {f.extraGroupLabel || 'Add member'}
-                  </button>
-                );
-              }
-
-              const showGroupHeader = Boolean(f.extraGroup && !seenExpandedHeader.has(f.extraGroup));
-              if (f.extraGroup) seenExpandedHeader.add(f.extraGroup);
-
-              const val = values[f.id] ?? '';
-              const err = fieldErrors[f.id];
-              const inputCls = `w-full rounded-xl border px-3.5 py-3 text-[16px] leading-normal text-slate-900 bg-white focus:outline-none focus:ring-2 focus:ring-brand-blue ${
-                err ? 'border-red-500 bg-red-50/40' : 'border-slate-300'
-              }`;
-
-              return (
-                <div key={f.id} className="space-y-1.5">
-                  {showGroupHeader && f.extraGroup && (
-                    <div className="flex items-center justify-between pt-2 border-t border-slate-200">
-                      <span className="text-xs font-extrabold text-brand-blue uppercase tracking-wide">
-                        {f.extraGroupLabel || 'વધારાના સભ્યની વિગત'}
-                      </span>
-                      <button
-                        type="button"
-                        onClick={() => removeExtraGroup(f.extraGroup!)}
-                        className="inline-flex items-center gap-1 text-xs font-bold text-red-600 hover:underline cursor-pointer"
-                      >
-                        <Trash2 className="w-3.5 h-3.5" /> દૂર કરો
-                      </button>
-                    </div>
-                  )}
-                  <label htmlFor={`hf-${f.id}`} className="block text-[15px] font-bold text-slate-800">
-                    {f.label}
-                    {f.required && <span className="text-red-600 ml-1">*</span>}
-                  </label>
-
-                  {f.type === 'textarea' ? (
-                    <textarea
-                      id={`hf-${f.id}`}
-                      rows={3}
-                      value={val}
-                      placeholder={f.example || ''}
-                      onChange={(e) => handleChange(f.id, e.target.value)}
-                      className={inputCls}
-                    />
-                  ) : f.type === 'select' ? (
-                    <select
-                      id={`hf-${f.id}`}
-                      value={val}
-                      onChange={(e) => handleChange(f.id, e.target.value)}
-                      className={inputCls}
-                    >
-                      <option value="">-- પસંદ કરો --</option>
-                      {(f.options || []).map((opt) => (
-                        <option key={opt} value={opt}>
-                          {opt}
-                        </option>
-                      ))}
-                    </select>
-                  ) : (
-                    <input
-                      id={`hf-${f.id}`}
-                      type={f.type === 'number' ? 'text' : f.type}
-                      inputMode={f.type === 'tel' ? 'tel' : f.type === 'number' ? 'numeric' : undefined}
-                      value={val}
-                      placeholder={f.example || ''}
-                      onChange={(e) => handleChange(f.id, e.target.value)}
-                      className={inputCls}
-                    />
-                  )}
-
-                  {f.example && f.type !== 'select' && f.type !== 'date' && (
-                    <p className="text-xs text-slate-500">{f.example}</p>
-                  )}
-                  {err && <p className="text-xs font-bold text-red-600">{err}</p>}
-                </div>
-              );
-            });
-          })()}
-        </div>
-
-        <div className="pt-2 space-y-3">
-          <button
-            type="button"
-            onClick={scrollToPreview}
-            className="lg:hidden w-full flex items-center justify-center gap-2 rounded-xl border-2 border-brand-blue bg-blue-50 text-brand-blue font-bold text-[16px] py-3 px-4 active:scale-[0.99] transition"
-          >
-            <Eye className="w-5 h-5" /> નીચે A4 પૂર્વાવલોકન જુઓ (A4 Preview)
-          </button>
-
-          <button
-            type="button"
-            disabled={downloading}
-            onClick={handleDownloadPdf}
-            className="w-full flex items-center justify-center gap-2 rounded-xl bg-brand-blue text-white font-bold text-[16px] py-3.5 px-4 shadow-md disabled:opacity-60 active:scale-[0.99] transition"
-          >
-            {downloading ? <Loader2 className="w-5 h-5 animate-spin" /> : <Download className="w-5 h-5" />}
-            {downloading ? 'A4 PDF બની રહી છે...' : 'A4 PDF ડાઉનલોડ કરો (Download PDF)'}
-          </button>
-
-          {downloadStatus && lastPdf && (
-            <div className="rounded-xl border border-emerald-300 bg-emerald-50 px-4 py-3.5 text-emerald-950 space-y-2.5">
-              <div className="flex items-start gap-2 text-sm font-bold">
-                <CheckCircle2 className="w-5 h-5 text-emerald-600 shrink-0 mt-0.5" />
-                <span>{downloadStatus}</span>
+        {/* 2-Column Split: Guided Single-Page Form (Left) + True-A4 Preview (Right Sticky) */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+          <div className="lg:col-span-6 space-y-4">
+            {formError && (
+              <div className="rounded-xl border border-red-300 bg-red-50 p-3.5 text-sm font-semibold text-red-800 flex items-start gap-2">
+                <AlertTriangle className="w-5 h-5 shrink-0 mt-0.5" />
+                <span>{formError}</span>
               </div>
-              <div className="flex flex-wrap gap-2">
+            )}
+
+            {/* Main Questions Card with signature left brand-blue bar */}
+            <div className="rounded-2xl border border-slate-200 bg-white p-4 sm:p-5 shadow-xs space-y-4">
+              <div className="flex items-center justify-between border-b border-slate-100 pb-2.5">
+                <h2 className="border-l-3 border-brand-blue pl-2.5 text-sm sm:text-base font-extrabold text-brand-blue">
+                  અરજદાર અને ફોર્મની વિગતો
+                </h2>
                 <button
                   type="button"
-                  onClick={() => downloadBlobFile(lastPdf.blob, lastPdf.fileName, 'application/pdf')}
-                  className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-700 text-white px-3.5 py-2 text-xs font-bold shadow-sm active:scale-[0.98]"
+                  onClick={handleReset}
+                  className="inline-flex items-center gap-1 text-xs font-bold text-slate-500 hover:text-brand-orange cursor-pointer"
                 >
-                  <Download className="w-4 h-4" /> PDF ફરી ડાઉનલોડ કરો
+                  <RotateCcw className="w-3.5 h-3.5" /> સાફ કરો
                 </button>
-                <Link
-                  to="/my-pdfs"
-                  className="inline-flex items-center gap-1.5 rounded-lg border border-emerald-700 bg-white text-emerald-800 px-3.5 py-2 text-xs font-bold active:scale-[0.98]"
-                >
-                  <FileText className="w-4 h-4" /> મારી PDF જુઓ
-                </Link>
+              </div>
+
+              <div className="space-y-4">
+                {(() => {
+                  const seenCollapsed = new Set<string>();
+                  const seenExpandedHeader = new Set<string>();
+
+                  return form.schema.map((f) => {
+                    if (f.extraGroup && !expandedGroups[f.extraGroup]) {
+                      if (seenCollapsed.has(f.extraGroup)) return null;
+                      seenCollapsed.add(f.extraGroup);
+                      return (
+                        <button
+                          key={`add-${f.extraGroup}`}
+                          type="button"
+                          onClick={() => setExpandedGroups((prev) => ({ ...prev, [f.extraGroup!]: true }))}
+                          className="w-full min-h-11 flex items-center justify-center gap-1.5 rounded-xl border border-dashed border-brand-blue/50 bg-blue-50/40 px-3 py-2.5 text-sm font-bold text-brand-blue hover:bg-blue-50 cursor-pointer"
+                        >
+                          <Plus className="w-4 h-4 shrink-0" /> {f.extraGroupLabel || 'વધારાની વિગત ઉમેરો'}
+                        </button>
+                      );
+                    }
+
+                    const showGroupHeader = Boolean(f.extraGroup && !seenExpandedHeader.has(f.extraGroup));
+                    if (f.extraGroup) seenExpandedHeader.add(f.extraGroup);
+
+                    const val = values[f.id] ?? '';
+                    const err = fieldErrors[f.id];
+                    const inputCls = `w-full min-h-11 rounded-xl border px-3.5 py-2.5 text-[16px] leading-normal text-slate-900 bg-white focus:outline-none focus:ring-2 focus:ring-brand-blue/20 focus:border-brand-blue ${
+                      err ? 'border-red-500 bg-red-50/40' : 'border-slate-300'
+                    }`;
+
+                    return (
+                      <div key={f.id} className="space-y-1.5">
+                        {showGroupHeader && f.extraGroup && (
+                          <div className="flex items-center justify-between pt-3 mt-1 border-t border-slate-200">
+                            <span className="border-l-3 border-brand-blue pl-2 text-xs font-extrabold text-brand-blue">
+                              {f.extraGroupLabel || 'વધારાના સભ્યની વિગત'}
+                            </span>
+                            <button
+                              type="button"
+                              onClick={() => removeExtraGroup(f.extraGroup!)}
+                              className="inline-flex items-center gap-1 text-xs font-bold text-red-600 hover:underline cursor-pointer"
+                            >
+                              <Trash2 className="w-3.5 h-3.5" /> દૂર કરો
+                            </button>
+                          </div>
+                        )}
+                        <label htmlFor={`hf-${f.id}`} className="block text-sm font-bold text-slate-800">
+                          {f.label}
+                          {f.required && <span className="text-red-600 ml-1">*</span>}
+                        </label>
+
+                        {f.type === 'textarea' ? (
+                          <textarea
+                            id={`hf-${f.id}`}
+                            rows={3}
+                            value={val}
+                            placeholder={f.example || ''}
+                            onChange={(e) => handleChange(f.id, e.target.value)}
+                            className={inputCls}
+                          />
+                        ) : f.type === 'select' ? (
+                          <select
+                            id={`hf-${f.id}`}
+                            value={val}
+                            onChange={(e) => handleChange(f.id, e.target.value)}
+                            className={inputCls}
+                          >
+                            <option value="">-- પસંદ કરો --</option>
+                            {(f.options || []).map((opt) => (
+                              <option key={opt} value={opt}>
+                                {opt}
+                              </option>
+                            ))}
+                          </select>
+                        ) : (
+                          <input
+                            id={`hf-${f.id}`}
+                            type={f.type === 'number' ? 'text' : f.type}
+                            inputMode={f.type === 'tel' ? 'tel' : f.type === 'number' ? 'numeric' : undefined}
+                            value={val}
+                            placeholder={f.example || ''}
+                            onChange={(e) => handleChange(f.id, e.target.value)}
+                            className={inputCls}
+                          />
+                        )}
+
+                        {err && <p className="text-xs font-bold text-red-600">{err}</p>}
+                      </div>
+                    );
+                  });
+                })()}
               </div>
             </div>
-          )}
-        </div>
-        </div>
 
-        <div
-          ref={previewSectionRef}
-          id="form-a4-preview"
-          className="lg:col-span-6 lg:sticky lg:top-20 rounded-2xl border border-slate-300 bg-white p-4 shadow-md space-y-3"
-        >
-          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-2">
-            <h2 className="text-sm sm:text-base font-bold text-slate-900">પૂર્વાવલોકન (A4 Preview)</h2>
-            {lastPdf ? (
-              <div className="inline-flex rounded-lg border border-slate-200 bg-slate-100 p-0.5 text-[11px] font-bold">
+            {/* GujaratForms-style warm peach Notice Card */}
+            <div className="rounded-2xl border border-orange-200 bg-orange-50/70 px-4 py-3.5 text-xs text-slate-700 leading-relaxed">
+              <strong className="text-brand-orange">મહત્વપૂર્ણ સૂચના :</strong>{' '}
+              ફોર્મની વિગતો PDF બનાવવા માટે process થાય છે અને completed form record તરીકે સર્વર પર store થતી નથી. ભરેલી વિગતોની ચોકસાઈની જવાબદારી તમારી રહેશે.
+            </div>
+
+            {/* Bottom Actions matching GujaratForms (orange Reset + blue Download PDF) */}
+            <div className="space-y-3">
+              <button
+                type="button"
+                onClick={scrollToPreview}
+                className="lg:hidden w-full min-h-11 flex items-center justify-center gap-2 rounded-xl border-2 border-brand-blue bg-blue-50 text-brand-blue font-bold text-sm"
+              >
+                <Eye className="w-4 h-4" /> નીચે A4 પૂર્વાવલોકન જુઓ (A4 Preview)
+              </button>
+
+              <div className="flex flex-wrap items-center justify-end gap-2.5">
                 <button
                   type="button"
-                  onClick={() => setPreviewMode('pdf')}
-                  className={`px-2.5 py-1 rounded-md transition ${previewMode === 'pdf' ? 'bg-brand-blue text-white shadow-xs' : 'text-slate-600'}`}
+                  onClick={handleReset}
+                  className="flex-1 sm:flex-initial min-h-11 inline-flex items-center justify-center gap-1.5 rounded-xl bg-brand-orange hover:bg-orange-600 text-white font-bold text-sm px-5 shadow-xs transition cursor-pointer"
                 >
-                  અસલ PDF
+                  <RotateCcw className="w-4 h-4" /> નવું ફોર્મ ભરો
                 </button>
                 <button
                   type="button"
-                  onClick={() => setPreviewMode('live')}
-                  className={`px-2.5 py-1 rounded-md transition ${previewMode === 'live' ? 'bg-brand-blue text-white shadow-xs' : 'text-slate-600'}`}
+                  disabled={downloading}
+                  onClick={handleDownloadPdf}
+                  className="flex-1 sm:flex-initial min-h-11 inline-flex items-center justify-center gap-2 rounded-xl bg-brand-blue hover:bg-blue-800 text-white font-bold text-sm px-6 shadow-sm disabled:opacity-60 transition cursor-pointer"
                 >
-                  લાઇવ ફોર્મ
+                  {downloading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Download className="w-4 h-4" />}
+                  {downloading ? 'PDF બની રહી છે...' : 'PDF ડાઉનલોડ કરો'}
                 </button>
               </div>
-            ) : (
-              <span className="shrink-0 whitespace-nowrap rounded-full bg-blue-50 border border-blue-200 px-2.5 py-0.5 text-[11px] font-bold text-brand-blue">
-                A4 સાઇઝ • આ જ પેજ પર
-              </span>
-            )}
+
+              {downloadStatus && lastPdf && (
+                <div className="rounded-xl border border-emerald-300 bg-emerald-50 px-4 py-3.5 text-emerald-950 space-y-2.5">
+                  <div className="flex items-start gap-2 text-sm font-bold">
+                    <CheckCircle2 className="w-5 h-5 text-emerald-600 shrink-0 mt-0.5" />
+                    <span>{downloadStatus}</span>
+                  </div>
+                  <div className="flex flex-wrap gap-2">
+                    <button
+                      type="button"
+                      onClick={() => downloadBlobFile(lastPdf.blob, lastPdf.fileName, 'application/pdf')}
+                      className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-700 text-white px-3.5 py-2 text-xs font-bold shadow-sm cursor-pointer"
+                    >
+                      <Download className="w-4 h-4" /> PDF ફરી ડાઉનલોડ કરો
+                    </button>
+                    <Link
+                      to="/my-pdfs"
+                      className="inline-flex items-center gap-1.5 rounded-lg border border-emerald-700 bg-white text-emerald-800 px-3.5 py-2 text-xs font-bold"
+                    >
+                      <FileText className="w-4 h-4" /> મારી PDF જુઓ
+                    </Link>
+                  </div>
+                </div>
+              )}
+            </div>
           </div>
-          <div className="lg:max-h-[calc(100vh-9.5rem)] lg:overflow-y-auto rounded-xl">
-            {previewMode === 'pdf' && lastPdf ? (
-              <PdfPagesCanvasPreview pdfBytes={lastPdf.bytes} />
-            ) : (
-              <HtmlA4Preview formId={form.id} bodyHtml={previewBodyHtml} />
-            )}
+
+          {/* Sticky Right-Side True-A4 Preview (Desktop) / Inline Below (Mobile) */}
+          <div
+            ref={previewSectionRef}
+            id="form-a4-preview"
+            className="lg:col-span-6 lg:sticky lg:top-20 rounded-2xl border border-slate-200 bg-white p-4 shadow-xs space-y-3"
+          >
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-2">
+              <h2 className="border-l-3 border-brand-blue pl-2.5 text-sm sm:text-base font-bold text-slate-900">
+                પૂર્વાવલોકન (A4 Preview)
+              </h2>
+              {lastPdf ? (
+                <div className="inline-flex rounded-lg border border-slate-200 bg-slate-100 p-0.5 text-[11px] font-bold">
+                  <button
+                    type="button"
+                    onClick={() => setPreviewMode('pdf')}
+                    className={`px-2.5 py-1 rounded-md transition cursor-pointer ${previewMode === 'pdf' ? 'bg-brand-blue text-white shadow-xs' : 'text-slate-600'}`}
+                  >
+                    અસલ PDF
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setPreviewMode('live')}
+                    className={`px-2.5 py-1 rounded-md transition cursor-pointer ${previewMode === 'live' ? 'bg-brand-blue text-white shadow-xs' : 'text-slate-600'}`}
+                  >
+                    લાઇવ ફોર્મ
+                  </button>
+                </div>
+              ) : (
+                <span className="shrink-0 whitespace-nowrap rounded-full bg-blue-50 border border-blue-200 px-2.5 py-0.5 text-[11px] font-bold text-brand-blue">
+                  A4 સાઇઝ • આ જ પેજ પર
+                </span>
+              )}
+            </div>
+            <div className="lg:max-h-[calc(100vh-9.5rem)] lg:overflow-y-auto rounded-xl">
+              {previewMode === 'pdf' && lastPdf ? (
+                <PdfPagesCanvasPreview pdfBytes={lastPdf.bytes} />
+              ) : (
+                <HtmlA4Preview formId={form.id} bodyHtml={previewBodyHtml} />
+              )}
+            </div>
           </div>
         </div>
       </div>

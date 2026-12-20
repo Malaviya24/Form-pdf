@@ -222,7 +222,7 @@ export function ProfilesPage() {
       <SectionWatermark watermark="PROFILES" title={t('સાચવેલા અરજદાર અને કુટુંબ પ્રોફાઈલ', 'Saved Family & Applicant Profiles')} />
 
       <form onSubmit={addProfile} className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm grid grid-cols-1 sm:grid-cols-2 gap-3">
-        <h2 className="sm:col-span-2 font-bold text-sm text-brand-blue flex items-center gap-1.5">
+        <h2 className="sm:col-span-2 border-l-3 border-brand-blue pl-2.5 font-bold text-sm text-brand-blue flex items-center gap-1.5">
           <UserPlus className="w-4 h-4" /> {t('નવી ઓટોફિલ પ્રોફાઈલ ઉમેરો (ફક્ત તમારા ડિવાઇસ પર સેવ)', 'Add Saved Autofill Profile (Private to Your Device)')}
         </h2>
         <input value={label} onChange={(e) => setLabel(e.target.value)} placeholder="Profile Label (Self / Father / Client)" className="rounded-xl border border-slate-300 px-3 py-2 text-sm" />

@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link, NavLink, useNavigate } from 'react-router-dom';
-import { ChevronRight, Download, FileCheck2, LogOut, Menu, Share2, Smartphone, UserCheck, X } from 'lucide-react';
+import { ChevronRight, Download, FileCheck2, FileText, Home, Info, LogOut, Menu, Phone, Share2, Smartphone, UserCheck, Wrench, X } from 'lucide-react';
 import { SkewButton } from './SkewButton';
 import type { AuthUser } from '../types';
 import { api } from '../lib/api';
@@ -61,12 +61,12 @@ export function Navbar({ user, onUserChange, drawerOpen, onDrawerChange }: Navba
   };
 
   const navLinks = [
-    { to: '/', label: t('હોમ', 'Home') },
-    { to: '/all-forms', label: t('બધા ફોર્મ', 'All Forms') },
-    { to: '/tools', label: t('ટૂલ્સ', 'Tools') },
-    { to: '/my-pdfs', label: t('મારી PDF', 'My PDFs') },
-    { to: '/about', label: t('અમારા વિશે', 'About') },
-    { to: '/contact-us', label: t('સંપર્ક', 'Contact') },
+    { to: '/', label: t('હોમ', 'Home'), icon: Home },
+    { to: '/all-forms', label: t('બધા ફોર્મ', 'All Forms'), icon: FileText },
+    { to: '/tools', label: t('ટૂલ્સ', 'Tools'), icon: Wrench },
+    { to: '/my-pdfs', label: t('મારી PDF', 'My PDFs'), icon: FileCheck2 },
+    { to: '/about', label: t('અમારા વિશે', 'About'), icon: Info },
+    { to: '/contact-us', label: t('સંપર્ક', 'Contact'), icon: Phone },
   ];
 
   useEffect(() => {
@@ -153,27 +153,31 @@ export function Navbar({ user, onUserChange, drawerOpen, onDrawerChange }: Navba
           </Link>
 
         <nav className="hidden lg:flex items-center gap-5 xl:gap-6">
-          {navLinks.map((item) => (
-            <NavLink
-              key={item.to}
-              to={item.to}
-              end={item.to === '/'}
-              className={({ isActive }) =>
-                `relative py-1 text-sm font-semibold whitespace-nowrap transition-colors ${
-                  isActive ? 'text-brand-orange' : 'text-slate-700 hover:text-brand-blue'
-                }`
-              }
-            >
-              {({ isActive }) => (
-                <>
-                  <span>{item.label}</span>
-                  {isActive && (
-                    <span className="absolute bottom-0 inset-x-0 h-0.5 rounded-full bg-brand-orange" />
-                  )}
-                </>
-              )}
-            </NavLink>
-          ))}
+          {navLinks.map((item) => {
+            const Icon = item.icon;
+            return (
+              <NavLink
+                key={item.to}
+                to={item.to}
+                end={item.to === '/'}
+                className={({ isActive }) =>
+                  `relative inline-flex items-center gap-1.5 py-1.5 text-sm font-semibold whitespace-nowrap transition-colors ${
+                    isActive ? 'text-brand-blue' : 'text-slate-700 hover:text-brand-blue'
+                  }`
+                }
+              >
+                {({ isActive }) => (
+                  <>
+                    <Icon className={`w-4 h-4 shrink-0 ${isActive ? 'text-brand-orange' : 'text-brand-blue/80'}`} />
+                    <span>{item.label}</span>
+                    {isActive && (
+                      <span className="absolute bottom-0 inset-x-0 h-0.5 rounded-full bg-brand-orange" />
+                    )}
+                  </>
+                )}
+              </NavLink>
+            );
+          })}
         </nav>
 
         <div className="flex items-center gap-2 shrink-0">
@@ -193,9 +197,9 @@ export function Navbar({ user, onUserChange, drawerOpen, onDrawerChange }: Navba
                 <button
                   type="button"
                   onClick={handleLogout}
-                  className="inline-flex items-center gap-1 rounded-full border border-red-200 bg-red-50 px-3 py-1.5 text-xs font-semibold text-red-700 hover:bg-red-100 cursor-pointer"
+                  className="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-sm font-bold text-brand-orange hover:bg-orange-50 transition cursor-pointer"
                 >
-                  <LogOut className="w-3.5 h-3.5" /> {t('લૉગઆઉટ', 'Logout')}
+                  <LogOut className="w-4 h-4" /> {t('લૉગઆઉટ', 'Logout')}
                 </button>
               </>
             ) : (
