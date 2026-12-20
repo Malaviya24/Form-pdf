@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
-import { ArrowRight, Eye, EyeOff, Key, Lock, Phone, ShieldAlert, User } from 'lucide-react';
+import { Eye, EyeOff, Key, Lock, Phone, ShieldAlert, User } from 'lucide-react';
 import { api, setAuthSession } from '../lib/api';
 import { sanitizeMobileInput } from '../lib/fieldConstraints';
 import { useLang } from '../lib/LanguageContext';
@@ -42,91 +42,93 @@ export function LoginPage({ onAuth }: AuthProps) {
   };
 
   return (
-    <div className="container-app py-10">
-      {authRequired && (
-        <div className="mx-auto max-w-5xl mb-5 rounded-2xl border border-orange-200 bg-orange-50 px-5 py-3 text-xs sm:text-sm font-semibold text-amber-900">
-          ફોર્મ PDF બનાવવા અથવા ટૂલ્સ વાપરવા માટે કૃપા કરીને લૉગિન અથવા રજીસ્ટર કરો. (Please login or register to generate PDFs and use tools.)
+    <div className="container-app py-8 sm:py-12 max-w-md">
+      <div className="rounded-2xl border border-slate-200 bg-white p-6 sm:p-8 shadow-xs space-y-5">
+        <div className="text-center space-y-1">
+          <h1 className="text-2xl font-extrabold text-brand-blue font-exo">{t('લૉગિન', 'Login')}</h1>
+          {authRequired && (
+            <p className="text-xs font-medium text-slate-600">
+              {t('ફોર્મ ભરવા અને PDF બનાવવા માટે લૉગિન કરો.', 'Please sign in to fill forms and create PDFs.')}
+            </p>
+          )}
         </div>
-      )}
 
-      <div className="mx-auto max-w-5xl overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-xl flex flex-col lg:flex-row">
-        <div className="lg:w-1/2 w-full p-6 sm:p-10 lg:p-12 order-2 lg:order-1">
-          <h2 className="text-center text-2xl lg:text-4xl font-bold mb-6 text-gray-800 font-exo">{t('લૉગિન', 'Login')}</h2>
-          {error && <div className="mb-4 rounded-xl bg-red-50 border border-red-200 px-4 py-2.5 text-xs font-semibold text-red-700">{error}</div>}
-          <form className="space-y-4" onSubmit={submit}>
-            <div className="relative flex items-center bg-white rounded-full shadow-sm border border-gray-200 border-l-3 border-l-blue-600 focus-within:border-blue-500 px-4 py-3 transition-all">
-              <Phone className="w-4.5 h-4.5 text-gray-500 mr-3 shrink-0" />
-              <div className="w-px h-5 bg-blue-600 mr-3 shrink-0" />
+        {error && (
+          <div className="rounded-xl bg-red-50 border border-red-200 px-4 py-2.5 text-xs font-semibold text-red-700">
+            {error}
+          </div>
+        )}
+
+        <form className="space-y-4" onSubmit={submit}>
+          <div>
+            <label className="block text-xs font-bold text-slate-700 mb-1.5">{t('મોબાઇલ નંબર', 'Mobile Number')}</label>
+            <div className="flex items-center min-h-11 rounded-xl border border-slate-300 bg-white px-3.5 focus-within:border-brand-blue focus-within:ring-2 focus-within:ring-brand-blue/15">
+              <Phone className="w-4 h-4 text-slate-400 mr-2.5 shrink-0" />
               <input
                 type="text"
                 inputMode="numeric"
                 maxLength={10}
                 required
-                placeholder="મોબાઇલ નંબર દાખલ કરો (10 digits)"
+                placeholder="10-digit mobile"
                 value={mobile}
                 onChange={(e) => setMobile(sanitizeMobileInput(e.target.value))}
-                className="w-full outline-none text-sm bg-transparent"
+                className="w-full outline-none text-base bg-transparent"
               />
             </div>
+          </div>
 
-            <div className="relative flex items-center bg-white rounded-full shadow-sm border border-gray-200 border-l-3 border-l-blue-600 focus-within:border-blue-500 px-4 py-3 transition-all">
-              <Key className="w-4.5 h-4.5 text-gray-500 mr-3 shrink-0" />
-              <div className="w-px h-5 bg-blue-600 mr-3 shrink-0" />
+          <div>
+            <label className="block text-xs font-bold text-slate-700 mb-1.5">{t('પાસવર્ડ', 'Password')}</label>
+            <div className="flex items-center min-h-11 rounded-xl border border-slate-300 bg-white px-3.5 focus-within:border-brand-blue focus-within:ring-2 focus-within:ring-brand-blue/15">
+              <Key className="w-4 h-4 text-slate-400 mr-2.5 shrink-0" />
               <input
                 type={showPass ? 'text' : 'password'}
                 maxLength={72}
                 required
-                placeholder="પાસવર્ડ દાખલ કરો"
+                placeholder={t('પાસવર્ડ દાખલ કરો', 'Enter password')}
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                className="w-full outline-none text-sm bg-transparent"
+                className="w-full outline-none text-base bg-transparent"
               />
-              <button type="button" onClick={() => setShowPass((v) => !v)} className="text-gray-400 hover:text-gray-600 ml-2">
+              <button
+                type="button"
+                aria-label="Toggle password visibility"
+                onClick={() => setShowPass((v) => !v)}
+                className="text-slate-400 hover:text-slate-600 ml-2 cursor-pointer"
+              >
                 {showPass ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
               </button>
             </div>
-
-            <div className="flex items-center justify-between text-xs px-2">
-              <span className="text-slate-500">Protected by Rate-Limit Lockout</span>
-              <Link to="/forgot-password" className="font-semibold text-brand-blue hover:underline">
-                Forgot password?
-              </Link>
-            </div>
-
-            <button
-              type="submit"
-              disabled={busy}
-              className="w-full rounded-full bg-brand-blue py-3 text-sm font-bold text-white shadow-md hover:bg-blue-800 transition cursor-pointer disabled:opacity-60"
-            >
-              {busy ? 'LOGGING IN...' : 'LOG IN'}
-            </button>
-          </form>
-        </div>
-
-        <div className="lg:w-1/2 w-full order-1 lg:order-2 flex justify-end">
-          <div className="relative w-full lg:w-[95%] min-h-48 lg:min-h-[430px] rounded-b-[420px] lg:rounded-tl-[450px] lg:rounded-bl-[450px] lg:rounded-b-none overflow-hidden flex items-center justify-center text-white bg-gradient-to-br from-blue-500 to-blue-900 p-8">
-            <div className="relative z-10 text-center max-w-xs">
-              <p className="mb-5 text-sm sm:text-base font-semibold leading-relaxed">
-                ફરી આપનું હાર્દિક સ્વાગત છે!
-                <br />
-                તમારા ફોર્મ, ટૂલ્સ અને લોકલ PDF વોલ્ટ ચાલુ રાખવા સુરક્ષિત રીતે લૉગિન કરો.
-              </p>
-              <Link
-                to={registerHref}
-                className="group inline-flex items-center justify-center gap-2 rounded-full border border-gray-200 bg-white px-6 py-2 text-sm font-bold text-gray-900 shadow-md transition hover:border-blue-500"
-              >
-                <span>Register</span>
-                <ArrowRight className="w-4 h-4 text-blue-600 transition-transform group-hover:translate-x-1" />
-              </Link>
-            </div>
           </div>
-        </div>
+
+          <div className="flex justify-end">
+            <Link to="/forgot-password" className="text-xs font-semibold text-brand-blue hover:underline">
+              {t('પાસવર્ડ ભૂલી ગયા?', 'Forgot password?')}
+            </Link>
+          </div>
+
+          <button
+            type="submit"
+            disabled={busy}
+            className="w-full min-h-11 rounded-xl bg-brand-blue py-2.5 text-sm font-bold text-white hover:bg-blue-800 transition cursor-pointer disabled:opacity-60"
+          >
+            {busy ? t('લૉગિન થઈ રહ્યું છે...', 'Logging in...') : t('લૉગિન કરો', 'Login')}
+          </button>
+        </form>
+
+        <p className="text-center text-xs text-slate-600 pt-2 border-t border-slate-100">
+          {t('નવું એકાઉન્ટ બનાવવું છે?', "Don't have an account?")}{' '}
+          <Link to={registerHref} className="font-bold text-brand-orange hover:underline">
+            {t('રજીસ્ટર કરો', 'Register')}
+          </Link>
+        </p>
       </div>
     </div>
   );
 }
 
 export function RegisterPage({ onAuth }: AuthProps) {
+  const { t } = useLang();
   const [displayName, setDisplayName] = useState('');
   const [mobile, setMobile] = useState('');
   const [password, setPassword] = useState('');
@@ -143,7 +145,7 @@ export function RegisterPage({ onAuth }: AuthProps) {
     e.preventDefault();
     setError('');
     if (password !== confirm) {
-      setError('Password and Confirm Password do not match');
+      setError(t('બંને પાસવર્ડ સરખા હોવા જરૂરી છે.', 'Password and Confirm Password do not match'));
       return;
     }
     setBusy(true);
@@ -165,120 +167,122 @@ export function RegisterPage({ onAuth }: AuthProps) {
   };
 
   return (
-    <div className="container-app py-10">
-      <div className="mx-auto max-w-5xl overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-xl flex flex-col lg:flex-row">
-        <div className="lg:w-1/2 w-full flex justify-start">
-          <div className="relative w-full lg:w-[95%] min-h-48 lg:min-h-[460px] rounded-b-[420px] lg:rounded-tr-[450px] lg:rounded-br-[450px] lg:rounded-b-none overflow-hidden flex items-center justify-center text-white bg-gradient-to-br from-blue-500 to-blue-900 p-8">
-            <div className="relative z-10 text-center max-w-xs">
-              <p className="mb-5 text-sm sm:text-base font-semibold leading-relaxed">
-                કોર્ટ ફોર્મ્સ સાથે આજે જ જોડાઓ! તમારા જરૂરી ફોર્મ શોધવા, ભરવા અને મોબાઇલમાં PDF બનાવવા એકાઉન્ટ બનાવો.
-              </p>
-              <Link
-                to={loginHref}
-                className="group inline-flex items-center justify-center gap-2 rounded-full border border-gray-200 bg-white px-6 py-2 text-sm font-bold text-gray-900 shadow-md"
-              >
-                <span>Already have account? Login</span>
-                <ArrowRight className="w-4 h-4 text-blue-600 transition-transform group-hover:translate-x-1" />
-              </Link>
-            </div>
-          </div>
-        </div>
+    <div className="container-app py-8 sm:py-12 max-w-md">
+      <div className="rounded-2xl border border-slate-200 bg-white p-6 sm:p-8 shadow-xs space-y-5">
+        <h1 className="text-center text-2xl font-extrabold text-brand-blue font-exo">{t('નવું એકાઉન્ટ બનાવો', 'Register')}</h1>
 
-        <div className="lg:w-1/2 w-full p-6 sm:p-10 lg:p-12">
-          <h2 className="text-center text-2xl lg:text-4xl font-bold mb-6 text-gray-800 font-exo">Registration</h2>
-          {error && <div className="mb-4 rounded-xl bg-red-50 border border-red-200 px-4 py-2.5 text-xs font-semibold text-red-700">{error}</div>}
-          <form className="space-y-4" onSubmit={submit}>
-            <div className="relative flex items-center bg-white rounded-full shadow-sm border border-gray-200 border-l-3 border-l-blue-600 px-4 py-3">
-              <User className="w-4.5 h-4.5 text-gray-500 mr-3 shrink-0" />
-              <div className="w-px h-5 bg-blue-600 mr-3 shrink-0" />
+        {error && (
+          <div className="rounded-xl bg-red-50 border border-red-200 px-4 py-2.5 text-xs font-semibold text-red-700">
+            {error}
+          </div>
+        )}
+
+        <form className="space-y-3.5" onSubmit={submit}>
+          <div>
+            <label className="block text-xs font-bold text-slate-700 mb-1">{t('પૂર્ણ નામ', 'Full Name')}</label>
+            <div className="flex items-center min-h-11 rounded-xl border border-slate-300 bg-white px-3.5 focus-within:border-brand-blue">
+              <User className="w-4 h-4 text-slate-400 mr-2.5 shrink-0" />
               <input
                 type="text"
                 required
-                placeholder="પૂર્ણ નામ (Full Name)"
+                placeholder={t('પૂર્ણ નામ', 'Full Name')}
                 value={displayName}
                 onChange={(e) => setDisplayName(e.target.value)}
-                className="w-full outline-none text-sm bg-transparent"
+                className="w-full outline-none text-base bg-transparent"
               />
             </div>
+          </div>
 
-            <div className="relative flex items-center bg-white rounded-full shadow-sm border border-gray-200 border-l-3 border-l-blue-600 px-4 py-3">
-              <Phone className="w-4.5 h-4.5 text-gray-500 mr-3 shrink-0" />
-              <div className="w-px h-5 bg-blue-600 mr-3 shrink-0" />
+          <div>
+            <label className="block text-xs font-bold text-slate-700 mb-1">{t('મોબાઇલ નંબર', 'Mobile Number')}</label>
+            <div className="flex items-center min-h-11 rounded-xl border border-slate-300 bg-white px-3.5 focus-within:border-brand-blue">
+              <Phone className="w-4 h-4 text-slate-400 mr-2.5 shrink-0" />
               <input
                 type="text"
                 inputMode="numeric"
                 maxLength={10}
                 required
-                placeholder="મોબાઇલ નંબર (10 digits)"
+                placeholder="10-digit mobile"
                 value={mobile}
                 onChange={(e) => setMobile(sanitizeMobileInput(e.target.value))}
-                className="w-full outline-none text-sm bg-transparent"
+                className="w-full outline-none text-base bg-transparent"
               />
             </div>
+          </div>
 
-            <div className="relative flex items-center bg-white rounded-full shadow-sm border border-gray-200 border-l-3 border-l-blue-600 px-4 py-3">
-              <Key className="w-4.5 h-4.5 text-gray-500 mr-3 shrink-0" />
-              <div className="w-px h-5 bg-blue-600 mr-3 shrink-0" />
+          <div>
+            <label className="block text-xs font-bold text-slate-700 mb-1">{t('પાસવર્ડ', 'Password')}</label>
+            <div className="flex items-center min-h-11 rounded-xl border border-slate-300 bg-white px-3.5 focus-within:border-brand-blue">
+              <Key className="w-4 h-4 text-slate-400 mr-2.5 shrink-0" />
               <input
                 type="password"
                 minLength={6}
                 required
-                placeholder="પાસવર્ડ બનાવો (min 6 chars)"
+                placeholder="Min 6 characters"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                className="w-full outline-none text-sm bg-transparent"
+                className="w-full outline-none text-base bg-transparent"
               />
             </div>
+          </div>
 
-            <div className="relative flex items-center bg-white rounded-full shadow-sm border border-gray-200 border-l-3 border-l-blue-600 px-4 py-3">
-              <Lock className="w-4.5 h-4.5 text-gray-500 mr-3 shrink-0" />
-              <div className="w-px h-5 bg-blue-600 mr-3 shrink-0" />
+          <div>
+            <label className="block text-xs font-bold text-slate-700 mb-1">{t('પાસવર્ડ ફરી લખો', 'Confirm Password')}</label>
+            <div className="flex items-center min-h-11 rounded-xl border border-slate-300 bg-white px-3.5 focus-within:border-brand-blue">
+              <Lock className="w-4 h-4 text-slate-400 mr-2.5 shrink-0" />
               <input
                 type="password"
                 minLength={6}
                 required
-                placeholder="પાસવર્ડ ફરીથી લખો"
+                placeholder="Confirm password"
                 value={confirm}
                 onChange={(e) => setConfirm(e.target.value)}
-                className="w-full outline-none text-sm bg-transparent"
+                className="w-full outline-none text-base bg-transparent"
               />
             </div>
+          </div>
 
-            <button
-              type="submit"
-              disabled={busy}
-              className="w-full rounded-full bg-brand-orange py-3 text-sm font-bold text-white shadow-md hover:bg-orange-600 transition cursor-pointer disabled:opacity-60"
-            >
-              {busy ? 'CREATING ACCOUNT...' : 'CREATE ACCOUNT'}
-            </button>
-          </form>
-        </div>
+          <button
+            type="submit"
+            disabled={busy}
+            className="w-full min-h-11 rounded-xl bg-brand-orange py-2.5 text-sm font-bold text-white hover:bg-orange-600 transition cursor-pointer disabled:opacity-60"
+          >
+            {busy ? t('એકાઉન્ટ બની રહ્યું છે...', 'Creating account...') : t('એકાઉન્ટ બનાવો', 'Create Account')}
+          </button>
+        </form>
+
+        <p className="text-center text-xs text-slate-600 pt-2 border-t border-slate-100">
+          {t('પહેલેથી એકાઉન્ટ છે?', 'Already have an account?')}{' '}
+          <Link to={loginHref} className="font-bold text-brand-blue hover:underline">
+            {t('લૉગિન કરો', 'Login')}
+          </Link>
+        </p>
       </div>
     </div>
   );
 }
 
 export function ForgotPasswordPage() {
+  const { t } = useLang();
   return (
-    <div className="container-app py-12 max-w-xl">
-      <div className="rounded-3xl border border-slate-200 bg-white p-8 shadow-xl text-center space-y-4">
-        <div className="mx-auto w-14 h-14 rounded-2xl bg-orange-50 flex items-center justify-center text-brand-orange">
-          <ShieldAlert className="w-7 h-7" />
+    <div className="container-app py-10 max-w-md">
+      <div className="rounded-2xl border border-slate-200 bg-white p-6 sm:p-8 shadow-xs text-center space-y-4">
+        <div className="mx-auto w-12 h-12 rounded-xl bg-blue-50 flex items-center justify-center text-brand-blue">
+          <ShieldAlert className="w-6 h-6" />
         </div>
-        <h1 className="text-2xl font-bold text-brand-blue font-exo">Admin-Only Password Reset</h1>
+        <h1 className="text-xl font-bold text-brand-blue font-exo">{t('પાસવર્ડ રીસેટ મદદ', 'Password Reset')}</h1>
         <p className="text-sm text-slate-600 leading-relaxed">
-          પાસવર્ડ ભૂલી ગયા છો? આ પ્લેટફોર્મ પર સુરક્ષા માટે SMS OTP વગર ફક્ત <strong>Admin Verification</strong> દ્વારા જ પાસવર્ડ રીસેટ થાય છે.
+          {t(
+            'તમારો રજીસ્ટર્ડ 10-અંકનો મોબાઇલ નંબર Support (+81 88663 53250) પર મોકલી નવો Temporary Password મેળવો.',
+            'Send your registered 10-digit mobile number to Support (+81 88663 53250) to receive a temporary password.',
+          )}
         </p>
-        <div className="rounded-2xl bg-blue-50 border border-blue-200 p-4 text-sm text-slate-700 text-left space-y-1.5">
-          <p><strong>1.</strong> તમારો રજીસ્ટર્ડ 10-અંકનો મોબાઇલ નંબર Admin Support (+81 88663 53250 / malaviyadhruv02@gmail.com) પર મોકલો.</p>
-          <p><strong>2.</strong> Admin દ્વારા <strong>Temporary Password</strong> આપ્યા પછી લૉગિન કરીને તરત નવો પાસવર્ડ સેટ કરવો ફરજિયાત રહેશે.</p>
-        </div>
         <div className="pt-2 flex justify-center gap-3">
-          <Link to="/login" className="rounded-full bg-brand-blue px-6 py-2.5 text-sm font-bold text-white">
-            Back to Login
+          <Link to="/login" className="min-h-10 inline-flex items-center rounded-xl bg-brand-blue px-5 text-sm font-bold text-white">
+            {t('લૉગિન', 'Login')}
           </Link>
-          <Link to="/contact-us" className="rounded-full border border-brand-orange px-6 py-2.5 text-sm font-bold text-brand-orange">
-            Contact Admin
+          <Link to="/contact-us" className="min-h-10 inline-flex items-center rounded-xl border border-slate-300 px-5 text-sm font-bold text-slate-700">
+            {t('સંપર્ક', 'Contact')}
           </Link>
         </div>
       </div>
@@ -306,10 +310,9 @@ export function ForcePasswordChangePage({ onAuth }: AuthProps) {
   };
 
   return (
-    <div className="container-app py-12 max-w-md">
-      <div className="rounded-3xl border border-slate-200 bg-white p-8 shadow-xl space-y-4">
-        <h1 className="text-xl font-bold text-brand-blue font-exo">Set New Password Required</h1>
-        <p className="text-xs text-slate-600">Admin reset this account. Choose a permanent password now to continue.</p>
+    <div className="container-app py-10 max-w-md">
+      <div className="rounded-2xl border border-slate-200 bg-white p-6 sm:p-8 shadow-xs space-y-4">
+        <h1 className="text-xl font-bold text-brand-blue font-exo">Set New Password</h1>
         {error && <div className="rounded-xl bg-red-50 px-3 py-2 text-xs text-red-700">{error}</div>}
         <form onSubmit={submit} className="space-y-3">
           <input
@@ -318,19 +321,19 @@ export function ForcePasswordChangePage({ onAuth }: AuthProps) {
             placeholder="Temporary Password"
             value={currentPassword}
             onChange={(e) => setCurrentPassword(e.target.value)}
-            className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm"
+            className="w-full min-h-11 rounded-xl border border-slate-300 px-3.5 text-base"
           />
           <input
             type="password"
             minLength={6}
             required
-            placeholder="New Permanent Password (min 6 chars)"
+            placeholder="New Password (min 6 chars)"
             value={newPassword}
             onChange={(e) => setNewPassword(e.target.value)}
-            className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm"
+            className="w-full min-h-11 rounded-xl border border-slate-300 px-3.5 text-base"
           />
-          <button type="submit" className="w-full rounded-xl bg-brand-blue py-2.5 text-sm font-bold text-white cursor-pointer">
-            Update Password & Continue
+          <button type="submit" className="w-full min-h-11 rounded-xl bg-brand-blue text-sm font-bold text-white cursor-pointer">
+            Update Password
           </button>
         </form>
       </div>
