@@ -1018,12 +1018,13 @@ export function ToolRunnerPage() {
   };
 
   return (
-    <div className="container-app py-5 sm:py-6 flex-1 flex flex-col gap-4">
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-white px-4 py-3">
+    <div className="w-full max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-5 sm:py-6 flex-1 flex flex-col gap-4">
+      {/* Compact Header Bar with Back to Tools */}
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-white px-4 py-3 shadow-xs">
         <div className="flex items-center gap-3 min-w-0">
           <Link
             to="/tools"
-            className="inline-flex min-h-10 items-center gap-1.5 rounded-xl border border-slate-300 bg-white px-3 text-xs font-bold text-slate-700 hover:border-brand-blue hover:text-brand-blue transition shrink-0"
+            className="inline-flex items-center gap-1.5 rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 text-xs font-bold text-slate-700 hover:border-brand-blue hover:text-brand-blue transition shrink-0"
           >
             <ArrowLeft className="w-4 h-4" />
             <span>{t('બધા ટૂલ્સ', 'All Tools')}</span>
@@ -1032,21 +1033,36 @@ export function ToolRunnerPage() {
             <h1 className="text-base sm:text-xl font-extrabold text-brand-blue truncate">
               {tool ? (lang === 'en' ? tool.title_en : tool.title_gu) : slug}
             </h1>
+            <p className="text-xs text-slate-500 truncate">
+              {tool ? (lang === 'en' ? tool.description_en : tool.description_gu) : t('ઓન-ડિવાઇસ ટૂલ', 'On-Device Utility Tool')}
+            </p>
           </div>
         </div>
+        <span className="inline-flex items-center gap-1.5 rounded-full bg-green-50 border border-green-200 px-3 py-1 text-[11px] font-bold text-green-700 shrink-0">
+          <ShieldCheck className="w-3.5 h-3.5" /> {t('100% પ્રાઇવેટ • ફક્ત તમારા ડિવાઇસમાં', '100% Private On-Device')}
+        </span>
       </div>
 
+      {/* Quick 1-line "What this tool does" banner so users immediately understand before using */}
+      {guide && (
+        <div className="rounded-xl border border-blue-200 bg-blue-50/70 px-4 py-2.5 flex items-start gap-2.5 text-xs sm:text-sm text-slate-800">
+          <Info className="w-4 h-4 text-brand-blue shrink-0 mt-0.5" />
+          <p className="font-medium leading-relaxed">{lang === 'en' ? guide.whatEn : guide.whatGu}</p>
+        </div>
+      )}
+
+      {/* Full-Height Spacious Tool Workbench + Step-by-Step Guide */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start flex-1">
-        <div className="lg:col-span-8 rounded-2xl border border-slate-200 bg-white p-5 sm:p-6 min-h-[460px]">
+        <div className="lg:col-span-8 rounded-2xl border border-slate-200 bg-white p-5 sm:p-6 shadow-sm min-h-[460px]">
           {renderTool()}
         </div>
 
         {guide && (
-          <aside className="lg:col-span-4 lg:sticky lg:top-20 rounded-2xl border border-slate-200 bg-white p-5 space-y-4">
+          <aside className="lg:col-span-4 lg:sticky lg:top-20 rounded-2xl border border-[#ffad7a] bg-white p-5 shadow-xs space-y-4">
             <div className="flex items-center gap-2 border-b border-slate-100 pb-2.5">
-              <HelpCircle className="w-4.5 h-4.5 text-brand-blue shrink-0" />
+              <HelpCircle className="w-4.5 h-4.5 text-brand-orange shrink-0" />
               <h2 className="font-bold text-sm text-brand-blue">
-                {t('કેવી રીતે વાપરવું', 'How to Use')}
+                {t('આ ટૂલ કેવી રીતે વાપરવું?', 'How to Use This Tool')}
               </h2>
             </div>
 
@@ -1061,7 +1077,8 @@ export function ToolRunnerPage() {
               ))}
             </ol>
 
-            <div className="rounded-xl bg-slate-50 border border-slate-200 p-3 text-xs text-slate-700 leading-relaxed">
+            <div className="rounded-xl bg-amber-50 border border-amber-200 p-3 text-xs text-amber-900 leading-relaxed">
+              <strong className="block text-amber-800 mb-0.5">{t('ઉપયોગી ટિપ:', 'Helpful Tip:')}</strong>
               {lang === 'en' ? guide.tipEn : guide.tipGu}
             </div>
           </aside>

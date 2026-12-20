@@ -19,7 +19,7 @@ export function MobileBottomNav({ user }: { user: AuthUser | null }) {
   return (
     <nav
       aria-label="Mobile bottom navigation"
-      className="md:hidden fixed bottom-0 inset-x-0 z-40 bg-white border-t border-slate-200 safe-bottom"
+      className="md:hidden fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur-md border-t border-slate-200 shadow-[0_-4px_18px_rgba(15,23,42,0.07)] safe-bottom"
     >
       <div className="grid grid-cols-5 h-14">
         {tabs.map((item) => {
@@ -31,7 +31,7 @@ export function MobileBottomNav({ user }: { user: AuthUser | null }) {
               end={item.end}
               className={({ isActive }) =>
                 `flex flex-col items-center justify-center gap-0.5 text-[11px] font-bold transition-colors ${
-                  isActive ? 'text-brand-blue' : 'text-slate-500 hover:text-brand-blue'
+                  isActive ? 'text-brand-orange' : 'text-slate-600 hover:text-brand-blue'
                 }`
               }
             >
@@ -39,7 +39,7 @@ export function MobileBottomNav({ user }: { user: AuthUser | null }) {
                 <>
                   <span
                     className={`flex items-center justify-center rounded-full px-3 py-0.5 transition ${
-                      isActive ? 'bg-blue-50 text-brand-blue' : ''
+                      isActive ? 'bg-orange-100/90 text-brand-orange' : ''
                     }`}
                   >
                     <Icon className="w-4.5 h-4.5" />

@@ -6,13 +6,16 @@ interface SkewButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> 
 }
 
 export function SkewButton({ children, className = '', size = 'md', ...props }: SkewButtonProps) {
-  const pad = size === 'sm' ? 'px-3.5 py-2 text-xs min-h-9' : size === 'lg' ? 'px-6 py-2.5 text-sm min-h-11' : 'px-4 py-2 text-sm min-h-10';
+  const pad = size === 'sm' ? 'px-3 py-1.5 text-xs' : size === 'lg' ? 'px-6 py-2.5 text-base' : 'px-4 py-2 text-sm';
   return (
     <button
       {...props}
-      className={`inline-flex items-center justify-center gap-1.5 rounded-lg bg-brand-orange hover:bg-orange-600 text-white font-bold transition-colors cursor-pointer disabled:opacity-60 ${pad} ${className}`}
+      className={`relative overflow-hidden rounded-[0.3rem] text-white bg-brand-orange font-semibold transition-all duration-700 tracking-[0.6px] cursor-pointer group ${pad} ${className}`}
     >
-      {children}
+      <span className="absolute top-0 -left-16 h-full w-0 bg-brand-blue skew-x-45 transition-all duration-500 ease-out group-hover:w-[250%] z-0" />
+      <span className="relative z-10 flex justify-center items-center gap-1.5 transition-colors duration-500">
+        {children}
+      </span>
     </button>
   );
 }

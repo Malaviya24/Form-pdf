@@ -1,25 +1,16 @@
-import { Mail, Phone, ShieldCheck } from 'lucide-react';
+import { AlertTriangle, Mail, Phone, ShieldCheck } from 'lucide-react';
 import { SectionWatermark } from '../components/SectionWatermark';
-import { useLang } from '../lib/LanguageContext';
 
 export function AboutPage() {
-  const { t } = useLang();
   return (
-    <div className="container-app py-8 max-w-3xl space-y-4">
-      <SectionWatermark title={t('અમારા વિશે', 'About Court Forms')} />
-      <div className="rounded-2xl border border-slate-200 bg-white p-6 space-y-3 text-sm text-slate-700 leading-relaxed">
+    <div className="container-app py-8 max-w-4xl space-y-6">
+      <SectionWatermark watermark="ABOUT US" title="About Court Forms Platform" />
+      <div className="rounded-2xl border border-slate-200 bg-white p-6 md:p-8 shadow-sm space-y-4 text-sm text-slate-700 leading-relaxed">
         <p>
-          <strong>Court Forms</strong>{' '}
-          {t(
-            'ગુજરાતના નાગરિકો, વકીલો અને જનસેવા કેન્દ્રો માટે કોર્ટ, મહેસૂલ, રેશનકાર્ડ અને સોગંધનામાના PDF ફોર્મ ભરવાનું સરળ પોર્ટલ છે.',
-            'is an independent platform for preparing aligned Gujarat Court, Revenue, Ration, and Affidavit form PDFs.',
-          )}
+          <strong>Court Forms (કોર્ટ ફોર્મ્સ)</strong> is an independent web & Android TWA platform designed for fast, clean preparation of Gujarat legal, revenue, court, Janseva, ration, and affidavit form PDFs.
         </p>
         <p>
-          {t(
-            'તમારા ભરેલા ફોર્મ અને તૈયાર PDF તમારા ડિવાઇસમાં જ સુરક્ષિત રહે છે.',
-            'Your filled details and generated PDFs stay privately on your device.',
-          )}
+          Built on a <strong>zero-server-PDF privacy model</strong>: blank government formats load from high-speed CDN storage, while every personal answer, passport photo, draft, and generated PDF stays privately on your own device only.
         </p>
       </div>
     </div>
@@ -27,26 +18,25 @@ export function AboutPage() {
 }
 
 export function PrivacyPage() {
-  const { t } = useLang();
   return (
-    <div className="container-app py-8 max-w-3xl space-y-4">
-      <SectionWatermark title={t('પ્રાઇવસી પોલિસી', 'Privacy Policy')} />
-      <div className="rounded-2xl border border-slate-200 bg-white p-6 space-y-4 text-sm text-slate-700 leading-relaxed">
-        <div className="rounded-xl bg-slate-50 border border-slate-200 p-4 space-y-1">
-          <p className="font-bold text-slate-900">{t('લોકલ ડિવાઇસ સ્ટોરેજ', 'Local Device Storage')}</p>
-          <p className="text-xs text-slate-600">
-            {t(
-              'તમારા બનાવેલા PDF, પ્રોફાઇલ અને ડ્રાફ્ટ ફક્ત તમારા ડિવાઇસ પર જ રહે છે. "મારી PDF" માંથી Export Backup લઈ શકાય છે.',
-              'Created PDFs, saved profiles, and drafts remain on your own device only. Use Export Backup in My PDFs to keep a copy.',
-            )}
-          </p>
+    <div className="container-app py-8 max-w-4xl space-y-6">
+      <SectionWatermark watermark="PRIVACY" title="Privacy Policy & Local Storage Notice" />
+      <div className="rounded-2xl border border-slate-200 bg-white p-6 md:p-8 shadow-sm space-y-4 text-sm text-slate-700 leading-relaxed">
+        <div className="flex items-start gap-3 rounded-xl bg-amber-50 border border-amber-200 p-4 text-amber-900">
+          <AlertTriangle className="w-5 h-5 shrink-0 mt-0.5" />
+          <div>
+            <p className="font-bold">Important Device Data-Loss Warning:</p>
+            <p className="text-xs mt-1">
+              Because all created PDFs, saved family profiles, and drafts stay strictly on your own device and are never backed up to our server, clearing browser site data, uninstalling the app, or losing your phone deletes unexported items. Use the <strong>Backup Export</strong> option inside My PDFs to keep a personal copy.
+            </p>
+          </div>
         </div>
         <h2 className="font-bold text-base text-brand-blue flex items-center gap-2">
-          <ShieldCheck className="w-5 h-5" /> {t('ડેટા સુરક્ષા', 'Data Handling')}
+          <ShieldCheck className="w-5 h-5" /> What Data We Store vs What Never Leaves Your Device
         </h2>
         <ul className="list-disc pl-5 space-y-1.5">
-          <li>{t('એકાઉન્ટ માટે માત્ર નામ, મોબાઇલ નંબર અને પાસવર્ડ સચવાય છે.', 'Account storage keeps only Name, 10-digit Mobile Number, and hashed password.')}</li>
-          <li>{t('ફોર્મમાં ભરેલી વિગતો કે આધાર નંબર સર્વર પર સેવ થતા નથી.', 'Applicant answers, Aadhaar numbers, photos, and generated PDFs are never stored on our server.')}</li>
+          <li><strong>Account Storage:</strong> Only your Full Name, 10-digit Mobile Number, and securely hashed password + published blank form templates.</li>
+          <li><strong>Never Sent to Server:</strong> Applicant form answers, Aadhaar/ration numbers typed into forms, passport photos, saved profiles, or generated PDF files.</li>
         </ul>
       </div>
     </div>
@@ -54,37 +44,37 @@ export function PrivacyPage() {
 }
 
 export function TermsPage() {
-  const { t } = useLang();
   return (
-    <div className="container-app py-8 max-w-3xl space-y-4">
-      <SectionWatermark title={t('નિયમો અને અસ્વીકરણ', 'Terms & Disclaimer')} />
-      <div className="rounded-2xl border border-slate-200 bg-white p-6 space-y-3 text-sm text-slate-700 leading-relaxed">
-        <p><strong>{t('સરકારી વેબસાઇટ નથી:', 'Not a Government Website:')}</strong> {t('આ સ્વતંત્ર પ્રાઇવેટ યુટિલિટી પોર્ટલ છે.', 'Court Forms is an independent private utility for preparing clean printable PDFs.')}</p>
-        <p><strong>{t('ઓફલાઇન રજૂઆત:', 'Submission:')}</strong> {t('તૈયાર PDF પ્રિન્ટ કરીને જરૂરી સહી સાથે સંબંધિત કચેરીમાં રજૂ કરવાની રહેશે.', 'Print the generated PDF, sign physically where required, and submit at the respective office.')}</p>
+    <div className="container-app py-8 max-w-4xl space-y-6">
+      <SectionWatermark watermark="DISCLAIMER" title="Terms of Use & Official Form Disclaimer" />
+      <div className="rounded-2xl border border-slate-200 bg-white p-6 md:p-8 shadow-sm space-y-3 text-sm text-slate-700 leading-relaxed">
+        <p><strong>Not a Government Website:</strong> Court Forms is an independent private utility tool helping citizens prepare legible, well-aligned PDF prints of publicly used application formats.</p>
+        <p><strong>No Electronic Filing:</strong> Generated PDFs must be printed, signed physically where required, and submitted at the respective Court, Talati, Mamlatdar, or Jan Seva office.</p>
+        <p><strong>Zero Digital Signature Storage:</strong> This platform intentionally omits signature pads and never captures user signatures.</p>
       </div>
     </div>
   );
 }
 
 export function ContactPage() {
-  const { t } = useLang();
   return (
-    <div className="container-app py-8 max-w-3xl space-y-4">
-      <SectionWatermark title={t('સંપર્ક અને મદદ', 'Support & Contact')} />
-      <div className="rounded-2xl border border-slate-200 bg-white p-6 space-y-4 text-sm text-slate-700">
-        <div className="grid sm:grid-cols-2 gap-4">
-          <div className="rounded-xl border border-slate-200 bg-slate-50 p-4 flex items-center gap-3">
-            <Phone className="w-5 h-5 text-brand-blue shrink-0" />
+    <div className="container-app py-8 max-w-3xl">
+      <SectionWatermark watermark="CONTACT" title="Support & Admin Helpdesk" />
+      <div className="rounded-2xl border border-slate-200 bg-white p-6 md:p-8 shadow-md space-y-4 text-sm text-slate-700">
+        <p>Need a password reset, new official court PDF added, or correction reported on an existing form overlay? Contact the Admin Desk:</p>
+        <div className="grid sm:grid-cols-2 gap-4 pt-2">
+          <div className="rounded-xl bg-blue-50 p-4 flex items-center gap-3">
+            <Phone className="w-5 h-5 text-brand-blue" />
             <div>
               <p className="text-xs text-slate-500">WhatsApp / Helpline</p>
-              <a href="tel:+818866353250" className="font-bold text-slate-900 hover:text-brand-blue">+81 88663 53250</a>
+              <a href="tel:+818866353250" className="font-bold text-slate-800 hover:text-brand-blue">+81 88663 53250</a>
             </div>
           </div>
-          <div className="rounded-xl border border-slate-200 bg-slate-50 p-4 flex items-center gap-3">
-            <Mail className="w-5 h-5 text-brand-blue shrink-0" />
+          <div className="rounded-xl bg-orange-50 p-4 flex items-center gap-3">
+            <Mail className="w-5 h-5 text-brand-orange" />
             <div>
               <p className="text-xs text-slate-500">Email Support</p>
-              <a href="mailto:malaviyadhruv02@gmail.com" className="font-bold text-slate-900 hover:text-brand-blue break-all">malaviyadhruv02@gmail.com</a>
+              <a href="mailto:malaviyadhruv02@gmail.com" className="font-bold text-slate-800 hover:text-brand-orange break-all">malaviyadhruv02@gmail.com</a>
             </div>
           </div>
         </div>

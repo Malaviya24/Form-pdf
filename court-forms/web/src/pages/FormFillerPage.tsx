@@ -498,9 +498,22 @@ export function FormFillerPage() {
         />
       )}
       <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
-        <Link to="/all-forms" className="inline-flex min-h-10 items-center gap-1.5 text-sm font-bold text-brand-blue hover:underline">
-          <ArrowLeft className="w-4 h-4" /> {t('પાછા જાઓ', 'Back')}
-        </Link>
+        <div className="flex flex-wrap items-center gap-3">
+          <Link to="/all-forms" className="inline-flex items-center gap-1.5 text-sm font-semibold text-brand-blue hover:underline">
+            <ArrowLeft className="w-4 h-4" /> {t('All Forms પર પાછા જાઓ', 'Back to All Forms')}
+          </Link>
+          <span className="text-slate-300">|</span>
+          <Link to={`/forms/${form.slug}`} className="text-xs font-semibold text-slate-600 hover:text-brand-blue hover:underline">
+            {t('ફોર્મ વિગત', 'Form Summary')}
+          </Link>
+        </div>
+        <button
+          type="button"
+          onClick={() => setShowGuideModal(true)}
+          className="inline-flex items-center gap-1.5 rounded-lg border border-brand-blue/30 bg-blue-50 px-3 py-1.5 text-xs font-bold text-brand-blue hover:bg-blue-100 cursor-pointer"
+        >
+          <Info className="w-3.5 h-3.5" /> {t('ફોર્મ સૂચના જુઓ', 'Form Instructions')}
+        </button>
       </div>
 
       {showGuideModal && (
@@ -550,28 +563,28 @@ export function FormFillerPage() {
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         <form onSubmit={generatePdf} className="lg:col-span-7 space-y-5">
-          <div className="rounded-2xl border border-slate-200 bg-white p-5">
+          <div className="rounded-2xl border border-[#ffad7a] bg-white p-5 shadow-md">
             <div className="flex flex-wrap justify-between items-start gap-2">
               <div>
-                <h1 className="text-lg sm:text-xl font-extrabold text-brand-blue">{lang === 'en' ? form.title_en : form.title_gu}</h1>
+                <span className="text-xs font-bold text-brand-orange">{form.official_form_code} • v{form.current_version}</span>
+                <h1 className="text-xl font-extrabold text-brand-blue">{lang === 'en' ? form.title_en : form.title_gu}</h1>
+                <p className="text-xs text-slate-500">{lang === 'en' ? form.title_gu : form.title_en}</p>
               </div>
               <div className="flex flex-wrap items-center gap-2">
                 <button
                   type="button"
                   onClick={resetForm}
-                  className="inline-flex min-h-9 items-center gap-1 rounded-lg border border-slate-300 bg-white px-3 text-xs font-bold text-slate-700 hover:border-slate-400 cursor-pointer"
+                  className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-600 hover:border-slate-400 cursor-pointer"
                 >
-                  <RotateCcw className="w-3.5 h-3.5" /> {t('સાફ કરો', 'Clear')}
+                  <RotateCcw className="w-3.5 h-3.5" /> {t('નવું ફોર્મ ભરો', 'Reset')}
                 </button>
-                {import.meta.env.VITE_IS_PREVIEW === 'true' && (
-                  <button
-                    type="button"
-                    onClick={() => setValues(generateRandomQaData(fields))}
-                    className="inline-flex min-h-9 items-center gap-1 rounded-lg border border-brand-orange/40 bg-white px-3 text-xs font-bold text-brand-orange hover:bg-orange-50 cursor-pointer"
-                  >
-                    <Zap className="w-3.5 h-3.5" /> {t('ડેમો ભરો', 'Sample Demo Fill')}
-                  </button>
-                )}
+                <button
+                  type="button"
+                  onClick={() => setValues(generateRandomQaData(fields))}
+                  className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-semibold text-slate-700 hover:border-brand-orange cursor-pointer"
+                >
+                  <Zap className="w-3.5 h-3.5 text-brand-orange" /> {t('ડેમો ભરો', 'Sample Demo Fill')}
+                </button>
               </div>
             </div>
 
@@ -968,6 +981,18 @@ export function FormFillerPage() {
             );
           })}
 
+          <div className="rounded-2xl border border-amber-200 bg-amber-50/70 p-4 text-xs text-slate-700 space-y-1">
+            <p className="font-extrabold text-amber-900">
+              {t('📢 મહત્વપૂર્ણ સૂચના :', '📢 Important Notice :')}
+            </p>
+            <p>
+              {t(
+                'ફોર્મની વિગતો PDF બનાવવા માટે તમારા ડિવાઇસ પર જ process થાય છે અને completed form record તરીકે સર્વર પર store થતી નથી. ભરેલી વિગતોની ચોકસાઈની જવાબદારી તમારી રહેશે.',
+                'Your form entries are processed on your device to generate the PDF and are never stored on our server. Please verify all filled details before printing or submitting.',
+              )}
+            </p>
+          </div>
+
           <div className="rounded-2xl border border-slate-200 bg-white p-5 space-y-3">
             {error && <p className="text-xs font-bold text-red-600">{error}</p>}
             {statusMsg && (
@@ -979,26 +1004,40 @@ export function FormFillerPage() {
               <button
                 type="button"
                 onClick={resetForm}
-                className="inline-flex min-h-11 items-center gap-1.5 rounded-xl border border-slate-300 bg-white px-4 text-sm font-bold text-slate-700 hover:border-slate-400 cursor-pointer"
+                className="inline-flex items-center gap-1.5 rounded-[0.3rem] border border-slate-300 bg-slate-50 px-4 py-2 text-sm font-bold text-slate-700 hover:bg-slate-100 cursor-pointer"
               >
-                <RotateCcw className="w-4 h-4" /> {t('સાફ કરો', 'Clear')}
+                <RotateCcw className="w-4 h-4" /> {t('નવું ફોર્મ ભરો', 'Start Fresh')}
               </button>
-              <button
-                type="submit"
-                disabled={generating}
-                className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-green-600 hover:bg-green-700 px-6 text-sm font-bold text-white cursor-pointer disabled:opacity-60"
-              >
+              <SkewButton type="submit" size="lg" disabled={generating}>
                 {generating ? <Loader2 className="w-4 h-4 animate-spin" /> : <FileText className="w-4 h-4" />}
-                {generating ? t('PDF બની રહી છે...', 'Generating PDF...') : t('A4 PDF ડાઉનલોડ કરો', 'Generate PDF')}
-              </button>
+                {generating ? t('PDF બની રહી છે...', 'Generating PDF...') : t('PDF બનાવો અને ડાઉનલોડ કરો', 'Generate & Download PDF')}
+              </SkewButton>
               {lastPdfBytes && (
-                <button
-                  type="button"
-                  onClick={downloadNow}
-                  className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-brand-blue bg-white px-5 text-sm font-bold text-brand-blue hover:bg-blue-50 cursor-pointer"
-                >
-                  <Download className="w-4 h-4" /> {t('ફરી ડાઉનલોડ કરો', 'Download Again')}
-                </button>
+                <>
+                  <button
+                    type="button"
+                    onClick={downloadNow}
+                    className="inline-flex items-center gap-2 rounded-[0.3rem] border-2 border-green-700 bg-green-600 px-5 py-2 text-sm font-bold text-white hover:bg-green-700 cursor-pointer"
+                  >
+                    <Download className="w-4 h-4" /> {t('PDF ડાઉનલોડ કરો', 'Download Filled PDF')}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={openNewTab}
+                    className="inline-flex items-center gap-1.5 rounded-[0.3rem] border border-brand-blue px-4 py-2 text-sm font-bold text-brand-blue hover:bg-blue-50 cursor-pointer"
+                  >
+                    <ExternalLink className="w-4 h-4" /> {t('નવી ટેબમાં ખોલો', 'Open Tab')}
+                  </button>
+                  {lastCompiledHtml && (
+                    <button
+                      type="button"
+                      onClick={() => printFlowHtml(lastCompiledHtml)}
+                      className="inline-flex items-center gap-1.5 rounded-[0.3rem] border border-slate-300 bg-slate-50 px-4 py-2 text-sm font-bold text-slate-800 hover:border-brand-orange cursor-pointer"
+                    >
+                      <Printer className="w-4 h-4" /> {t('પ્રિન્ટ / વેક્ટર PDF', 'Print / Vector PDF')}
+                    </button>
+                  )}
+                </>
               )}
             </div>
           </div>
