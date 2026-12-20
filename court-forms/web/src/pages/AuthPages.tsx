@@ -89,7 +89,7 @@ export function LoginPage({ onAuth }: AuthProps) {
             <button
               type="submit"
               disabled={busy}
-              className="w-full rounded-full bg-brand-blue py-3 text-sm font-bold text-white shadow-md hover:bg-blue-800 transition cursor-pointer disabled:opacity-60"
+              className="w-full rounded-full bg-brand-blue py-3 text-sm font-bold text-white shadow-md hover:bg-[#0b3a82] transition cursor-pointer disabled:opacity-60"
             >
               {busy ? 'LOGGING IN...' : 'LOG IN'}
             </button>
@@ -97,7 +97,7 @@ export function LoginPage({ onAuth }: AuthProps) {
         </div>
 
         <div className="lg:w-1/2 w-full order-1 lg:order-2 flex justify-end">
-          <div className="relative w-full lg:w-[95%] min-h-48 lg:min-h-[430px] rounded-b-[420px] lg:rounded-tl-[450px] lg:rounded-bl-[450px] lg:rounded-b-none overflow-hidden flex items-center justify-center text-white bg-gradient-to-br from-blue-500 to-blue-900 p-8">
+          <div className="relative w-full lg:w-[95%] min-h-48 lg:min-h-[430px] rounded-b-[420px] lg:rounded-tl-[450px] lg:rounded-bl-[450px] lg:rounded-b-none overflow-hidden flex items-center justify-center text-white bg-gradient-to-br from-[#0f4ba1] to-[#0a2540] p-8">
             <div className="relative z-10 text-center max-w-xs">
               <p className="mb-5 text-sm sm:text-base font-semibold leading-relaxed">
                 ફરી આપનું હાર્દિક સ્વાગત છે!
@@ -162,7 +162,7 @@ export function RegisterPage({ onAuth }: AuthProps) {
     <div className="container-app py-10">
       <div className="mx-auto max-w-5xl overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-xl flex flex-col lg:flex-row">
         <div className="lg:w-1/2 w-full flex justify-start">
-          <div className="relative w-full lg:w-[95%] min-h-48 lg:min-h-[460px] rounded-b-[420px] lg:rounded-tr-[450px] lg:rounded-br-[450px] lg:rounded-b-none overflow-hidden flex items-center justify-center text-white bg-gradient-to-br from-blue-500 to-blue-900 p-8">
+          <div className="relative w-full lg:w-[95%] min-h-48 lg:min-h-[460px] rounded-b-[420px] lg:rounded-tr-[450px] lg:rounded-br-[450px] lg:rounded-b-none overflow-hidden flex items-center justify-center text-white bg-gradient-to-br from-[#0f4ba1] to-[#0a2540] p-8">
             <div className="relative z-10 text-center max-w-xs">
               <p className="mb-5 text-sm sm:text-base font-semibold leading-relaxed">
                 કોર્ટ ફોર્મ્સ સાથે આજે જ જોડાઓ! તમારા જરૂરી ફોર્મ શોધવા, ભરવા અને મોબાઇલમાં PDF બનાવવા એકાઉન્ટ બનાવો.
@@ -241,7 +241,7 @@ export function RegisterPage({ onAuth }: AuthProps) {
             <button
               type="submit"
               disabled={busy}
-              className="w-full rounded-full bg-brand-blue py-3 text-sm font-bold text-white shadow-md hover:bg-blue-800 transition cursor-pointer disabled:opacity-60"
+              className="w-full rounded-full bg-brand-orange py-3 text-sm font-bold text-white shadow-md hover:bg-[#c2410c] transition cursor-pointer disabled:opacity-60"
             >
               {busy ? 'CREATING ACCOUNT...' : 'CREATE ACCOUNT'}
             </button>
@@ -256,7 +256,7 @@ export function ForgotPasswordPage() {
   return (
     <div className="container-app py-12 max-w-xl">
       <div className="rounded-3xl border border-slate-200 bg-white p-8 shadow-xl text-center space-y-4">
-        <div className="mx-auto w-14 h-14 rounded-2xl bg-blue-50 flex items-center justify-center text-brand-blue">
+        <div className="mx-auto w-14 h-14 rounded-2xl bg-orange-50 flex items-center justify-center text-[#c2410c]">
           <ShieldAlert className="w-7 h-7" />
         </div>
         <h1 className="text-2xl font-bold text-brand-blue font-exo">Admin-Only Password Reset</h1>

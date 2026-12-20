@@ -41,7 +41,7 @@ function ToolCard({ tool, lang, compact = false }: { tool: ToolItem; lang: 'gu' 
               {title}
             </h3>
             {tool.badge === 'New' && (
-              <span className="rounded bg-blue-100 px-1.5 py-0.5 text-[10px] font-bold text-brand-blue">
+              <span className="rounded bg-orange-50 border border-orange-200 px-1.5 py-0.5 text-[10px] font-bold text-[#c2410c]">
                 New
               </span>
             )}

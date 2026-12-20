@@ -137,7 +137,7 @@ export function HomePage({ user }: { user?: AuthUser | null }) {
               <rect x="40" y="60" width="128" height="8" rx="2" fill="#e2e8f0" />
               <rect x="40" y="76" width="110" height="8" rx="2" fill="#0f4ba1" opacity="0.22" />
               <rect x="40" y="92" width="128" height="8" rx="2" fill="#e2e8f0" />
-              <line x1="40" y1="118" x2="218" y2="118" stroke="#93c5fd" strokeWidth="1.5" />
+              <line x1="40" y1="118" x2="218" y2="118" stroke="#ea580c" strokeWidth="1.5" />
               <rect x="40" y="130" width="178" height="8" rx="2" fill="#f1f5f9" />
               <rect x="40" y="146" width="150" height="8" rx="2" fill="#0f4ba1" opacity="0.2" />
               <rect x="40" y="162" width="178" height="8" rx="2" fill="#f1f5f9" />
@@ -200,8 +200,8 @@ export function HomePage({ user }: { user?: AuthUser | null }) {
               <button
                 type="button"
                 onClick={() => setActiveFilter(activeFilter === 'most_downloaded' ? 'all' : 'most_downloaded')}
-                className={`inline-flex min-h-9 sm:min-h-10 items-center justify-center gap-1 rounded-md px-2 lg:px-3.5 py-1.5 text-[11px] sm:text-xs lg:text-sm font-semibold shadow-sm transition cursor-pointer ${
-                  activeFilter === 'most_downloaded' ? 'bg-[#093270] text-white ring-2 ring-blue-300' : 'bg-brand-blue text-white hover:bg-blue-800'
+                className={`inline-flex min-h-9 sm:min-h-10 items-center justify-center gap-1 rounded-md px-2 lg:px-3.5 py-1.5 text-[11px] sm:text-xs lg:text-sm font-semibold text-white shadow-sm transition cursor-pointer ${
+                  activeFilter === 'most_downloaded' ? 'bg-brand-blue ring-2 ring-blue-300' : 'bg-brand-orange hover:bg-[#c2410c]'
                 }`}
               >
                 <TrendingUp className="h-3.5 w-3.5 shrink-0" />
@@ -211,8 +211,8 @@ export function HomePage({ user }: { user?: AuthUser | null }) {
               <button
                 type="button"
                 onClick={() => setActiveFilter(activeFilter === 'trending' ? 'all' : 'trending')}
-                className={`inline-flex min-h-9 sm:min-h-10 items-center justify-center gap-1 rounded-md px-2 lg:px-3.5 py-1.5 text-[11px] sm:text-xs lg:text-sm font-semibold shadow-sm transition cursor-pointer ${
-                  activeFilter === 'trending' ? 'bg-[#093270] text-white ring-2 ring-blue-300' : 'bg-brand-blue text-white hover:bg-blue-800'
+                className={`inline-flex min-h-9 sm:min-h-10 items-center justify-center gap-1 rounded-md px-2 lg:px-3.5 py-1.5 text-[11px] sm:text-xs lg:text-sm font-semibold text-white shadow-sm transition cursor-pointer ${
+                  activeFilter === 'trending' ? 'bg-brand-blue ring-2 ring-blue-300' : 'bg-brand-orange hover:bg-[#c2410c]'
                 }`}
               >
                 <Flame className="h-3.5 w-3.5 shrink-0" />
@@ -222,8 +222,8 @@ export function HomePage({ user }: { user?: AuthUser | null }) {
               <button
                 type="button"
                 onClick={() => setActiveFilter(activeFilter === 'upcoming' ? 'all' : 'upcoming')}
-                className={`inline-flex min-h-9 sm:min-h-10 items-center justify-center gap-1 rounded-md px-2 lg:px-3.5 py-1.5 text-[11px] sm:text-xs lg:text-sm font-semibold shadow-sm transition cursor-pointer ${
-                  activeFilter === 'upcoming' ? 'bg-[#093270] text-white ring-2 ring-blue-300' : 'bg-brand-blue text-white hover:bg-blue-800'
+                className={`inline-flex min-h-9 sm:min-h-10 items-center justify-center gap-1 rounded-md px-2 lg:px-3.5 py-1.5 text-[11px] sm:text-xs lg:text-sm font-semibold text-white shadow-sm transition cursor-pointer ${
+                  activeFilter === 'upcoming' ? 'bg-brand-blue ring-2 ring-blue-300' : 'bg-brand-orange hover:bg-[#c2410c]'
                 }`}
               >
                 <CalendarClock className="h-3.5 w-3.5 shrink-0" />
@@ -262,18 +262,18 @@ export function HomePage({ user }: { user?: AuthUser | null }) {
           ))}
         </div>
 
-        {/* Blue-Shaded Bordered Table */}
-        <div className="overflow-hidden rounded-2xl border border-blue-200 bg-white shadow-xl my-6">
+        {/* Royal Blue & Action Orange Bordered Table */}
+        <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm my-6">
           <div className="overflow-x-auto">
             <table className="w-full text-left">
-              <thead className="border-b border-blue-200 bg-[#dbeafe] text-sm font-bold uppercase text-[#0f3460]">
+              <thead className="border-b-2 border-brand-orange bg-brand-blue text-sm font-bold uppercase text-white">
                 <tr>
                   <th className="px-4 py-3.5 md:px-6">{t('ફોર્મનું નામ', 'Title')}</th>
                   <th className="hidden px-4 py-3.5 md:px-6 sm:table-cell">{t('માહિતી', 'Description')}</th>
                   <th className="w-28 px-3 py-3.5 text-center md:w-44 md:px-6">{t('ક્રિયા', 'Action')}</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-blue-100">
+              <tbody className="divide-y divide-slate-200">
                 {loading && forms.length === 0 ? (
                   <tr>
                     <td colSpan={3} className="px-6 py-4">
@@ -303,11 +303,11 @@ export function HomePage({ user }: { user?: AuthUser | null }) {
                   </tr>
                 ) : (
                   forms.map((form) => (
-                    <tr key={form.id} className="transition-colors hover:bg-blue-50/50">
+                    <tr key={form.id} className="transition-colors hover:bg-slate-50">
                       <td className="relative px-4 text-[15px] pb-4 pt-5 md:px-6">
                         {form.is_new === 1 ? (
                           <div className="absolute -top-[1px] left-0 z-10">
-                            <span className="rounded-r-sm bg-blue-600 px-2 py-0.5 text-[11px] font-semibold text-white">New</span>
+                            <span className="rounded-r-sm bg-brand-orange px-2 py-0.5 text-[11px] font-semibold text-white">New</span>
                           </div>
                         ) : form.is_trending === 1 ? (
                           <div className="absolute -top-[1px] left-0 z-10">
@@ -411,8 +411,8 @@ export function HomePage({ user }: { user?: AuthUser | null }) {
                 <p className="font-bold text-brand-blue text-sm">0 Server PDFs</p>
                 <p className="text-slate-600 mt-1">{t('બધા PDF તમારા જ બ્રાઉઝરમાં તૈયાર થાય છે.', 'All PDF overlays render natively on device.')}</p>
               </div>
-              <div className="rounded-xl bg-blue-50 p-3.5">
-                <p className="font-bold text-brand-blue text-sm">Android APK</p>
+              <div className="rounded-xl bg-orange-50/70 p-3.5">
+                <p className="font-bold text-[#c2410c] text-sm">Android APK</p>
                 <p className="text-slate-600 mt-1">{t('સીધી APK ડાઉનલોડ કરી શેર કરો.', 'Download & share APK from your Downloads folder.')}</p>
               </div>
               <div className="rounded-xl bg-green-50 p-3.5">

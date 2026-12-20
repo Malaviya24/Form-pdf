@@ -55,7 +55,7 @@ export function PwaInstallBanner() {
         <button
           type="button"
           onClick={handleInstall}
-          className="inline-flex h-10 items-center justify-center gap-2 rounded-xl bg-brand-blue px-4 text-sm font-bold text-white shadow-lg shadow-blue-200/70 transition hover:bg-blue-800 cursor-pointer"
+          className="inline-flex h-10 items-center justify-center gap-2 rounded-xl bg-brand-orange px-4 text-sm font-bold text-white shadow-sm transition hover:bg-[#c2410c] cursor-pointer"
         >
           <Download className="w-4 h-4" /> Install App
         </button>

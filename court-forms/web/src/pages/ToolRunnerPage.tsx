@@ -430,7 +430,7 @@ function FamilyTreeTool() {
     ctx.font = '600 32px "Noto Sans Gujarati", "Segoe UI", sans-serif';
     ctx.fillText(`મૂળ ખાતેદાર (Head of Family): ${headName || '—'}`, 120, 210);
     if (village) ctx.fillText(`ગામ / તાલુકો / જિલ્લો: ${village}`, 120, 265);
-    ctx.strokeStyle = '#1d4ed8';
+    ctx.strokeStyle = '#ea580c';
     ctx.lineWidth = 4;
     ctx.beginPath(); ctx.moveTo(120, 305); ctx.lineTo(1480, 305); ctx.stroke();
 

@@ -22,7 +22,7 @@ function BrandMark({ compact = false }: { compact?: boolean }) {
         <circle cx="24" cy="24" r="18.5" stroke="#ffffff" strokeOpacity="0.35" strokeWidth="1.1" fill="none" />
         <line x1="24" y1="11" x2="24" y2="35" stroke="#ffffff" strokeWidth="2.2" strokeLinecap="round" />
         <line x1="17" y1="35" x2="31" y2="35" stroke="#ffffff" strokeWidth="2.4" strokeLinecap="round" />
-        <line x1="12" y1="15.5" x2="36" y2="15.5" stroke="#60a5fa" strokeWidth="2.2" strokeLinecap="round" />
+        <line x1="12" y1="15.5" x2="36" y2="15.5" stroke="#fb923c" strokeWidth="2.2" strokeLinecap="round" />
         <path d="M13 15.5l-3.8 8.5h7.6L13 15.5Z" stroke="#ffffff" strokeWidth="1.4" strokeLinejoin="round" fill="none" />
         <path d="M9.2 24c0 2.2 1.7 3.5 3.8 3.5s3.8-1.3 3.8-3.5" stroke="#ffffff" strokeWidth="1.5" fill="none" />
         <path d="M35 15.5l-3.8 8.5h7.6L35 15.5Z" stroke="#ffffff" strokeWidth="1.4" strokeLinejoin="round" fill="none" />
@@ -199,7 +199,7 @@ export function Navbar({ user, onUserChange, drawerOpen, onDrawerChange }: Navba
                 <button
                   type="button"
                   onClick={handleLogout}
-                  className="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-sm font-bold text-brand-blue hover:bg-blue-50 transition cursor-pointer"
+                  className="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-sm font-bold text-[#c2410c] hover:bg-orange-50 transition cursor-pointer"
                 >
                   <LogOut className="w-4 h-4" /> {t('લૉગઆઉટ', 'Logout')}
                 </button>
@@ -272,7 +272,7 @@ export function Navbar({ user, onUserChange, drawerOpen, onDrawerChange }: Navba
               onClick={() => setMobileOpen(false)}
               className={({ isActive }) =>
                 `flex items-center justify-between rounded-xl px-3.5 py-2.5 text-sm font-semibold transition ${
-                  isActive ? 'bg-blue-50 text-brand-blue' : 'text-slate-700 hover:bg-slate-50'
+                  isActive ? 'bg-orange-50 text-[#c2410c]' : 'text-slate-700 hover:bg-slate-50'
                 }`
               }
             >
@@ -314,7 +314,7 @@ export function Navbar({ user, onUserChange, drawerOpen, onDrawerChange }: Navba
                   href="/downloads/CourtForms.apk"
                   download="CourtForms.apk"
                   onClick={() => setMobileOpen(false)}
-                  className="flex-1 inline-flex h-10 items-center justify-center gap-1.5 rounded-xl bg-brand-blue px-3 text-xs font-bold text-white shadow-sm hover:bg-blue-800 transition"
+                  className="flex-1 inline-flex h-10 items-center justify-center gap-1.5 rounded-xl bg-brand-orange px-3 text-xs font-bold text-white shadow-sm hover:bg-[#c2410c] transition"
                 >
                   <Download className="w-4 h-4" />
                   <span>{t('Android APK ડાઉનલોડ', 'Download APK')}</span>

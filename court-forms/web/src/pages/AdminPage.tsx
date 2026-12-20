@@ -493,7 +493,7 @@ export function AdminPage() {
 
           <div className="overflow-x-auto rounded-2xl border border-slate-200 bg-white shadow-sm">
             <table className="w-full text-left text-xs">
-              <thead className="bg-[#dbeafe] text-[#0f3460] font-bold uppercase">
+              <thead className="bg-brand-blue text-white font-bold uppercase border-b-2 border-brand-orange">
                 <tr>
                   <th className="px-4 py-3">Code & Title</th>
                   <th className="hidden sm:table-cell px-4 py-3">Version / Blanks</th>
@@ -612,7 +612,7 @@ export function AdminPage() {
       {tab === 'users' && (
         <div className="overflow-x-auto rounded-2xl border border-slate-200 bg-white shadow-sm">
           <table className="w-full text-left text-xs">
-            <thead className="bg-[#dbeafe] text-[#0f3460] font-bold uppercase">
+            <thead className="bg-brand-blue text-white font-bold uppercase border-b-2 border-brand-orange">
               <tr>
                 <th className="px-4 py-3">User & Mobile</th>
                 <th className="px-4 py-3">Status</th>

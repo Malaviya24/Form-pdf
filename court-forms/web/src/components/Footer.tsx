@@ -14,30 +14,30 @@ export function Footer() {
         <div className="md:hidden container-app pt-5 pb-6 space-y-3 text-xs">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <span className="font-exo font-extrabold text-sm">
-              COURT <span className="text-sky-300">FORMS</span>
+              COURT <span className="text-[#fb923c]">FORMS</span>
             </span>
             <div className="flex items-center gap-3 text-slate-200">
-              <a href="tel:+818866353250" className="inline-flex items-center gap-1 hover:text-sky-300">
-                <Phone className="w-3.5 h-3.5 text-sky-300" /> +81 88663 53250
+              <a href="tel:+818866353250" className="inline-flex items-center gap-1 hover:text-[#fb923c]">
+                <Phone className="w-3.5 h-3.5 text-[#fb923c]" /> +81 88663 53250
               </a>
-              <a href="mailto:malaviyadhruv02@gmail.com" className="inline-flex items-center gap-1 hover:text-sky-300">
-                <Mail className="w-3.5 h-3.5 text-sky-300" /> Support
+              <a href="mailto:malaviyadhruv02@gmail.com" className="inline-flex items-center gap-1 hover:text-[#fb923c]">
+                <Mail className="w-3.5 h-3.5 text-[#fb923c]" /> Support
               </a>
             </div>
           </div>
           <div className="flex flex-wrap gap-x-4 gap-y-1 text-slate-300">
-            <Link to="/about" className="hover:text-sky-300">{t('પ્લેટફોર્મ વિશે', 'About')}</Link>
-            <Link to="/privacy" className="hover:text-sky-300">{t('પ્રાઇવસી', 'Privacy')}</Link>
-            <Link to="/terms" className="hover:text-sky-300">{t('નિયમો', 'Terms')}</Link>
-            <Link to="/contact-us" className="hover:text-sky-300">{t('સપોર્ટ', 'Contact')}</Link>
+            <Link to="/about" className="hover:text-[#fb923c]">{t('પ્લેટફોર્મ વિશે', 'About')}</Link>
+            <Link to="/privacy" className="hover:text-[#fb923c]">{t('પ્રાઇવસી', 'Privacy')}</Link>
+            <Link to="/terms" className="hover:text-[#fb923c]">{t('નિયમો', 'Terms')}</Link>
+            <Link to="/contact-us" className="hover:text-[#fb923c]">{t('સપોર્ટ', 'Contact')}</Link>
           </div>
-          <div className="border-t border-sky-400/35 pt-2.5 text-[11px] text-slate-400">
+          <div className="border-t border-[#fb923c]/45 pt-2.5 text-[11px] text-slate-400">
             {t('સ્વતંત્ર પ્રાઇવેટ યુટિલિટી પોર્ટલ. સરકારી વેબસાઇટ નથી.', 'Independent private utility platform. Not an official government website.')}
           </div>
         </div>
       )}
 
-      {/* Desktop & Web Footer in deep navy-blue theme */}
+      {/* Deep Legal Navy Footer with WCAG AAA warm orange (#fb923c) accents */}
       <div className={`${isAppShell ? 'hidden md:block ' : ''}container-app pt-10 pb-6`}>
         <div className="grid grid-cols-1 md:grid-cols-12 gap-8 items-start">
           {/* Left Circular Rotating Brand Stamp */}
@@ -48,7 +48,7 @@ export function Footer() {
                   <defs>
                     <path id="cfFooterRing" d="M250,400 a150,150 0 0,1 0,-300a150,150 0 0,1 0,300Z" />
                   </defs>
-                  <text className="fill-sky-300 text-[40px] font-bold tracking-[3px] uppercase font-exo">
+                  <text className="fill-[#fb923c] text-[40px] font-bold tracking-[3px] uppercase font-exo">
                     <textPath href="#cfFooterRing" textLength="900">
                       * COURT FORMS * GUJARAT PDF *
                     </textPath>
@@ -70,15 +70,15 @@ export function Footer() {
           <div className="md:col-span-2 space-y-3">
             <div>
               <h4 className="font-exo text-base font-bold text-white">{t('Useful Links', 'Useful Links')}</h4>
-              <span className="mt-1 block h-0.5 w-14 bg-sky-400 rounded-full" />
+              <span className="mt-1 block h-0.5 w-14 bg-[#fb923c] rounded-full" />
             </div>
             <ul className="space-y-2 text-sm text-slate-200">
-              <li><Link to="/about" className="hover:text-sky-300 transition">{t('About us', 'About us')}</Link></li>
-              <li><Link to="/privacy" className="hover:text-sky-300 transition">{t('Privacy Policy', 'Privacy Policy')}</Link></li>
-              <li><Link to="/terms" className="hover:text-sky-300 transition">{t('Terms & Conditions', 'Terms & Conditions')}</Link></li>
+              <li><Link to="/about" className="hover:text-[#fb923c] transition">{t('About us', 'About us')}</Link></li>
+              <li><Link to="/privacy" className="hover:text-[#fb923c] transition">{t('Privacy Policy', 'Privacy Policy')}</Link></li>
+              <li><Link to="/terms" className="hover:text-[#fb923c] transition">{t('Terms & Conditions', 'Terms & Conditions')}</Link></li>
               {!isApk && (
                 <li>
-                  <a href="/downloads/CourtForms.apk" download="CourtForms.apk" className="inline-flex items-center gap-1.5 text-sky-300 hover:text-white font-semibold">
+                  <a href="/downloads/CourtForms.apk" download="CourtForms.apk" className="inline-flex items-center gap-1.5 text-[#fb923c] hover:text-white font-semibold">
                     <Download className="w-3.5 h-3.5" /> Android App
                   </a>
                 </li>
@@ -90,13 +90,13 @@ export function Footer() {
           <div className="md:col-span-3 space-y-3">
             <div>
               <h4 className="font-exo text-base font-bold text-white">{t('Help & Support', 'Help & Support')}</h4>
-              <span className="mt-1 block h-0.5 w-14 bg-sky-400 rounded-full" />
+              <span className="mt-1 block h-0.5 w-14 bg-[#fb923c] rounded-full" />
             </div>
             <ul className="space-y-2 text-sm text-slate-200">
-              <li><Link to="/all-forms" className="hover:text-sky-300 transition">{t('બધા ફોર્મ', 'All Forms')}</Link></li>
-              <li><Link to="/tools" className="hover:text-sky-300 transition">{t('PDF અને ફોટો ટૂલ્સ', 'Free Tools')}</Link></li>
-              <li><Link to="/forgot-password" className="hover:text-sky-300 transition">{t('પાસવર્ડ મદદ', 'Password Reset')}</Link></li>
-              <li><Link to="/contact-us" className="hover:text-sky-300 transition">{t('Contact Us', 'Contact Us')}</Link></li>
+              <li><Link to="/all-forms" className="hover:text-[#fb923c] transition">{t('બધા ફોર્મ', 'All Forms')}</Link></li>
+              <li><Link to="/tools" className="hover:text-[#fb923c] transition">{t('PDF અને ફોટો ટૂલ્સ', 'Free Tools')}</Link></li>
+              <li><Link to="/forgot-password" className="hover:text-[#fb923c] transition">{t('પાસવર્ડ મદદ', 'Password Reset')}</Link></li>
+              <li><Link to="/contact-us" className="hover:text-[#fb923c] transition">{t('Contact Us', 'Contact Us')}</Link></li>
             </ul>
           </div>
 
@@ -104,30 +104,30 @@ export function Footer() {
           <div className="md:col-span-3 space-y-3">
             <div>
               <h4 className="font-exo text-base font-bold text-white">{t('Contact Info', 'Contact Info')}</h4>
-              <span className="mt-1 block h-0.5 w-14 bg-sky-400 rounded-full" />
+              <span className="mt-1 block h-0.5 w-14 bg-[#fb923c] rounded-full" />
             </div>
             <div className="space-y-2.5 text-sm text-slate-200">
               <div className="flex items-start gap-2.5">
-                <Phone className="w-4 h-4 text-sky-300 shrink-0 mt-1" />
+                <Phone className="w-4 h-4 text-[#fb923c] shrink-0 mt-1" />
                 <div>
-                  <a href="tel:+818866353250" className="font-bold hover:text-sky-300 block">+81 88663 53250</a>
+                  <a href="tel:+818866353250" className="font-bold hover:text-[#fb923c] block">+81 88663 53250</a>
                   <span className="text-xs text-slate-400">{t('Customer support', 'Customer support')}</span>
                 </div>
               </div>
-              <a href="mailto:malaviyadhruv02@gmail.com" className="flex items-center gap-2.5 text-sky-300 hover:text-white underline decoration-dotted break-all">
+              <a href="mailto:malaviyadhruv02@gmail.com" className="flex items-center gap-2.5 text-[#fb923c] hover:text-white underline decoration-dotted break-all">
                 <Mail className="w-4 h-4 shrink-0" />
                 <span>malaviyadhruv02@gmail.com</span>
               </a>
               <p className="flex items-center gap-2.5 text-slate-200">
-                <MapPin className="w-4 h-4 text-sky-300 shrink-0" />
+                <MapPin className="w-4 h-4 text-[#fb923c] shrink-0" />
                 <span>Gujarat, India</span>
               </p>
             </div>
           </div>
         </div>
 
-        {/* Clean Sky-Blue Horizontal Divider & Bottom Copyright Bar */}
-        <div className="mt-8 pt-4 border-t border-sky-400/35 flex flex-col sm:flex-row justify-between items-center gap-3 text-xs text-slate-300">
+        {/* Orange Horizontal Divider & Bottom Copyright Bar */}
+        <div className="mt-8 pt-4 border-t border-[#fb923c]/50 flex flex-col sm:flex-row justify-between items-center gap-3 text-xs text-slate-300">
           <div className="text-center sm:text-left space-y-0.5">
             <p>© {new Date().getFullYear()} <strong className="text-white">Court Forms</strong> All Rights Reserved</p>
             <p className="text-[11px] text-slate-400">
@@ -139,14 +139,14 @@ export function Footer() {
             <a
               href="tel:+818866353250"
               aria-label="Phone Support"
-              className="w-9 h-9 rounded-full border border-sky-400/50 bg-white/5 hover:bg-sky-400/20 flex items-center justify-center text-sky-300 transition"
+              className="w-9 h-9 rounded-full border border-[#fb923c]/55 bg-white/5 hover:bg-[#fb923c]/20 flex items-center justify-center text-[#fb923c] transition"
             >
               <Phone className="w-4 h-4" />
             </a>
             <a
               href="mailto:malaviyadhruv02@gmail.com"
               aria-label="Email Support"
-              className="w-9 h-9 rounded-full border border-sky-400/50 bg-white/5 hover:bg-sky-400/20 flex items-center justify-center text-sky-300 transition"
+              className="w-9 h-9 rounded-full border border-[#fb923c]/55 bg-white/5 hover:bg-[#fb923c]/20 flex items-center justify-center text-[#fb923c] transition"
             >
               <Mail className="w-4 h-4" />
             </a>
@@ -155,7 +155,7 @@ export function Footer() {
                 href="/downloads/CourtForms.apk"
                 download="CourtForms.apk"
                 aria-label="Download Android App"
-                className="w-9 h-9 rounded-full border border-sky-400/50 bg-white/5 hover:bg-sky-400/20 flex items-center justify-center text-sky-300 transition"
+                className="w-9 h-9 rounded-full border border-[#fb923c]/55 bg-white/5 hover:bg-[#fb923c]/20 flex items-center justify-center text-[#fb923c] transition"
               >
                 <Smartphone className="w-4 h-4" />
               </a>
