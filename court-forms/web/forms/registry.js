@@ -24,6 +24,8 @@ import exemptionAdjSchema from './exemption-adjournment-application/schema.js';
 import exemptionAdjTemplate from './exemption-adjournment-application/template.js';
 import exhibitMarkingSchema from './exhibit-marking-application/schema.js';
 import exhibitMarkingTemplate from './exhibit-marking-application/template.js';
+import gpAssChgSchema from './gp-assessment-name-change-partition/schema.js';
+import gpAssChgTemplate from './gp-assessment-name-change-partition/template.js';
 import gpIncTalSchema from './gp-income-certificate-talati/schema.js';
 import gpIncTalTemplate from './gp-income-certificate-talati/template.js';
 import gpNaConstSchema from './gp-na-construction-permission/schema.js';
@@ -139,6 +141,20 @@ export const forms = {
     officialSourceLabel: 'Standard Gujarat Court Template (Exhibit Marking Application)',
     schema: exhibitMarkingSchema,
     template: exhibitMarkingTemplate,
+  },
+  'gp-assessment-name-change-partition': {
+    id: 'gp-assessment-name-change-partition',
+    formNumber: 49,
+    title: 'આકરણી દફતરે નામ ફેરફાર કરવા બાબત (ઘરમેળે વહેંચણી / ગ્રામ પંચાયત)',
+    titleEn: 'Gram Panchayat Assessment Register Name Change (Family Partition)',
+    version: '1.0.0',
+    updatedAt: '2026-12-21',
+    status: 'approved',
+    replacesSlugs: [],
+    officialSourceUrl: 'https://panchayat.gujarat.gov.in/',
+    officialSourceLabel: 'Gram Panchayat Assessment Register Name Change Format',
+    schema: gpAssChgSchema,
+    template: gpAssChgTemplate,
   },
   'gp-income-certificate-talati': {
     id: 'gp-income-certificate-talati',

@@ -1087,4 +1087,42 @@ describe('shared/helpers.js & new Chromium HTML forms', () => {
     const filledHtml = f.template({ panchayat_name: 'પાલી' });
     expect((filledHtml.match(/પાલી/g) || []).length).toBe(2);
   });
+
+  it('registers Form #49 (gp-assessment-name-change-partition) as approved with blank district default, 3 extraGroups, omitted Page | 1 / Page 38, and verbatim typos', () => {
+    const f = forms['gp-assessment-name-change-partition'];
+    expect(f).toBeDefined();
+    expect(f.status).toBe('approved');
+    expect(findApprovedHtmlFormBySlug('gp-assessment-name-change-partition')?.id).toBe('gp-assessment-name-change-partition');
+    expect(f.schema.find((x) => x.id === 'district')?.required).toBe(false);
+    expect(f.schema.find((x) => x.id === 'old_prop_2_no')?.extraGroup).toBe('extra_old_props');
+    expect(f.schema.find((x) => x.id === 'heir_2_name')?.extraGroup).toBe('extra_heirs');
+    expect(f.schema.find((x) => x.id === 'new_prop_2_no')?.extraGroup).toBe('extra_new_props');
+
+    const emptyHtml = f.template({});
+    expect(emptyHtml).toContain('આકરણી દફતરે નામ ફેરફાર કરવા બાબત');
+    expect(emptyHtml).toContain('મોજ');
+    expect(emptyHtml).toContain('પ્રોપટી.નં.');
+    expect(emptyHtml).toContain('અવસાન/હૈયાત');
+    expect(emptyHtml).toContain('સબંધ');
+    expect(emptyHtml).toContain('વહેચણી');
+    expect(emptyHtml).toContain('સહમતિ છ');
+    expect(emptyHtml).toContain('વારસદારોન');
+    expect(emptyHtml).toContain('સ્થળ:-');
+    expect(emptyHtml).toContain('તારીખ:-');
+    expect(emptyHtml).not.toContain('અમદાવાદ');
+    expect(emptyHtml).not.toContain('Page | 1');
+    expect(emptyHtml).not.toContain('Page 38');
+    expect(emptyHtml).not.toContain('line-through');
+    expect(emptyHtml).not.toMatch(/undefined|null|—/);
+
+    // Reuses district, taluka, and village twice each
+    const filledHtml = f.template({
+      village: 'માંડલ',
+      taluka: 'વિરમગામ',
+      district: 'અમદાવાદ',
+    });
+    expect((filledHtml.match(/માંડલ/g) || []).length).toBe(2);
+    expect((filledHtml.match(/વિરમગામ/g) || []).length).toBe(2);
+    expect((filledHtml.match(/અમદાવાદ/g) || []).length).toBe(2);
+  });
 });

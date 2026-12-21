@@ -17,12 +17,15 @@ import {
 import { api } from '../lib/api';
 import { useLang } from '../lib/LanguageContext';
 import { getApprovedForms } from '../../forms/registry.js';
+import {
+  mergeCategoriesWithPreviewExtras,
+  resolvePreviewCategory,
+} from '../lib/previewCategories';
 import type { AuthUser, Category, FormItem } from '../types';
 import { BrandLoader } from '../components/BrandLoader';
 
 const PAGE_SIZE = 10;
 const IS_PREVIEW_BUILD = import.meta.env.VITE_IS_PREVIEW === 'true';
-const PREVIEW_NEW_CAT_SLUG = 'preview-new';
 
 type RegistryFormMeta = {
   id: string;
@@ -47,37 +50,40 @@ function buildPreviewFormItems(existingForms: FormItem[]): FormItem[] {
     })
     .sort((a, b) => (a.formNumber ?? 999) - (b.formNumber ?? 999));
 
-  return approved.map((f) => ({
-    id: `preview-${f.id}`,
-    slug: f.id,
-    category_id: PREVIEW_NEW_CAT_SLUG,
-    category_slug: PREVIEW_NEW_CAT_SLUG,
-    category_name_en: 'New Approved (Preview)',
-    category_name_gu: 'નવા મંજૂર ફોર્મ્સ (Preview)',
-    title_en: f.titleEn,
-    title_gu: f.title,
-    summary_en: f.officialSourceLabel || f.titleEn,
-    summary_gu: f.officialSourceLabel || f.title,
-    required_docs_json: '[]',
-    official_form_code: f.formNumber ? `NEW-${f.formNumber}` : 'PREVIEW',
-    issuing_authority: '',
-    source_url: f.officialSourceUrl || '',
-    verified_at: f.updatedAt || null,
-    current_version: 1,
-    pdf_r2_key: '',
-    render_mode: 'html_flow',
-    pdf_sha256: '',
-    pdf_size_bytes: 0,
-    page_count: 1,
-    page_meta_json: '[]',
-    has_photo_box: 0,
-    is_trending: 0,
-    is_new: 1,
-    is_upcoming: 0,
-    status: 'published',
-    download_count: 0,
-    updated_at: f.updatedAt || '',
-  }));
+  return approved.map((f) => {
+    const catDef = resolvePreviewCategory(f.id);
+    return {
+      id: `preview-${f.id}`,
+      slug: f.id,
+      category_id: `preview-cat-${catDef.slug}`,
+      category_slug: catDef.slug,
+      category_name_en: catDef.name_en,
+      category_name_gu: catDef.name_gu,
+      title_en: f.titleEn,
+      title_gu: f.title,
+      summary_en: f.officialSourceLabel || f.titleEn,
+      summary_gu: f.officialSourceLabel || f.title,
+      required_docs_json: '[]',
+      official_form_code: f.formNumber ? `NEW-${f.formNumber}` : 'PREVIEW',
+      issuing_authority: '',
+      source_url: f.officialSourceUrl || '',
+      verified_at: f.updatedAt || null,
+      current_version: 1,
+      pdf_r2_key: '',
+      render_mode: 'html_flow',
+      pdf_sha256: '',
+      pdf_size_bytes: 0,
+      page_count: 1,
+      page_meta_json: '[]',
+      has_photo_box: 0,
+      is_trending: 0,
+      is_new: 1,
+      is_upcoming: 0,
+      status: 'published',
+      download_count: 0,
+      updated_at: f.updatedAt || '',
+    };
+  });
 }
 
 export function AllFormsPage({ user }: { user?: AuthUser | null }) {
@@ -122,19 +128,21 @@ export function AllFormsPage({ user }: { user?: AuthUser | null }) {
   }, [q, cat, tab]);
 
   useEffect(() => {
-    if (IS_PREVIEW_BUILD && cat === PREVIEW_NEW_CAT_SLUG) {
+    const isD1Category = cat === 'all' || categories.some((c) => c.slug === cat);
+    const matchingExtras = previewExtras.filter((item) => {
+      if (cat !== 'all' && item.category_slug !== cat) return false;
       const needle = q.trim().toLowerCase();
-      const filtered = tab === 'upcoming' || tab === 'most_downloaded'
-        ? []
-        : previewExtras.filter((item) => {
-            if (!needle) return true;
-            return (
-              item.title_gu.toLowerCase().includes(needle) ||
-              item.title_en.toLowerCase().includes(needle) ||
-              item.slug.toLowerCase().includes(needle) ||
-              item.official_form_code.toLowerCase().includes(needle)
-            );
-          });
+      if (!needle) return true;
+      return (
+        item.title_gu.toLowerCase().includes(needle) ||
+        item.title_en.toLowerCase().includes(needle) ||
+        item.slug.toLowerCase().includes(needle) ||
+        item.official_form_code.toLowerCase().includes(needle)
+      );
+    });
+
+    if (IS_PREVIEW_BUILD && cat !== 'all' && !isD1Category) {
+      const filtered = tab === 'upcoming' || tab === 'most_downloaded' ? [] : matchingExtras;
       setTotal(filtered.length);
       setForms(filtered.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE));
       setLoading(false);
@@ -142,7 +150,7 @@ export function AllFormsPage({ user }: { user?: AuthUser | null }) {
     }
 
     setLoading(true);
-    const shouldMergePreview = IS_PREVIEW_BUILD && cat === 'all' && tab === 'all' && previewExtras.length > 0;
+    const shouldMergePreview = IS_PREVIEW_BUILD && tab === 'all' && matchingExtras.length > 0;
     api
       .getForms({
         q: q.trim() || undefined,
@@ -153,20 +161,10 @@ export function AllFormsPage({ user }: { user?: AuthUser | null }) {
       })
       .then((res) => {
         if (shouldMergePreview) {
-          const needle = q.trim().toLowerCase();
-          const matchingExtras = previewExtras.filter((item) => {
-            if (!needle) return true;
-            return (
-              item.title_gu.toLowerCase().includes(needle) ||
-              item.title_en.toLowerCase().includes(needle) ||
-              item.slug.toLowerCase().includes(needle) ||
-              item.official_form_code.toLowerCase().includes(needle)
-            );
-          });
           const merged = [...matchingExtras, ...res.forms];
           setTotal(merged.length);
           setForms(merged.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE));
-          if (!q.trim()) setAllCount(merged.length);
+          if (!q.trim() && cat === 'all') setAllCount(merged.length);
           return;
         }
         setForms(res.forms);
@@ -177,7 +175,7 @@ export function AllFormsPage({ user }: { user?: AuthUser | null }) {
       })
       .catch(() => undefined)
       .finally(() => setLoading(false));
-  }, [q, cat, tab, page, previewExtras]);
+  }, [q, cat, tab, page, previewExtras, categories]);
 
   useEffect(() => {
     if (!dropdownOpen) return;
@@ -196,18 +194,12 @@ export function AllFormsPage({ user }: { user?: AuthUser | null }) {
 
   const displayCategories = useMemo(() => {
     if (!IS_PREVIEW_BUILD || previewExtras.length === 0) return categories;
-    return [
-      {
-        id: PREVIEW_NEW_CAT_SLUG,
-        slug: PREVIEW_NEW_CAT_SLUG,
-        name_en: 'New Approved (Preview)',
-        name_gu: 'નવા મંજૂર ફોર્મ્સ (Preview)',
-        icon_name: 'folder',
-        sort_order: -1,
-        form_count: previewExtras.length,
-      },
-      ...categories,
-    ];
+    const extraCounts: Record<string, number> = {};
+    for (const item of previewExtras) {
+      if (!item.category_slug) continue;
+      extraCounts[item.category_slug] = (extraCounts[item.category_slug] ?? 0) + 1;
+    }
+    return mergeCategoriesWithPreviewExtras(categories, extraCounts);
   }, [categories, previewExtras]);
 
   const activeCategoryObj = useMemo(
@@ -501,7 +493,7 @@ export function AllFormsPage({ user }: { user?: AuthUser | null }) {
                               </span>
                             ) : null}
                             <Link
-                              to={f.category_slug === PREVIEW_NEW_CAT_SLUG ? `/forms/${f.slug}/fill` : `/forms/${f.slug}`}
+                              to={f.id.startsWith('preview-') ? `/forms/${f.slug}/fill` : `/forms/${f.slug}`}
                               className="font-bold text-sm sm:text-[15px] text-slate-900 hover:text-brand-blue block leading-snug"
                             >
                               {lang === 'en' ? f.title_en : f.title_gu}
