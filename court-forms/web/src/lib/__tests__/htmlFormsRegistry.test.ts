@@ -469,4 +469,69 @@ describe('shared/helpers.js & new Chromium HTML forms', () => {
     expect(emptyHtml).not.toContain('Page 9');
     expect(emptyHtml).not.toMatch(/undefined|null|—/);
   });
+
+  it('registers Form #30 (marriage-registration-list-mem) as approved with verbatim typos, shared IDs, omitted Page 10, and 21+/18+ age validation on /api/pdf', async () => {
+    const f = forms['marriage-registration-list-mem'];
+    expect(f).toBeDefined();
+    expect(f.status).toBe('approved');
+    expect(findApprovedHtmlFormBySlug('marriage-registration-list-mem')?.id).toBe('marriage-registration-list-mem');
+
+    const ids = f.schema.map((x) => x.id);
+    expect(ids).toContain('marriage_date');
+    expect(ids).toContain('marriage_place');
+    expect(ids).toContain('groom_name');
+    expect(ids).toContain('bride_name');
+    expect(f.schema.find((x) => x.id === 'groom_age')?.min).toBe(21);
+    expect(f.schema.find((x) => x.id === 'bride_age')?.min).toBe(18);
+    expect(f.schema.find((x) => x.id === 'priest_name')?.required).toBe(false);
+
+    const emptyHtml = f.template({});
+    expect(emptyHtml).toContain('લગ્ન નોંધણીની યાદી');
+    expect(emptyHtml).toContain('વિધુર');
+    expect(emptyHtml).toContain('કેટલી પત્નીઓ હયાત છે?');
+    expect((emptyHtml.match(/પ્રથમ સાક્ષીનું પુરૂ નામ/g) || []).length).toBe(2);
+    expect(emptyHtml).not.toContain('Page 10');
+    expect(emptyHtml).not.toMatch(/undefined|null|—/);
+
+    // Age check via /api/pdf
+    const secret = 'unit-test-jwt-secret-123456';
+    const token = await makeTestJwt({ sub: 'usr_mrl', kind: 'user', tv: 1 }, secret);
+    const env = {
+      ENVIRONMENT: 'production',
+      JWT_SECRET: secret,
+      JWT_ISSUER: 'court-forms',
+      PREVIEW_KEY: 'secret-preview',
+      DB: createMockDb({ usr_mrl: { id: 'usr_mrl', is_active: 1, token_version: 1 } }),
+    };
+
+    const badGroom = await onRequestPost({
+      request: new Request('https://example.com/api/pdf', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+        body: JSON.stringify({
+          formId: 'marriage-registration-list-mem',
+          previewKey: 'secret-preview',
+          data: { groom_age: '20', bride_age: '20' },
+        }),
+      }),
+      env,
+    });
+    expect(badGroom.status).toBe(400);
+    expect(((await badGroom.json()) as { error: string }).error).toContain('૨૧');
+
+    const badBride = await onRequestPost({
+      request: new Request('https://example.com/api/pdf', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+        body: JSON.stringify({
+          formId: 'marriage-registration-list-mem',
+          previewKey: 'secret-preview',
+          data: { groom_age: '૨૩', bride_age: '૧૭' },
+        }),
+      }),
+      env,
+    });
+    expect(badBride.status).toBe(400);
+    expect(((await badBride.json()) as { error: string }).error).toContain('૧૮');
+  });
 });

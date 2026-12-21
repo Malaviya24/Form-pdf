@@ -16,6 +16,8 @@ import marriageDeclSchema from './marriage-declaration-bride-groom-gu/schema.js'
 import marriageDeclTemplate from './marriage-declaration-bride-groom-gu/template.js';
 import marriageListFwdSchema from './marriage-list-forwarding-app/schema.js';
 import marriageListFwdTemplate from './marriage-list-forwarding-app/template.js';
+import marriageRegListSchema from './marriage-registration-list-mem/schema.js';
+import marriageRegListTemplate from './marriage-registration-list-mem/template.js';
 import marriageRegSchema from './marriage-registration-form-gujarat/schema.js';
 import marriageRegTemplate from './marriage-registration-form-gujarat/template.js';
 import naPermSchema from './na-permission-section-65-bharuch/schema.js';
@@ -185,6 +187,20 @@ export const forms = {
     officialSourceLabel: 'Gujarat Marriage Registration Act, 2006 (Rule 4(1), Form 1)',
     schema: marriageListFwdSchema,
     template: marriageListFwdTemplate,
+  },
+  'marriage-registration-list-mem': {
+    id: 'marriage-registration-list-mem',
+    formNumber: 30,
+    title: 'લગ્ન નોંધણીની યાદી (કલમ-૫)',
+    titleEn: 'Memorandum / List of Marriage Registration (Section 5)',
+    version: '1.0.0',
+    updatedAt: '2026-12-21',
+    status: 'approved',
+    replacesSlugs: [],
+    officialSourceUrl: 'https://www.digitalgujarat.gov.in/',
+    officialSourceLabel: 'Gujarat Marriage Registration Act, 2006 (Section 5)',
+    schema: marriageRegListSchema,
+    template: marriageRegListTemplate,
   },
   'marriage-registration-form-gujarat': {
     id: 'marriage-registration-form-gujarat',
