@@ -767,4 +767,44 @@ describe('shared/helpers.js & new Chromium HTML forms', () => {
     expect((filledHtml.match(/૮૮૮\/ચ/g) || []).length).toBe(2);
     expect(filledHtml).toContain('પટેલ વિજય');
   });
+
+  it('registers Form #40 (gp-na-construction-permission) as approved with blank GP defaults, omitted CamScanner, reused village/survey, and verbatim text', () => {
+    const f = forms['gp-na-construction-permission'];
+    expect(f).toBeDefined();
+    expect(f.status).toBe('approved');
+    expect(findApprovedHtmlFormBySlug('gp-na-construction-permission')?.id).toBe('gp-na-construction-permission');
+    expect(f.schema.find((x) => x.id === 'panchayat_name')?.required).toBe(false);
+    expect(f.schema.find((x) => x.id === 'office_taluka')?.required).toBe(false);
+    expect(f.schema.find((x) => x.id === 'office_district')?.required).toBe(false);
+    expect(f.schema.find((x) => x.id === 'revenue_survey_no')?.required).toBe(true);
+    expect(f.schema.find((x) => x.id === 'plot_area')?.required).toBe(true);
+
+    const emptyHtml = f.template({});
+    expect(emptyHtml).toContain('બિનખેતીના બાંધકામની પરવાનગી મેળવવાની અરજી');
+    expect(emptyHtml).toContain('તલાટી કમ મંત્રી શ્રી,');
+    expect(emptyHtml).toContain('રે.સર્વે.નંબર');
+    expect(emptyHtml).toContain('રે.સર્વે નંબર');
+    expect(emptyHtml).toContain('ઉપરોકત');
+    expect(emptyHtml).toContain('બિનખેતી ના');
+    expect(emptyHtml).toContain('જમીન માં');
+    expect(emptyHtml).toContain('સામેલ છે..');
+    expect(emptyHtml).toContain('લ્હેણું');
+    expect(emptyHtml).toContain('પૂરતું');
+    expect(emptyHtml).toContain('કચેરીના ઉપયોગ માટે.');
+    expect(emptyHtml).not.toContain('પાલી');
+    expect(emptyHtml).not.toContain('ગળતેશ્વર');
+    expect(emptyHtml).not.toContain('ખેડા');
+    expect(emptyHtml).not.toContain('CamScanner');
+    expect(emptyHtml).not.toContain('line-through');
+    expect(emptyHtml).not.toMatch(/undefined|null|—/);
+
+    const filledHtml = f.template({
+      village: 'આણંદપુરા',
+      revenue_survey_no: '૨૪૫/અ પૈકી ૨',
+      plot_area: '૧૫૦',
+    });
+    expect((filledHtml.match(/આણંદપુરા/g) || []).length).toBe(3); // Subject + Applicant + Body
+    expect((filledHtml.match(/૨૪૫\/અ પૈકી ૨/g) || []).length).toBe(2); // Subject + Body
+    expect(filledHtml).toContain('૧૫૦');
+  });
 });

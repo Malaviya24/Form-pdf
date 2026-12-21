@@ -18,6 +18,8 @@ import exemptionAdjSchema from './exemption-adjournment-application/schema.js';
 import exemptionAdjTemplate from './exemption-adjournment-application/template.js';
 import exhibitMarkingSchema from './exhibit-marking-application/schema.js';
 import exhibitMarkingTemplate from './exhibit-marking-application/template.js';
+import gpNaConstSchema from './gp-na-construction-permission/schema.js';
+import gpNaConstTemplate from './gp-na-construction-permission/template.js';
 import gpProfTaxSchema from './gp-profession-tax-register-entry/schema.js';
 import gpProfTaxTemplate from './gp-profession-tax-register-entry/template.js';
 import gpEncEntSchema from './gp-property-encumbrance-entry/schema.js';
@@ -121,6 +123,20 @@ export const forms = {
     officialSourceLabel: 'Standard Gujarat Court Template (Exhibit Marking Application)',
     schema: exhibitMarkingSchema,
     template: exhibitMarkingTemplate,
+  },
+  'gp-na-construction-permission': {
+    id: 'gp-na-construction-permission',
+    formNumber: 40,
+    title: 'બિનખેતીના બાંધકામની પરવાનગી મેળવવાની અરજી (ગ્રામ પંચાયત)',
+    titleEn: 'Gram Panchayat Non-Agricultural (NA) Construction Permission Application',
+    version: '1.0.0',
+    updatedAt: '2026-12-21',
+    status: 'approved',
+    replacesSlugs: [],
+    officialSourceUrl: 'https://panchayat.gujarat.gov.in/',
+    officialSourceLabel: 'Gram Panchayat Application Form (NA Construction Permission)',
+    schema: gpNaConstSchema,
+    template: gpNaConstTemplate,
   },
   'gp-profession-tax-register-entry': {
     id: 'gp-profession-tax-register-entry',
