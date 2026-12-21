@@ -16,10 +16,69 @@ import {
 } from 'lucide-react';
 import { api } from '../lib/api';
 import { useLang } from '../lib/LanguageContext';
+import { getApprovedForms } from '../../forms/registry.js';
 import type { AuthUser, Category, FormItem } from '../types';
 import { BrandLoader } from '../components/BrandLoader';
 
 const PAGE_SIZE = 10;
+const IS_PREVIEW_BUILD = import.meta.env.VITE_IS_PREVIEW === 'true';
+const PREVIEW_NEW_CAT_SLUG = 'preview-new';
+
+type RegistryFormMeta = {
+  id: string;
+  formNumber?: number;
+  title: string;
+  titleEn: string;
+  updatedAt?: string;
+  replacesSlugs?: string[];
+  officialSourceLabel?: string;
+  officialSourceUrl?: string;
+};
+
+function buildPreviewFormItems(existingForms: FormItem[]): FormItem[] {
+  if (!IS_PREVIEW_BUILD) return [];
+  const knownSlugs = new Set<string>();
+  for (const item of existingForms) knownSlugs.add(item.slug);
+  const approved = (getApprovedForms() as RegistryFormMeta[])
+    .filter((f) => {
+      if (knownSlugs.has(f.id)) return false;
+      if (Array.isArray(f.replacesSlugs) && f.replacesSlugs.some((s) => knownSlugs.has(s))) return false;
+      return true;
+    })
+    .sort((a, b) => (a.formNumber ?? 999) - (b.formNumber ?? 999));
+
+  return approved.map((f) => ({
+    id: `preview-${f.id}`,
+    slug: f.id,
+    category_id: PREVIEW_NEW_CAT_SLUG,
+    category_slug: PREVIEW_NEW_CAT_SLUG,
+    category_name_en: 'New Approved (Preview)',
+    category_name_gu: 'નવા મંજૂર ફોર્મ્સ (Preview)',
+    title_en: f.titleEn,
+    title_gu: f.title,
+    summary_en: f.officialSourceLabel || f.titleEn,
+    summary_gu: f.officialSourceLabel || f.title,
+    required_docs_json: '[]',
+    official_form_code: f.formNumber ? `NEW-${f.formNumber}` : 'PREVIEW',
+    issuing_authority: '',
+    source_url: f.officialSourceUrl || '',
+    verified_at: f.updatedAt || null,
+    current_version: 1,
+    pdf_r2_key: '',
+    render_mode: 'html_flow',
+    pdf_sha256: '',
+    pdf_size_bytes: 0,
+    page_count: 1,
+    page_meta_json: '[]',
+    has_photo_box: 0,
+    is_trending: 0,
+    is_new: 1,
+    is_upcoming: 0,
+    status: 'published',
+    download_count: 0,
+    updated_at: f.updatedAt || '',
+  }));
+}
 
 export function AllFormsPage({ user }: { user?: AuthUser | null }) {
   const { lang, t } = useLang();
@@ -27,6 +86,7 @@ export function AllFormsPage({ user }: { user?: AuthUser | null }) {
   const [total, setTotal] = useState(0);
   const [allCount, setAllCount] = useState(0);
   const [categories, setCategories] = useState<Category[]>([]);
+  const [previewExtras, setPreviewExtras] = useState<FormItem[]>([]);
   const [q, setQ] = useState('');
   const [cat, setCat] = useState('all');
   const [tab, setTab] = useState<'all' | 'most_downloaded' | 'upcoming'>('all');
@@ -44,6 +104,17 @@ export function AllFormsPage({ user }: { user?: AuthUser | null }) {
         if (sum > 0) setAllCount(sum);
       })
       .catch(() => undefined);
+
+    if (IS_PREVIEW_BUILD) {
+      api
+        .getForms({ limit: 200, offset: 0 })
+        .then((res) => {
+          setPreviewExtras(buildPreviewFormItems(res.forms));
+        })
+        .catch(() => {
+          setPreviewExtras(buildPreviewFormItems([]));
+        });
+    }
   }, []);
 
   useEffect(() => {
@@ -51,16 +122,53 @@ export function AllFormsPage({ user }: { user?: AuthUser | null }) {
   }, [q, cat, tab]);
 
   useEffect(() => {
+    if (IS_PREVIEW_BUILD && cat === PREVIEW_NEW_CAT_SLUG) {
+      const needle = q.trim().toLowerCase();
+      const filtered = tab === 'upcoming' || tab === 'most_downloaded'
+        ? []
+        : previewExtras.filter((item) => {
+            if (!needle) return true;
+            return (
+              item.title_gu.toLowerCase().includes(needle) ||
+              item.title_en.toLowerCase().includes(needle) ||
+              item.slug.toLowerCase().includes(needle) ||
+              item.official_form_code.toLowerCase().includes(needle)
+            );
+          });
+      setTotal(filtered.length);
+      setForms(filtered.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE));
+      setLoading(false);
+      return;
+    }
+
     setLoading(true);
+    const shouldMergePreview = IS_PREVIEW_BUILD && cat === 'all' && tab === 'all' && previewExtras.length > 0;
     api
       .getForms({
         q: q.trim() || undefined,
         category: cat !== 'all' ? cat : undefined,
         filter: tab !== 'all' ? tab : undefined,
-        limit: PAGE_SIZE,
-        offset: (page - 1) * PAGE_SIZE,
+        limit: shouldMergePreview ? 200 : PAGE_SIZE,
+        offset: shouldMergePreview ? 0 : (page - 1) * PAGE_SIZE,
       })
       .then((res) => {
+        if (shouldMergePreview) {
+          const needle = q.trim().toLowerCase();
+          const matchingExtras = previewExtras.filter((item) => {
+            if (!needle) return true;
+            return (
+              item.title_gu.toLowerCase().includes(needle) ||
+              item.title_en.toLowerCase().includes(needle) ||
+              item.slug.toLowerCase().includes(needle) ||
+              item.official_form_code.toLowerCase().includes(needle)
+            );
+          });
+          const merged = [...matchingExtras, ...res.forms];
+          setTotal(merged.length);
+          setForms(merged.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE));
+          if (!q.trim()) setAllCount(merged.length);
+          return;
+        }
         setForms(res.forms);
         setTotal(res.total);
         if (!q.trim() && cat === 'all' && tab === 'all' && res.total > 0) {
@@ -69,7 +177,7 @@ export function AllFormsPage({ user }: { user?: AuthUser | null }) {
       })
       .catch(() => undefined)
       .finally(() => setLoading(false));
-  }, [q, cat, tab, page]);
+  }, [q, cat, tab, page, previewExtras]);
 
   useEffect(() => {
     if (!dropdownOpen) return;
@@ -86,9 +194,25 @@ export function AllFormsPage({ user }: { user?: AuthUser | null }) {
   const startIdx = total === 0 ? 0 : (page - 1) * PAGE_SIZE + 1;
   const endIdx = Math.min(total, page * PAGE_SIZE);
 
+  const displayCategories = useMemo(() => {
+    if (!IS_PREVIEW_BUILD || previewExtras.length === 0) return categories;
+    return [
+      {
+        id: PREVIEW_NEW_CAT_SLUG,
+        slug: PREVIEW_NEW_CAT_SLUG,
+        name_en: 'New Approved (Preview)',
+        name_gu: 'નવા મંજૂર ફોર્મ્સ (Preview)',
+        icon_name: 'folder',
+        sort_order: -1,
+        form_count: previewExtras.length,
+      },
+      ...categories,
+    ];
+  }, [categories, previewExtras]);
+
   const activeCategoryObj = useMemo(
-    () => categories.find((c) => c.slug === cat) || null,
-    [categories, cat],
+    () => displayCategories.find((c) => c.slug === cat) || null,
+    [displayCategories, cat],
   );
 
   const activeCategoryLabel = activeCategoryObj
@@ -129,7 +253,7 @@ export function AllFormsPage({ user }: { user?: AuthUser | null }) {
                 </p>
               </div>
               <span className="rounded-full bg-orange-50 border border-orange-200 px-2 py-0.5 text-[11px] font-bold text-[#c2410c]">
-                {categories.length}
+                {displayCategories.length}
               </span>
             </div>
 
@@ -156,7 +280,7 @@ export function AllFormsPage({ user }: { user?: AuthUser | null }) {
                 </span>
               </button>
 
-              {categories.map((c) => {
+              {displayCategories.map((c) => {
                 const isActive = cat === c.slug;
                 return (
                   <button
@@ -218,7 +342,7 @@ export function AllFormsPage({ user }: { user?: AuthUser | null }) {
                   >
                     {t(`બધી કેટેગરી (${allCount || total})`, `All categories (${allCount || total})`)}
                   </button>
-                  {categories.map((c) => {
+                  {displayCategories.map((c) => {
                     const isActive = cat === c.slug;
                     return (
                       <button
@@ -376,7 +500,10 @@ export function AllFormsPage({ user }: { user?: AuthUser | null }) {
                                 TRENDING
                               </span>
                             ) : null}
-                            <Link to={`/forms/${f.slug}`} className="font-bold text-sm sm:text-[15px] text-slate-900 hover:text-brand-blue block leading-snug">
+                            <Link
+                              to={f.category_slug === PREVIEW_NEW_CAT_SLUG ? `/forms/${f.slug}/fill` : `/forms/${f.slug}`}
+                              className="font-bold text-sm sm:text-[15px] text-slate-900 hover:text-brand-blue block leading-snug"
+                            >
                               {lang === 'en' ? f.title_en : f.title_gu}
                             </Link>
                             <span className="text-xs text-slate-500 mt-0.5 block">

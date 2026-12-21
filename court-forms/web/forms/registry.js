@@ -20,6 +20,8 @@ import exhibitMarkingSchema from './exhibit-marking-application/schema.js';
 import exhibitMarkingTemplate from './exhibit-marking-application/template.js';
 import gpNaConstSchema from './gp-na-construction-permission/schema.js';
 import gpNaConstTemplate from './gp-na-construction-permission/template.js';
+import gpAssRegSchema from './gp-property-assessment-registration/schema.js';
+import gpAssRegTemplate from './gp-property-assessment-registration/template.js';
 import gpProfTaxSchema from './gp-profession-tax-register-entry/schema.js';
 import gpProfTaxTemplate from './gp-profession-tax-register-entry/template.js';
 import gpEncEntSchema from './gp-property-encumbrance-entry/schema.js';
@@ -153,6 +155,20 @@ export const forms = {
     officialSourceLabel: 'Gram Panchayat Application Form (Profession Tax Register Entry)',
     schema: gpProfTaxSchema,
     template: gpProfTaxTemplate,
+  },
+  'gp-property-assessment-registration': {
+    id: 'gp-property-assessment-registration',
+    formNumber: 42,
+    title: 'આકારણી પત્રકે મિલકતની નોંધણી કરવા માટેની.અરજી (ગ્રામ પંચાયત)',
+    titleEn: 'Gram Panchayat Property Assessment Register Registration Application',
+    version: '1.0.0',
+    updatedAt: '2026-12-21',
+    status: 'approved',
+    replacesSlugs: [],
+    officialSourceUrl: 'https://panchayat.gujarat.gov.in/',
+    officialSourceLabel: 'Gram Panchayat Application Form (Property Assessment Registration)',
+    schema: gpAssRegSchema,
+    template: gpAssRegTemplate,
   },
   'gp-property-encumbrance-entry': {
     id: 'gp-property-encumbrance-entry',

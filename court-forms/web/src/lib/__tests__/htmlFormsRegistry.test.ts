@@ -850,4 +850,30 @@ describe('shared/helpers.js & new Chromium HTML forms', () => {
     expect(filledHtml).toContain('પટેલ મગનભાઈ હરિભાઈ');
     expect(filledHtml).toContain('15/10/2026');
   });
+
+  it('registers Form #42 (gp-property-assessment-registration) as approved with blank GP defaults, optional deed type, omitted CamScanner, and verbatim text', () => {
+    const f = forms['gp-property-assessment-registration'];
+    expect(f).toBeDefined();
+    expect(f.status).toBe('approved');
+    expect(findApprovedHtmlFormBySlug('gp-property-assessment-registration')?.id).toBe('gp-property-assessment-registration');
+    expect(f.schema.find((x) => x.id === 'panchayat_name')?.required).toBe(false);
+    expect(f.schema.find((x) => x.id === 'office_taluka')?.required).toBe(false);
+    expect(f.schema.find((x) => x.id === 'office_district')?.required).toBe(false);
+    expect(f.schema.find((x) => x.id === 'deed_doc_type')?.required).toBe(false);
+    expect(f.schema.find((x) => x.id === 'construction_area_details')?.required).toBe(true);
+
+    const emptyHtml = f.template({});
+    expect(emptyHtml).toContain('આકારણી પત્રકે મિલકતની નોંધણી કરવા માટેની.અરજી');
+    expect(emptyHtml).toContain('તલાટી કમ મંત્રી,');
+    expect(emptyHtml).toContain('ઉપરોકત');
+    expect(emptyHtml).toContain('બિડાણ:-');
+    expect(emptyHtml).toContain('દસ્તાવેજ ની નકલ.');
+    expect(emptyHtml).toContain('સંમતી(સંયુક્ત');
+    expect(emptyHtml).toContain('કચેરીના ઉપયોગ માટે');
+    expect(emptyHtml).not.toContain('પાલી');
+    expect(emptyHtml).not.toContain('ગળતેશ્વર');
+    expect(emptyHtml).not.toContain('ખેડા');
+    expect(emptyHtml).not.toContain('CamScanner');
+    expect(emptyHtml).not.toMatch(/undefined|null|—/);
+  });
 });
