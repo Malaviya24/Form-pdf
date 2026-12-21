@@ -727,4 +727,44 @@ describe('shared/helpers.js & new Chromium HTML forms', () => {
     const filledHtml = f.template({ property_assessment_no: '૭૭૭/ઘ' });
     expect((filledHtml.match(/૭૭૭\/ઘ/g) || []).length).toBe(2);
   });
+
+  it('registers Form #39 (gp-property-living-heirship) as approved with required heir 1, extraGroup heirs 2-4, blank GP defaults, omitted CamScanner, and verbatim text', () => {
+    const f = forms['gp-property-living-heirship'];
+    expect(f).toBeDefined();
+    expect(f.status).toBe('approved');
+    expect(findApprovedHtmlFormBySlug('gp-property-living-heirship')?.id).toBe('gp-property-living-heirship');
+    expect(f.schema.find((x) => x.id === 'panchayat_name')?.required).toBe(false);
+    expect(f.schema.find((x) => x.id === 'office_taluka')?.required).toBe(false);
+    expect(f.schema.find((x) => x.id === 'office_district')?.required).toBe(false);
+    expect(f.schema.find((x) => x.id === 'heir_1_name')?.required).toBe(true);
+    expect(f.schema.find((x) => x.id === 'heir_1_age')?.required).toBe(true);
+    expect(f.schema.find((x) => x.id === 'heir_1_relation')?.required).toBe(true);
+    expect(f.schema.find((x) => x.id === 'heir_2_name')?.extraGroup).toBe('extra_heirs');
+    expect(f.schema.find((x) => x.id === 'heir_4_relation')?.required).toBe(false);
+
+    const emptyHtml = f.template({});
+    expect(emptyHtml).toContain('મિલ્કતમાં હયાત વારસાઈ કરવા માટેની અરજી');
+    expect(emptyHtml).toContain('તલાટી કમ મંત્રી શ્રી,');
+    expect(emptyHtml).toContain('ઉપરોકત');
+    expect(emptyHtml).toContain('નથી.આ સાથે');
+    expect(emptyHtml).toContain('સામેલ છે..');
+    expect(emptyHtml).toContain('લ્હેણું');
+    expect(emptyHtml).toContain('પૂરતું');
+    expect(emptyHtml).toContain('કચેરીના ઉપયોગ માટે.');
+    expect(emptyHtml).not.toContain('પાલી');
+    expect(emptyHtml).not.toContain('ગળતેશ્વર');
+    expect(emptyHtml).not.toContain('ખેડા');
+    expect(emptyHtml).not.toContain('CamScanner');
+    expect(emptyHtml).not.toContain('line-through');
+    expect(emptyHtml).not.toMatch(/undefined|null|—/);
+
+    const filledHtml = f.template({
+      property_assessment_no: '૮૮૮/ચ',
+      heir_1_name: 'પટેલ વિજય',
+      heir_1_age: '26',
+      heir_1_relation: 'પુત્ર',
+    });
+    expect((filledHtml.match(/૮૮૮\/ચ/g) || []).length).toBe(2);
+    expect(filledHtml).toContain('પટેલ વિજય');
+  });
 });
