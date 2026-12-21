@@ -807,4 +807,47 @@ describe('shared/helpers.js & new Chromium HTML forms', () => {
     expect((filledHtml.match(/૨૪૫\/અ પૈકી ૨/g) || []).length).toBe(2); // Subject + Body
     expect(filledHtml).toContain('૧૫૦');
   });
+
+  it('registers Form #41 (gp-property-heirship) as approved with separate deceased owner, required heir 1, extraGroup heirs 2-4, blank GP defaults, omitted CamScanner, and verbatim text', () => {
+    const f = forms['gp-property-heirship'];
+    expect(f).toBeDefined();
+    expect(f.status).toBe('approved');
+    expect(findApprovedHtmlFormBySlug('gp-property-heirship')?.id).toBe('gp-property-heirship');
+    expect(f.schema.find((x) => x.id === 'panchayat_name')?.required).toBe(false);
+    expect(f.schema.find((x) => x.id === 'existing_owner_name')?.required).toBe(true);
+    expect(f.schema.find((x) => x.id === 'deceased_owner_name')?.required).toBe(true);
+    expect(f.schema.find((x) => x.id === 'date_of_death')?.required).toBe(true);
+    expect(f.schema.find((x) => x.id === 'heir_1_name')?.required).toBe(true);
+    expect(f.schema.find((x) => x.id === 'heir_2_name')?.extraGroup).toBe('extra_heirs');
+    expect(f.schema.find((x) => x.id === 'heir_4_relation')?.required).toBe(false);
+
+    const emptyHtml = f.template({});
+    expect(emptyHtml).toContain('મિલ્કત નંબરમાં વારસાઈ કરવા માટે ની અરજી');
+    expect(emptyHtml).toContain('તલાટી કમ મંત્રી શ્રી,');
+    expect(emptyHtml).toContain('ઉપરોકત');
+    expect(emptyHtml).toContain('માલીક');
+    expect(emptyHtml).toContain('વારસદારોને નામ');
+    expect(emptyHtml).toContain('નથી.આ સાથે');
+    expect(emptyHtml).toContain('સામેલ છે..');
+    expect(emptyHtml).toContain('મરણ નો દાખલો');
+    expect(emptyHtml).toContain('કચેરીના ઉપયોગ માટે.');
+    expect(emptyHtml).not.toContain('પાલી');
+    expect(emptyHtml).not.toContain('ગળતેશ્વર');
+    expect(emptyHtml).not.toContain('ખેડા');
+    expect(emptyHtml).not.toContain('CamScanner');
+    expect(emptyHtml).not.toContain('line-through');
+    expect(emptyHtml).not.toMatch(/undefined|null|—/);
+
+    const filledHtml = f.template({
+      property_assessment_no: '૯૦૯/છ',
+      existing_owner_name: 'પટેલ રમેશભાઈ અને મગનભાઈ',
+      deceased_owner_name: 'પટેલ મગનભાઈ હરિભાઈ',
+      date_of_death: '2026-10-15',
+      heir_1_name: 'પટેલ રમેશભાઈ',
+    });
+    expect((filledHtml.match(/૯૦૯\/છ/g) || []).length).toBe(2);
+    expect(filledHtml).toContain('પટેલ રમેશભાઈ અને મગનભાઈ');
+    expect(filledHtml).toContain('પટેલ મગનભાઈ હરિભાઈ');
+    expect(filledHtml).toContain('15/10/2026');
+  });
 });

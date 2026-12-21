@@ -26,6 +26,8 @@ import gpEncEntSchema from './gp-property-encumbrance-entry/schema.js';
 import gpEncEntTemplate from './gp-property-encumbrance-entry/template.js';
 import gpEncRemSchema from './gp-property-encumbrance-removal/schema.js';
 import gpEncRemTemplate from './gp-property-encumbrance-removal/template.js';
+import gpHeirSchema from './gp-property-heirship/schema.js';
+import gpHeirTemplate from './gp-property-heirship/template.js';
 import gpLivingHeirSchema from './gp-property-living-heirship/schema.js';
 import gpLivingHeirTemplate from './gp-property-living-heirship/template.js';
 import gpNameChgSchema from './gp-property-name-change/schema.js';
@@ -179,6 +181,20 @@ export const forms = {
     officialSourceLabel: 'Gram Panchayat Application Form (Property Encumbrance Removal)',
     schema: gpEncRemSchema,
     template: gpEncRemTemplate,
+  },
+  'gp-property-heirship': {
+    id: 'gp-property-heirship',
+    formNumber: 41,
+    title: 'મિલ્કત નંબરમાં વારસાઈ કરવા માટે ની અરજી (ગ્રામ પંચાયત)',
+    titleEn: 'Gram Panchayat Property Heirship Application',
+    version: '1.0.0',
+    updatedAt: '2026-12-21',
+    status: 'approved',
+    replacesSlugs: [],
+    officialSourceUrl: 'https://panchayat.gujarat.gov.in/',
+    officialSourceLabel: 'Gram Panchayat Application Form (Property Heirship)',
+    schema: gpHeirSchema,
+    template: gpHeirTemplate,
   },
   'gp-property-living-heirship': {
     id: 'gp-property-living-heirship',
