@@ -947,4 +947,49 @@ describe('shared/helpers.js & new Chromium HTML forms', () => {
     expect(p2Split[1]).toContain('૪૫૬/પૈકી');
     expect(p2Split[1]).not.toContain('12/10/2026');
   });
+
+  it('registers Form #45 (edhara-right-release-minor-major) as approved with blank P2, blank edhara centre, optional clauses, tel/textarea types, omitted Page 43/44, and verbatim typos', () => {
+    const f = forms['edhara-right-release-minor-major'];
+    expect(f).toBeDefined();
+    expect(f.status).toBe('approved');
+    expect(findApprovedHtmlFormBySlug('edhara-right-release-minor-major')?.id).toBe('edhara-right-release-minor-major');
+    expect(f.schema.find((x) => x.id === 'mobile')?.type).toBe('tel');
+    expect(f.schema.find((x) => x.id === 'current_address')?.type).toBe('textarea');
+    expect(f.schema.find((x) => x.id === 'edhara_centre_place')?.required).toBe(false);
+    expect(f.schema.find((x) => x.id === 'relinquishing_serial_no')?.required).toBe(false);
+    expect(f.schema.find((x) => x.id === 'minor_serial_no')?.required).toBe(false);
+    expect(f.schema.find((x) => x.id === 'guardian_name')?.required).toBe(false);
+    expect(f.schema.find((x) => x.id === 'existing_h2_name')?.extraGroup).toBe('extra_existing_holders_2_5');
+    expect(f.schema.find((x) => x.id === 'existing_h5_area')?.extraGroup).toBe('extra_existing_holders_2_5');
+
+    const emptyHtml = f.template({});
+    expect(emptyHtml).toContain('હકક કમી/ સગીર પુખ્તની હકકપત્રકે નોધ દાખલ કરવાની અરજીનો નમુનો');
+    expect(emptyHtml).toContain('જલ્લો.');
+    expect(emptyHtml).toContain('બલોક ન.');
+    expect(emptyHtml).toContain('તરીકનુ');
+    expect(emptyHtml).toContain('હ શ્રી');
+    expect(emptyHtml).toContain('સદરહ જમીન');
+    expect(emptyHtml).toContain('પચોના');
+    expect(emptyHtml).toContain('અમાએ');
+    expect(emptyHtml).toContain('અરજદારજતો કરે છે');
+    expect(emptyHtml).toContain('૮અ');
+    expect(emptyHtml).not.toContain('વિરમગામ');
+    expect(emptyHtml).not.toContain('Page 43');
+    expect(emptyHtml).not.toContain('Page 44');
+    expect(emptyHtml).not.toMatch(/undefined|null|—/);
+
+    // Verify Page 2 stays completely blank even when filled
+    const filledHtml = f.template({
+      name: 'પટેલ રમેશભાઈ',
+      village: 'માંડલ',
+      taluka: 'વિરમગામ',
+      existing_h1_khata_no: '૧૨૩',
+    });
+    const p2Split = filledHtml.split('<div class="new-page"></div>');
+    expect(p2Split.length).toBe(2);
+    expect(p2Split[1]).not.toContain('પટેલ રમેશભાઈ');
+    expect(p2Split[1]).not.toContain('માંડલ');
+    expect(p2Split[1]).not.toContain('વિરમગામ');
+    expect(p2Split[1]).not.toContain('૧૨૩');
+  });
 });

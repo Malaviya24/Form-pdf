@@ -6,6 +6,8 @@ import domicileSchema from './domicile-residence-certificate/schema.js';
 import domicileTemplate from './domicile-residence-certificate/template.js';
 import edharaDelSchema from './edhara-deceased-name-deletion/schema.js';
 import edharaDelTemplate from './edhara-deceased-name-deletion/template.js';
+import edharaRelSchema from './edhara-right-release-minor-major/schema.js';
+import edharaRelTemplate from './edhara-right-release-minor-major/template.js';
 import edharaVarsaiSchema from './edhara-varsai-entry-application/schema.js';
 import edharaVarsaiTemplate from './edhara-varsai-entry-application/template.js';
 import ewsStateSchema from './ews-certificate-state-gujarat/schema.js';
@@ -355,6 +357,20 @@ export const forms = {
     officialSourceLabel: 'Revenue Department / e-Dhara Form (Deceased Name Deletion)',
     schema: edharaDelSchema,
     template: edharaDelTemplate,
+  },
+  'edhara-right-release-minor-major': {
+    id: 'edhara-right-release-minor-major',
+    formNumber: 45,
+    title: 'હકક કમી/ સગીર પુખ્તની હકકપત્રકે નોધ દાખલ કરવાની અરજીનો નમુનો (ઈ–ધારા)',
+    titleEn: 'e-Dhara Right Release / Minor-to-Major Entry Application',
+    version: '1.0.0',
+    updatedAt: '2026-12-21',
+    status: 'approved',
+    replacesSlugs: [],
+    officialSourceUrl: 'https://anyror.gujarat.gov.in/',
+    officialSourceLabel: 'Revenue Department / e-Dhara Form (Right Release / Minor-to-Major)',
+    schema: edharaRelSchema,
+    template: edharaRelTemplate,
   },
   'edhara-varsai-entry-application': {
     id: 'edhara-varsai-entry-application',
