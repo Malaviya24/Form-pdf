@@ -534,4 +534,27 @@ describe('shared/helpers.js & new Chromium HTML forms', () => {
     expect(badBride.status).toBe(400);
     expect(((await badBride.json()) as { error: string }).error).toContain('૧૮');
   });
+
+  it('registers Form #31 (closing-pursis-court) as approved with blank advocate default, reused represented_party, and verbatim court text', () => {
+    const f = forms['closing-pursis-court'];
+    expect(f).toBeDefined();
+    expect(f.status).toBe('approved');
+    expect(findApprovedHtmlFormBySlug('closing-pursis-court')?.id).toBe('closing-pursis-court');
+    expect(f.schema.find((x) => x.id === 'advocate_name')?.required).toBe(false);
+
+    const emptyHtml = f.template({});
+    expect(emptyHtml).toContain('ક્લોજીગ પુરસીસ');
+    expect(emptyHtml).toContain('પ્રા.વાદી');
+    expect(emptyHtml).toContain('વકીલીશ્રી');
+    expect(emptyHtml).toContain('માનસર');
+    expect(emptyHtml).toContain('લેખીત મૌખીક');
+    expect(emptyHtml).toContain('નામ.કોર્ટને');
+    expect(emptyHtml).toContain('નંબર.:-');
+    expect(emptyHtml).not.toContain('જે.એસ.શેખ');
+    expect(emptyHtml).not.toMatch(/undefined|null|—/);
+
+    const filledHtml = f.template({ represented_party: 'ફરીયાદી', advocate_name: 'એડવોકેટ એ. બી. પટેલ' });
+    expect((filledHtml.match(/ફરીયાદી/g) || []).length).toBeGreaterThanOrEqual(4); // label + 3 reused blanks
+    expect(filledHtml).toContain('એડવોકેટ એ. બી. પટેલ');
+  });
 });

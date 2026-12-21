@@ -10,6 +10,8 @@ import apostilleSchema from './apostille-document-verification/schema.js';
 import apostilleTemplate from './apostille-document-verification/template.js';
 import binAnamatSchema from './bin-anamat-jati-pramanpatra/schema.js';
 import binAnamatTemplate from './bin-anamat-jati-pramanpatra/template.js';
+import closingPursisSchema from './closing-pursis-court/schema.js';
+import closingPursisTemplate from './closing-pursis-court/template.js';
 import ews10Schema from './ews-10-percent-income-asset-form/schema.js';
 import ews10Template from './ews-10-percent-income-asset-form/template.js';
 import marriageDeclSchema from './marriage-declaration-bride-groom-gu/schema.js';
@@ -145,6 +147,20 @@ export const forms = {
     officialSourceLabel: 'Social Justice & Empowerment Dept, Gujarat (GR 30/05/2018)',
     schema: binAnamatSchema,
     template: binAnamatTemplate,
+  },
+  'closing-pursis-court': {
+    id: 'closing-pursis-court',
+    formNumber: 31,
+    title: 'ક્લોજીગ પુરસીસ (કોર્ટ ફોર્મ)',
+    titleEn: 'Closing Pursis (Court Application)',
+    version: '1.0.0',
+    updatedAt: '2026-12-21',
+    status: 'approved',
+    replacesSlugs: [],
+    officialSourceUrl: 'https://gujarathighcourt.nic.in/',
+    officialSourceLabel: 'Standard Gujarat Court Template (Closing Pursis)',
+    schema: closingPursisSchema,
+    template: closingPursisTemplate,
   },
   'ews-10-percent-income-asset-form': {
     id: 'ews-10-percent-income-asset-form',
