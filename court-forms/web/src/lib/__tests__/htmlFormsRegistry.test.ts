@@ -1059,4 +1059,32 @@ describe('shared/helpers.js & new Chromium HTML forms', () => {
     expect((filledHtml.match(/પાલી/g) || []).length).toBe(2);
     expect((filledHtml.match(/પટેલ મગનભાઈ/g) || []).length).toBe(2);
   });
+
+  it('registers Form #48 (gp-same-person-certificate-talati) as approved with 35mmx45mm photo box, blank panchayat default, optional surname/caste, omitted Page 16, and verbatim typos', () => {
+    const f = forms['gp-same-person-certificate-talati'];
+    expect(f).toBeDefined();
+    expect(f.status).toBe('approved');
+    expect(findApprovedHtmlFormBySlug('gp-same-person-certificate-talati')?.id).toBe('gp-same-person-certificate-talati');
+    expect(f.schema.find((x) => x.id === 'panchayat_name')?.required).toBe(false);
+    expect(f.schema.find((x) => x.id === 'date')?.required).toBe(false);
+    expect(f.schema.find((x) => x.id === 'surname')?.required).toBe(false);
+    expect(f.schema.find((x) => x.id === 'caste')?.required).toBe(false);
+    expect(f.schema.find((x) => x.id === 'alternate_name')?.required).toBe(true);
+
+    const emptyHtml = f.template({});
+    expect(emptyHtml).toContain('-: દાખલો :-');
+    expect(emptyHtml).toContain('35mm');
+    expect(emptyHtml).toContain('45mm');
+    expect(emptyHtml).toContain('ગ્રામ પંચાતય કચેરી');
+    expect(emptyHtml).toContain('આધાર કાર્ડ/એલ.સી/ઈલેકશન કાર્ડ');
+    expect(emptyHtml).toContain('વ્યકિત');
+    expect(emptyHtml).toContain('જ્ઞાતી');
+    expect(emptyHtml).toContain('ખાત્રી');
+    expect(emptyHtml).not.toContain('Page 16');
+    expect(emptyHtml).not.toMatch(/undefined|null|—/);
+
+    // Reuses panchayat_name twice
+    const filledHtml = f.template({ panchayat_name: 'પાલી' });
+    expect((filledHtml.match(/પાલી/g) || []).length).toBe(2);
+  });
 });

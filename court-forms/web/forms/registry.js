@@ -46,6 +46,8 @@ import gpNameChgSchema from './gp-property-name-change/schema.js';
 import gpNameChgTemplate from './gp-property-name-change/template.js';
 import gpSubAbSchema from './gp-property-subdivision-ab/schema.js';
 import gpSubAbTemplate from './gp-property-subdivision-ab/template.js';
+import gpSamePersSchema from './gp-same-person-certificate-talati/schema.js';
+import gpSamePersTemplate from './gp-same-person-certificate-talati/template.js';
 import marriageDeclSchema from './marriage-declaration-bride-groom-gu/schema.js';
 import marriageDeclTemplate from './marriage-declaration-bride-groom-gu/template.js';
 import marriageListFwdSchema from './marriage-list-forwarding-app/schema.js';
@@ -291,6 +293,20 @@ export const forms = {
     officialSourceLabel: 'Gram Panchayat Application Form (Property A/B Subdivision)',
     schema: gpSubAbSchema,
     template: gpSubAbTemplate,
+  },
+  'gp-same-person-certificate-talati': {
+    id: 'gp-same-person-certificate-talati',
+    formNumber: 48,
+    title: 'દાખલો — એક જ વ્યક્તિ / અલગ નામ પ્રમાણપત્ર (ગ્રામ પંચાયત)',
+    titleEn: 'Gram Panchayat Same-Person / Alias Certificate',
+    version: '1.0.0',
+    updatedAt: '2026-12-21',
+    status: 'approved',
+    replacesSlugs: [],
+    officialSourceUrl: 'https://panchayat.gujarat.gov.in/',
+    officialSourceLabel: 'Gram Panchayat Same-Person Certificate (Talati-cum-Mantri)',
+    schema: gpSamePersSchema,
+    template: gpSamePersTemplate,
   },
   'income-certificate-application': {
     id: 'income-certificate-application',
