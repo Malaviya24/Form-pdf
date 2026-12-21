@@ -56,6 +56,7 @@ Each form is converted one by one from `source-forms/` / `r2-seed/pdfs/` as clea
 | 29 | `marriage-list-forwarding-app` | લગ્ન યાદી મોકલવા માટેની અરજી (નમુનો-૧) | **approved** | 2026-12-21 |
 | 30 | `marriage-registration-list-mem` | લગ્ન નોંધણીની યાદી (કલમ-૫) | **approved** | 2026-12-21 |
 | 31 | `closing-pursis-court` | ક્લોજીગ પુરસીસ (કોર્ટ ફોર્મ) | **approved** | 2026-12-21 |
+| 32 | `exhibit-marking-application` | દસ્તાવેજી પુરાવાને આંકે પાડવા માટેની અરજી. | **approved** | 2026-12-21 |
 
 ## Preserved Original Typos Log
 - **Form 10 (`na-permission-section-65-bharuch`):** Verbatim scan spellings preserved as approved — Page 1: `કલેકરશ્રી` (3(1) & 3(2)), `(૨) રહેણાંકના હેતુ માટે` repeated for 45 days instead of બિન-રહેણાંક; Page 2: `મહેૂલ` (`વિષય` line), `કયા આવેલી છે`; Page 3: `પ્રશ્ન તળેની` (item 11); Page 5: `અઘતન` (items 2, 3), `કુલમુખત્યારનેં` (item 12); Page 6: `હવી જોઈએ` (item 1), `જોડવાન` (subtitle), `ઝોનીના` (item 3), `ઔધિગક` (item 6), `મેજીસ્ટુટની` (item 9), `માગંવામાં`, `સીવીલ અસવીએશન`, `મેળવવાન`, `નિયમોન પાલન કરવાન` (item 13), `વાયુસુનાના` (item 14), `સબંધીત` (item 15).
@@ -79,3 +80,4 @@ Each form is converted one by one from `source-forms/` / `r2-seed/pdfs/` as clea
 - **Form 29 (`marriage-list-forwarding-app`, Batch 2 #2):** `all dhkhla.pdf` p9 verbatim wording preserved (`નમુનો-૧`, `આવેલશરતોનું`, `અનપ`, `પત્નિની સહી`, `(બે નકલમાં )`); no meaning-changing typos. `Page 9` PDF label omitted cleanly.
 - **Form 30 (`marriage-registration-list-mem`, Batch 2 #3):** `all dhkhla.pdf` p10 verbatim wording preserved (`માટ`, `પુરતી`, `પુરૂ`, `અપરણીત`/`પરણીત`, skipped `(ઘ)` in items 8–9), including **2 meaning-changing typos flagged for advocate**: (1) item `૪.(છ)` under Bride repeats male wording `વિધુર` and `કેટલી પત્નીઓ હયાત છે?`; (2) item `૯.(ક)` repeats `પ્રથમ સાક્ષીનું પુરૂ નામ`. `Page 10` PDF label omitted cleanly. Age validation enforced (groom 21+, bride 18+).
 - **Form 31 (`closing-pursis-court`, Batch 2 #4):** `CLOSING PURSIS.pdf` verbatim wording preserved (`ક્લોજીગ પુરસીસ`, `નંબર.:-`, `પ્રા.વાદી`, `તર્ફે`, `વકીલીશ્રી`, `માનસર`, `લેખીત મૌખીક`, `નામ.કોર્ટને`). Hardcoded advocate name `જે.એસ.શેખ` removed (`advocate_name` optional, blank default). No meaning-changing typos.
+- **Form 32 (`exhibit-marking-application`, Batch 2 #5):** `આંકે પાડવાની અરજી.pdf` verbatim wording preserved (`વિરુધ્ધ`, `લીસ્ટથી`, `પ્રમાણીક`, `રજુ`, `દસ્તાવેજી પુરાવા ને`, `લઇ`, `હિત માં`, `રહે હુકમ`, `ફરમાશોજી.`); `/20` shown only when `case_number` is empty. No meaning-changing typos.

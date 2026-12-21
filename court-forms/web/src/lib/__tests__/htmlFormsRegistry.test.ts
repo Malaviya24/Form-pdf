@@ -557,4 +557,27 @@ describe('shared/helpers.js & new Chromium HTML forms', () => {
     expect((filledHtml.match(/ફરીયાદી/g) || []).length).toBeGreaterThanOrEqual(4); // label + 3 reused blanks
     expect(filledHtml).toContain('એડવોકેટ એ. બી. પટેલ');
   });
+
+  it('registers Form #32 (exhibit-marking-application) as approved with verbatim text, /20 skeleton toggle, and reused represented_party', () => {
+    const f = forms['exhibit-marking-application'];
+    expect(f).toBeDefined();
+    expect(f.status).toBe('approved');
+    expect(findApprovedHtmlFormBySlug('exhibit-marking-application')?.id).toBe('exhibit-marking-application');
+    expect(f.schema.find((x) => x.id === 'court_station')?.required).toBe(false);
+    expect(f.schema.find((x) => x.id === 'exhibit_from')?.required).toBe(false);
+    expect(f.schema.find((x) => x.id === 'exhibit_to')?.required).toBe(false);
+
+    const emptyHtml = f.template({});
+    expect(emptyHtml).toContain('/20');
+    expect(emptyHtml).toContain('વિરુધ્ધ');
+    expect(emptyHtml).toContain('લીસ્ટથી');
+    expect(emptyHtml).toContain('પ્રમાણીક');
+    expect(emptyHtml).toContain('હિત માં');
+    expect(emptyHtml).not.toMatch(/undefined|null|—/);
+
+    const filledHtml = f.template({ case_number: 'ક્રિ.કેસ નં. ૧૪૫/૨૦૨૬', represented_party: 'આરોપી' });
+    expect(filledHtml).toContain('ક્રિ.કેસ નં. ૧૪૫/૨૦૨૬');
+    expect(filledHtml).not.toContain('>/20<');
+    expect((filledHtml.match(/આરોપી/g) || []).length).toBeGreaterThanOrEqual(3); // label + 2 reused blanks
+  });
 });

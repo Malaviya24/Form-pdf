@@ -14,6 +14,8 @@ import closingPursisSchema from './closing-pursis-court/schema.js';
 import closingPursisTemplate from './closing-pursis-court/template.js';
 import ews10Schema from './ews-10-percent-income-asset-form/schema.js';
 import ews10Template from './ews-10-percent-income-asset-form/template.js';
+import exhibitMarkingSchema from './exhibit-marking-application/schema.js';
+import exhibitMarkingTemplate from './exhibit-marking-application/template.js';
 import marriageDeclSchema from './marriage-declaration-bride-groom-gu/schema.js';
 import marriageDeclTemplate from './marriage-declaration-bride-groom-gu/template.js';
 import marriageListFwdSchema from './marriage-list-forwarding-app/schema.js';
@@ -77,6 +79,20 @@ export const forms = {
     officialSourceLabel: 'Digital Gujarat Portal (Revenue Department Form 1/40)',
     schema: scStSchema,
     template: scStTemplate,
+  },
+  'exhibit-marking-application': {
+    id: 'exhibit-marking-application',
+    formNumber: 32,
+    title: 'દસ્તાવેજી પુરાવાને આંકે પાડવા માટેની અરજી.',
+    titleEn: 'Exhibit Marking Application (Court Form)',
+    version: '1.0.0',
+    updatedAt: '2026-12-21',
+    status: 'approved',
+    replacesSlugs: [],
+    officialSourceUrl: 'https://gujarathighcourt.nic.in/',
+    officialSourceLabel: 'Standard Gujarat Court Template (Exhibit Marking Application)',
+    schema: exhibitMarkingSchema,
+    template: exhibitMarkingTemplate,
   },
   'income-certificate-application': {
     id: 'income-certificate-application',
