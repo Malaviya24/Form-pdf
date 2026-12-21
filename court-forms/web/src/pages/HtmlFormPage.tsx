@@ -24,6 +24,13 @@ import { downloadBlobFile } from '../lib/downloadFile';
 import { buildRandomHtmlFormData } from '../lib/htmlFormDemoFill';
 import { saveCreatedPdfToVault } from '../lib/localVault';
 
+type ShowWhen = {
+  field: string;
+  equals?: string;
+  startsWith?: string;
+  in?: string[];
+};
+
 type SchemaField = {
   id: string;
   label: string;
@@ -35,7 +42,26 @@ type SchemaField = {
   minError?: string;
   extraGroup?: string;
   extraGroupLabel?: string;
+  showWhen?: ShowWhen;
 };
+
+function isFieldVisible(
+  f: SchemaField,
+  values: Record<string, string>,
+  schemaById: Map<string, SchemaField>,
+  seen = new Set<string>(),
+): boolean {
+  if (!f.showWhen) return true;
+  if (seen.has(f.id)) return true;
+  seen.add(f.id);
+  const parent = schemaById.get(f.showWhen.field);
+  if (parent && !isFieldVisible(parent, values, schemaById, seen)) return false;
+  const actual = String(values[f.showWhen.field] ?? '').trim();
+  if (f.showWhen.equals !== undefined && actual !== f.showWhen.equals) return false;
+  if (f.showWhen.startsWith !== undefined && !actual.startsWith(f.showWhen.startsWith)) return false;
+  if (f.showWhen.in !== undefined && !f.showWhen.in.includes(actual)) return false;
+  return true;
+}
 
 function parseNumericValue(raw: string): number {
   const normalized = raw
@@ -80,6 +106,14 @@ export function HtmlFormPage({ forcedId }: { forcedId?: string } = {}) {
   const [lastPdf, setLastPdf] = useState<{ blob: Blob; bytes: Uint8Array; fileName: string } | null>(null);
   const [previewMode, setPreviewMode] = useState<'live' | 'pdf'>('live');
 
+  const schemaById = useMemo(() => {
+    const map = new Map<string, SchemaField>();
+    if (form) {
+      for (const f of form.schema) map.set(f.id, f);
+    }
+    return map;
+  }, [form]);
+
   const previewBodyHtml = useMemo(() => {
     if (!form) return '';
     return form.template(values);
@@ -121,6 +155,7 @@ export function HtmlFormPage({ forcedId }: { forcedId?: string } = {}) {
   const validateRequired = (): boolean => {
     const errors: Record<string, string> = {};
     for (const f of form.schema) {
+      if (!isFieldVisible(f, values, schemaById)) continue;
       const raw = String(values[f.id] ?? '').trim();
       if (f.required && !raw) {
         errors[f.id] = `કૃપા કરીને "${f.label}" ભરો.`;
@@ -194,6 +229,12 @@ export function HtmlFormPage({ forcedId }: { forcedId?: string } = {}) {
     setFormError(null);
     setDownloadStatus(null);
     try {
+      const payloadData: Record<string, string> = {};
+      for (const f of form.schema) {
+        if (isFieldVisible(f, values, schemaById) && values[f.id] !== undefined) {
+          payloadData[f.id] = values[f.id];
+        }
+      }
       const resp = await fetch(apiUrl('/api/pdf'), {
         method: 'POST',
         headers: {
@@ -202,7 +243,7 @@ export function HtmlFormPage({ forcedId }: { forcedId?: string } = {}) {
         },
         body: JSON.stringify({
           formId: form.id,
-          data: values,
+          data: payloadData,
           ...(previewKey ? { previewKey } : {}),
         }),
       });
@@ -386,6 +427,7 @@ export function HtmlFormPage({ forcedId }: { forcedId?: string } = {}) {
                   const seenExpandedHeader = new Set<string>();
 
                   return form.schema.map((f) => {
+                    if (!isFieldVisible(f, values, schemaById)) return null;
                     if (f.extraGroup && !expandedGroups[f.extraGroup]) {
                       if (seenCollapsed.has(f.extraGroup)) return null;
                       seenCollapsed.add(f.extraGroup);

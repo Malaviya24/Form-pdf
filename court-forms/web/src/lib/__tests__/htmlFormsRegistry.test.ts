@@ -398,4 +398,52 @@ describe('shared/helpers.js & new Chromium HTML forms', () => {
       globalThis.fetch = origFetch;
     }
   });
+
+  it('registers Form-K (rti-application-form-k) as approved with optional fee mode, omitted Gazette header, no strikethrough, and clean conditional gating', () => {
+    const formK = forms['rti-application-form-k'];
+    expect(formK).toBeDefined();
+    expect(formK.status).toBe('approved');
+    expect(findApprovedHtmlFormBySlug('rti-application-form-k')?.id).toBe('rti-application-form-k');
+
+    const feeModeField = formK.schema.find((f) => f.id === 'fee_payment_mode');
+    expect(feeModeField?.required).toBe(false);
+    const mobileField = formK.schema.find((f) => f.id === 'mobile');
+    expect(mobileField?.required).toBe(false);
+
+    // Empty render: keeps all *(૧)..*(૬) lines verbatim, omits Gazette header, no strike-through, no undefined/null
+    const emptyHtml = formK.template({});
+    expect(emptyHtml).not.toContain('PART IV-A');
+    expect(emptyHtml).not.toContain('61-5');
+    expect(emptyHtml).not.toContain('61-6');
+    expect(emptyHtml).not.toContain('line-through');
+    expect(emptyHtml).not.toContain('<del');
+    expect(emptyHtml).not.toContain('<s ');
+    expect(emptyHtml).toContain('રૂા.૨૦/–');
+    expect(emptyHtml).toContain('*લાગુ પડતુ ન હોય તે છેકી નાંખવું.');
+    expect(emptyHtml).not.toMatch(/undefined|null/);
+
+    // Conditional gating: stale fields for non-selected modes must NOT appear in rendered HTML
+    const ddHtml = formK.template({
+      fee_payment_mode: '*(૨) ડિમાન્ડ ડ્રાફ્ટ / પે ઓર્ડર / ભારતીય પોસ્ટલ ઓર્ડર',
+      fee_cash_receipt_no: 'STALE-RECEIPT-999',
+      fee_stamp_amount: 'STALE-999',
+      fee_dd_number: 'IPO-4455',
+      fee_dd_amount: '20/-',
+      fee_dd_favour_type: "*(૧) 'ગુજરાત સરકાર'",
+      fee_dd_favour_other: 'STALE-OTHER',
+    });
+    expect(ddHtml).toContain('IPO-4455');
+    expect(ddHtml).toContain('20/-');
+    expect(ddHtml).not.toContain('STALE-RECEIPT-999');
+    expect(ddHtml).not.toContain('STALE-999');
+    expect(ddHtml).not.toContain('STALE-OTHER');
+    expect(ddHtml).not.toContain('line-through');
+
+    // No auto number-to-words conversion when only cash numeric amount is provided
+    const cashHtml = formK.template({
+      fee_payment_mode: '*(૧) કચેરીમાં રોકડ / પહોંચથી ચૂકવેલ',
+      fee_cash_amount_num: '20',
+    });
+    expect(cashHtml).not.toContain('વીસ');
+  });
 });

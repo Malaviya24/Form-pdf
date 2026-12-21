@@ -44,6 +44,8 @@ import rcTransferSchema from './ration-card-transfer-form-6b/schema.js';
 import rcTransferTemplate from './ration-card-transfer-form-6b/template.js';
 import revCopySchema from './revenue-certified-copy-application/schema.js';
 import revCopyTemplate from './revenue-certified-copy-application/template.js';
+import rtiAppKSchema from './rti-application-form-k/schema.js';
+import rtiAppKTemplate from './rti-application-form-k/template.js';
 import rtiAppealSchema from './rti-first-appeal-prescribed-format/schema.js';
 import rtiAppealTemplate from './rti-first-appeal-prescribed-format/template.js';
 import sebcSchema from './sebc-certificate-form-39/schema.js';
@@ -377,6 +379,20 @@ export const forms = {
     officialSourceLabel: 'Digital Gujarat / Revenue Department (Appendix 1/38)',
     schema: revCopySchema,
     template: revCopyTemplate,
+  },
+  'rti-application-form-k': {
+    id: 'rti-application-form-k',
+    formNumber: 28,
+    title: 'માહિતી મેળવવા માટેની અરજીનો નમૂનો - RTI (નમૂનો–ક, નિયમ–૩(૧))',
+    titleEn: 'RTI Information Application (Form-K / Rule 3(1))',
+    version: '1.0.0',
+    updatedAt: '2026-12-21',
+    status: 'approved',
+    replacesSlugs: [],
+    officialSourceUrl: 'https://www.digitalgujarat.gov.in/',
+    officialSourceLabel: 'Gujarat Right to Information Rules, 2010 (Form-K / Rule 3(1))',
+    schema: rtiAppKSchema,
+    template: rtiAppKTemplate,
   },
   'rti-first-appeal-prescribed-format': {
     id: 'rti-first-appeal-prescribed-format',
