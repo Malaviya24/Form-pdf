@@ -24,6 +24,8 @@ import exemptionAdjSchema from './exemption-adjournment-application/schema.js';
 import exemptionAdjTemplate from './exemption-adjournment-application/template.js';
 import exhibitMarkingSchema from './exhibit-marking-application/schema.js';
 import exhibitMarkingTemplate from './exhibit-marking-application/template.js';
+import gpIncTalSchema from './gp-income-certificate-talati/schema.js';
+import gpIncTalTemplate from './gp-income-certificate-talati/template.js';
 import gpNaConstSchema from './gp-na-construction-permission/schema.js';
 import gpNaConstTemplate from './gp-na-construction-permission/template.js';
 import gpAssRegSchema from './gp-property-assessment-registration/schema.js';
@@ -133,6 +135,20 @@ export const forms = {
     officialSourceLabel: 'Standard Gujarat Court Template (Exhibit Marking Application)',
     schema: exhibitMarkingSchema,
     template: exhibitMarkingTemplate,
+  },
+  'gp-income-certificate-talati': {
+    id: 'gp-income-certificate-talati',
+    formNumber: 46,
+    title: 'આવકનો દાખલો (તલાટી-કમ-મંત્રી / ગ્રામ પંચાયત)',
+    titleEn: 'Gram Panchayat / Talati Income Certificate',
+    version: '1.0.0',
+    updatedAt: '2026-12-21',
+    status: 'approved',
+    replacesSlugs: [],
+    officialSourceUrl: 'https://panchayat.gujarat.gov.in/',
+    officialSourceLabel: 'Gram Panchayat Income Certificate (Talati-cum-Mantri)',
+    schema: gpIncTalSchema,
+    template: gpIncTalTemplate,
   },
   'gp-na-construction-permission': {
     id: 'gp-na-construction-permission',

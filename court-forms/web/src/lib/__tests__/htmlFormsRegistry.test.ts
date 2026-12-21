@@ -992,4 +992,35 @@ describe('shared/helpers.js & new Chromium HTML forms', () => {
     expect(p2Split[1]).not.toContain('વિરમગામ');
     expect(p2Split[1]).not.toContain('૧૨૩');
   });
+
+  it('registers Form #46 (gp-income-certificate-talati) as approved with blank panchayat default, optional date, financial_year skeleton, omitted Page 11, and verbatim typos', () => {
+    const f = forms['gp-income-certificate-talati'];
+    expect(f).toBeDefined();
+    expect(f.status).toBe('approved');
+    expect(findApprovedHtmlFormBySlug('gp-income-certificate-talati')?.id).toBe('gp-income-certificate-talati');
+    expect(f.schema.find((x) => x.id === 'panchayat_name')?.required).toBe(false);
+    expect(f.schema.find((x) => x.id === 'date')?.required).toBe(false);
+    expect(f.schema.find((x) => x.id === 'financial_year')?.required).toBe(true);
+    expect(f.schema.find((x) => x.id === 'annual_income_words')?.required).toBe(true);
+
+    const emptyHtml = f.template({});
+    expect(emptyHtml).toContain('-: આવકનો દાખલો :-');
+    expect(emptyHtml).toContain('ગ્રામ પંચાતય કચેરી');
+    expect(emptyHtml).toContain('સદર હું પ્રમાણપત્ર વૃધ્ધ સહાય, મુખ્યમંત્રી અમૃતમના લાભ પુરતું જ ઉપયોગમાં લેવાનું રહેશે.');
+    expect(emptyHtml).toContain('૨૦');
+    expect(emptyHtml).toContain('/૨૦');
+    expect(emptyHtml).not.toContain('Page 11');
+    expect(emptyHtml).not.toMatch(/undefined|null|—/);
+
+    // No auto number-to-words conversion + panchayat_name reused twice + financial_year replaces skeleton
+    const filledHtml = f.template({
+      panchayat_name: 'પાલી',
+      financial_year: '2025/2026',
+      annual_income_num: '120000',
+    });
+    expect((filledHtml.match(/પાલી/g) || []).length).toBe(2);
+    expect(filledHtml).toContain('2025/2026');
+    expect(filledHtml).not.toContain('/૨૦');
+    expect(filledHtml).not.toContain('એક લાખ');
+  });
 });
