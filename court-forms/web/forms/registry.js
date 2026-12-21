@@ -14,6 +14,8 @@ import ews10Schema from './ews-10-percent-income-asset-form/schema.js';
 import ews10Template from './ews-10-percent-income-asset-form/template.js';
 import marriageDeclSchema from './marriage-declaration-bride-groom-gu/schema.js';
 import marriageDeclTemplate from './marriage-declaration-bride-groom-gu/template.js';
+import marriageListFwdSchema from './marriage-list-forwarding-app/schema.js';
+import marriageListFwdTemplate from './marriage-list-forwarding-app/template.js';
 import marriageRegSchema from './marriage-registration-form-gujarat/schema.js';
 import marriageRegTemplate from './marriage-registration-form-gujarat/template.js';
 import naPermSchema from './na-permission-section-65-bharuch/schema.js';
@@ -169,6 +171,20 @@ export const forms = {
     officialSourceLabel: 'District Marriage Officer Office, Vadodara',
     schema: marriageDeclSchema,
     template: marriageDeclTemplate,
+  },
+  'marriage-list-forwarding-app': {
+    id: 'marriage-list-forwarding-app',
+    formNumber: 29,
+    title: 'લગ્ન યાદી મોકલવા માટેની અરજી (નમુનો-૧)',
+    titleEn: 'Application for Forwarding Marriage List (Form 1 / Gram Panchayat)',
+    version: '1.0.0',
+    updatedAt: '2026-12-21',
+    status: 'approved',
+    replacesSlugs: [],
+    officialSourceUrl: 'https://www.digitalgujarat.gov.in/',
+    officialSourceLabel: 'Gujarat Marriage Registration Act, 2006 (Rule 4(1), Form 1)',
+    schema: marriageListFwdSchema,
+    template: marriageListFwdTemplate,
   },
   'marriage-registration-form-gujarat': {
     id: 'marriage-registration-form-gujarat',

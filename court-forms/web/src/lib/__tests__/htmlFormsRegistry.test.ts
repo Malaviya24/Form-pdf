@@ -446,4 +446,27 @@ describe('shared/helpers.js & new Chromium HTML forms', () => {
     });
     expect(cashHtml).not.toContain('વીસ');
   });
+
+  it('registers Form #29 (marriage-list-forwarding-app) as approved with verbatim text, no Page 9 label, and shared marriage IDs', () => {
+    const f = forms['marriage-list-forwarding-app'];
+    expect(f).toBeDefined();
+    expect(f.status).toBe('approved');
+    expect(findApprovedHtmlFormBySlug('marriage-list-forwarding-app')?.id).toBe('marriage-list-forwarding-app');
+
+    const ids = f.schema.map((x) => x.id);
+    expect(ids).toContain('marriage_date');
+    expect(ids).toContain('marriage_place');
+    expect(ids).toContain('panchayat_name');
+    expect(f.schema.find((x) => x.id === 'panchayat_name')?.required).toBe(false);
+    expect(f.schema.find((x) => x.id === 'place')?.required).toBe(true);
+    expect(f.schema.find((x) => x.id === 'date')?.required).toBe(true);
+
+    const emptyHtml = f.template({});
+    expect(emptyHtml).toContain('નમુનો-૧');
+    expect(emptyHtml).toContain('આવેલશરતોનું');
+    expect(emptyHtml).toContain('અનપ');
+    expect(emptyHtml).toContain('પત્નિની સહી');
+    expect(emptyHtml).not.toContain('Page 9');
+    expect(emptyHtml).not.toMatch(/undefined|null|—/);
+  });
 });
