@@ -897,4 +897,54 @@ describe('shared/helpers.js & new Chromium HTML forms', () => {
     expect(emptyHtml).not.toContain('Page 40');
     expect(emptyHtml).not.toMatch(/undefined|null|—/);
   });
+
+  it('registers Form #44 (edhara-deceased-name-deletion) as approved with blank edhara centre, optional father name, rowspan=6, extraGroup, P2 auto-fill, omitted Page 41/42, and verbatim typos', () => {
+    const f = forms['edhara-deceased-name-deletion'];
+    expect(f).toBeDefined();
+    expect(f.status).toBe('approved');
+    expect(findApprovedHtmlFormBySlug('edhara-deceased-name-deletion')?.id).toBe('edhara-deceased-name-deletion');
+    expect(f.schema.find((x) => x.id === 'edhara_centre_place')?.required).toBe(false);
+    expect(f.schema.find((x) => x.id === 'earlier_deceased_father_name')?.required).toBe(false);
+    expect(f.schema.find((x) => x.id === 'existing_h2_name')?.extraGroup).toBe('extra_existing_holders_2_6');
+    expect(f.schema.find((x) => x.id === 'existing_h6_name')?.extraGroup).toBe('extra_existing_holders_2_6');
+    expect(f.schema.find((x) => x.id === 'existing_h1_khata_no')?.required).toBe(true);
+
+    const emptyHtml = f.template({});
+    expect(emptyHtml).toContain('ગુજરનારનુ નામ કમી કરવાની હકકપત્રકે નોધ દાખલ કરવાની અરજીની નમુનો');
+    expect(emptyHtml).toContain('rowspan="6"');
+    expect(emptyHtml).toContain('વિષય:– હકકપત્રકે નોધ દાખલ કરવા અગ');
+    expect(emptyHtml).toContain('પચકવાસ');
+    expect(emptyHtml).toContain('વશ–વારસોને');
+    expect(emptyHtml).toContain('તલાટીકમમત્રી');
+    expect(emptyHtml).toContain('સોગદનામુ');
+    expect(emptyHtml).toContain('૮અ');
+    expect(emptyHtml).not.toContain('વિરમગામ');
+    expect(emptyHtml).not.toContain('Page 41');
+    expect(emptyHtml).not.toContain('Page 42');
+    expect(emptyHtml).not.toMatch(/undefined|null|—/);
+
+    // Verify Page 2 auto-fills matching Page 1 fields into જવાબ and પચનામુ, while keeping earlier father varsai date separate from date_of_death
+    const filledHtml = f.template({
+      name: 'પટેલ રમેશભાઈ',
+      village: 'માંડલ',
+      taluka: 'વિરમગામ',
+      existing_h1_name: 'પટેલ રમેશભાઈ',
+      existing_h1_khata_no: '૧૨૩',
+      existing_h1_block_no: '૪૫૬',
+      earlier_deceased_father_name: 'પટેલ મગનભાઈ',
+      date_of_death: '2026-10-12',
+      del_name: 'પટેલ રમાબેન',
+      del_block_no: '૪૫૬/પૈકી',
+    });
+    const p2Split = filledHtml.split('<div class="new-page"></div>');
+    expect(p2Split.length).toBe(2);
+    expect(p2Split[1]).toContain('પટેલ રમેશભાઈ');
+    expect(p2Split[1]).toContain('માંડલ');
+    expect(p2Split[1]).toContain('વિરમગામ');
+    expect(p2Split[1]).toContain('૧૨૩');
+    expect(p2Split[1]).toContain('પટેલ મગનભાઈ');
+    expect(p2Split[1]).toContain('પટેલ રમાબેન');
+    expect(p2Split[1]).toContain('૪૫૬/પૈકી');
+    expect(p2Split[1]).not.toContain('12/10/2026');
+  });
 });
