@@ -22,6 +22,8 @@ import gpProfTaxSchema from './gp-profession-tax-register-entry/schema.js';
 import gpProfTaxTemplate from './gp-profession-tax-register-entry/template.js';
 import gpEncRemSchema from './gp-property-encumbrance-removal/schema.js';
 import gpEncRemTemplate from './gp-property-encumbrance-removal/template.js';
+import gpNameChgSchema from './gp-property-name-change/schema.js';
+import gpNameChgTemplate from './gp-property-name-change/template.js';
 import gpSubAbSchema from './gp-property-subdivision-ab/schema.js';
 import gpSubAbTemplate from './gp-property-subdivision-ab/template.js';
 import marriageDeclSchema from './marriage-declaration-bride-groom-gu/schema.js';
@@ -143,6 +145,20 @@ export const forms = {
     officialSourceLabel: 'Gram Panchayat Application Form (Property Encumbrance Removal)',
     schema: gpEncRemSchema,
     template: gpEncRemTemplate,
+  },
+  'gp-property-name-change': {
+    id: 'gp-property-name-change',
+    formNumber: 37,
+    title: 'મિલ્કત નંબરમાં નામ ફેરફાર કરવા માટેની અરજી (ગ્રામ પંચાયત)',
+    titleEn: 'Gram Panchayat Property Name Change Application',
+    version: '1.0.0',
+    updatedAt: '2026-12-21',
+    status: 'approved',
+    replacesSlugs: [],
+    officialSourceUrl: 'https://panchayat.gujarat.gov.in/',
+    officialSourceLabel: 'Gram Panchayat Application Form (Property Name Change)',
+    schema: gpNameChgSchema,
+    template: gpNameChgTemplate,
   },
   'gp-property-subdivision-ab': {
     id: 'gp-property-subdivision-ab',

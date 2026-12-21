@@ -680,4 +680,26 @@ describe('shared/helpers.js & new Chromium HTML forms', () => {
     const filledHtml = f.template({ property_assessment_no: '૩૨૧/ખ' });
     expect((filledHtml.match(/૩૨૧\/ખ/g) || []).length).toBe(2);
   });
+
+  it('registers Form #37 (gp-property-name-change) as approved with verbatim typo, blank GP defaults, and omitted CamScanner', () => {
+    const f = forms['gp-property-name-change'];
+    expect(f).toBeDefined();
+    expect(f.status).toBe('approved');
+    expect(findApprovedHtmlFormBySlug('gp-property-name-change')?.id).toBe('gp-property-name-change');
+    expect(f.schema.find((x) => x.id === 'panchayat_name')?.required).toBe(false);
+
+    const emptyHtml = f.template({});
+    expect(emptyHtml).toContain('મિલ્કત નંબરમાં નામ ફેરફાર કરવા માટેની અરજી');
+    expect(emptyHtml).toContain('માલિકિ લકકે');
+    expect(emptyHtml).toContain('વેચાણ / વ્હેંચણી / વીલ / બક્ષિસ');
+    expect(emptyHtml).not.toContain('પાલી');
+    expect(emptyHtml).not.toContain('ગળતેશ્વર');
+    expect(emptyHtml).not.toContain('ખેડા');
+    expect(emptyHtml).not.toContain('CamScanner');
+    expect(emptyHtml).not.toContain('line-through');
+    expect(emptyHtml).not.toMatch(/undefined|null|—/);
+
+    const filledHtml = f.template({ property_assessment_no: '૫૫૫/ગ' });
+    expect((filledHtml.match(/૫૫૫\/ગ/g) || []).length).toBe(2);
+  });
 });
