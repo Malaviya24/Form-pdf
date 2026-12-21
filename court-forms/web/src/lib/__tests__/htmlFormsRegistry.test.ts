@@ -876,4 +876,25 @@ describe('shared/helpers.js & new Chromium HTML forms', () => {
     expect(emptyHtml).not.toContain('CamScanner');
     expect(emptyHtml).not.toMatch(/undefined|null|—/);
   });
+
+  it('registers Form #43 (edhara-varsai-entry-application) as approved with blank edhara centre, extraGroups, omitted Page 39/40, and verbatim typos', () => {
+    const f = forms['edhara-varsai-entry-application'];
+    expect(f).toBeDefined();
+    expect(f.status).toBe('approved');
+    expect(findApprovedHtmlFormBySlug('edhara-varsai-entry-application')?.id).toBe('edhara-varsai-entry-application');
+    expect(f.schema.find((x) => x.id === 'edhara_centre_place')?.required).toBe(false);
+    expect(f.schema.find((x) => x.id === 'existing_h2_name')?.extraGroup).toBe('extra_existing_holders');
+    expect(f.schema.find((x) => x.id === 'var_h2_name')?.extraGroup).toBe('extra_var_heirs_2_5');
+
+    const emptyHtml = f.template({});
+    expect(emptyHtml).toContain('વારસાઈ કરવાની હકક પત્રકે નોધ દાખલ કરવાની અરજીનો નમુનો.');
+    expect(emptyHtml).toContain('પચકવાસ');
+    expect(emptyHtml).toContain('અગુઠાનું નિશાન કય.');
+    expect(emptyHtml).toContain('સભળાવવામાં');
+    expect(emptyHtml).toContain('ચટણીકાર્ડ');
+    expect(emptyHtml).not.toContain('વિરમગામ');
+    expect(emptyHtml).not.toContain('Page 39');
+    expect(emptyHtml).not.toContain('Page 40');
+    expect(emptyHtml).not.toMatch(/undefined|null|—/);
+  });
 });

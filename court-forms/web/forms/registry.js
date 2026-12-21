@@ -4,6 +4,8 @@ import incomeSchema from './income-certificate-application/schema.js';
 import incomeTemplate from './income-certificate-application/template.js';
 import domicileSchema from './domicile-residence-certificate/schema.js';
 import domicileTemplate from './domicile-residence-certificate/template.js';
+import edharaVarsaiSchema from './edhara-varsai-entry-application/schema.js';
+import edharaVarsaiTemplate from './edhara-varsai-entry-application/template.js';
 import ewsStateSchema from './ews-certificate-state-gujarat/schema.js';
 import ewsStateTemplate from './ews-certificate-state-gujarat/template.js';
 import apostilleSchema from './apostille-document-verification/schema.js';
@@ -337,6 +339,20 @@ export const forms = {
     officialSourceLabel: 'Standard Gujarat Court Template (Closing Pursis)',
     schema: closingPursisSchema,
     template: closingPursisTemplate,
+  },
+  'edhara-varsai-entry-application': {
+    id: 'edhara-varsai-entry-application',
+    formNumber: 43,
+    title: 'વારસાઈ કરવાની હકક પત્રકે નોધ દાખલ કરવાની અરજીનો નમુનો. (ઈ–ધારા)',
+    titleEn: 'e-Dhara Heirship (Varsai) Record of Rights Entry Application',
+    version: '1.0.0',
+    updatedAt: '2026-12-21',
+    status: 'approved',
+    replacesSlugs: [],
+    officialSourceUrl: 'https://anyror.gujarat.gov.in/',
+    officialSourceLabel: 'Revenue Department / e-Dhara Form (Village Form 6 Varsai)',
+    schema: edharaVarsaiSchema,
+    template: edharaVarsaiTemplate,
   },
   'ews-10-percent-income-asset-form': {
     id: 'ews-10-percent-income-asset-form',
