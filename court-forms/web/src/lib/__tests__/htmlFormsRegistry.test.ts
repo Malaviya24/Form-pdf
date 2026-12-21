@@ -627,4 +627,32 @@ describe('shared/helpers.js & new Chromium HTML forms', () => {
     const numOnlyHtml = f.template({ annual_turnover_num: '250000' });
     expect(numOnlyHtml).not.toContain('બે લાખ');
   });
+
+  it('registers Form #35 (gp-property-encumbrance-removal) as approved with blank GP defaults, omitted CamScanner, and verbatim text', () => {
+    const f = forms['gp-property-encumbrance-removal'];
+    expect(f).toBeDefined();
+    expect(f.status).toBe('approved');
+    expect(findApprovedHtmlFormBySlug('gp-property-encumbrance-removal')?.id).toBe('gp-property-encumbrance-removal');
+    expect(f.schema.find((x) => x.id === 'panchayat_name')?.required).toBe(false);
+    expect(f.schema.find((x) => x.id === 'office_taluka')?.required).toBe(false);
+    expect(f.schema.find((x) => x.id === 'office_district')?.required).toBe(false);
+
+    const emptyHtml = f.template({});
+    expect(emptyHtml).toContain('મિલ્કતની આકારણીમાં બોજો કમી કરવાની અરજી.');
+    expect(emptyHtml).toContain('ઉપરોકત');
+    expect(emptyHtml).toContain('સામેલ છે..');
+    expect(emptyHtml).toContain('લ્હેણું');
+    expect(emptyHtml).toContain('પૂરતુ');
+    expect(emptyHtml).toContain('કચેરી ના ઉપયોગ માટે.');
+    expect(emptyHtml).not.toContain('પાલી');
+    expect(emptyHtml).not.toContain('ગળતેશ્વર');
+    expect(emptyHtml).not.toContain('ખેડા');
+    expect(emptyHtml).not.toContain('CamScanner');
+    expect(emptyHtml).not.toContain('line-through');
+    expect(emptyHtml).not.toMatch(/undefined|null|—/);
+
+    // Reuses property_assessment_no in both subject and body
+    const filledHtml = f.template({ property_assessment_no: '૯૮૭/ક' });
+    expect((filledHtml.match(/૯૮૭\/ક/g) || []).length).toBe(2);
+  });
 });

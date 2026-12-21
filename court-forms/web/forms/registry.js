@@ -20,6 +20,8 @@ import exhibitMarkingSchema from './exhibit-marking-application/schema.js';
 import exhibitMarkingTemplate from './exhibit-marking-application/template.js';
 import gpProfTaxSchema from './gp-profession-tax-register-entry/schema.js';
 import gpProfTaxTemplate from './gp-profession-tax-register-entry/template.js';
+import gpEncRemSchema from './gp-property-encumbrance-removal/schema.js';
+import gpEncRemTemplate from './gp-property-encumbrance-removal/template.js';
 import marriageDeclSchema from './marriage-declaration-bride-groom-gu/schema.js';
 import marriageDeclTemplate from './marriage-declaration-bride-groom-gu/template.js';
 import marriageListFwdSchema from './marriage-list-forwarding-app/schema.js';
@@ -125,6 +127,20 @@ export const forms = {
     officialSourceLabel: 'Gram Panchayat Application Form (Profession Tax Register Entry)',
     schema: gpProfTaxSchema,
     template: gpProfTaxTemplate,
+  },
+  'gp-property-encumbrance-removal': {
+    id: 'gp-property-encumbrance-removal',
+    formNumber: 35,
+    title: 'મિલ્કતની આકારણીમાં બોજો કમી કરવાની અરજી. (ગ્રામ પંચાયત)',
+    titleEn: 'Gram Panchayat Property Encumbrance Removal Application',
+    version: '1.0.0',
+    updatedAt: '2026-12-21',
+    status: 'approved',
+    replacesSlugs: [],
+    officialSourceUrl: 'https://panchayat.gujarat.gov.in/',
+    officialSourceLabel: 'Gram Panchayat Application Form (Property Encumbrance Removal)',
+    schema: gpEncRemSchema,
+    template: gpEncRemTemplate,
   },
   'income-certificate-application': {
     id: 'income-certificate-application',
