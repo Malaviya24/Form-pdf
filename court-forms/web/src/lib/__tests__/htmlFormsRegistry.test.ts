@@ -702,4 +702,29 @@ describe('shared/helpers.js & new Chromium HTML forms', () => {
     const filledHtml = f.template({ property_assessment_no: '૫૫૫/ગ' });
     expect((filledHtml.match(/૫૫૫\/ગ/g) || []).length).toBe(2);
   });
+
+  it('registers Form #38 (gp-property-encumbrance-entry) as approved with blank GP defaults, omitted CamScanner, and verbatim text', () => {
+    const f = forms['gp-property-encumbrance-entry'];
+    expect(f).toBeDefined();
+    expect(f.status).toBe('approved');
+    expect(findApprovedHtmlFormBySlug('gp-property-encumbrance-entry')?.id).toBe('gp-property-encumbrance-entry');
+    expect(f.schema.find((x) => x.id === 'panchayat_name')?.required).toBe(false);
+
+    const emptyHtml = f.template({});
+    expect(emptyHtml).toContain('મિલ્કતની આકારણીમાં બોજો દાખલ કરવાની અરજી');
+    expect(emptyHtml).toContain('તારણ માં મૂકી');
+    expect(emptyHtml).toContain('માલિકી ની છે.');
+    expect(emptyHtml).toContain('સામેલ છે..');
+    expect(emptyHtml).toContain('લ્હેણું');
+    expect(emptyHtml).toContain('પૂરતું');
+    expect(emptyHtml).not.toContain('પાલી');
+    expect(emptyHtml).not.toContain('ગળતેશ્વર');
+    expect(emptyHtml).not.toContain('ખેડા');
+    expect(emptyHtml).not.toContain('CamScanner');
+    expect(emptyHtml).not.toContain('line-through');
+    expect(emptyHtml).not.toMatch(/undefined|null|—/);
+
+    const filledHtml = f.template({ property_assessment_no: '૭૭૭/ઘ' });
+    expect((filledHtml.match(/૭૭૭\/ઘ/g) || []).length).toBe(2);
+  });
 });
