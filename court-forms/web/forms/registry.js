@@ -14,6 +14,8 @@ import closingPursisSchema from './closing-pursis-court/schema.js';
 import closingPursisTemplate from './closing-pursis-court/template.js';
 import ews10Schema from './ews-10-percent-income-asset-form/schema.js';
 import ews10Template from './ews-10-percent-income-asset-form/template.js';
+import exemptionAdjSchema from './exemption-adjournment-application/schema.js';
+import exemptionAdjTemplate from './exemption-adjournment-application/template.js';
 import exhibitMarkingSchema from './exhibit-marking-application/schema.js';
 import exhibitMarkingTemplate from './exhibit-marking-application/template.js';
 import marriageDeclSchema from './marriage-declaration-bride-groom-gu/schema.js';
@@ -79,6 +81,20 @@ export const forms = {
     officialSourceLabel: 'Digital Gujarat Portal (Revenue Department Form 1/40)',
     schema: scStSchema,
     template: scStTemplate,
+  },
+  'exemption-adjournment-application': {
+    id: 'exemption-adjournment-application',
+    formNumber: 33,
+    title: 'એકઝમ્પશન અરજી. / મુદ્દત અરજી (કોર્ટ ફોર્મ)',
+    titleEn: 'Exemption / Adjournment Application (Court Form)',
+    version: '1.0.0',
+    updatedAt: '2026-12-21',
+    status: 'approved',
+    replacesSlugs: [],
+    officialSourceUrl: 'https://gujarathighcourt.nic.in/',
+    officialSourceLabel: 'Standard Gujarat Court Template (Exemption / Adjournment Application)',
+    schema: exemptionAdjSchema,
+    template: exemptionAdjTemplate,
   },
   'exhibit-marking-application': {
     id: 'exhibit-marking-application',

@@ -580,4 +580,27 @@ describe('shared/helpers.js & new Chromium HTML forms', () => {
     expect(filledHtml).not.toContain('>/20<');
     expect((filledHtml.match(/આરોપી/g) || []).length).toBeGreaterThanOrEqual(3); // label + 2 reused blanks
   });
+
+  it('registers Form #33 (exemption-adjournment-application) as approved with verbatim DOCX typos and exempted_party fallback', () => {
+    const f = forms['exemption-adjournment-application'];
+    expect(f).toBeDefined();
+    expect(f.status).toBe('approved');
+    expect(findApprovedHtmlFormBySlug('exemption-adjournment-application')?.id).toBe('exemption-adjournment-application');
+    expect(f.schema.find((x) => x.id === 'exempted_party')?.required).toBe(false);
+
+    const emptyHtml = f.template({});
+    expect(emptyHtml).toContain('એકઝમ્પશન અરજી.');
+    expect(emptyHtml).toContain('હાજરી ઘણી');
+    expect(emptyHtml).toContain('મે મેં.કરશોજી.');
+    expect(emptyHtml).toContain('મહે.કરશોજી.');
+    expect(emptyHtml).not.toMatch(/undefined|null|—/);
+
+    // Override test: exempted_party fills all 3 line-11 blanks while represented_party fills lines 9 & 14
+    const overrideHtml = f.template({ represented_party: 'આરોપી', exempted_party: 'આરોપી નં. ૨' });
+    expect((overrideHtml.match(/આરોપી નં\. ૨/g) || []).length).toBe(3);
+
+    // Fallback test: when exempted_party is blank, represented_party fills all 5 blanks
+    const fallbackHtml = f.template({ represented_party: 'આરોપી' });
+    expect((fallbackHtml.match(/>આરોપી</g) || []).length).toBe(5);
+  });
 });
