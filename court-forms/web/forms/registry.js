@@ -22,6 +22,8 @@ import gpProfTaxSchema from './gp-profession-tax-register-entry/schema.js';
 import gpProfTaxTemplate from './gp-profession-tax-register-entry/template.js';
 import gpEncRemSchema from './gp-property-encumbrance-removal/schema.js';
 import gpEncRemTemplate from './gp-property-encumbrance-removal/template.js';
+import gpSubAbSchema from './gp-property-subdivision-ab/schema.js';
+import gpSubAbTemplate from './gp-property-subdivision-ab/template.js';
 import marriageDeclSchema from './marriage-declaration-bride-groom-gu/schema.js';
 import marriageDeclTemplate from './marriage-declaration-bride-groom-gu/template.js';
 import marriageListFwdSchema from './marriage-list-forwarding-app/schema.js';
@@ -141,6 +143,20 @@ export const forms = {
     officialSourceLabel: 'Gram Panchayat Application Form (Property Encumbrance Removal)',
     schema: gpEncRemSchema,
     template: gpEncRemTemplate,
+  },
+  'gp-property-subdivision-ab': {
+    id: 'gp-property-subdivision-ab',
+    formNumber: 36,
+    title: 'મિલ્કત નંબરમાં અ / બ કરવા માટેની અરજી (ગ્રામ પંચાયત)',
+    titleEn: 'Gram Panchayat Property Number A / B Subdivision Application',
+    version: '1.0.0',
+    updatedAt: '2026-12-21',
+    status: 'approved',
+    replacesSlugs: [],
+    officialSourceUrl: 'https://panchayat.gujarat.gov.in/',
+    officialSourceLabel: 'Gram Panchayat Application Form (Property A/B Subdivision)',
+    schema: gpSubAbSchema,
+    template: gpSubAbTemplate,
   },
   'income-certificate-application': {
     id: 'income-certificate-application',

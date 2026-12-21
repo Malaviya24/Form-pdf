@@ -655,4 +655,29 @@ describe('shared/helpers.js & new Chromium HTML forms', () => {
     const filledHtml = f.template({ property_assessment_no: '૯૮૭/ક' });
     expect((filledHtml.match(/૯૮૭\/ક/g) || []).length).toBe(2);
   });
+
+  it('registers Form #36 (gp-property-subdivision-ab) as approved with blank GP defaults, omitted CamScanner, and verbatim text', () => {
+    const f = forms['gp-property-subdivision-ab'];
+    expect(f).toBeDefined();
+    expect(f.status).toBe('approved');
+    expect(findApprovedHtmlFormBySlug('gp-property-subdivision-ab')?.id).toBe('gp-property-subdivision-ab');
+    expect(f.schema.find((x) => x.id === 'transfer_to_name')?.required).toBe(true);
+    expect(f.schema.find((x) => x.id === 'panchayat_name')?.required).toBe(false);
+
+    const emptyHtml = f.template({});
+    expect(emptyHtml).toContain('મિલ્કત નંબરમાં અ / બ કરવા માટેની અરજી');
+    expect(emptyHtml).toContain('બાબત....');
+    expect(emptyHtml).toContain('ઉપરોકત');
+    expect(emptyHtml).toContain('સામેલ છે..');
+    expect(emptyHtml).toContain('લ્હેણું');
+    expect(emptyHtml).toContain('પૂરતુ');
+    expect(emptyHtml).not.toContain('પાલી');
+    expect(emptyHtml).not.toContain('ગળતેશ્વર');
+    expect(emptyHtml).not.toContain('ખેડા');
+    expect(emptyHtml).not.toContain('CamScanner');
+    expect(emptyHtml).not.toMatch(/undefined|null|—/);
+
+    const filledHtml = f.template({ property_assessment_no: '૩૨૧/ખ' });
+    expect((filledHtml.match(/૩૨૧\/ખ/g) || []).length).toBe(2);
+  });
 });
