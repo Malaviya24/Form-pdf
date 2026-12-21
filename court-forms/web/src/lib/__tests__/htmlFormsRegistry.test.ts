@@ -1023,4 +1023,40 @@ describe('shared/helpers.js & new Chromium HTML forms', () => {
     expect(filledHtml).not.toContain('/૨૦');
     expect(filledHtml).not.toContain('એક લાખ');
   });
+
+  it('registers Form #47 (gp-pedhinamu-panchrojkam) as approved with blank panchayat default, extraGroup affidavit fields, thumbprint/aadhaar blanks, omitted Page 12, and verbatim typos', () => {
+    const f = forms['gp-pedhinamu-panchrojkam'];
+    expect(f).toBeDefined();
+    expect(f.status).toBe('approved');
+    expect(findApprovedHtmlFormBySlug('gp-pedhinamu-panchrojkam')?.id).toBe('gp-pedhinamu-panchrojkam');
+    expect(f.schema.find((x) => x.id === 'panchayat_name')?.required).toBe(false);
+    expect(f.schema.find((x) => x.id === 'date')?.required).toBe(false);
+    expect(f.schema.find((x) => x.id === 'affidavit_advocate_name')?.extraGroup).toBe('extra_affidavit_and_heir_range');
+    expect(f.schema.find((x) => x.id === 'heir_serial_from')?.extraGroup).toBe('extra_affidavit_and_heir_range');
+    expect(f.schema.find((x) => x.id === 'deceased_name')?.required).toBe(true);
+
+    const emptyHtml = f.template({});
+    expect(emptyHtml).toContain('-: પેઢીઆંબાનું પંચરોજ કામ :-');
+    expect(emptyHtml).toContain('સ્વ. રહીશ શ્રી');
+    expect(emptyHtml).toContain('તેમ જઆ પેઢીનામાં');
+    expect(emptyHtml).toContain('પરત્ત્વે');
+    expect(emptyHtml).toContain('ઉભી થાયતો');
+    expect(emptyHtml).toContain('પેઢીનામુ');
+    expect(emptyHtml).toContain('સી.નં.');
+    expect(emptyHtml).toContain('બુકનં.');
+    expect(emptyHtml).toContain('પેજનં.');
+    expect(emptyHtml).toContain('તા:-');
+    expect((emptyHtml.match(/ડા\.હા\.અં\.નિશાન/g) || []).length).toBe(3);
+    expect((emptyHtml.match(/આધાર નં\./g) || []).length).toBe(3);
+    expect(emptyHtml).not.toContain('Page 12');
+    expect(emptyHtml).not.toMatch(/undefined|null|—/);
+
+    // Reuses deceased_name and village twice each
+    const filledHtml = f.template({
+      village: 'પાલી',
+      deceased_name: 'પટેલ મગનભાઈ',
+    });
+    expect((filledHtml.match(/પાલી/g) || []).length).toBe(2);
+    expect((filledHtml.match(/પટેલ મગનભાઈ/g) || []).length).toBe(2);
+  });
 });

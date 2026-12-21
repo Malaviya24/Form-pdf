@@ -28,6 +28,8 @@ import gpIncTalSchema from './gp-income-certificate-talati/schema.js';
 import gpIncTalTemplate from './gp-income-certificate-talati/template.js';
 import gpNaConstSchema from './gp-na-construction-permission/schema.js';
 import gpNaConstTemplate from './gp-na-construction-permission/template.js';
+import gpPedhiSchema from './gp-pedhinamu-panchrojkam/schema.js';
+import gpPedhiTemplate from './gp-pedhinamu-panchrojkam/template.js';
 import gpAssRegSchema from './gp-property-assessment-registration/schema.js';
 import gpAssRegTemplate from './gp-property-assessment-registration/template.js';
 import gpProfTaxSchema from './gp-profession-tax-register-entry/schema.js';
@@ -163,6 +165,20 @@ export const forms = {
     officialSourceLabel: 'Gram Panchayat Application Form (NA Construction Permission)',
     schema: gpNaConstSchema,
     template: gpNaConstTemplate,
+  },
+  'gp-pedhinamu-panchrojkam': {
+    id: 'gp-pedhinamu-panchrojkam',
+    formNumber: 47,
+    title: 'પેઢીઆંબાનું પંચરોજ કામ (ગ્રામ પંચાયત / તલાટી)',
+    titleEn: 'Gram Panchayat Pedigree (Pedhinamu) Panchnamu',
+    version: '1.0.0',
+    updatedAt: '2026-12-21',
+    status: 'approved',
+    replacesSlugs: [],
+    officialSourceUrl: 'https://panchayat.gujarat.gov.in/',
+    officialSourceLabel: 'Gram Panchayat Pedhinamu Format (Circular HAKAP/102014/756/J)',
+    schema: gpPedhiSchema,
+    template: gpPedhiTemplate,
   },
   'gp-profession-tax-register-entry': {
     id: 'gp-profession-tax-register-entry',
