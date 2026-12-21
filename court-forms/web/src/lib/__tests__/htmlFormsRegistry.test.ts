@@ -603,4 +603,28 @@ describe('shared/helpers.js & new Chromium HTML forms', () => {
     const fallbackHtml = f.template({ represented_party: 'આરોપી' });
     expect((fallbackHtml.match(/>આરોપી</g) || []).length).toBe(5);
   });
+
+  it('registers Form #34 (gp-profession-tax-register-entry) as approved with blank GP defaults, omitted CamScanner/handwritten name, and verbatim text', () => {
+    const f = forms['gp-profession-tax-register-entry'];
+    expect(f).toBeDefined();
+    expect(f.status).toBe('approved');
+    expect(findApprovedHtmlFormBySlug('gp-profession-tax-register-entry')?.id).toBe('gp-profession-tax-register-entry');
+    expect(f.schema.find((x) => x.id === 'panchayat_name')?.required).toBe(false);
+    expect(f.schema.find((x) => x.id === 'market_area')?.required).toBe(false);
+
+    const emptyHtml = f.template({});
+    expect(emptyHtml).toContain('મે, વ્યવસાય વેરા અધિકારીશ્રી,');
+    expect(emptyHtml).toContain('રજીસ્ટરેધંધાની');
+    expect(emptyHtml).toContain('માસ /વર્ષ થી');
+    expect(emptyHtml).not.toContain('પાલી');
+    expect(emptyHtml).not.toContain('સેવાલીયા');
+    expect(emptyHtml).not.toContain('CamScanner');
+    expect(emptyHtml).not.toContain('વનેશ');
+    expect(emptyHtml).not.toContain('વજેશ');
+    expect(emptyHtml).not.toMatch(/undefined|null|—/);
+
+    // No auto number-to-words conversion
+    const numOnlyHtml = f.template({ annual_turnover_num: '250000' });
+    expect(numOnlyHtml).not.toContain('બે લાખ');
+  });
 });

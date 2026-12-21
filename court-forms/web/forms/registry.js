@@ -18,6 +18,8 @@ import exemptionAdjSchema from './exemption-adjournment-application/schema.js';
 import exemptionAdjTemplate from './exemption-adjournment-application/template.js';
 import exhibitMarkingSchema from './exhibit-marking-application/schema.js';
 import exhibitMarkingTemplate from './exhibit-marking-application/template.js';
+import gpProfTaxSchema from './gp-profession-tax-register-entry/schema.js';
+import gpProfTaxTemplate from './gp-profession-tax-register-entry/template.js';
 import marriageDeclSchema from './marriage-declaration-bride-groom-gu/schema.js';
 import marriageDeclTemplate from './marriage-declaration-bride-groom-gu/template.js';
 import marriageListFwdSchema from './marriage-list-forwarding-app/schema.js';
@@ -109,6 +111,20 @@ export const forms = {
     officialSourceLabel: 'Standard Gujarat Court Template (Exhibit Marking Application)',
     schema: exhibitMarkingSchema,
     template: exhibitMarkingTemplate,
+  },
+  'gp-profession-tax-register-entry': {
+    id: 'gp-profession-tax-register-entry',
+    formNumber: 34,
+    title: 'વ્યવસાય વેરા રજીસ્ટરે ધંધાની નોંધ કરવા બાબત. (ગ્રામ પંચાયત)',
+    titleEn: 'Gram Panchayat Profession Tax Register Business Entry Application',
+    version: '1.0.0',
+    updatedAt: '2026-12-21',
+    status: 'approved',
+    replacesSlugs: [],
+    officialSourceUrl: 'https://panchayat.gujarat.gov.in/',
+    officialSourceLabel: 'Gram Panchayat Application Form (Profession Tax Register Entry)',
+    schema: gpProfTaxSchema,
+    template: gpProfTaxTemplate,
   },
   'income-certificate-application': {
     id: 'income-certificate-application',
