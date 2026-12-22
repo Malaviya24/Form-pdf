@@ -180,8 +180,31 @@ export function MobileCategoryFolders({
           )}
         </div>
       ) : (
-        /* 2. Category Folder Tiles (2-column grid, min 88px tall, 12px gaps) + "બધા ફોર્મ" tile */
+        /* 2. Full-width "બધા ફોર્મ" (All forms) tile right after search, then 2-column category folders */
         <div className="space-y-3">
+          <Link
+            to="/category/all"
+            className="min-h-[88px] rounded-2xl border border-blue-200 bg-white p-4 shadow-[0_1px_3px_rgba(15,23,42,0.06)] active:scale-[0.99] transition flex items-center justify-between gap-3"
+          >
+            <div className="flex items-center gap-3.5 min-w-0">
+              <span className="w-11 h-11 rounded-xl bg-brand-blue text-white flex items-center justify-center shrink-0 shadow-xs">
+                <LayoutGrid className="w-5 h-5" />
+              </span>
+              <div className="min-w-0">
+                <span className="block text-[15px] font-extrabold text-[#0a2540]">
+                  {t('બધા ફોર્મ', 'All Forms')}
+                </span>
+                <span className="block text-xs font-medium text-slate-500">
+                  {t(
+                    `${allCount} ઉપલબ્ધ ફોર્મ જુઓ`,
+                    `Browse all ${allCount} available forms`,
+                  )}
+                </span>
+              </div>
+            </div>
+            <ChevronRight className="w-5 h-5 text-brand-orange shrink-0" />
+          </Link>
+
           {loadingCategories ? (
             <div className="grid grid-cols-2 gap-3" aria-label={t('કેટેગરી લોડ થઈ રહી છે', 'Loading categories')}>
               {Array.from({ length: 6 }).map((_, idx) => (
@@ -253,30 +276,6 @@ export function MobileCategoryFolders({
               })}
             </div>
           )}
-
-          {/* 3. Full-width "બધા ફોર્મ" (All forms) tile at bottom */}
-          <Link
-            to="/category/all"
-            className="min-h-[88px] rounded-2xl border border-blue-200 bg-white p-4 shadow-[0_1px_3px_rgba(15,23,42,0.06)] active:scale-[0.99] transition flex items-center justify-between gap-3"
-          >
-            <div className="flex items-center gap-3.5 min-w-0">
-              <span className="w-11 h-11 rounded-xl bg-brand-blue text-white flex items-center justify-center shrink-0 shadow-xs">
-                <LayoutGrid className="w-5 h-5" />
-              </span>
-              <div className="min-w-0">
-                <span className="block text-[15px] font-extrabold text-[#0a2540]">
-                  {t('બધા ફોર્મ', 'All Forms')}
-                </span>
-                <span className="block text-xs font-medium text-slate-500">
-                  {t(
-                    `${allCount} ઉપલબ્ધ ફોર્મ જુઓ`,
-                    `Browse all ${allCount} available forms`,
-                  )}
-                </span>
-              </div>
-            </div>
-            <ChevronRight className="w-5 h-5 text-brand-orange shrink-0" />
-          </Link>
         </div>
       )}
     </div>
