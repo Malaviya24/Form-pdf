@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   CalendarClock,
@@ -15,6 +15,12 @@ import {
 } from 'lucide-react';
 import { api } from '../lib/api';
 import { useLang } from '../lib/LanguageContext';
+import {
+  IS_PREVIEW_BUILD,
+  buildPreviewFormItems,
+  filterPreviewForms,
+  mergeCategoriesWithPreviewExtras,
+} from '../lib/previewCategories';
 import type { AuthUser, Category, FormItem, PlatformStats } from '../types';
 import { SectionWatermark } from '../components/SectionWatermark';
 import { SkewButton } from '../components/SkewButton';
@@ -38,7 +44,9 @@ export function HomePage({ user }: { user?: AuthUser | null }) {
   const { lang, t } = useLang();
   const [forms, setForms] = useState<FormItem[]>([]);
   const [total, setTotal] = useState(0);
+  const [allCount, setAllCount] = useState(0);
   const [categories, setCategories] = useState<Category[]>([]);
+  const [previewExtras, setPreviewExtras] = useState<FormItem[]>([]);
   const [stats, setStats] = useState<PlatformStats>({ available_forms: 29, pdfs_generated: 4820, registered_users: 120 });
   const [query, setQuery] = useState('');
   const [activeFilter, setActiveFilter] = useState<'all' | 'most_downloaded' | 'trending' | 'upcoming'>('all');
@@ -71,27 +79,79 @@ export function HomePage({ user }: { user?: AuthUser | null }) {
   }, [lang]);
 
   useEffect(() => {
-    api.getCategories().then((r) => setCategories(r.categories)).catch(() => undefined);
+    api
+      .getCategories()
+      .then((r) => {
+        setCategories(r.categories);
+        const sum = r.categories.reduce((acc, c) => acc + (c.form_count ?? 0), 0);
+        if (sum > 0) setAllCount(sum);
+      })
+      .catch(() => undefined);
     api.getStats().then((r) => setStats(r.stats)).catch(() => undefined);
+
+    if (IS_PREVIEW_BUILD) {
+      api
+        .getForms({ limit: 200, offset: 0 })
+        .then((res) => {
+          setPreviewExtras(buildPreviewFormItems(res.forms));
+        })
+        .catch(() => {
+          setPreviewExtras(buildPreviewFormItems([]));
+        });
+    }
   }, []);
 
   useEffect(() => {
+    const isD1Category = activeCat === 'all' || categories.some((c) => c.slug === activeCat);
+    const matchingExtras = filterPreviewForms(previewExtras, query, activeCat);
+
+    if (IS_PREVIEW_BUILD && activeCat !== 'all' && !isD1Category) {
+      const filtered = activeFilter === 'all' ? matchingExtras : [];
+      setTotal(filtered.length);
+      setForms(filtered.slice(0, limit));
+      setLoading(false);
+      return;
+    }
+
     setLoading(true);
+    const shouldMergePreview = IS_PREVIEW_BUILD && activeFilter === 'all' && matchingExtras.length > 0;
     api
       .getForms({
         q: query || undefined,
         category: activeCat !== 'all' ? activeCat : undefined,
         filter: activeFilter !== 'all' ? activeFilter : undefined,
-        limit,
+        limit: shouldMergePreview ? 200 : limit,
         offset: 0,
       })
       .then((res) => {
+        if (shouldMergePreview) {
+          const merged = [...matchingExtras, ...res.forms];
+          setTotal(merged.length);
+          setForms(merged.slice(0, limit));
+          if (!query.trim() && activeCat === 'all') setAllCount(merged.length);
+          return;
+        }
         setForms(res.forms);
         setTotal(res.total);
+        if (!query.trim() && activeCat === 'all' && activeFilter === 'all' && res.total > 0) {
+          setAllCount(res.total);
+        }
       })
       .catch(() => undefined)
       .finally(() => setLoading(false));
-  }, [query, activeFilter, activeCat, limit]);
+  }, [query, activeFilter, activeCat, limit, previewExtras, categories]);
+
+  const displayCategories = useMemo(() => {
+    if (!IS_PREVIEW_BUILD || previewExtras.length === 0) return categories;
+    const extraCounts: Record<string, number> = {};
+    for (const item of previewExtras) {
+      if (!item.category_slug) continue;
+      extraCounts[item.category_slug] = (extraCounts[item.category_slug] ?? 0) + 1;
+    }
+    return mergeCategoriesWithPreviewExtras(categories, extraCounts);
+  }, [categories, previewExtras]);
+
+  const displayAvailableForms = allCount || (stats.available_forms + (IS_PREVIEW_BUILD ? previewExtras.length : 0));
 
   return (
     <div>
@@ -244,9 +304,9 @@ export function HomePage({ user }: { user?: AuthUser | null }) {
                 : 'bg-white text-slate-700 border-slate-200 hover:border-brand-blue'
             }`}
           >
-            {t('બધી શ્રેણીઓ', 'All Categories')} ({stats.available_forms})
+            {t('બધી શ્રેણીઓ', 'All Categories')} ({displayAvailableForms})
           </button>
-          {categories.map((cat) => (
+          {displayCategories.map((cat) => (
             <button
               key={cat.id}
               type="button"
@@ -297,7 +357,7 @@ export function HomePage({ user }: { user?: AuthUser | null }) {
                         }}
                         className="rounded-full bg-brand-blue px-4 py-1.5 text-xs font-bold text-white cursor-pointer"
                       >
-                        {t('બધા ફોર્મ જુઓ', 'Show All Forms')} ({stats.available_forms})
+                        {t('બધા ફોર્મ જુઓ', 'Show All Forms')} ({displayAvailableForms})
                       </button>
                     </td>
                   </tr>
@@ -314,7 +374,7 @@ export function HomePage({ user }: { user?: AuthUser | null }) {
                             <span className="rounded-r-sm bg-brand-blue px-2 py-0.5 text-[11px] font-semibold text-white">TRENDING</span>
                           </div>
                         ) : null}
-                        <Link to={`/forms/${form.slug}`} className="block font-bold text-gray-800 hover:text-brand-blue">
+                        <Link to={form.id.startsWith('preview-') ? `/forms/${form.slug}/fill` : `/forms/${form.slug}`} className="block font-bold text-gray-800 hover:text-brand-blue">
                           {lang === 'en' ? form.title_en : form.title_gu}
                         </Link>
                         <span className="block text-xs text-slate-500 mt-0.5">{lang === 'en' ? form.title_gu : form.title_en}</span>
@@ -369,7 +429,7 @@ export function HomePage({ user }: { user?: AuthUser | null }) {
             <p className="mt-1.5 text-sm md:text-base font-semibold text-slate-700">{t('રજીસ્ટર્ડ યુઝર્સ', 'Registered Users')}</p>
           </div>
           <div className="p-2">
-            <p className="text-4xl font-extrabold text-brand-blue font-exo">{stats.available_forms}</p>
+            <p className="text-4xl font-extrabold text-brand-blue font-exo">{displayAvailableForms}</p>
             <p className="mt-1.5 text-sm md:text-base font-semibold text-slate-700">{t('ઉપલબ્ધ ફોર્મ', 'Calibrated Official Forms')}</p>
           </div>
         </div>

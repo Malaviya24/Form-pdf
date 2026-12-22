@@ -1,4 +1,5 @@
-import type { Category } from '../types';
+import { getApprovedForms } from '../../forms/registry.js';
+import type { Category, FormItem } from '../types';
 
 export interface PreviewCategoryDef {
   slug: string;
@@ -7,6 +8,19 @@ export interface PreviewCategoryDef {
   icon_name: string;
   sort_order: number;
 }
+
+type RegistryFormMeta = {
+  id: string;
+  formNumber?: number;
+  title: string;
+  titleEn: string;
+  updatedAt?: string;
+  replacesSlugs?: string[];
+  officialSourceLabel?: string;
+  officialSourceUrl?: string;
+};
+
+export const IS_PREVIEW_BUILD = import.meta.env.VITE_IS_PREVIEW === 'true';
 
 /**
  * Category filters matching existing D1 categories + gujaratforms.com taxonomy
@@ -132,4 +146,66 @@ export function mergeCategoriesWithPreviewExtras(
     });
   }
   return Array.from(bySlug.values()).sort((a, b) => (a.sort_order ?? 99) - (b.sort_order ?? 99));
+}
+
+export function buildPreviewFormItems(existingForms: FormItem[]): FormItem[] {
+  if (!IS_PREVIEW_BUILD) return [];
+  const knownSlugs = new Set<string>();
+  for (const item of existingForms) knownSlugs.add(item.slug);
+  const approved = (getApprovedForms() as RegistryFormMeta[])
+    .filter((f) => {
+      if (knownSlugs.has(f.id)) return false;
+      if (Array.isArray(f.replacesSlugs) && f.replacesSlugs.some((s) => knownSlugs.has(s))) return false;
+      return true;
+    })
+    .sort((a, b) => (a.formNumber ?? 999) - (b.formNumber ?? 999));
+
+  return approved.map((f) => {
+    const catDef = resolvePreviewCategory(f.id);
+    return {
+      id: `preview-${f.id}`,
+      slug: f.id,
+      category_id: `preview-cat-${catDef.slug}`,
+      category_slug: catDef.slug,
+      category_name_en: catDef.name_en,
+      category_name_gu: catDef.name_gu,
+      title_en: f.titleEn,
+      title_gu: f.title,
+      summary_en: f.officialSourceLabel || f.titleEn,
+      summary_gu: f.officialSourceLabel || f.title,
+      required_docs_json: '[]',
+      official_form_code: f.formNumber ? `NEW-${f.formNumber}` : 'PREVIEW',
+      issuing_authority: '',
+      source_url: f.officialSourceUrl || '',
+      verified_at: f.updatedAt || null,
+      current_version: 1,
+      pdf_r2_key: '',
+      render_mode: 'html_flow',
+      pdf_sha256: '',
+      pdf_size_bytes: 0,
+      page_count: 1,
+      page_meta_json: '[]',
+      has_photo_box: 0,
+      is_trending: 0,
+      is_new: 1,
+      is_upcoming: 0,
+      status: 'published',
+      download_count: 0,
+      updated_at: f.updatedAt || '',
+    };
+  });
+}
+
+export function filterPreviewForms(items: FormItem[], query: string, cat: string): FormItem[] {
+  const needle = query.trim().toLowerCase();
+  return items.filter((item) => {
+    if (cat !== 'all' && item.category_slug !== cat) return false;
+    if (!needle) return true;
+    return (
+      item.title_gu.toLowerCase().includes(needle) ||
+      item.title_en.toLowerCase().includes(needle) ||
+      item.slug.toLowerCase().includes(needle) ||
+      item.official_form_code.toLowerCase().includes(needle)
+    );
+  });
 }
