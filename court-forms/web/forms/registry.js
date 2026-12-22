@@ -555,7 +555,7 @@ export const forms = {
     titleEn: 'Permanent Fireworks Sale License / Renewal Application (Item 58)',
     version: '1.0.0',
     updatedAt: '2026-12-22',
-    status: 'draft',
+    status: 'approved',
     replacesSlugs: [],
     officialSourceUrl: 'https://www.digitalgujarat.gov.in/',
     officialSourceLabel: 'District Magistrate / Collector Office (Explosive Act 1884 Sec 6B, Item 58)',

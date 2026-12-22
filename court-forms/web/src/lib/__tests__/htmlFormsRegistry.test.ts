@@ -1380,12 +1380,12 @@ describe('shared/helpers.js & new Chromium HTML forms', () => {
     expect(filledHtml).not.toMatch(/undefined|null|—/);
   });
 
-  it('registers Form #56 (fireworks-permanent-license-app) as draft with 17 pages, auto challan fee & Gujarati words, conditional previous license, and zero hardcoded sample defaults', () => {
+  it('registers Form #56 (fireworks-permanent-license-app) as approved with 17 pages, auto challan fee & Gujarati words, conditional previous license, and zero hardcoded sample defaults', () => {
     const f = forms['fireworks-permanent-license-app'];
     expect(f).toBeDefined();
-    expect(f.status).toBe('draft');
+    expect(f.status).toBe('approved');
     expect(f.formNumber).toBe(56);
-    expect(findApprovedHtmlFormBySlug('fireworks-permanent-license-app')).toBeNull();
+    expect(findApprovedHtmlFormBySlug('fireworks-permanent-license-app')?.id).toBe('fireworks-permanent-license-app');
     expect(f.schema.find((x) => x.id === 'prev_license_no')?.showWhen).toEqual({
       field: 'has_prev_license',
       equals: 'હા',
