@@ -7,6 +7,9 @@ import { MobileBottomNav } from './components/MobileBottomNav';
 import { getStoredUser } from './lib/api';
 import { LanguageProvider } from './lib/LanguageContext';
 import { findApprovedHtmlFormBySlug } from '../forms/registry.js';
+import { renderDynamicFormHtml } from '../shared/dynamicFormEngine.js';
+import { apiUrl, fetchWithTimeout } from './lib/api';
+import { BrandLoader } from './components/BrandLoader';
 import type { AuthUser } from './types';
 import { HomePage } from './pages/HomePage';
 import { AllFormsPage } from './pages/AllFormsPage';
@@ -35,10 +38,93 @@ function RequireAuth({ user, children }: { user: AuthUser | null; children: Reac
   return children;
 }
 
+type DynamicRuntimeForm = {
+  id: string;
+  title: string;
+  titleEn: string;
+  version: string;
+  updatedAt: string;
+  status: 'draft' | 'approved';
+  officialSourceUrl: string;
+  officialSourceLabel: string;
+  schema: Array<{
+    id: string;
+    label: string;
+    example?: string;
+    type: 'text' | 'textarea' | 'date' | 'tel' | 'number' | 'select' | 'photo_upload';
+    options?: string[];
+    optionsSource?: 'gujarat_districts' | 'gujarat_talukas';
+    dependsOn?: string;
+    maxFiles?: number;
+    maxFileMb?: number;
+    maxTotalMb?: number;
+    required?: boolean;
+    min?: number;
+    minError?: string;
+    extraGroup?: string;
+    extraGroupLabel?: string;
+    showWhen?: { field: string; equals?: string; startsWith?: string; in?: string[] };
+  }>;
+  template: (data: Record<string, string>) => string;
+};
+
 function SmartFormFillerRoute() {
   const { slug = '' } = useParams();
   const approvedHtml = findApprovedHtmlFormBySlug(slug) as { id: string } | null;
-  return approvedHtml ? <HtmlFormPage forcedId={approvedHtml.id} /> : <FormFillerPage />;
+  const [dynForm, setDynForm] = useState<DynamicRuntimeForm | null>(null);
+  const [checkingDyn, setCheckingDyn] = useState(!approvedHtml);
+
+  useEffect(() => {
+    if (approvedHtml) {
+      setDynForm(null);
+      setCheckingDyn(false);
+      return;
+    }
+    let cancelled = false;
+    setCheckingDyn(true);
+    setDynForm(null);
+    fetchWithTimeout(apiUrl(`/api/forms/${encodeURIComponent(slug)}/dynamic-bundle`))
+      .then(async (res) => {
+        if (!res.ok) return null;
+        const json = (await res.json()) as {
+          form: Omit<DynamicRuntimeForm, 'template'>;
+          schema: DynamicRuntimeForm['schema'];
+          template_html: string;
+        };
+        if (!json?.form || !json.template_html) return null;
+        const schema = Array.isArray(json.schema) ? json.schema : [];
+        const tplHtml = String(json.template_html);
+        return {
+          ...json.form,
+          status: 'approved' as const,
+          schema,
+          template: (data: Record<string, string>) => renderDynamicFormHtml(tplHtml, schema, data),
+        };
+      })
+      .then((resolved) => {
+        if (!cancelled) setDynForm(resolved);
+      })
+      .catch(() => {
+        if (!cancelled) setDynForm(null);
+      })
+      .finally(() => {
+        if (!cancelled) setCheckingDyn(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [slug, approvedHtml]);
+
+  if (approvedHtml) return <HtmlFormPage forcedId={approvedHtml.id} />;
+  if (checkingDyn) {
+    return (
+      <div className="container-app py-10">
+        <BrandLoader label="ફોર્મ લોડ થઈ રહ્યું છે..." />
+      </div>
+    );
+  }
+  if (dynForm) return <HtmlFormPage dynamicForm={dynForm} />;
+  return <FormFillerPage />;
 }
 
 function AppShell({ user, setUser }: { user: AuthUser | null; setUser: React.Dispatch<React.SetStateAction<AuthUser | null>> }) {

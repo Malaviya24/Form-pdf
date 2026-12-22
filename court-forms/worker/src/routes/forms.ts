@@ -93,7 +93,12 @@ formsRoutes.get('/forms', async (c) => {
   const orderBy = filter === 'most_downloaded' ? 'f.download_count DESC, f.is_new DESC' : 'f.is_new DESC, f.download_count DESC';
   const countSql = `SELECT COUNT(DISTINCT f.id) AS total FROM forms f WHERE ${clauses.join(' AND ')}`;
   const listSql = `
-    SELECT f.*,
+    SELECT f.id, f.slug, f.category_id, f.title_en, f.title_gu, f.summary_en, f.summary_gu,
+           f.required_docs_json, f.official_form_code, f.issuing_authority, f.source_url,
+           f.verified_at, f.current_version, f.pdf_r2_key, f.render_mode, f.template_r2_key,
+           f.pdf_sha256, f.pdf_size_bytes, f.page_count, f.page_meta_json, f.has_photo_box,
+           f.is_trending, f.is_new, f.is_upcoming, f.status, f.download_count, f.updated_at,
+           COALESCE(f.dynamic_engine_version, 0) AS dynamic_engine_version,
            COALESCE(c.slug, '') AS category_slug,
            COALESCE(c.name_en, '') AS category_name_en,
            COALESCE(c.name_gu, '') AS category_name_gu
@@ -121,7 +126,15 @@ formsRoutes.get('/forms', async (c) => {
 formsRoutes.get('/forms/:slug', async (c) => {
   const slug = c.req.param('slug');
   const form = await c.env.DB.prepare(
-    `SELECT f.*, COALESCE(c.slug, '') AS category_slug, COALESCE(c.name_en, '') AS category_name_en, COALESCE(c.name_gu, '') AS category_name_gu
+    `SELECT f.id, f.slug, f.category_id, f.title_en, f.title_gu, f.summary_en, f.summary_gu,
+            f.required_docs_json, f.official_form_code, f.issuing_authority, f.source_url,
+            f.verified_at, f.current_version, f.pdf_r2_key, f.render_mode, f.template_r2_key,
+            f.pdf_sha256, f.pdf_size_bytes, f.page_count, f.page_meta_json, f.has_photo_box,
+            f.is_trending, f.is_new, f.is_upcoming, f.status, f.download_count, f.updated_at,
+            COALESCE(f.dynamic_engine_version, 0) AS dynamic_engine_version,
+            COALESCE(c.slug, '') AS category_slug,
+            COALESCE(c.name_en, '') AS category_name_en,
+            COALESCE(c.name_gu, '') AS category_name_gu
      FROM forms f
      LEFT JOIN categories c ON c.id = f.category_id
      WHERE f.slug = ? AND f.status = 'published'`,
@@ -138,6 +151,88 @@ formsRoutes.get('/forms/:slug', async (c) => {
     .all();
 
   return c.json({ form, fields });
+});
+
+// Public runtime bundle for Admin Studio published dynamic HTML forms (never exposes private source_pdf_r2_key)
+formsRoutes.get('/forms/:slug/dynamic-bundle', async (c) => {
+  const slug = c.req.param('slug');
+  const form = await c.env.DB.prepare(
+    `SELECT f.id, f.slug, f.title_en, f.title_gu, f.summary_en, f.summary_gu,
+            f.official_form_code, f.issuing_authority, f.source_url, f.verified_at,
+            f.current_version, f.template_r2_key, f.page_count, f.has_photo_box,
+            f.schema_json, f.dynamic_engine_version, f.status, f.updated_at,
+            COALESCE(c.slug, '') AS category_slug,
+            COALESCE(c.name_gu, '') AS category_name_gu,
+            COALESCE(c.name_en, '') AS category_name_en
+     FROM forms f
+     LEFT JOIN categories c ON c.id = f.category_id
+     WHERE f.slug = ? AND f.status = 'published' AND f.dynamic_engine_version = 1`,
+  )
+    .bind(slug)
+    .first<{
+      id: string;
+      slug: string;
+      title_en: string;
+      title_gu: string;
+      summary_en: string;
+      summary_gu: string;
+      official_form_code: string;
+      issuing_authority: string;
+      source_url: string;
+      verified_at: string | null;
+      current_version: number;
+      template_r2_key: string;
+      page_count: number;
+      has_photo_box: number;
+      schema_json: string;
+      dynamic_engine_version: number;
+      status: string;
+      updated_at: string;
+      category_slug: string;
+      category_name_gu: string;
+      category_name_en: string;
+    }>();
+
+  if (!form) return c.json({ error: 'Dynamic form not found' }, 404, NO_CACHE_HEADERS);
+
+  let templateHtml = '';
+  if (form.template_r2_key) {
+    const obj = await c.env.PDF_BUCKET.get(form.template_r2_key);
+    if (obj) templateHtml = await obj.text();
+  }
+  if (!templateHtml) return c.json({ error: 'Dynamic template missing in storage' }, 404, NO_CACHE_HEADERS);
+
+  let schema: unknown[] = [];
+  try {
+    const parsed = JSON.parse(form.schema_json || '[]');
+    if (Array.isArray(parsed)) schema = parsed;
+  } catch {
+    schema = [];
+  }
+
+  return c.json(
+    {
+      form: {
+        id: form.slug,
+        dbId: form.id,
+        title: form.title_gu || form.title_en,
+        titleEn: form.title_en || form.title_gu,
+        version: `${form.current_version}.0.0`,
+        updatedAt: form.verified_at || form.updated_at || '',
+        status: 'approved',
+        officialSourceUrl: form.source_url || '',
+        officialSourceLabel: form.issuing_authority || form.summary_en || '',
+        pageCount: form.page_count,
+        categorySlug: form.category_slug,
+        categoryNameGu: form.category_name_gu,
+        schema,
+      },
+      schema,
+      template_html: templateHtml,
+    },
+    200,
+    NO_CACHE_HEADERS,
+  );
 });
 
 formsRoutes.post('/forms/:slug/track-download', async (c) => {

@@ -77,6 +77,14 @@ describe('Task C: Admin-managed Form Filters (Real SQLite + Worker Routes)', () 
       'utf8',
     );
     db.exec(mig19Sql);
+    // Apply 0007 form_versions columns + 0020 Admin PDF Form Studio migration
+    db.exec("ALTER TABLE form_versions ADD COLUMN render_mode TEXT NOT NULL DEFAULT 'overlay';");
+    db.exec("ALTER TABLE form_versions ADD COLUMN template_r2_key TEXT NOT NULL DEFAULT '';");
+    const mig20Sql = fs.readFileSync(
+      path.resolve(__dirname, '../../../../worker/migrations/0020_admin_pdf_form_studio.sql'),
+      'utf8',
+    );
+    db.exec(mig20Sql);
 
     env = {
       DB: createD1FromSqlite(db) as unknown as Env['DB'],
