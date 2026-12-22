@@ -11,7 +11,7 @@ import type { FormItem } from '../../types';
 describe('previewCategories', () => {
   it('maps every newly approved Batch 2 form (formNumber >= 28) to an explicit category filter', () => {
     const batch2 = getApprovedForms().filter((f) => (f.formNumber ?? 0) >= 28);
-    expect(batch2.length).toBe(23);
+    expect(batch2.length).toBe(24);
 
     for (const f of batch2) {
       expect(FORM_CATEGORY_MAP[f.id], `Missing category mapping for ${f.id}`).toBeDefined();

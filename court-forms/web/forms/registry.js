@@ -60,6 +60,8 @@ import marriageRegListSchema from './marriage-registration-list-mem/schema.js';
 import marriageRegListTemplate from './marriage-registration-list-mem/template.js';
 import marriageRegSchema from './marriage-registration-form-gujarat/schema.js';
 import marriageRegTemplate from './marriage-registration-form-gujarat/template.js';
+import mgvclPoleSchema from './mgvcl-electric-pole-shifting-app/schema.js';
+import mgvclPoleTemplate from './mgvcl-electric-pole-shifting-app/template.js';
 import naPermSchema from './na-permission-section-65-bharuch/schema.js';
 import naPermTemplate from './na-permission-section-65-bharuch/template.js';
 import nationalitySchema from './nationality-certificate-vadodara/schema.js';
@@ -535,6 +537,20 @@ export const forms = {
     officialSourceLabel: 'District Marriage Officer Office, Vadodara',
     schema: marriageRegSchema,
     template: marriageRegTemplate,
+  },
+  'mgvcl-electric-pole-shifting-app': {
+    id: 'mgvcl-electric-pole-shifting-app',
+    formNumber: 51,
+    title: 'ખેતીની જમીનમાં આવેલા વીજળીના થાંભલા ખસેડવા બાબત અરજી (MGVCL)',
+    titleEn: 'MGVCL Electric Pole Shifting Application',
+    version: '1.0.0',
+    updatedAt: '2026-12-22',
+    status: 'approved',
+    replacesSlugs: [],
+    officialSourceUrl: 'https://www.mgvcl.com/',
+    officialSourceLabel: 'Madhya Gujarat Vij Company Ltd. (MGVCL) Pole Shifting Application',
+    schema: mgvclPoleSchema,
+    template: mgvclPoleTemplate,
   },
   'na-permission-section-65-bharuch': {
     id: 'na-permission-section-65-bharuch',

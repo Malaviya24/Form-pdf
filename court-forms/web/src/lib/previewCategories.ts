@@ -62,6 +62,13 @@ export const PREVIEW_CATEGORY_DEFS: Record<string, PreviewCategoryDef> = {
     icon_name: 'folder',
     sort_order: 9,
   },
+  'electricity-mgvcl': {
+    slug: 'electricity-mgvcl',
+    name_en: 'Electricity / MGVCL',
+    name_gu: 'વીજળી / MGVCL',
+    icon_name: 'folder',
+    sort_order: 10,
+  },
   // Existing D1 category reused directly:
   'marriage-registration': {
     slug: 'marriage-registration',
@@ -115,6 +122,9 @@ export const FORM_CATEGORY_MAP: Record<string, string> = {
   'edhara-varsai-entry-application': 'revenue-edhara',
   'edhara-deceased-name-deletion': 'revenue-edhara',
   'edhara-right-release-minor-major': 'revenue-edhara',
+
+  // Electricity / MGVCL
+  'mgvcl-electric-pole-shifting-app': 'electricity-mgvcl',
 };
 
 export function resolvePreviewCategory(slug: string): PreviewCategoryDef {

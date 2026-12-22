@@ -1158,4 +1158,36 @@ describe('shared/helpers.js & new Chromium HTML forms', () => {
     expect(filledHtml).toContain('સર્વે નં. ૨૪ પાસે દબાણ');
     expect(filledHtml).toContain('પાલી');
   });
+
+  it('registers Form #51 (mgvcl-electric-pole-shifting-app) as approved with blank taluka/district/subdivision defaults, clean એથી restoration, and verbatim enclosures', () => {
+    const f = forms['mgvcl-electric-pole-shifting-app'];
+    expect(f).toBeDefined();
+    expect(f.status).toBe('approved');
+    expect(findApprovedHtmlFormBySlug('mgvcl-electric-pole-shifting-app')?.id).toBe('mgvcl-electric-pole-shifting-app');
+    expect(f.schema.find((x) => x.id === 'mgvcl_subdivision')?.required).toBe(false);
+    expect(f.schema.find((x) => x.id === 'taluka')?.required).toBe(false);
+    expect(f.schema.find((x) => x.id === 'district')?.required).toBe(false);
+    expect(f.schema.find((x) => x.id === 'survey_block_no')?.required).toBe(true);
+
+    const emptyHtml = f.template({});
+    expect(emptyHtml).toContain('મધ્ય ગુજરાત વીજ કંપની લિમિટેડ (MGVCL)');
+    expect(emptyHtml).toContain('એથી મારી અરજી ધ્યાને લઈ વહેલી તકે યોગ્ય કાર્યવાહી કરવા વિનંતી.');
+    expect(emptyHtml).not.toContain('અ\u0ACE\u0ACD');
+    expect(emptyHtml).toContain('7/12 અને 8-A ની નકલ.');
+    expect(emptyHtml).not.toContain('ગળતેશ્વર');
+    expect(emptyHtml).not.toContain('ખેડા');
+    expect(emptyHtml).not.toContain('સ્થળ: .');
+    expect(emptyHtml).not.toMatch(/undefined|null|—/);
+
+    const filledHtml = f.template({
+      place: 'પાલી',
+      taluka: 'ગળતેશ્વર',
+      district: 'ખેડા',
+      date: '2026-12-22',
+    });
+    expect(filledHtml).toContain('પાલી');
+    expect(filledHtml).toContain('ગળતેશ્વર');
+    expect(filledHtml).toContain('ખેડા');
+    expect(filledHtml).toContain('22/12/2026');
+  });
 });
