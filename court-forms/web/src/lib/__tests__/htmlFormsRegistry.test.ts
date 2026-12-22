@@ -1379,4 +1379,87 @@ describe('shared/helpers.js & new Chromium HTML forms', () => {
     expect((filledHtml.match(/પટેલ રમેશભાઈ મગનભાઈ/g) || []).length).toBeGreaterThanOrEqual(7);
     expect(filledHtml).not.toMatch(/undefined|null|—/);
   });
+
+  it('registers Form #56 (fireworks-permanent-license-app) as draft with 17 pages, auto challan fee & Gujarati words, conditional previous license, and zero hardcoded sample defaults', () => {
+    const f = forms['fireworks-permanent-license-app'];
+    expect(f).toBeDefined();
+    expect(f.status).toBe('draft');
+    expect(f.formNumber).toBe(56);
+    expect(findApprovedHtmlFormBySlug('fireworks-permanent-license-app')).toBeNull();
+    expect(f.schema.find((x) => x.id === 'prev_license_no')?.showWhen).toEqual({
+      field: 'has_prev_license',
+      equals: 'હા',
+    });
+    expect(f.schema.find((x) => x.id === 'fw_2_class')?.extraGroup).toBe('extra_fw_rows_2_4');
+    expect(f.schema.find((x) => x.id === 'challan_fee_override')?.extraGroup).toBe('extra_challan');
+
+    const emptyHtml = f.template({});
+    expect((emptyHtml.match(/class="fw-page"/g) || []).length).toBe(17);
+    expect(emptyHtml).toContain('મુદ્દા નં. ૫૮');
+    expect(emptyHtml).toContain('મુદ્દા નં. ૧/૫૮');
+    expect(emptyHtml).toContain('નિકાલની સમય મર્યાદા');
+    expect(emptyHtml).toContain('-: એકરાર :-');
+    expect(emptyHtml).toContain('પરિશિષ્ટ :- ૨/૫૮');
+    expect(emptyHtml).toContain('પરિશિષ્ટ :- ૩/૫૮');
+    expect(emptyHtml).toContain('પંચકયાસ');
+    expect(emptyHtml).toContain('OAS0070');
+    expect(emptyHtml).toContain('કાયમી ફટાકડા પરવાનેદારનો જવાબ');
+    expect(emptyHtml).not.toContain('મर्यादा');
+    expect(emptyHtml).not.toContain('સુરત');
+    expect(emptyHtml).not.toContain('પુણા');
+    expect(emptyHtml).not.toContain('malaviya');
+    expect(emptyHtml).not.toContain('varachha');
+    expect(emptyHtml).not.toContain('wedding saga');
+    expect(emptyHtml).not.toContain('zeel butilowq');
+    expect(emptyHtml).not.toContain('8866353250');
+    expect(emptyHtml).not.toContain('⊗');
+    expect(emptyHtml).not.toMatch(/undefined|null|—/);
+
+    // Conditional previous license gating: stale prev_* values must NOT render when has_prev_license is 'ના'
+    const noPrevHtml = f.template({
+      has_prev_license: 'ના',
+      prev_license_no: 'STALE-LIC-999',
+      prev_firm_name: 'STALE-FIRM-XYZ',
+      renew_years: '૮ વર્ષ',
+    });
+    expect(noPrevHtml).not.toContain('STALE-LIC-999');
+    expect(noPrevHtml).not.toContain('STALE-FIRM-XYZ');
+    expect(noPrevHtml).toContain('૪૮૦૦/-');
+    expect(noPrevHtml).toContain('ચાર હજાર આઠસો રૂપિયા પુરા');
+
+    const filledHtml = f.template({
+      name: 'પટેલ રમેશભાઈ મગનભાઈ',
+      age: '28',
+      pincode: '388235',
+      mobile: '9876543210',
+      experience: '૫ વર્ષનો અનુભવ',
+      current_address: 'પાલી, તા. ગળતેશ્વર, જિ. ખેડા',
+      firm_name: 'શ્રી ગણેશ ફટાકડા સ્ટોર્સ',
+      shop_place_details: 'દુકાન નં. ૧૨, મેઈન બજાર',
+      license_holder_type: 'કંપની',
+      district: 'ખેડા',
+      taluka: 'ગળતેશ્વર',
+      village: 'પાલી',
+      police_station_name: 'સેવાલીયા પોલીસ સ્ટેશન',
+      fw_class: 'વર્ગ - ૭',
+      fw_division: 'સબડિવિઝન - ૨',
+      fw_qty_at_once: '૨૫ kg',
+      has_prev_license: 'હા',
+      prev_license_no: 'LE-5/2020/045',
+      prev_firm_name: 'શ્રી ગણેશ ટ્રેડર્સ',
+      prev_business_address: 'જુની બજાર, પાલી',
+      is_renewal: 'હા',
+      renew_years: '૮ વર્ષ',
+      date: '2026-12-22',
+    });
+    expect(filledHtml).toContain('કલેકટર કચેરી, <span class="fw-val fw-bold">ખેડા</span>');
+    expect(filledHtml).toContain('LE-5/2020/045');
+    expect(filledHtml).toContain('શ્રી ગણેશ ટ્રેડર્સ');
+    expect(filledHtml).toContain('૪૮૦૦/-');
+    expect(filledHtml).toContain('ચાર હજાર આઠસો રૂપિયા પુરા');
+    expect(filledHtml).toContain('૨૨/૧૨/૨૦૨૬');
+    expect(filledHtml).toContain('/ ૨૦૨૬');
+    expect(filledHtml).not.toContain('પોલીસ સ્ટેશન પોલીસ સ્ટેશન');
+    expect(filledHtml).not.toMatch(/undefined|null|—/);
+  });
 });
