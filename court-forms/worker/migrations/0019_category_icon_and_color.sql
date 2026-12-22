@@ -11,7 +11,7 @@ ALTER TABLE categories ADD COLUMN color_key TEXT NOT NULL DEFAULT 'blue';
 -- Assign harmonious blue/orange-family soft icon colors to standard categories
 UPDATE categories SET icon_name = 'map-pin', color_key = 'emerald' WHERE slug = 'land-jamin';
 UPDATE categories SET icon_name = 'landmark', color_key = 'teal' WHERE slug = 'panchayat';
-UPDATE categories SET icon_name = 'file-text', color_key = 'sky' WHERE slug = 'gp-dakhla';
+UPDATE categories SET icon_name = 'file-text', color_key = 'sky', name_gu = 'ગ્રામ પંચાયત દાખલા' WHERE slug = 'gp-dakhla';
 UPDATE categories SET icon_name = 'scroll-text', color_key = 'indigo' WHERE slug = 'revenue-edhara';
 UPDATE categories SET icon_name = 'gavel', color_key = 'blue' WHERE slug = 'court-forms';
 UPDATE categories SET icon_name = 'users', color_key = 'orange' WHERE slug = 'janseva';

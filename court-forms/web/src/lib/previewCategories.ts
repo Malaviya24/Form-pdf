@@ -37,7 +37,7 @@ export const PREVIEW_CATEGORY_DEFS: Record<string, PreviewCategoryDef> = {
   'gp-dakhla': {
     slug: 'gp-dakhla',
     name_en: 'Gram Panchayat Certificates',
-    name_gu: 'ગ્રા.પં. દાખલા',
+    name_gu: 'ગ્રામ પંચાયત દાખલા',
     icon_name: 'folder',
     sort_order: 3,
   },
