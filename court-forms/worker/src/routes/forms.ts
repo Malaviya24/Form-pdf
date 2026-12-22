@@ -9,7 +9,7 @@ export const formsRoutes = new Hono<{ Bindings: Env }>();
 
 formsRoutes.get('/categories', async (c) => {
   const { results } = await c.env.DB.prepare(
-    `SELECT c.id, c.slug, c.name_en, c.name_gu, c.icon_name, c.sort_order, c.is_active,
+    `SELECT c.id, c.slug, c.name_en, c.name_gu, c.icon_name, COALESCE(c.color_key, 'blue') AS color_key, c.sort_order, c.is_active,
             COUNT(DISTINCT f.id) AS form_count
      FROM categories c
      JOIN form_categories fc ON fc.category_id = c.id

@@ -28,6 +28,7 @@ const CAT_ID_BY_FORM = {
   'gp-property-heirship': 'cat-panchayat',
   'gp-property-assessment-registration': 'cat-panchayat',
   'gp-assessment-name-change-partition': 'cat-panchayat',
+  'gp-encroachment-notice-sec-105': 'cat-panchayat',
   // Gram Panchayat Certificates
   'gp-income-certificate-talati': 'cat-gp-dakhla',
   'gp-pedhinamu-panchrojkam': 'cat-gp-dakhla',
@@ -36,6 +37,10 @@ const CAT_ID_BY_FORM = {
   'edhara-varsai-entry-application': 'cat-revenue',
   'edhara-deceased-name-deletion': 'cat-revenue',
   'edhara-right-release-minor-major': 'cat-revenue',
+  // Electricity / MGVCL
+  'mgvcl-electric-pole-shifting-app': 'cat-electricity',
+  // Jan Seva (Birth Record Correction)
+  'anand-birth-record-correction-app': 'cat-6',
 };
 
 const sqlStr = (s) => `'${String(s ?? '').replace(/'/g, "''")}'`;

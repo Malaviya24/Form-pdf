@@ -19,6 +19,7 @@ import type { AuthUser, Category, FormItem, PlatformStats } from '../types';
 import { SectionWatermark } from '../components/SectionWatermark';
 import { SkewButton } from '../components/SkewButton';
 import { BrandLoader } from '../components/BrandLoader';
+import { MobileCategoryFolders } from '../components/MobileCategoryFolders';
 
 const TYPEWRITER_HINTS_GU = [
   'આવકનો દાખલો (Income Certificate)...',
@@ -45,6 +46,9 @@ export function HomePage({ user }: { user?: AuthUser | null }) {
   const [activeCat, setActiveCat] = useState('all');
   const [limit, setLimit] = useState(12);
   const [loading, setLoading] = useState(true);
+  const [catsLoading, setCatsLoading] = useState(true);
+  const [catsError, setCatsError] = useState('');
+  const [catsRetryTick, setCatsRetryTick] = useState(0);
   const [hintText, setHintText] = useState('');
 
   useEffect(() => {
@@ -71,9 +75,30 @@ export function HomePage({ user }: { user?: AuthUser | null }) {
   }, [lang]);
 
   useEffect(() => {
-    api.getCategories().then((r) => setCategories(r.categories)).catch(() => undefined);
-    api.getStats().then((r) => setStats(r.stats)).catch(() => undefined);
-  }, []);
+    let cancelled = false;
+    setCatsLoading(true);
+    setCatsError('');
+    api
+      .getCategories()
+      .then((r) => {
+        if (!cancelled) setCategories(r.categories);
+      })
+      .catch((err) => {
+        if (!cancelled) setCatsError((err as Error).message || 'Could not load categories.');
+      })
+      .finally(() => {
+        if (!cancelled) setCatsLoading(false);
+      });
+    api
+      .getStats()
+      .then((r) => {
+        if (!cancelled) setStats(r.stats);
+      })
+      .catch(() => undefined);
+    return () => {
+      cancelled = true;
+    };
+  }, [catsRetryTick]);
 
   useEffect(() => {
     setLoading(true);
@@ -152,7 +177,20 @@ export function HomePage({ user }: { user?: AuthUser | null }) {
       </section>
 
       {/* FORMS DIRECTORY, SEARCH & PEACH TABLE */}
-      <section id="forms" className="mt-8 mb-10 container-app scroll-mt-20">
+      <section id="forms" className="mt-6 sm:mt-8 mb-10 container-app scroll-mt-20">
+        {/* MOBILE (< 768px): Folder-style categories FIRST */}
+        <div className="md:hidden">
+          <MobileCategoryFolders
+            categories={displayCategories}
+            allCount={displayAvailableForms}
+            loadingCategories={catsLoading}
+            categoriesError={catsError}
+            onRetryCategories={() => setCatsRetryTick((n) => n + 1)}
+          />
+        </div>
+
+        {/* DESKTOP (>= 768px): Existing search, quick filters, category chips & forms table */}
+        <div className="hidden md:block">
         <div className="mb-3 flex flex-col items-center justify-center gap-3 lg:flex-row lg:gap-4">
           <form
             onSubmit={(e) => e.preventDefault()}
@@ -356,6 +394,7 @@ export function HomePage({ user }: { user?: AuthUser | null }) {
             </SkewButton>
           </div>
         )}
+        </div>
       </section>
 
       {!user && (

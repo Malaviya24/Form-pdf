@@ -4,6 +4,7 @@ export interface Category {
   name_en: string;
   name_gu: string;
   icon_name: string;
+  color_key?: string;
   sort_order: number;
   form_count?: number;
 }

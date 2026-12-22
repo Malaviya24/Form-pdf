@@ -20,6 +20,15 @@ import {
   Undo2,
   X,
 } from 'lucide-react';
+import {
+  CATEGORY_COLOR_OPTIONS,
+  CATEGORY_ICON_OPTIONS,
+  normalizeCategoryIconKey,
+  resolveCategoryColor,
+  resolveCategoryIcon,
+  type CategoryColorKey,
+  type CategoryIconKey,
+} from '../lib/categoryAppearance';
 
 interface AdminCategory {
   id: string;
@@ -27,6 +36,7 @@ interface AdminCategory {
   name_en: string;
   name_gu: string;
   icon_name: string;
+  color_key?: string;
   sort_order: number;
   is_active: number;
   form_count: number;
@@ -57,13 +67,99 @@ interface CategoryHistoryItem {
 }
 
 type DraftOp =
-  | { type: 'create'; temp_id: string; name_gu: string; name_en: string; summary: string }
-  | { type: 'update'; id: string; name_gu?: string; name_en?: string; is_active?: boolean; summary: string }
+  | { type: 'create'; temp_id: string; name_gu: string; name_en: string; icon_name: CategoryIconKey; color_key: CategoryColorKey; summary: string }
+  | { type: 'update'; id: string; name_gu?: string; name_en?: string; icon_name?: CategoryIconKey; color_key?: CategoryColorKey; is_active?: boolean; summary: string }
   | { type: 'reorder'; ordered_ids: string[]; summary: string }
   | { type: 'delete'; id: string; summary: string }
   | { type: 'add_form'; category_id: string; form_slug: string; summary: string }
   | { type: 'remove_form'; category_id: string; form_slug: string; summary: string }
   | { type: 'undo'; history_id: string; summary: string };
+
+function AppearancePicker({
+  icon,
+  color,
+  previewLabel,
+  onIconChange,
+  onColorChange,
+}: {
+  icon: CategoryIconKey;
+  color: CategoryColorKey;
+  previewLabel: string;
+  onIconChange: (k: CategoryIconKey) => void;
+  onColorChange: (k: CategoryColorKey) => void;
+}) {
+  const PreviewIcon = resolveCategoryIcon(icon);
+  const colorOpt = resolveCategoryColor(color);
+  return (
+    <div className="space-y-2.5 pt-1">
+      {/* Live preview matching mobile folder tile */}
+      <div className="flex items-center gap-3 rounded-xl border border-slate-200 bg-white p-2.5">
+        <span className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${colorOpt.iconBg} ${colorOpt.iconText}`}>
+          <PreviewIcon className="w-5 h-5" />
+        </span>
+        <div className="min-w-0">
+          <div className="text-[10px] font-bold uppercase tracking-wide text-slate-400">Tile preview</div>
+          <div className="text-sm font-bold text-slate-900 truncate">{previewLabel || 'ફિલ્ટરનું નામ'}</div>
+        </div>
+      </div>
+
+      <div>
+        <div className="text-[11px] font-bold text-slate-600 mb-1.5">Icon</div>
+        <div className="grid grid-cols-6 gap-1.5">
+          {CATEGORY_ICON_OPTIONS.map(({ key, label, Icon }) => {
+            const active = icon === key;
+            return (
+              <button
+                key={key}
+                type="button"
+                title={label}
+                aria-label={`Choose ${label} icon`}
+                onClick={() => onIconChange(key)}
+                className={`min-h-11 rounded-xl border flex items-center justify-center transition cursor-pointer ${
+                  active
+                    ? 'border-brand-blue bg-blue-50 text-brand-blue ring-2 ring-brand-blue/20'
+                    : 'border-slate-200 bg-white text-slate-600 hover:border-slate-300'
+                }`}
+              >
+                <Icon className="w-4.5 h-4.5" />
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
+      <div>
+        <div className="text-[11px] font-bold text-slate-600 mb-1.5">Soft colour</div>
+        <div className="grid grid-cols-4 sm:grid-cols-8 gap-1.5">
+          {CATEGORY_COLOR_OPTIONS.map((opt) => {
+            const active = color === opt.key;
+            return (
+              <button
+                key={opt.key}
+                type="button"
+                title={opt.label}
+                aria-label={`Choose ${opt.label} colour`}
+                onClick={() => onColorChange(opt.key)}
+                className={`min-h-11 rounded-xl border flex items-center justify-center transition cursor-pointer ${
+                  active
+                    ? 'border-slate-900 ring-2 ring-slate-900/15 bg-white'
+                    : 'border-slate-200 bg-white hover:border-slate-300'
+                }`}
+              >
+                <span
+                  className="w-6 h-6 rounded-full flex items-center justify-center text-white"
+                  style={{ backgroundColor: opt.swatchHex }}
+                >
+                  {active && <Check className="w-3.5 h-3.5 stroke-[3]" />}
+                </span>
+              </button>
+            );
+          })}
+        </div>
+      </div>
+    </div>
+  );
+}
 
 interface Props {
   adminApi: string;
@@ -144,7 +240,8 @@ function applyDraftOps(
         slug: slugPreview(op.name_en || op.name_gu),
         name_gu: op.name_gu,
         name_en: op.name_en,
-        icon_name: 'folder',
+        icon_name: op.icon_name,
+        color_key: op.color_key,
         sort_order: maxSort + 1,
         is_active: 1,
         form_count: 0,
@@ -157,6 +254,8 @@ function applyDraftOps(
               ...c,
               name_gu: op.name_gu ?? c.name_gu,
               name_en: op.name_en ?? c.name_en,
+              icon_name: op.icon_name ?? c.icon_name,
+              color_key: op.color_key ?? c.color_key,
               is_active: typeof op.is_active === 'boolean' ? (op.is_active ? 1 : 0) : c.is_active,
             }
           : c,
@@ -211,11 +310,18 @@ function applyDraftOps(
         cats = cats.filter((c) => c.id !== h.target_id);
         syncFormCatMeta();
       } else if (h.action === 'RENAME' || h.action === 'TOGGLE_ACTIVE') {
-        const before = safeParse<{ name_gu: string; name_en: string; is_active: number } | null>(h.before_json, null);
+        const before = safeParse<{ name_gu: string; name_en: string; icon_name?: string; color_key?: string; is_active: number } | null>(h.before_json, null);
         if (before) {
           cats = cats.map((c) =>
             c.id === h.target_id
-              ? { ...c, name_gu: before.name_gu, name_en: before.name_en, is_active: before.is_active }
+              ? {
+                  ...c,
+                  name_gu: before.name_gu,
+                  name_en: before.name_en,
+                  icon_name: before.icon_name ?? c.icon_name,
+                  color_key: before.color_key ?? c.color_key,
+                  is_active: before.is_active,
+                }
               : c,
           );
           syncFormCatMeta();
@@ -307,10 +413,14 @@ export function AdminFiltersManager({ adminApi, fetchJson, onBanner, onError }: 
   const [showCreate, setShowCreate] = useState(false);
   const [newNameGu, setNewNameGu] = useState('');
   const [newNameEn, setNewNameEn] = useState('');
+  const [newIcon, setNewIcon] = useState<CategoryIconKey>('folder');
+  const [newColor, setNewColor] = useState<CategoryColorKey>('blue');
 
   const [editingId, setEditingId] = useState<string | null>(null);
   const [editGu, setEditGu] = useState('');
   const [editEn, setEditEn] = useState('');
+  const [editIcon, setEditIcon] = useState<CategoryIconKey>('folder');
+  const [editColor, setEditColor] = useState<CategoryColorKey>('blue');
 
   const [confirmDeleteCat, setConfirmDeleteCat] = useState<AdminCategory | null>(null);
   const [showSaveModal, setShowSaveModal] = useState(false);
@@ -400,10 +510,14 @@ export function AdminFiltersManager({ adminApi, fetchJson, onBanner, onError }: 
       temp_id: tempId,
       name_gu: gu,
       name_en: en,
-      summary: `Create filter "${gu}"${en ? ` (${en})` : ''}`,
+      icon_name: newIcon,
+      color_key: newColor,
+      summary: `Create filter "${gu}"${en ? ` (${en})` : ''} [${newIcon}, ${newColor}]`,
     });
     setNewNameGu('');
     setNewNameEn('');
+    setNewIcon('folder');
+    setNewColor('blue');
     setShowCreate(false);
     setSelectedId(tempId);
   };
@@ -415,16 +529,24 @@ export function AdminFiltersManager({ adminApi, fetchJson, onBanner, onError }: 
       onError('Gujarati filter name cannot be empty');
       return;
     }
-    if (gu === cat.name_gu && en === (cat.name_en || '')) {
+    const prevIcon = normalizeCategoryIconKey(cat.icon_name);
+    const prevColor = resolveCategoryColor(cat.color_key).key;
+    if (gu === cat.name_gu && en === (cat.name_en || '') && editIcon === prevIcon && editColor === prevColor) {
       setEditingId(null);
       return;
     }
+    const styleChanged = editIcon !== prevIcon || editColor !== prevColor;
+    const renamed = gu !== cat.name_gu || en !== (cat.name_en || '');
     queueOp({
       type: 'update',
       id: cat.id,
       name_gu: gu,
       name_en: en,
-      summary: `Rename filter "${cat.name_gu}" -> "${gu}"`,
+      icon_name: editIcon,
+      color_key: editColor,
+      summary: renamed
+        ? `Update filter "${cat.name_gu}" -> "${gu}"${styleChanged ? ` (${editIcon}, ${editColor})` : ''}`
+        : `Update icon/colour for "${cat.name_gu}" (${editIcon}, ${editColor})`,
     });
     setEditingId(null);
   };
@@ -513,10 +635,10 @@ export function AdminFiltersManager({ adminApi, fetchJson, onBanner, onError }: 
     try {
       const payloadOps = draftOps.map((op) => {
         if (op.type === 'create') {
-          return { type: 'create', temp_id: op.temp_id, name_gu: op.name_gu, name_en: op.name_en };
+          return { type: 'create', temp_id: op.temp_id, name_gu: op.name_gu, name_en: op.name_en, icon_name: op.icon_name, color_key: op.color_key };
         }
         if (op.type === 'update') {
-          return { type: 'update', id: op.id, name_gu: op.name_gu, name_en: op.name_en, is_active: op.is_active };
+          return { type: 'update', id: op.id, name_gu: op.name_gu, name_en: op.name_en, icon_name: op.icon_name, color_key: op.color_key, is_active: op.is_active };
         }
         if (op.type === 'reorder') {
           return { type: 'reorder', ordered_ids: op.ordered_ids };
@@ -614,6 +736,13 @@ export function AdminFiltersManager({ adminApi, fetchJson, onBanner, onError }: 
                 placeholder="English name (optional)"
                 className="w-full min-h-11 rounded-xl border border-slate-300 bg-white px-3 text-sm outline-none focus:border-brand-blue"
               />
+              <AppearancePicker
+                icon={newIcon}
+                color={newColor}
+                previewLabel={newNameGu.trim()}
+                onIconChange={setNewIcon}
+                onColorChange={setNewColor}
+              />
               <div className="grid grid-cols-2 gap-2">
                 <button
                   type="button"
@@ -661,6 +790,13 @@ export function AdminFiltersManager({ adminApi, fetchJson, onBanner, onError }: 
                         placeholder="English name (optional)"
                         className="w-full min-h-11 rounded-xl border border-slate-300 bg-white px-3 text-sm"
                       />
+                      <AppearancePicker
+                        icon={editIcon}
+                        color={editColor}
+                        previewLabel={editGu.trim()}
+                        onIconChange={setEditIcon}
+                        onColorChange={setEditColor}
+                      />
                       <div className="grid grid-cols-2 gap-2">
                         <button
                           type="button"
@@ -688,34 +824,45 @@ export function AdminFiltersManager({ adminApi, fetchJson, onBanner, onError }: 
                         }}
                         className="w-full text-left flex items-center justify-between gap-2 min-h-11 cursor-pointer"
                       >
-                        <div className="min-w-0">
-                          <div className="flex items-center gap-1.5 flex-wrap">
-                            <span className="font-bold text-sm text-slate-900 break-words">{cat.name_gu}</span>
-                            {isNewDraft && (
-                              <span className="rounded bg-blue-100 px-1.5 py-0.5 text-[10px] font-bold text-brand-blue">
-                                NEW DRAFT
+                        <div className="flex items-center gap-2.5 min-w-0">
+                          {(() => {
+                            const CatIcon = resolveCategoryIcon(cat.icon_name);
+                            const colorOpt = resolveCategoryColor(cat.color_key);
+                            return (
+                              <span className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 ${colorOpt.iconBg} ${colorOpt.iconText}`}>
+                                <CatIcon className="w-4.5 h-4.5" />
                               </span>
-                            )}
-                          </div>
-                          {cat.name_en && <div className="text-xs text-slate-500 truncate">{cat.name_en}</div>}
-                          <div className="mt-1 flex items-center gap-1.5 flex-wrap">
-                            {cat.is_active === 0 ? (
-                              <span className="rounded bg-slate-200 px-1.5 py-0.5 text-[10px] font-bold text-slate-700">
-                                Hidden
+                            );
+                          })()}
+                          <div className="min-w-0">
+                            <div className="flex items-center gap-1.5 flex-wrap">
+                              <span className="font-bold text-sm text-slate-900 break-words">{cat.name_gu}</span>
+                              {isNewDraft && (
+                                <span className="rounded bg-blue-100 px-1.5 py-0.5 text-[10px] font-bold text-brand-blue">
+                                  NEW DRAFT
+                                </span>
+                              )}
+                            </div>
+                            {cat.name_en && <div className="text-xs text-slate-500 truncate">{cat.name_en}</div>}
+                            <div className="mt-1 flex items-center gap-1.5 flex-wrap">
+                              {cat.is_active === 0 ? (
+                                <span className="rounded bg-slate-200 px-1.5 py-0.5 text-[10px] font-bold text-slate-700">
+                                  Hidden
+                                </span>
+                              ) : cat.form_count === 0 ? (
+                                <span className="rounded bg-amber-100 px-1.5 py-0.5 text-[10px] font-bold text-amber-800">
+                                  Empty (auto-hidden)
+                                </span>
+                              ) : (
+                                <span className="rounded bg-green-100 px-1.5 py-0.5 text-[10px] font-bold text-green-700">
+                                  Live
+                                </span>
+                              )}
+                              <span className="text-[11px] font-semibold text-slate-600">
+                                {cat.form_count} form{cat.form_count === 1 ? '' : 's'}
+                                {cat.draft_count > 0 ? ` (+${cat.draft_count} draft)` : ''}
                               </span>
-                            ) : cat.form_count === 0 ? (
-                              <span className="rounded bg-amber-100 px-1.5 py-0.5 text-[10px] font-bold text-amber-800">
-                                Empty (auto-hidden)
-                              </span>
-                            ) : (
-                              <span className="rounded bg-green-100 px-1.5 py-0.5 text-[10px] font-bold text-green-700">
-                                Live
-                              </span>
-                            )}
-                            <span className="text-[11px] font-semibold text-slate-600">
-                              {cat.form_count} form{cat.form_count === 1 ? '' : 's'}
-                              {cat.draft_count > 0 ? ` (+${cat.draft_count} draft)` : ''}
-                            </span>
+                            </div>
                           </div>
                         </div>
                         <ChevronRight className="w-5 h-5 text-slate-400 shrink-0 lg:hidden" />
@@ -755,8 +902,10 @@ export function AdminFiltersManager({ adminApi, fetchJson, onBanner, onError }: 
                             setEditingId(cat.id);
                             setEditGu(cat.name_gu);
                             setEditEn(cat.name_en || '');
+                            setEditIcon(normalizeCategoryIconKey(cat.icon_name));
+                            setEditColor(resolveCategoryColor(cat.color_key).key);
                           }}
-                          aria-label={`Rename ${cat.name_gu}`}
+                          aria-label={`Edit ${cat.name_gu}`}
                           className="min-h-11 rounded-lg border border-slate-200 bg-white flex items-center justify-center text-slate-600 hover:border-brand-blue hover:text-brand-blue cursor-pointer"
                         >
                           <Pencil className="w-4 h-4" />

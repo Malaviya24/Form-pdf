@@ -4,7 +4,7 @@ import { generateTempPassword, hashPassword, sha256Hex, signJwt, verifyJwt, veri
 import { getJwtSecret } from './auth';
 import { compareDocxWithFields, inspectDocxPlaceholders } from '../lib/docxInspector';
 import { normalizeAdminFieldType } from '../lib/fieldConstraints';
-import { NO_CACHE_HEADERS, safeJsonParse, validateCategoryPayload, type BatchCategoryOp } from '../lib/categoryFilters';
+import { NO_CACHE_HEADERS, safeJsonParse, sanitizeColorKey, sanitizeIconName, validateCategoryPayload, type BatchCategoryOp } from '../lib/categoryFilters';
 import type { AdminUserRow, Env, TemplateRenderMode } from '../types';
 
 export const adminRoutes = new Hono<{ Bindings: Env }>();
@@ -558,7 +558,7 @@ adminRoutes.get('/categories', async (c) => {
   const admin = await requireAdmin(c);
   if (admin instanceof Response) return admin;
   const { results } = await c.env.DB.prepare(
-    `SELECT c.id, c.slug, c.name_en, c.name_gu, c.icon_name, c.sort_order, c.is_active,
+    `SELECT c.id, c.slug, c.name_en, c.name_gu, c.icon_name, COALESCE(c.color_key, 'blue') AS color_key, c.sort_order, c.is_active,
             COUNT(DISTINCT CASE WHEN f.status = 'published' THEN f.slug END) AS form_count,
             COUNT(DISTINCT CASE WHEN f.status = 'draft' THEN f.slug END) AS draft_count
      FROM categories c
@@ -579,6 +579,7 @@ adminRoutes.post('/categories', async (c) => {
     name_en?: string;
     slug?: string;
     icon_name?: string;
+    color_key?: string;
   } | null;
   const parsed = validateCategoryPayload(body);
   if (!parsed.ok) return c.json({ error: parsed.error }, 400);
@@ -591,15 +592,16 @@ adminRoutes.post('/categories', async (c) => {
   const maxRow = await c.env.DB.prepare('SELECT COALESCE(MAX(sort_order), 0) AS m FROM categories WHERE deleted_at IS NULL').first<{ m: number }>();
   const sortOrder = (maxRow?.m ?? 0) + 1;
   const id = `cat-${crypto.randomUUID().slice(0, 8)}`;
-  const iconName = (body?.icon_name ?? 'folder').trim() || 'folder';
+  const iconName = sanitizeIconName(body?.icon_name);
+  const colorKey = sanitizeColorKey(body?.color_key);
 
   await c.env.DB.prepare(
-    'INSERT INTO categories (id, slug, name_en, name_gu, icon_name, sort_order, is_active, deleted_at) VALUES (?, ?, ?, ?, ?, ?, 1, NULL)',
+    'INSERT INTO categories (id, slug, name_en, name_gu, icon_name, color_key, sort_order, is_active, deleted_at) VALUES (?, ?, ?, ?, ?, ?, ?, 1, NULL)',
   )
-    .bind(id, slug, parsed.name_en, parsed.name_gu, iconName, sortOrder)
+    .bind(id, slug, parsed.name_en, parsed.name_gu, iconName, colorKey, sortOrder)
     .run();
 
-  const created = { id, slug, name_en: parsed.name_en, name_gu: parsed.name_gu, icon_name: iconName, sort_order: sortOrder, is_active: 1 };
+  const created = { id, slug, name_en: parsed.name_en, name_gu: parsed.name_gu, icon_name: iconName, color_key: colorKey, sort_order: sortOrder, is_active: 1 };
   await writeCategoryHistory(c, admin, 'CREATE', id, `Created filter "${parsed.name_gu}"`, null, created);
   return c.json({ ok: true, category: created }, 201);
 });
@@ -610,41 +612,49 @@ adminRoutes.patch('/categories/:id', async (c) => {
   const id = c.req.param('id');
   const existing = await c.env.DB.prepare('SELECT * FROM categories WHERE id = ? AND deleted_at IS NULL')
     .bind(id)
-    .first<{ id: string; slug: string; name_en: string; name_gu: string; sort_order: number; is_active: number }>();
+    .first<{ id: string; slug: string; name_en: string; name_gu: string; icon_name: string; color_key?: string; sort_order: number; is_active: number }>();
   if (!existing) return c.json({ error: 'Filter not found' }, 404);
 
   const body = (await c.req.json().catch(() => null)) as {
     name_gu?: string;
     name_en?: string;
     is_active?: boolean;
+    icon_name?: string;
+    color_key?: string;
   } | null;
   if (!body) return c.json({ error: 'Invalid JSON' }, 400);
 
   const nextNameGu = typeof body.name_gu === 'string' ? body.name_gu.trim() : existing.name_gu;
   const nextNameEn = typeof body.name_en === 'string' ? body.name_en.trim() : existing.name_en;
   const nextActive = typeof body.is_active === 'boolean' ? (body.is_active ? 1 : 0) : existing.is_active;
+  const nextIcon = typeof body.icon_name === 'string' ? sanitizeIconName(body.icon_name) : existing.icon_name;
+  const nextColor = typeof body.color_key === 'string' ? sanitizeColorKey(body.color_key) : (existing.color_key || 'blue');
   if (!nextNameGu) return c.json({ error: 'Gujarati filter name cannot be empty' }, 400);
 
-  await c.env.DB.prepare('UPDATE categories SET name_gu = ?, name_en = ?, is_active = ? WHERE id = ?')
-    .bind(nextNameGu, nextNameEn, nextActive, id)
+  await c.env.DB.prepare('UPDATE categories SET name_gu = ?, name_en = ?, icon_name = ?, color_key = ?, is_active = ? WHERE id = ?')
+    .bind(nextNameGu, nextNameEn, nextIcon, nextColor, nextActive, id)
     .run();
 
   const isToggleOnly =
-    typeof body.is_active === 'boolean' && nextNameGu === existing.name_gu && nextNameEn === existing.name_en;
+    typeof body.is_active === 'boolean' &&
+    nextNameGu === existing.name_gu &&
+    nextNameEn === existing.name_en &&
+    nextIcon === existing.icon_name &&
+    nextColor === (existing.color_key || 'blue');
   const action = isToggleOnly ? 'TOGGLE_ACTIVE' : 'RENAME';
   const summary = isToggleOnly
     ? `${nextActive ? 'Showed' : 'Hid'} filter "${nextNameGu}"`
-    : `Renamed filter "${existing.name_gu}" -> "${nextNameGu}"`;
+    : `Updated filter "${existing.name_gu}" -> "${nextNameGu}"`;
   await writeCategoryHistory(
     c,
     admin,
     action,
     id,
     summary,
-    { name_gu: existing.name_gu, name_en: existing.name_en, is_active: existing.is_active },
-    { name_gu: nextNameGu, name_en: nextNameEn, is_active: nextActive },
+    { name_gu: existing.name_gu, name_en: existing.name_en, icon_name: existing.icon_name, color_key: existing.color_key || 'blue', is_active: existing.is_active },
+    { name_gu: nextNameGu, name_en: nextNameEn, icon_name: nextIcon, color_key: nextColor, is_active: nextActive },
   );
-  return c.json({ ok: true, category: { ...existing, name_gu: nextNameGu, name_en: nextNameEn, is_active: nextActive } });
+  return c.json({ ok: true, category: { ...existing, name_gu: nextNameGu, name_en: nextNameEn, icon_name: nextIcon, color_key: nextColor, is_active: nextActive } });
 });
 
 adminRoutes.post('/categories/reorder', async (c) => {
@@ -863,6 +873,7 @@ adminRoutes.post('/categories/batch-save', async (c) => {
     name_en: string;
     name_gu: string;
     icon_name: string;
+    color_key?: string;
     sort_order: number;
     is_active: number;
     deleted_at: string | null;
@@ -934,15 +945,16 @@ adminRoutes.post('/categories/batch-save', async (c) => {
       if (usedSlugs.has(slug)) slug = `${slug}-${crypto.randomUUID().slice(0, 4)}`;
       usedSlugs.add(slug);
       const id = `cat-${crypto.randomUUID().slice(0, 8)}`;
-      const iconName = (op.icon_name ?? 'folder').trim() || 'folder';
+      const iconName = sanitizeIconName(op.icon_name);
+      const colorKey = sanitizeColorKey(op.color_key);
       const sortOrder = nextSortOrder++;
       tempIdMap.set(op.temp_id, id);
-      const created = { id, slug, name_en: parsed.name_en, name_gu: parsed.name_gu, icon_name: iconName, sort_order: sortOrder, is_active: 1, deleted_at: null };
+      const created = { id, slug, name_en: parsed.name_en, name_gu: parsed.name_gu, icon_name: iconName, color_key: colorKey, sort_order: sortOrder, is_active: 1, deleted_at: null };
       catMap.set(id, created);
       stmts.push(
         c.env.DB.prepare(
-          'INSERT INTO categories (id, slug, name_en, name_gu, icon_name, sort_order, is_active, deleted_at) VALUES (?, ?, ?, ?, ?, ?, 1, NULL)',
-        ).bind(id, slug, parsed.name_en, parsed.name_gu, iconName, sortOrder),
+          'INSERT INTO categories (id, slug, name_en, name_gu, icon_name, color_key, sort_order, is_active, deleted_at) VALUES (?, ?, ?, ?, ?, ?, ?, 1, NULL)',
+        ).bind(id, slug, parsed.name_en, parsed.name_gu, iconName, colorKey, sortOrder),
       );
       pushHistory('CREATE', id, `Created filter "${parsed.name_gu}"`, null, created);
     } else if (op.type === 'update') {
@@ -954,19 +966,27 @@ adminRoutes.post('/categories/batch-save', async (c) => {
       const nextNameGu = typeof op.name_gu === 'string' ? op.name_gu.trim() : existing.name_gu;
       const nextNameEn = typeof op.name_en === 'string' ? op.name_en.trim() : existing.name_en;
       const nextActive = typeof op.is_active === 'boolean' ? (op.is_active ? 1 : 0) : existing.is_active;
+      const nextIcon = typeof op.icon_name === 'string' ? sanitizeIconName(op.icon_name) : existing.icon_name;
+      const nextColor = typeof op.color_key === 'string' ? sanitizeColorKey(op.color_key) : (existing.color_key || 'blue');
       if (!nextNameGu) return c.json({ error: 'Gujarati filter name cannot be empty' }, 400);
 
       const isToggleOnly =
-        typeof op.is_active === 'boolean' && nextNameGu === existing.name_gu && nextNameEn === existing.name_en;
+        typeof op.is_active === 'boolean' &&
+        nextNameGu === existing.name_gu &&
+        nextNameEn === existing.name_en &&
+        nextIcon === existing.icon_name &&
+        nextColor === (existing.color_key || 'blue');
       const action = isToggleOnly ? 'TOGGLE_ACTIVE' : 'RENAME';
       const summary = isToggleOnly
         ? `${nextActive ? 'Showed' : 'Hid'} filter "${nextNameGu}"`
-        : `Renamed filter "${existing.name_gu}" -> "${nextNameGu}"`;
+        : `Updated filter "${existing.name_gu}" -> "${nextNameGu}"`;
 
       stmts.push(
-        c.env.DB.prepare('UPDATE categories SET name_gu = ?, name_en = ?, is_active = ? WHERE id = ?').bind(
+        c.env.DB.prepare('UPDATE categories SET name_gu = ?, name_en = ?, icon_name = ?, color_key = ?, is_active = ? WHERE id = ?').bind(
           nextNameGu,
           nextNameEn,
+          nextIcon,
+          nextColor,
           nextActive,
           targetId,
         ),
@@ -975,10 +995,10 @@ adminRoutes.post('/categories/batch-save', async (c) => {
         action,
         targetId,
         summary,
-        { name_gu: existing.name_gu, name_en: existing.name_en, is_active: existing.is_active },
-        { name_gu: nextNameGu, name_en: nextNameEn, is_active: nextActive },
+        { name_gu: existing.name_gu, name_en: existing.name_en, icon_name: existing.icon_name, color_key: existing.color_key || 'blue', is_active: existing.is_active },
+        { name_gu: nextNameGu, name_en: nextNameEn, icon_name: nextIcon, color_key: nextColor, is_active: nextActive },
       );
-      catMap.set(targetId, { ...existing, name_gu: nextNameGu, name_en: nextNameEn, is_active: nextActive });
+      catMap.set(targetId, { ...existing, name_gu: nextNameGu, name_en: nextNameEn, icon_name: nextIcon, color_key: nextColor, is_active: nextActive });
     } else if (op.type === 'reorder') {
       if (!Array.isArray(op.ordered_ids) || op.ordered_ids.length === 0) {
         return c.json({ error: 'Invalid reorder payload' }, 400);
@@ -1091,16 +1111,29 @@ adminRoutes.post('/categories/batch-save', async (c) => {
         );
         stmts.push(c.env.DB.prepare('DELETE FROM form_categories WHERE category_id = ?').bind(row.target_id));
       } else if (row.action === 'RENAME' || row.action === 'TOGGLE_ACTIVE') {
-        const before = safeJsonParse<{ name_gu: string; name_en: string; is_active: number } | null>(row.before_json, null);
+        const before = safeJsonParse<{ name_gu: string; name_en: string; icon_name?: string; color_key?: string; is_active: number } | null>(row.before_json, null);
         if (!before) return c.json({ error: 'Missing undo snapshot' }, 400);
-        stmts.push(
-          c.env.DB.prepare('UPDATE categories SET name_gu = ?, name_en = ?, is_active = ? WHERE id = ?').bind(
-            before.name_gu,
-            before.name_en,
-            before.is_active,
-            row.target_id,
-          ),
-        );
+        if (before.icon_name || before.color_key) {
+          stmts.push(
+            c.env.DB.prepare('UPDATE categories SET name_gu = ?, name_en = ?, icon_name = COALESCE(?, icon_name), color_key = COALESCE(?, color_key), is_active = ? WHERE id = ?').bind(
+              before.name_gu,
+              before.name_en,
+              before.icon_name ? sanitizeIconName(before.icon_name) : null,
+              before.color_key ? sanitizeColorKey(before.color_key) : null,
+              before.is_active,
+              row.target_id,
+            ),
+          );
+        } else {
+          stmts.push(
+            c.env.DB.prepare('UPDATE categories SET name_gu = ?, name_en = ?, is_active = ? WHERE id = ?').bind(
+              before.name_gu,
+              before.name_en,
+              before.is_active,
+              row.target_id,
+            ),
+          );
+        }
       } else if (row.action === 'REORDER') {
         const before = safeJsonParse<{ order?: Array<{ id: string; sort_order: number }> } | null>(row.before_json, null);
         if (!before?.order) return c.json({ error: 'Missing undo snapshot' }, 400);
@@ -1191,11 +1224,24 @@ adminRoutes.post('/categories/history/:logId/undo', async (c) => {
       c.env.DB.prepare('DELETE FROM form_categories WHERE category_id = ?').bind(row.target_id),
     ]);
   } else if (row.action === 'RENAME' || row.action === 'TOGGLE_ACTIVE') {
-    const before = safeJsonParse<{ name_gu: string; name_en: string; is_active: number } | null>(row.before_json, null);
+    const before = safeJsonParse<{ name_gu: string; name_en: string; icon_name?: string; color_key?: string; is_active: number } | null>(row.before_json, null);
     if (!before) return c.json({ error: 'Missing undo snapshot' }, 400);
-    await c.env.DB.prepare('UPDATE categories SET name_gu = ?, name_en = ?, is_active = ? WHERE id = ?')
-      .bind(before.name_gu, before.name_en, before.is_active, row.target_id)
-      .run();
+    if (before.icon_name || before.color_key) {
+      await c.env.DB.prepare('UPDATE categories SET name_gu = ?, name_en = ?, icon_name = COALESCE(?, icon_name), color_key = COALESCE(?, color_key), is_active = ? WHERE id = ?')
+        .bind(
+          before.name_gu,
+          before.name_en,
+          before.icon_name ? sanitizeIconName(before.icon_name) : null,
+          before.color_key ? sanitizeColorKey(before.color_key) : null,
+          before.is_active,
+          row.target_id,
+        )
+        .run();
+    } else {
+      await c.env.DB.prepare('UPDATE categories SET name_gu = ?, name_en = ?, is_active = ? WHERE id = ?')
+        .bind(before.name_gu, before.name_en, before.is_active, row.target_id)
+        .run();
+    }
   } else if (row.action === 'REORDER') {
     const before = safeJsonParse<{ order?: Array<{ id: string; sort_order: number }> } | null>(row.before_json, null);
     if (!before?.order) return c.json({ error: 'Missing undo snapshot' }, 400);

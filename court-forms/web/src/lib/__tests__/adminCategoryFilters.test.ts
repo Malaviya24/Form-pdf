@@ -66,12 +66,17 @@ describe('Task C: Admin-managed Form Filters (Real SQLite + Worker Routes)', () 
         ('f-draft-1', 'future-court-draft', 'cat-6', 'Future Court Draft', 'ડ્રાફ્ટ કોર્ટ ફોર્મ', 'k3', 'draft', 'html_flow');
     `);
 
-    // Apply Task C migration 0017
+    // Apply Task C migration 0017 and Task D migration 0019 (0018 reserved for Task B)
     const migSql = fs.readFileSync(
       path.resolve(__dirname, '../../../../worker/migrations/0017_form_filters_many_to_many.sql'),
       'utf8',
     );
     db.exec(migSql);
+    const mig19Sql = fs.readFileSync(
+      path.resolve(__dirname, '../../../../worker/migrations/0019_category_icon_and_color.sql'),
+      'utf8',
+    );
+    db.exec(mig19Sql);
 
     env = {
       DB: createD1FromSqlite(db) as unknown as Env['DB'],
@@ -287,5 +292,64 @@ describe('Task C: Admin-managed Form Filters (Real SQLite + Worker Routes)', () 
       categories: Array<{ slug: string }>;
     };
     expect(pubAfterUndo.categories.some((c) => c.slug === 'janseva')).toBe(true);
+  });
+
+  it('persists icon_name and color_key via batch-save, sanitizes unknown keys, supports undo, and keeps uncategorized forms under all', async () => {
+    // 1. Save new filter with valid icon/color + link form, and update cat-6 with invalid keys -> fallback
+    const batchRes = await adminReq(`${ADMIN_API}/categories/batch-save`, {
+      method: 'POST',
+      body: JSON.stringify({
+        operations: [
+          {
+            type: 'create',
+            temp_id: 'tmp-style',
+            name_gu: 'વીજળી ફોર્મ',
+            name_en: 'Electricity Forms',
+            icon_name: 'zap',
+            color_key: 'amber',
+          },
+          { type: 'add_form', category_id: 'tmp-style', form_slug: 'closing-pursis-court' },
+          { type: 'update', id: 'cat-6', icon_name: 'not-an-icon', color_key: 'neon-pink' },
+        ],
+      }),
+    });
+    expect(batchRes.status).toBe(200);
+
+    const pubCats = (await (await app.request('/api/categories', {}, env)).json()) as {
+      categories: Array<{ name_gu: string; slug: string; icon_name: string; color_key: string }>;
+    };
+    const elec = pubCats.categories.find((c) => c.name_gu === 'વીજળી ફોર્મ');
+    expect(elec?.icon_name).toBe('zap');
+    expect(elec?.color_key).toBe('amber');
+    const janseva = pubCats.categories.find((c) => c.slug === 'janseva');
+    expect(janseva?.icon_name).toBe('folder');
+    expect(janseva?.color_key).toBe('blue');
+
+    // 2. Undo the update on cat-6 -> restores users + orange seeded by 0019!
+    const hist = (await (await adminReq(`${ADMIN_API}/categories/history`)).json()) as {
+      history: Array<{ id: string; action: string; target_id: string }>;
+    };
+    const updLog = hist.history.find((h) => h.action === 'RENAME' && h.target_id === 'cat-6');
+    expect(updLog).toBeDefined();
+    const undoRes = await adminReq(`${ADMIN_API}/categories/batch-save`, {
+      method: 'POST',
+      body: JSON.stringify({ operations: [{ type: 'undo', history_id: updLog!.id }] }),
+    });
+    expect(undoRes.status).toBe(200);
+
+    const pubAfter = (await (await app.request('/api/categories', {}, env)).json()) as {
+      categories: Array<{ slug: string; icon_name: string; color_key: string }>;
+    };
+    const jansevaRestored = pubAfter.categories.find((c) => c.slug === 'janseva');
+    expect(jansevaRestored?.icon_name).toBe('users');
+    expect(jansevaRestored?.color_key).toBe('orange');
+
+    // 3. Delete cat-6 -> forms with no category stay visible under GET /api/forms ("બધા ફોર્મ")
+    await adminReq(`${ADMIN_API}/categories/cat-6`, { method: 'DELETE' });
+    const allFormsRes = (await (await app.request('/api/forms?limit=50', {}, env)).json()) as {
+      forms: Array<{ slug: string }>;
+      total: number;
+    };
+    expect(allFormsRes.forms.some((f) => f.slug === 'income-certificate')).toBe(true);
   });
 });

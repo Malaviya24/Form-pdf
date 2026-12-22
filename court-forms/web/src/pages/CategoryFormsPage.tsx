@@ -1,0 +1,289 @@
+import { useEffect, useMemo, useState } from 'react';
+import { Link, useNavigate, useParams } from 'react-router-dom';
+import { AlertCircle, ArrowLeft, FileDown, LayoutGrid, RefreshCw, Search, X } from 'lucide-react';
+import { api } from '../lib/api';
+import { useLang } from '../lib/LanguageContext';
+import { resolveCategoryColor, resolveCategoryIcon } from '../lib/categoryAppearance';
+import type { AuthUser, Category, FormItem } from '../types';
+import { BrandLoader } from '../components/BrandLoader';
+
+export function CategoryFormsPage({ user }: { user?: AuthUser | null }) {
+  const { slug = 'all' } = useParams();
+  const navigate = useNavigate();
+  const { lang, t } = useLang();
+
+  const [categories, setCategories] = useState<Category[]>([]);
+  const [forms, setForms] = useState<FormItem[]>([]);
+  const [total, setTotal] = useState(0);
+  const [q, setQ] = useState('');
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
+  const [retryTick, setRetryTick] = useState(0);
+
+  const isAll = slug === 'all';
+
+  useEffect(() => {
+    window.scrollTo({ top: 0, behavior: 'auto' });
+    setQ('');
+  }, [slug]);
+
+  useEffect(() => {
+    api
+      .getCategories()
+      .then((r) => setCategories(r.categories))
+      .catch(() => undefined);
+  }, [retryTick]);
+
+  useEffect(() => {
+    let cancelled = false;
+    setLoading(true);
+    setError('');
+    const timer = window.setTimeout(() => {
+      api
+        .getForms({
+          category: isAll ? undefined : slug,
+          q: q.trim() || undefined,
+          limit: 100,
+          offset: 0,
+        })
+        .then((res) => {
+          if (cancelled) return;
+          setForms(res.forms);
+          setTotal(res.total);
+        })
+        .catch((err) => {
+          if (cancelled) return;
+          setError((err as Error).message || t('ફોર્મ લોડ કરવામાં ભૂલ આવી.', 'Could not load forms.'));
+        })
+        .finally(() => {
+          if (!cancelled) setLoading(false);
+        });
+    }, q.trim() ? 160 : 0);
+
+    return () => {
+      cancelled = true;
+      window.clearTimeout(timer);
+    };
+  }, [slug, isAll, q, retryTick, t]);
+
+  const activeCategory = useMemo(
+    () => (isAll ? null : categories.find((c) => c.slug === slug) ?? null),
+    [categories, isAll, slug],
+  );
+
+  const HeaderIcon = isAll ? LayoutGrid : resolveCategoryIcon(activeCategory?.icon_name);
+  const headerColor = isAll
+    ? { iconBg: 'bg-brand-blue', iconText: 'text-white', countBg: 'bg-blue-50', countText: 'text-brand-blue' }
+    : resolveCategoryColor(activeCategory?.color_key);
+
+  const categoryTitle = isAll
+    ? t('બધા ફોર્મ', 'All Forms')
+    : activeCategory
+      ? lang === 'en'
+        ? activeCategory.name_en || activeCategory.name_gu
+        : activeCategory.name_gu
+      : decodeURIComponent(slug).replace(/-/g, ' ');
+
+  const handleBack = () => {
+    if (window.history.length > 1) {
+      navigate(-1);
+    } else {
+      navigate(user ? '/all-forms' : '/');
+    }
+  };
+
+  return (
+    <div className="flex-1 bg-[#f8fafc] py-4 sm:py-6">
+      <div className="container-app space-y-4">
+        {/* Top bar: Back button + Category heading */}
+        <div className="rounded-2xl border border-slate-200 bg-white p-3.5 sm:p-4 shadow-xs space-y-3">
+          <div className="flex items-center gap-3 min-w-0">
+            <button
+              type="button"
+              onClick={handleBack}
+              aria-label={t('પાછા જાઓ', 'Back')}
+              className="w-11 h-11 rounded-xl border border-slate-200 bg-slate-50 flex items-center justify-center text-slate-700 hover:border-brand-blue hover:text-brand-blue shrink-0 cursor-pointer"
+            >
+              <ArrowLeft className="w-5 h-5" />
+            </button>
+
+            <span
+              className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${headerColor.iconBg} ${headerColor.iconText}`}
+            >
+              <HeaderIcon className="w-5 h-5" />
+            </span>
+
+            <div className="min-w-0 flex-1">
+              <h1 className="text-base sm:text-lg font-extrabold text-[#0a2540] leading-snug line-clamp-2">
+                {categoryTitle}
+              </h1>
+              {!loading && !error && (
+                <p className="text-xs font-semibold text-slate-500">
+                  {total} {t('ફોર્મ', total === 1 ? 'form' : 'forms')}
+                </p>
+              )}
+            </div>
+          </div>
+
+          {/* Search inside this category */}
+          <div className="relative">
+            <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+            <input
+              type="text"
+              inputMode="search"
+              enterKeyHint="search"
+              aria-label={t('આ કેટેગરીમાં શોધો', 'Search in this category')}
+              value={q}
+              onChange={(e) => setQ(e.target.value)}
+              placeholder={
+                isAll
+                  ? t('બધા ફોર્મમાં શોધો...', 'Search all forms...')
+                  : t(`${categoryTitle} માં શોધો...`, `Search in ${categoryTitle}...`)
+              }
+              className="w-full min-h-11 rounded-xl border border-slate-300 bg-white pl-10 pr-10 text-sm text-slate-900 placeholder:text-slate-400 focus:border-brand-blue focus:ring-2 focus:ring-brand-blue/15 outline-none"
+            />
+            {q && (
+              <button
+                type="button"
+                aria-label={t('શોધ સાફ કરો', 'Clear search')}
+                onClick={() => setQ('')}
+                className="absolute right-1.5 top-1/2 -translate-y-1/2 w-8 h-8 rounded-lg flex items-center justify-center text-slate-400 hover:text-slate-700 cursor-pointer"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            )}
+          </div>
+        </div>
+
+        {/* Loading / Error / Empty / Forms */}
+        {loading ? (
+          <div className="rounded-2xl border border-slate-200 bg-white p-6">
+            <BrandLoader label={t('ફોર્મ લોડ થઈ રહ્યા છે...', 'Loading forms...')} />
+          </div>
+        ) : error ? (
+          <div className="rounded-2xl border border-red-200 bg-red-50 p-6 text-center space-y-3">
+            <div className="inline-flex items-center justify-center w-10 h-10 rounded-full bg-red-100 text-red-600">
+              <AlertCircle className="w-5 h-5" />
+            </div>
+            <p className="text-sm font-semibold text-red-800">{error}</p>
+            <button
+              type="button"
+              onClick={() => setRetryTick((n) => n + 1)}
+              className="inline-flex min-h-11 items-center gap-1.5 rounded-xl bg-brand-blue px-4 text-xs font-bold text-white cursor-pointer"
+            >
+              <RefreshCw className="w-4 h-4" />
+              {t('ફરી પ્રયત્ન કરો', 'Retry')}
+            </button>
+          </div>
+        ) : forms.length === 0 ? (
+          <div className="rounded-2xl border border-slate-200 bg-white p-8 text-center space-y-3">
+            <p className="text-sm font-semibold text-slate-700">
+              {q.trim()
+                ? t('આ શોધ માટે કોઈ ફોર્મ મળ્યું નથી.', 'No forms matched your search.')
+                : t('આ કેટેગરીમાં હાલમાં કોઈ ફોર્મ ઉપલબ્ધ નથી.', 'No forms are currently available in this category.')}
+            </p>
+            <div className="flex flex-wrap justify-center gap-2">
+              {q.trim() && (
+                <button
+                  type="button"
+                  onClick={() => setQ('')}
+                  className="min-h-10 rounded-xl border border-slate-300 bg-white px-4 text-xs font-bold text-slate-700 cursor-pointer"
+                >
+                  {t('શોધ સાફ કરો', 'Clear search')}
+                </button>
+              )}
+              <button
+                type="button"
+                onClick={handleBack}
+                className="min-h-10 rounded-xl bg-brand-blue px-4 text-xs font-bold text-white cursor-pointer"
+              >
+                {t('કેટેગરી પર પાછા જાઓ', 'Back to categories')}
+              </button>
+            </div>
+          </div>
+        ) : (
+          <>
+            {/* Mobile compact cards */}
+            <div className="md:hidden space-y-2.5">
+              {forms.map((f) => (
+                <div
+                  key={f.id}
+                  className="rounded-2xl border border-slate-200 bg-white p-3.5 shadow-2xs flex items-center justify-between gap-3"
+                >
+                  <Link
+                    to={f.id.startsWith('reg-') ? `/forms/${f.slug}/fill` : `/forms/${f.slug}`}
+                    className="min-w-0 flex-1"
+                  >
+                    <p className="text-[14px] font-bold text-slate-900 leading-snug">
+                      {lang === 'en' ? f.title_en : f.title_gu}
+                    </p>
+                    <p className="text-xs text-slate-500 mt-0.5 line-clamp-1">
+                      {lang === 'en' ? f.title_gu : f.title_en}
+                    </p>
+                    {isAll && (f.category_name_gu || f.category_name_en) && (
+                      <span className="inline-block mt-1 text-[11px] font-semibold text-brand-blue/85">
+                        {lang === 'en' ? f.category_name_en : f.category_name_gu}
+                      </span>
+                    )}
+                  </Link>
+                  <Link
+                    to={`/forms/${f.slug}/fill`}
+                    className="shrink-0 inline-flex min-h-10 items-center gap-1 rounded-xl border border-green-700 bg-green-600 px-3 text-xs font-bold text-white active:bg-green-700"
+                  >
+                    <FileDown className="w-3.5 h-3.5" />
+                    <span>PDF</span>
+                  </Link>
+                </div>
+              ))}
+            </div>
+
+            {/* Desktop table (if user opens /category/:slug directly on desktop) */}
+            <div className="hidden md:block overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+              <table className="w-full text-left">
+                <thead className="border-b-2 border-brand-orange bg-brand-blue text-sm font-bold uppercase text-white">
+                  <tr>
+                    <th className="px-4 py-3.5">{t('TITLE', 'TITLE')}</th>
+                    <th className="px-4 py-3.5">{t('DESCRIPTION', 'DESCRIPTION')}</th>
+                    <th className="w-40 px-4 py-3.5 text-center">{t('ACTION', 'ACTION')}</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-slate-200">
+                  {forms.map((f) => (
+                    <tr key={f.id} className="hover:bg-slate-50 transition-colors">
+                      <td className="px-4 py-4">
+                        <Link
+                          to={f.id.startsWith('reg-') ? `/forms/${f.slug}/fill` : `/forms/${f.slug}`}
+                          className="font-bold text-[15px] text-slate-900 hover:text-brand-blue block"
+                        >
+                          {lang === 'en' ? f.title_en : f.title_gu}
+                        </Link>
+                        <span className="text-xs text-slate-500 mt-0.5 block">
+                          {lang === 'en' ? f.title_gu : f.title_en}
+                        </span>
+                      </td>
+                      <td className="px-4 py-4 text-sm text-slate-600">
+                        <p className="line-clamp-2">{lang === 'en' ? f.summary_en || f.summary_gu : f.summary_gu || f.summary_en}</p>
+                        <span className="inline-block mt-1 text-[11px] font-semibold text-brand-blue/80">
+                          {lang === 'en' ? f.category_name_en : f.category_name_gu} • {f.page_count} {t('પેજ', 'pages')}
+                        </span>
+                      </td>
+                      <td className="px-4 py-4 text-center">
+                        <Link
+                          to={`/forms/${f.slug}/fill`}
+                          className="inline-flex min-h-10 items-center justify-center gap-1.5 rounded-lg border-2 border-green-700 bg-green-600 px-3.5 text-xs font-bold text-white hover:bg-green-700 transition"
+                        >
+                          <FileDown className="w-4 h-4 shrink-0" />
+                          <span>{t('Create PDF', 'Create PDF')}</span>
+                        </Link>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </>
+        )}
+      </div>
+    </div>
+  );
+}

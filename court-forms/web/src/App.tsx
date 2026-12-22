@@ -9,6 +9,7 @@ import { findApprovedHtmlFormBySlug } from '../forms/registry.js';
 import type { AuthUser } from './types';
 import { HomePage } from './pages/HomePage';
 import { AllFormsPage } from './pages/AllFormsPage';
+import { CategoryFormsPage } from './pages/CategoryFormsPage';
 import { FormDetailPage } from './pages/FormDetailPage';
 import { FormFillerPage } from './pages/FormFillerPage';
 import { ForcePasswordChangePage, ForgotPasswordPage, LoginPage, RegisterPage } from './pages/AuthPages';
@@ -58,6 +59,7 @@ function AppShell({ user, setUser }: { user: AuthUser | null; setUser: React.Dis
         <Routes>
           <Route path="/" element={user ? <Navigate to="/all-forms" replace /> : <HomePage user={null} />} />
           <Route path="/all-forms" element={<AllFormsPage user={user} />} />
+          <Route path="/category/:slug" element={<CategoryFormsPage user={user} />} />
           <Route path="/forms/:slug" element={<FormDetailPage user={user} />} />
           <Route
             path="/forms/:slug/fill"

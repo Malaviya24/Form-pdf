@@ -7,7 +7,6 @@ import {
   ChevronRight,
   ChevronUp,
   FileDown,
-  Folder,
   LayoutGrid,
   RotateCcw,
   Search,
@@ -16,8 +15,10 @@ import {
 } from 'lucide-react';
 import { api } from '../lib/api';
 import { useLang } from '../lib/LanguageContext';
+import { resolveCategoryColor, resolveCategoryIcon } from '../lib/categoryAppearance';
 import type { AuthUser, Category, FormItem } from '../types';
 import { BrandLoader } from '../components/BrandLoader';
+import { MobileCategoryFolders } from '../components/MobileCategoryFolders';
 
 const PAGE_SIZE = 10;
 
@@ -32,23 +33,37 @@ export function AllFormsPage({ user }: { user?: AuthUser | null }) {
   const [tab, setTab] = useState<'all' | 'most_downloaded' | 'upcoming'>('all');
   const [page, setPage] = useState(1);
   const [loading, setLoading] = useState(true);
+  const [catsLoading, setCatsLoading] = useState(true);
+  const [catsError, setCatsError] = useState('');
+  const [catsRetryTick, setCatsRetryTick] = useState(0);
   const [dropdownOpen, setDropdownOpen] = useState(false);
   const dropdownRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
+    let cancelled = false;
+    setCatsLoading(true);
+    setCatsError('');
     api
       .getCategories()
       .then((r) => {
-        setCategories(r.categories);
+        if (!cancelled) setCategories(r.categories);
       })
-      .catch(() => undefined);
+      .catch((err) => {
+        if (!cancelled) setCatsError((err as Error).message || 'Could not load categories.');
+      })
+      .finally(() => {
+        if (!cancelled) setCatsLoading(false);
+      });
     api
       .getStats()
       .then((r) => {
-        if (r.stats?.available_forms > 0) setAllCount(r.stats.available_forms);
+        if (!cancelled && r.stats?.available_forms > 0) setAllCount(r.stats.available_forms);
       })
       .catch(() => undefined);
-  }, []);
+    return () => {
+      cancelled = true;
+    };
+  }, [catsRetryTick]);
 
   useEffect(() => {
     setPage(1);
@@ -120,9 +135,21 @@ export function AllFormsPage({ user }: { user?: AuthUser | null }) {
   }, [totalPages, page]);
 
   return (
-    <div className="flex-1 bg-[#f8fafc] py-5 sm:py-7">
+    <div className="flex-1 bg-[#f8fafc] py-4 sm:py-7">
       <div className="container-app">
-        <div className="grid grid-cols-1 lg:grid-cols-[260px_1fr] gap-4 lg:gap-5 items-start">
+        {/* MOBILE (< 768px): Folder-style categories FIRST */}
+        <div className="md:hidden">
+          <MobileCategoryFolders
+            categories={displayCategories}
+            allCount={allCount || total}
+            loadingCategories={catsLoading}
+            categoriesError={catsError}
+            onRetryCategories={() => setCatsRetryTick((n) => n + 1)}
+          />
+        </div>
+
+        {/* DESKTOP (>= 768px): Existing dropdown (768–1023px), sidebar (1024px+), and forms table */}
+        <div className="hidden md:grid grid-cols-1 lg:grid-cols-[260px_1fr] gap-4 lg:gap-5 items-start">
           {/* Desktop Left Sticky Categories Sidebar */}
           <aside className="hidden lg:block sticky top-20 rounded-2xl border border-slate-200 bg-white p-4 shadow-xs space-y-3">
             <div className="flex items-start justify-between gap-2 pb-2 border-b border-slate-100">
@@ -164,6 +191,8 @@ export function AllFormsPage({ user }: { user?: AuthUser | null }) {
 
               {displayCategories.map((c) => {
                 const isActive = cat === c.slug;
+                const CatIcon = resolveCategoryIcon(c.icon_name);
+                const colorOpt = resolveCategoryColor(c.color_key);
                 return (
                   <button
                     key={c.id}
@@ -176,7 +205,7 @@ export function AllFormsPage({ user }: { user?: AuthUser | null }) {
                     }`}
                   >
                     <span className="flex items-center gap-2 min-w-0">
-                      <Folder className={`w-4 h-4 shrink-0 ${isActive ? 'text-white' : 'text-brand-orange'}`} />
+                      <CatIcon className={`w-4 h-4 shrink-0 ${isActive ? 'text-white' : colorOpt.iconText}`} />
                       <span className="truncate">{lang === 'en' ? c.name_en : c.name_gu}</span>
                     </span>
                     <span

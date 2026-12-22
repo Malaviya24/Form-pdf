@@ -4,9 +4,49 @@ export interface CategoryRow {
   name_en: string;
   name_gu: string;
   icon_name: string;
+  color_key?: string;
   sort_order: number;
   is_active: number;
   deleted_at?: string | null;
+}
+
+export const ALLOWED_ICON_KEYS = [
+  'folder',
+  'gavel',
+  'scale',
+  'landmark',
+  'file-text',
+  'scroll-text',
+  'users',
+  'heart',
+  'map-pin',
+  'home',
+  'zap',
+  'shield',
+] as const;
+
+export const ALLOWED_COLOR_KEYS = [
+  'blue',
+  'orange',
+  'sky',
+  'indigo',
+  'teal',
+  'emerald',
+  'amber',
+  'slate',
+] as const;
+
+const ICON_SET = new Set<string>(ALLOWED_ICON_KEYS);
+const COLOR_SET = new Set<string>(ALLOWED_COLOR_KEYS);
+
+export function sanitizeIconName(raw?: string | null): string {
+  const k = String(raw ?? '').trim().toLowerCase();
+  return ICON_SET.has(k) ? k : 'folder';
+}
+
+export function sanitizeColorKey(raw?: string | null): string {
+  const k = String(raw ?? '').trim().toLowerCase();
+  return COLOR_SET.has(k) ? k : 'blue';
 }
 
 export function slugifyCategory(input: string, fallback = 'filter'): string {
@@ -46,8 +86,8 @@ export function safeJsonParse<T>(raw: string | null | undefined, fallback: T): T
 }
 
 export type BatchCategoryOp =
-  | { type: 'create'; temp_id: string; name_gu: string; name_en?: string; icon_name?: string }
-  | { type: 'update'; id: string; name_gu?: string; name_en?: string; is_active?: boolean }
+  | { type: 'create'; temp_id: string; name_gu: string; name_en?: string; icon_name?: string; color_key?: string }
+  | { type: 'update'; id: string; name_gu?: string; name_en?: string; is_active?: boolean; icon_name?: string; color_key?: string }
   | { type: 'reorder'; ordered_ids: string[] }
   | { type: 'delete'; id: string }
   | { type: 'add_form'; category_id: string; form_slug: string }
