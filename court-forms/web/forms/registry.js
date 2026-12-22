@@ -12,6 +12,8 @@ import edharaVarsaiSchema from './edhara-varsai-entry-application/schema.js';
 import edharaVarsaiTemplate from './edhara-varsai-entry-application/template.js';
 import ewsStateSchema from './ews-certificate-state-gujarat/schema.js';
 import ewsStateTemplate from './ews-certificate-state-gujarat/template.js';
+import anandBirthSchema from './anand-birth-record-correction-app/schema.js';
+import anandBirthTemplate from './anand-birth-record-correction-app/template.js';
 import apostilleSchema from './apostille-document-verification/schema.js';
 import apostilleTemplate from './apostille-document-verification/template.js';
 import binAnamatSchema from './bin-anamat-jati-pramanpatra/schema.js';
@@ -26,6 +28,8 @@ import exhibitMarkingSchema from './exhibit-marking-application/schema.js';
 import exhibitMarkingTemplate from './exhibit-marking-application/template.js';
 import gpAssChgSchema from './gp-assessment-name-change-partition/schema.js';
 import gpAssChgTemplate from './gp-assessment-name-change-partition/template.js';
+import gpEncNotSchema from './gp-encroachment-notice-sec-105/schema.js';
+import gpEncNotTemplate from './gp-encroachment-notice-sec-105/template.js';
 import gpIncTalSchema from './gp-income-certificate-talati/schema.js';
 import gpIncTalTemplate from './gp-income-certificate-talati/template.js';
 import gpNaConstSchema from './gp-na-construction-permission/schema.js';
@@ -58,6 +62,8 @@ import marriageRegListSchema from './marriage-registration-list-mem/schema.js';
 import marriageRegListTemplate from './marriage-registration-list-mem/template.js';
 import marriageRegSchema from './marriage-registration-form-gujarat/schema.js';
 import marriageRegTemplate from './marriage-registration-form-gujarat/template.js';
+import mgvclPoleSchema from './mgvcl-electric-pole-shifting-app/schema.js';
+import mgvclPoleTemplate from './mgvcl-electric-pole-shifting-app/template.js';
 import naPermSchema from './na-permission-section-65-bharuch/schema.js';
 import naPermTemplate from './na-permission-section-65-bharuch/template.js';
 import nationalitySchema from './nationality-certificate-vadodara/schema.js';
@@ -155,6 +161,20 @@ export const forms = {
     officialSourceLabel: 'Gram Panchayat Assessment Register Name Change Format',
     schema: gpAssChgSchema,
     template: gpAssChgTemplate,
+  },
+  'gp-encroachment-notice-sec-105': {
+    id: 'gp-encroachment-notice-sec-105',
+    formNumber: 50,
+    title: 'દબાણ કરનારને નોટીસ (કલમ ૧૦૫ / ગ્રામ પંચાયત)',
+    titleEn: 'Gram Panchayat Encroachment Notice (Section 105)',
+    version: '1.0.0',
+    updatedAt: '2026-12-22',
+    status: 'approved',
+    replacesSlugs: [],
+    officialSourceUrl: 'https://panchayat.gujarat.gov.in/',
+    officialSourceLabel: 'Gujarat Panchayats Act Section 105(1) Notice Format',
+    schema: gpEncNotSchema,
+    template: gpEncNotTemplate,
   },
   'gp-income-certificate-talati': {
     id: 'gp-income-certificate-talati',
@@ -366,6 +386,20 @@ export const forms = {
     schema: ewsStateSchema,
     template: ewsStateTemplate,
   },
+  'anand-birth-record-correction-app': {
+    id: 'anand-birth-record-correction-app',
+    formNumber: 52,
+    title: 'જન્મની નોંધમાં સુધારા વધારા કરવાનું અરજી ફોર્મ (આણંદ મહાનગરપાલિકા)',
+    titleEn: 'Anand Municipal Birth Record Correction Application (logo pending)',
+    version: '1.0.0',
+    updatedAt: '2026-12-22',
+    status: 'approved',
+    replacesSlugs: [],
+    officialSourceUrl: 'https://www.anandmc.org/',
+    officialSourceLabel: 'Anand Municipal Corporation — Birth Record Correction Form (logo pending)',
+    schema: anandBirthSchema,
+    template: anandBirthTemplate,
+  },
   'apostille-document-verification': {
     id: 'apostille-document-verification',
     formNumber: 5,
@@ -519,6 +553,20 @@ export const forms = {
     officialSourceLabel: 'District Marriage Officer Office, Vadodara',
     schema: marriageRegSchema,
     template: marriageRegTemplate,
+  },
+  'mgvcl-electric-pole-shifting-app': {
+    id: 'mgvcl-electric-pole-shifting-app',
+    formNumber: 51,
+    title: 'ખેતીની જમીનમાં આવેલા વીજળીના થાંભલા ખસેડવા બાબત અરજી (MGVCL)',
+    titleEn: 'MGVCL Electric Pole Shifting Application',
+    version: '1.0.0',
+    updatedAt: '2026-12-22',
+    status: 'approved',
+    replacesSlugs: [],
+    officialSourceUrl: 'https://www.mgvcl.com/',
+    officialSourceLabel: 'Madhya Gujarat Vij Company Ltd. (MGVCL) Pole Shifting Application',
+    schema: mgvclPoleSchema,
+    template: mgvclPoleTemplate,
   },
   'na-permission-section-65-bharuch': {
     id: 'na-permission-section-65-bharuch',

@@ -1125,4 +1125,106 @@ describe('shared/helpers.js & new Chromium HTML forms', () => {
     expect((filledHtml.match(/વિરમગામ/g) || []).length).toBe(2);
     expect((filledHtml.match(/અમદાવાદ/g) || []).length).toBe(2);
   });
+
+  it('registers Form #50 (gp-encroachment-notice-sec-105) as approved with separate encroacher fields, optional margin box, blank panchayat default, omitted Page 46, and verbatim wording', () => {
+    const f = forms['gp-encroachment-notice-sec-105'];
+    expect(f).toBeDefined();
+    expect(f.status).toBe('approved');
+    expect(findApprovedHtmlFormBySlug('gp-encroachment-notice-sec-105')?.id).toBe('gp-encroachment-notice-sec-105');
+    expect(f.schema.find((x) => x.id === 'encroacher_name')?.required).toBe(true);
+    expect(f.schema.find((x) => x.id === 'encroacher_address')?.required).toBe(true);
+    expect(f.schema.find((x) => x.id === 'encroachment_details')?.required).toBe(false);
+    expect(f.schema.find((x) => x.id === 'panchayat_name')?.required).toBe(false);
+
+    const emptyHtml = f.template({});
+    expect(emptyHtml).toContain('દબાણ કરનારને નોટીસ');
+    expect(emptyHtml).toContain('ગુજરાત રાજયના પંચાયતના કાયદાની કલમ ૧૦૫ મુજબ');
+    expect(emptyHtml).toContain('ગુજરાત રાજયના પંચાયત કાયદાની કલમ ૧૦૫ : ૧ : મુજબના');
+    expect(emptyHtml).toContain('ઉલંઘન');
+    expect(emptyHtml).toContain('મારજીનમાં');
+    expect(emptyHtml).toContain('દીન ૭ માં');
+    expect(emptyHtml).toContain('લેખીત');
+    expect(emptyHtml).toContain('તજવીજ');
+    expect(emptyHtml).toContain('સરપંચ');
+    expect(emptyHtml).not.toContain('Page 46');
+    expect(emptyHtml).not.toMatch(/undefined|null|—/);
+
+    const filledHtml = f.template({
+      encroacher_name: 'પરમાર રમેશભાઈ',
+      encroachment_details: 'સર્વે નં. ૨૪ પાસે દબાણ',
+      panchayat_name: 'પાલી',
+    });
+    expect(filledHtml).toContain('પરમાર રમેશભાઈ');
+    expect(filledHtml).toContain('સર્વે નં. ૨૪ પાસે દબાણ');
+    expect(filledHtml).toContain('પાલી');
+  });
+
+  it('registers Form #51 (mgvcl-electric-pole-shifting-app) as approved with blank taluka/district/subdivision defaults, clean એથી restoration, and verbatim enclosures', () => {
+    const f = forms['mgvcl-electric-pole-shifting-app'];
+    expect(f).toBeDefined();
+    expect(f.status).toBe('approved');
+    expect(findApprovedHtmlFormBySlug('mgvcl-electric-pole-shifting-app')?.id).toBe('mgvcl-electric-pole-shifting-app');
+    expect(f.schema.find((x) => x.id === 'mgvcl_subdivision')?.required).toBe(false);
+    expect(f.schema.find((x) => x.id === 'taluka')?.required).toBe(false);
+    expect(f.schema.find((x) => x.id === 'district')?.required).toBe(false);
+    expect(f.schema.find((x) => x.id === 'survey_block_no')?.required).toBe(true);
+
+    const emptyHtml = f.template({});
+    expect(emptyHtml).toContain('મધ્ય ગુજરાત વીજ કંપની લિમિટેડ (MGVCL)');
+    expect(emptyHtml).toContain('એથી મારી અરજી ધ્યાને લઈ વહેલી તકે યોગ્ય કાર્યવાહી કરવા વિનંતી.');
+    expect(emptyHtml).not.toContain('અ\u0ACE\u0ACD');
+    expect(emptyHtml).toContain('7/12 અને 8-A ની નકલ.');
+    expect(emptyHtml).not.toContain('ગળતેશ્વર');
+    expect(emptyHtml).not.toContain('ખેડા');
+    expect(emptyHtml).not.toContain('સ્થળ: .');
+    expect(emptyHtml).not.toMatch(/undefined|null|—/);
+
+    const filledHtml = f.template({
+      place: 'પાલી',
+      taluka: 'ગળતેશ્વર',
+      district: 'ખેડા',
+      date: '2026-12-22',
+    });
+    expect(filledHtml).toContain('પાલી');
+    expect(filledHtml).toContain('ગળતેશ્વર');
+    expect(filledHtml).toContain('ખેડા');
+    expect(filledHtml).toContain('22/12/2026');
+  });
+
+  it('registers Form #52 (anand-birth-record-correction-app) as approved with empty seal (logo pending), inline col2, extraGroup proofs, date stubs, and verbatim text', () => {
+    const f = forms['anand-birth-record-correction-app'];
+    expect(f).toBeDefined();
+    expect(f.status).toBe('approved');
+    expect(findApprovedHtmlFormBySlug('anand-birth-record-correction-app')?.id).toBe('anand-birth-record-correction-app');
+    expect(f.schema.find((x) => x.id === 'col2_5_child_name')?.extraGroup).toBeUndefined();
+    expect(f.schema.find((x) => x.id === 'col2_5_child_name')?.required).toBe(false);
+    expect(f.schema.find((x) => x.id === 'proof_1')?.extraGroup).toBe('extra_proofs_1_4');
+
+    const emptyHtml = f.template({});
+    expect(emptyHtml).toContain('જન્મની નોંધમાં સુધારા વધારા કરવાનું અરજી ફોર્મ');
+    expect(emptyHtml).toContain('આણંદ મહાનગરપાલિકા');
+    expect(emptyHtml).toContain('આણંદ નગરપાલિકા, આણંદ.');
+    expect(emptyHtml).toContain('ત્રણ રૂપિયાની કોર્ટ ફી');
+    expect(emptyHtml).toContain('નં.૧/૧૨/૨૦૧૪ જી.એસ.(સીઆરએસ) ૪૧૫૪');
+    expect(emptyHtml).toContain('રજૂ કરૂં છું.');
+    expect(emptyHtml).toContain('મારા/મારી પુત્રી/પુત્રનો');
+    expect(emptyHtml).toContain('logo pending');
+    expect(emptyHtml).toContain('/૨૦');
+    expect(emptyHtml).not.toContain('<svg');
+    expect(emptyHtml).not.toContain('line-through');
+    expect(emptyHtml).not.toMatch(/undefined|null|—/);
+
+    // Auto-fills birth_date, registration_date, father & mother names cleanly
+    const filledHtml = f.template({
+      date: '2026-12-22',
+      birth_date: '2018-05-14',
+      registration_date: '2018-05-20',
+      col1_3_father_name: 'પટેલ રમેશભાઈ',
+      col1_4_mother_name: 'પટેલ ભાવનાબેન',
+    });
+    expect((filledHtml.match(/14\/05\/2018/g) || []).length).toBe(2);
+    expect((filledHtml.match(/20\/05\/2018/g) || []).length).toBe(2);
+    expect((filledHtml.match(/પટેલ રમેશભાઈ/g) || []).length).toBe(2);
+    expect((filledHtml.match(/પટેલ ભાવનાબેન/g) || []).length).toBe(2);
+  });
 });

@@ -62,7 +62,21 @@ export const PREVIEW_CATEGORY_DEFS: Record<string, PreviewCategoryDef> = {
     icon_name: 'folder',
     sort_order: 9,
   },
-  // Existing D1 category reused directly:
+  'electricity-mgvcl': {
+    slug: 'electricity-mgvcl',
+    name_en: 'Electricity / MGVCL',
+    name_gu: 'વીજળી / MGVCL',
+    icon_name: 'folder',
+    sort_order: 10,
+  },
+  // Existing D1 categories reused directly:
+  janseva: {
+    slug: 'janseva',
+    name_en: 'Jan Seva',
+    name_gu: 'જનસેવા',
+    icon_name: 'support_agent',
+    sort_order: 6,
+  },
   'marriage-registration': {
     slug: 'marriage-registration',
     name_en: 'Marriage Registration',
@@ -104,6 +118,7 @@ export const FORM_CATEGORY_MAP: Record<string, string> = {
   'gp-property-heirship': 'panchayat',
   'gp-property-assessment-registration': 'panchayat',
   'gp-assessment-name-change-partition': 'panchayat',
+  'gp-encroachment-notice-sec-105': 'panchayat',
 
   // Gram Panchayat Certificates (new filter matching gujaratforms.com)
   'gp-income-certificate-talati': 'gp-dakhla',
@@ -114,6 +129,12 @@ export const FORM_CATEGORY_MAP: Record<string, string> = {
   'edhara-varsai-entry-application': 'revenue-edhara',
   'edhara-deceased-name-deletion': 'revenue-edhara',
   'edhara-right-release-minor-major': 'revenue-edhara',
+
+  // Electricity / MGVCL
+  'mgvcl-electric-pole-shifting-app': 'electricity-mgvcl',
+
+  // Jan Seva (Birth Record Correction)
+  'anand-birth-record-correction-app': 'janseva',
 };
 
 export function resolvePreviewCategory(slug: string): PreviewCategoryDef {
