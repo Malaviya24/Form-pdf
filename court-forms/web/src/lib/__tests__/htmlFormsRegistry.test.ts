@@ -1227,4 +1227,72 @@ describe('shared/helpers.js & new Chromium HTML forms', () => {
     expect((filledHtml.match(/પટેલ રમેશભાઈ/g) || []).length).toBe(2);
     expect((filledHtml.match(/પટેલ ભાવનાબેન/g) || []).length).toBe(2);
   });
+
+  it('registers Form #53 (pak-sangrah-structure-sahay-darkhast) as draft with 11 pages (P11 landscape), auto sq-ft, auto total & Gujarati words, 17 bills, uppercase bank details, and blank P7 receipt', () => {
+    const f = forms['pak-sangrah-structure-sahay-darkhast'];
+    expect(f).toBeDefined();
+    expect(f.status).toBe('draft');
+    expect(f.schema.find((x) => x.id === 'bill_1_desc')?.extraGroup).toBeUndefined();
+    expect(f.schema.find((x) => x.id === 'bill_2_desc')?.extraGroup).toBe('extra_bills_2_5');
+    expect(f.schema.find((x) => x.id === 'cost_other_1_label')?.extraGroup).toBe('extra_other_costs');
+
+    const emptyHtml = f.template({});
+    expect(emptyHtml).toContain('મુખ્યમંત્રી પાક સંગ્રહ સ્ટ્રક્ચર યોજનાની દરખાસ્ત રજુ કરતી વખતે સાધનિક કાગળો ક્રમ પ્રમાણે રજુ કરવાનું ચેક લીસ્ટ');
+    expect(emptyHtml).toContain('@page landscapePage { size: A4 landscape;');
+    expect(emptyHtml).toContain('એડવાન્સ પાવતી');
+    expect(emptyHtml).toContain('કબુલાતનામું');
+    expect(emptyHtml).not.toContain('malaviya');
+    expect(emptyHtml).not.toContain('8866353250');
+    expect(emptyHtml).not.toMatch(/undefined|null|—/);
+
+    const filledHtml = f.template({
+      scheme_year: '2026-27',
+      name: 'પટેલ રમેશભાઈ મગનભાઈ',
+      mobile: '9876543210',
+      age: '42',
+      ikhedut_app_no: '2026-27/I/123',
+      caste: 'બિનઅનામત સામાન્ય',
+      farmer_type: 'સીમાંત',
+      district: 'ખેડા',
+      taluka: 'ગળતેશ્વર',
+      village: 'પાલી',
+      khata_no: '452',
+      land_area: '1-25-40',
+      survey_no: '152',
+      structure_length_ft: '30',
+      structure_width_ft: '20',
+      structure_height_ft: '14',
+      door_count: '2',
+      window_count: '4',
+      roof_material: 'સિમેન્ટના પતરા',
+      cost_cement: '22222222',
+      cost_steel: '2222',
+      cost_roof_sheet: '2222',
+      cost_bricks: '2222',
+      cost_sand: '2222',
+      cost_kapchi: '2222',
+      cost_doors_windows: '2222',
+      cost_labour: '2222',
+      bill_1_desc: 'સિમેન્ટ 50 થેલી',
+      bill_1_no: '2222',
+      bill_1_date: '2026-12-22',
+      bill_1_amount: '2222',
+      bill_1_dealer: 'ગણેશ ટ્રેડર્સ',
+      bank_account_holder: 'rameshbhai k patel',
+      bank_name: 'hdfc bank',
+      bank_branch: 'himmatnagar',
+      bank_account_no: '42522333',
+      bank_ifsc: 'sbin0001234',
+      subsidy_amount: '525',
+    });
+    expect(filledHtml).toContain('૬૦૦ ચો.ફુટ'); // auto 30 * 20
+    expect(filledHtml).toContain('૨,૨૨,૩૭,૭૭૬'); // exact Indian comma Gujarati digits
+    expect(filledHtml).toContain('બે કરોડ બાવીસ લાખ સડત્રીસ હજાર સાતસો છોતેર');
+    expect(filledHtml).toContain('પાંચસો પચ્ચીસ પુરા');
+    expect(filledHtml).toContain('RAMESHBHAI K PATEL');
+    expect(filledHtml).toContain('HDFC BANK');
+    expect(filledHtml).toContain('SBIN0001234');
+    expect(filledHtml).toContain('૨૨-૧૨-૨૦૨૬');
+    expect(filledHtml).not.toMatch(/undefined|null|—/);
+  });
 });

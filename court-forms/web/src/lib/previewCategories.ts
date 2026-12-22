@@ -135,6 +135,9 @@ export const FORM_CATEGORY_MAP: Record<string, string> = {
 
   // Jan Seva (Birth Record Correction)
   'anand-birth-record-correction-app': 'janseva',
+
+  // Panchayat / District Panchayat Agriculture Branch
+  'pak-sangrah-structure-sahay-darkhast': 'panchayat',
 };
 
 export function resolvePreviewCategory(slug: string): PreviewCategoryDef {

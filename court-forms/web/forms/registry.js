@@ -66,6 +66,8 @@ import mgvclPoleSchema from './mgvcl-electric-pole-shifting-app/schema.js';
 import mgvclPoleTemplate from './mgvcl-electric-pole-shifting-app/template.js';
 import naPermSchema from './na-permission-section-65-bharuch/schema.js';
 import naPermTemplate from './na-permission-section-65-bharuch/template.js';
+import pakSangrahSchema from './pak-sangrah-structure-sahay-darkhast/schema.js';
+import pakSangrahTemplate from './pak-sangrah-structure-sahay-darkhast/template.js';
 import nationalitySchema from './nationality-certificate-vadodara/schema.js';
 import nationalityTemplate from './nationality-certificate-vadodara/template.js';
 import nclSchema from './non-creamy-layer-certificate/schema.js';
@@ -399,6 +401,20 @@ export const forms = {
     officialSourceLabel: 'Anand Municipal Corporation — Birth Record Correction Form (logo pending)',
     schema: anandBirthSchema,
     template: anandBirthTemplate,
+  },
+  'pak-sangrah-structure-sahay-darkhast': {
+    id: 'pak-sangrah-structure-sahay-darkhast',
+    formNumber: 53,
+    title: 'મુખ્યમંત્રી પાક સંગ્રહ સ્ટ્રક્ચર યોજનાની દરખાસ્ત (૧૧ પેજ)',
+    titleEn: 'Mukhyamantri Pak Sangrah Structure Yojana Proposal (11 Pages)',
+    version: '1.0.0',
+    updatedAt: '2026-12-22',
+    status: 'draft',
+    replacesSlugs: [],
+    officialSourceUrl: 'https://ikhedut.gujarat.gov.in/',
+    officialSourceLabel: 'i-Khedut Portal / District Panchayat Agriculture Branch (GR 11/05/2026)',
+    schema: pakSangrahSchema,
+    template: pakSangrahTemplate,
   },
   'apostille-document-verification': {
     id: 'apostille-document-verification',
