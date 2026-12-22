@@ -8,12 +8,15 @@ export const formsRoutes = new Hono<{ Bindings: Env }>();
 
 formsRoutes.get('/categories', async (c) => {
   const { results } = await c.env.DB.prepare(
-    `SELECT c.*, COUNT(f.id) AS form_count
+    `SELECT c.id, c.slug, c.name_en, c.name_gu, c.icon_name, c.sort_order, c.is_active,
+            COUNT(DISTINCT f.id) AS form_count
      FROM categories c
-     LEFT JOIN forms f ON f.category_id = c.id AND f.status = 'published'
-     WHERE c.is_active = 1
+     JOIN form_categories fc ON fc.category_id = c.id
+     JOIN forms f ON f.slug = fc.form_slug AND f.status = 'published'
+     WHERE c.is_active = 1 AND c.deleted_at IS NULL
      GROUP BY c.id
-     ORDER BY c.sort_order ASC`,
+     HAVING form_count > 0
+     ORDER BY c.sort_order ASC, c.name_gu ASC`,
   ).all();
   return c.json({ categories: results });
 });
@@ -64,7 +67,16 @@ formsRoutes.get('/forms', async (c) => {
   const binds: unknown[] = [];
 
   if (category && category !== 'all') {
-    clauses.push('c.slug = ?');
+    clauses.push(
+      `EXISTS (
+         SELECT 1 FROM form_categories fc
+         JOIN categories fc_cat ON fc_cat.id = fc.category_id
+         WHERE fc.form_slug = f.slug
+           AND fc_cat.slug = ?
+           AND fc_cat.is_active = 1
+           AND fc_cat.deleted_at IS NULL
+       )`,
+    );
     binds.push(category);
   }
   if (filter === 'trending') clauses.push('f.is_trending = 1');
@@ -78,11 +90,14 @@ formsRoutes.get('/forms', async (c) => {
   }
 
   const orderBy = filter === 'most_downloaded' ? 'f.download_count DESC, f.is_new DESC' : 'f.is_new DESC, f.download_count DESC';
-  const countSql = `SELECT COUNT(*) AS total FROM forms f JOIN categories c ON c.id = f.category_id WHERE ${clauses.join(' AND ')}`;
+  const countSql = `SELECT COUNT(DISTINCT f.id) AS total FROM forms f WHERE ${clauses.join(' AND ')}`;
   const listSql = `
-    SELECT f.*, c.slug AS category_slug, c.name_en AS category_name_en, c.name_gu AS category_name_gu
+    SELECT f.*,
+           COALESCE(c.slug, '') AS category_slug,
+           COALESCE(c.name_en, '') AS category_name_en,
+           COALESCE(c.name_gu, '') AS category_name_gu
     FROM forms f
-    JOIN categories c ON c.id = f.category_id
+    LEFT JOIN categories c ON c.id = f.category_id AND c.is_active = 1 AND c.deleted_at IS NULL
     WHERE ${clauses.join(' AND ')}
     ORDER BY ${orderBy}
     LIMIT ? OFFSET ?`;
@@ -101,9 +116,9 @@ formsRoutes.get('/forms', async (c) => {
 formsRoutes.get('/forms/:slug', async (c) => {
   const slug = c.req.param('slug');
   const form = await c.env.DB.prepare(
-    `SELECT f.*, c.slug AS category_slug, c.name_en AS category_name_en, c.name_gu AS category_name_gu
+    `SELECT f.*, COALESCE(c.slug, '') AS category_slug, COALESCE(c.name_en, '') AS category_name_en, COALESCE(c.name_gu, '') AS category_name_gu
      FROM forms f
-     JOIN categories c ON c.id = f.category_id
+     LEFT JOIN categories c ON c.id = f.category_id
      WHERE f.slug = ? AND f.status = 'published'`,
   )
     .bind(slug)

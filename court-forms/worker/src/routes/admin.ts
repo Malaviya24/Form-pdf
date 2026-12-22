@@ -4,6 +4,7 @@ import { generateTempPassword, hashPassword, sha256Hex, signJwt, verifyJwt, veri
 import { getJwtSecret } from './auth';
 import { compareDocxWithFields, inspectDocxPlaceholders } from '../lib/docxInspector';
 import { normalizeAdminFieldType } from '../lib/fieldConstraints';
+import { safeJsonParse, validateCategoryPayload } from '../lib/categoryFilters';
 import type { AdminUserRow, Env, TemplateRenderMode } from '../types';
 
 export const adminRoutes = new Hono<{ Bindings: Env }>();
@@ -521,4 +522,400 @@ adminRoutes.get('/audit-logs', async (c) => {
   if (admin instanceof Response) return admin;
   const { results } = await c.env.DB.prepare('SELECT * FROM admin_audit_logs ORDER BY created_at DESC LIMIT 100').all();
   return c.json({ logs: results });
+});
+
+// -------- Admin Form Filters (Categories, Many-to-Many Links, History & Undo) --------
+async function writeCategoryHistory(
+  c: Context<{ Bindings: Env }>,
+  admin: AdminSession,
+  action: 'CREATE' | 'RENAME' | 'REORDER' | 'TOGGLE_ACTIVE' | 'DELETE' | 'ADD_FORM' | 'REMOVE_FORM' | 'UNDO',
+  targetId: string,
+  summary: string,
+  beforeObj: unknown,
+  afterObj: unknown,
+): Promise<string> {
+  const histId = `ch_${crypto.randomUUID()}`;
+  await c.env.DB.prepare(
+    `INSERT INTO category_change_history (id, admin_id, admin_email, action, target_id, summary, before_json, after_json)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
+  )
+    .bind(
+      histId,
+      admin.adminId,
+      admin.email,
+      action,
+      targetId,
+      summary,
+      beforeObj === null ? null : JSON.stringify(beforeObj),
+      afterObj === null ? null : JSON.stringify(afterObj),
+    )
+    .run();
+  await writeAuditLog(c, admin, `CATEGORY_${action}`, 'category', targetId, { summary, history_id: histId });
+  return histId;
+}
+
+adminRoutes.get('/categories', async (c) => {
+  const admin = await requireAdmin(c);
+  if (admin instanceof Response) return admin;
+  const { results } = await c.env.DB.prepare(
+    `SELECT c.id, c.slug, c.name_en, c.name_gu, c.icon_name, c.sort_order, c.is_active,
+            COUNT(DISTINCT CASE WHEN f.status = 'published' THEN f.slug END) AS form_count,
+            COUNT(DISTINCT CASE WHEN f.status = 'draft' THEN f.slug END) AS draft_count
+     FROM categories c
+     LEFT JOIN form_categories fc ON fc.category_id = c.id
+     LEFT JOIN forms f ON f.slug = fc.form_slug AND f.status IN ('published', 'draft')
+     WHERE c.deleted_at IS NULL
+     GROUP BY c.id
+     ORDER BY c.sort_order ASC, c.name_gu ASC`,
+  ).all();
+  return c.json({ categories: results });
+});
+
+adminRoutes.post('/categories', async (c) => {
+  const admin = await requireAdmin(c);
+  if (admin instanceof Response) return admin;
+  const body = (await c.req.json().catch(() => null)) as {
+    name_gu?: string;
+    name_en?: string;
+    slug?: string;
+    icon_name?: string;
+  } | null;
+  const parsed = validateCategoryPayload(body);
+  if (!parsed.ok) return c.json({ error: parsed.error }, 400);
+
+  let slug = parsed.slug;
+  const clash = await c.env.DB.prepare('SELECT id FROM categories WHERE slug = ?').bind(slug).first();
+  if (clash) {
+    slug = `${slug}-${crypto.randomUUID().slice(0, 4)}`;
+  }
+  const maxRow = await c.env.DB.prepare('SELECT COALESCE(MAX(sort_order), 0) AS m FROM categories WHERE deleted_at IS NULL').first<{ m: number }>();
+  const sortOrder = (maxRow?.m ?? 0) + 1;
+  const id = `cat-${crypto.randomUUID().slice(0, 8)}`;
+  const iconName = (body?.icon_name ?? 'folder').trim() || 'folder';
+
+  await c.env.DB.prepare(
+    'INSERT INTO categories (id, slug, name_en, name_gu, icon_name, sort_order, is_active, deleted_at) VALUES (?, ?, ?, ?, ?, ?, 1, NULL)',
+  )
+    .bind(id, slug, parsed.name_en, parsed.name_gu, iconName, sortOrder)
+    .run();
+
+  const created = { id, slug, name_en: parsed.name_en, name_gu: parsed.name_gu, icon_name: iconName, sort_order: sortOrder, is_active: 1 };
+  await writeCategoryHistory(c, admin, 'CREATE', id, `Created filter "${parsed.name_gu}"`, null, created);
+  return c.json({ ok: true, category: created }, 201);
+});
+
+adminRoutes.patch('/categories/:id', async (c) => {
+  const admin = await requireAdmin(c);
+  if (admin instanceof Response) return admin;
+  const id = c.req.param('id');
+  const existing = await c.env.DB.prepare('SELECT * FROM categories WHERE id = ? AND deleted_at IS NULL')
+    .bind(id)
+    .first<{ id: string; slug: string; name_en: string; name_gu: string; sort_order: number; is_active: number }>();
+  if (!existing) return c.json({ error: 'Filter not found' }, 404);
+
+  const body = (await c.req.json().catch(() => null)) as {
+    name_gu?: string;
+    name_en?: string;
+    is_active?: boolean;
+  } | null;
+  if (!body) return c.json({ error: 'Invalid JSON' }, 400);
+
+  const nextNameGu = typeof body.name_gu === 'string' ? body.name_gu.trim() : existing.name_gu;
+  const nextNameEn = typeof body.name_en === 'string' ? body.name_en.trim() : existing.name_en;
+  const nextActive = typeof body.is_active === 'boolean' ? (body.is_active ? 1 : 0) : existing.is_active;
+  if (!nextNameGu) return c.json({ error: 'Gujarati filter name cannot be empty' }, 400);
+
+  await c.env.DB.prepare('UPDATE categories SET name_gu = ?, name_en = ?, is_active = ? WHERE id = ?')
+    .bind(nextNameGu, nextNameEn, nextActive, id)
+    .run();
+
+  const isToggleOnly =
+    typeof body.is_active === 'boolean' && nextNameGu === existing.name_gu && nextNameEn === existing.name_en;
+  const action = isToggleOnly ? 'TOGGLE_ACTIVE' : 'RENAME';
+  const summary = isToggleOnly
+    ? `${nextActive ? 'Showed' : 'Hid'} filter "${nextNameGu}"`
+    : `Renamed filter "${existing.name_gu}" -> "${nextNameGu}"`;
+  await writeCategoryHistory(
+    c,
+    admin,
+    action,
+    id,
+    summary,
+    { name_gu: existing.name_gu, name_en: existing.name_en, is_active: existing.is_active },
+    { name_gu: nextNameGu, name_en: nextNameEn, is_active: nextActive },
+  );
+  return c.json({ ok: true, category: { ...existing, name_gu: nextNameGu, name_en: nextNameEn, is_active: nextActive } });
+});
+
+adminRoutes.post('/categories/reorder', async (c) => {
+  const admin = await requireAdmin(c);
+  if (admin instanceof Response) return admin;
+  const body = (await c.req.json().catch(() => null)) as { ordered_ids?: string[] } | null;
+  if (!Array.isArray(body?.ordered_ids) || body.ordered_ids.length === 0) {
+    return c.json({ error: 'ordered_ids array is required' }, 400);
+  }
+  const { results: beforeRows } = await c.env.DB.prepare(
+    'SELECT id, sort_order FROM categories WHERE deleted_at IS NULL ORDER BY sort_order ASC',
+  ).all<{ id: string; sort_order: number }>();
+
+  const stmts = body.ordered_ids.map((catId, idx) =>
+    c.env.DB.prepare('UPDATE categories SET sort_order = ? WHERE id = ? AND deleted_at IS NULL').bind(idx + 1, catId),
+  );
+  await c.env.DB.batch(stmts);
+
+  await writeCategoryHistory(
+    c,
+    admin,
+    'REORDER',
+    'all',
+    `Reordered ${body.ordered_ids.length} filters`,
+    { order: beforeRows },
+    { order: body.ordered_ids.map((id, idx) => ({ id, sort_order: idx + 1 })) },
+  );
+  return c.json({ ok: true });
+});
+
+adminRoutes.delete('/categories/:id', async (c) => {
+  const admin = await requireAdmin(c);
+  if (admin instanceof Response) return admin;
+  const id = c.req.param('id');
+  const existing = await c.env.DB.prepare('SELECT * FROM categories WHERE id = ? AND deleted_at IS NULL')
+    .bind(id)
+    .first<{ id: string; slug: string; name_gu: string; name_en: string; is_active: number }>();
+  if (!existing) return c.json({ error: 'Filter not found' }, 404);
+
+  // Snapshot all form links so Undo restores everything cleanly; forms themselves are NEVER deleted.
+  const { results: links } = await c.env.DB.prepare('SELECT form_slug FROM form_categories WHERE category_id = ?')
+    .bind(id)
+    .all<{ form_slug: string }>();
+
+  await c.env.DB.batch([
+    c.env.DB.prepare("UPDATE categories SET is_active = 0, deleted_at = datetime('now') WHERE id = ?").bind(id),
+    c.env.DB.prepare('DELETE FROM form_categories WHERE category_id = ?').bind(id),
+  ]);
+
+  await writeCategoryHistory(
+    c,
+    admin,
+    'DELETE',
+    id,
+    `Deleted filter "${existing.name_gu}" (${links.length} form link(s) detached; forms kept)`,
+    { category: existing, form_slugs: links.map((l) => l.form_slug) },
+    { deleted: true },
+  );
+  return c.json({ ok: true, detached_links: links.length });
+});
+
+adminRoutes.get('/forms-with-categories', async (c) => {
+  const admin = await requireAdmin(c);
+  if (admin instanceof Response) return admin;
+  const q = (c.req.query('q') ?? '').trim().toLowerCase();
+
+  const sql = q
+    ? `SELECT id, slug, title_en, title_gu, official_form_code, status, render_mode
+       FROM forms
+       WHERE status IN ('published', 'draft')
+         AND (LOWER(title_en) LIKE ? OR LOWER(title_gu) LIKE ? OR LOWER(slug) LIKE ? OR LOWER(official_form_code) LIKE ?)
+       ORDER BY status DESC, title_gu ASC`
+    : `SELECT id, slug, title_en, title_gu, official_form_code, status, render_mode
+       FROM forms
+       WHERE status IN ('published', 'draft')
+       ORDER BY status DESC, title_gu ASC`;
+
+  const like = `%${q}%`;
+  const formRes = q
+    ? await c.env.DB.prepare(sql).bind(like, like, like, like).all<{
+        id: string;
+        slug: string;
+        title_en: string;
+        title_gu: string;
+        official_form_code: string;
+        status: string;
+        render_mode: string;
+      }>()
+    : await c.env.DB.prepare(sql).all<{
+        id: string;
+        slug: string;
+        title_en: string;
+        title_gu: string;
+        official_form_code: string;
+        status: string;
+        render_mode: string;
+      }>();
+
+  const { results: links } = await c.env.DB.prepare(
+    `SELECT fc.form_slug, c.id, c.slug, c.name_gu, c.name_en, c.is_active
+     FROM form_categories fc
+     JOIN categories c ON c.id = fc.category_id
+     WHERE c.deleted_at IS NULL
+     ORDER BY c.sort_order ASC`,
+  ).all<{ form_slug: string; id: string; slug: string; name_gu: string; name_en: string; is_active: number }>();
+
+  const bySlug = new Map<string, Array<{ id: string; slug: string; name_gu: string; name_en: string; is_active: number }>>();
+  for (const row of links) {
+    const arr = bySlug.get(row.form_slug) ?? [];
+    arr.push({ id: row.id, slug: row.slug, name_gu: row.name_gu, name_en: row.name_en, is_active: row.is_active });
+    bySlug.set(row.form_slug, arr);
+  }
+
+  return c.json({
+    forms: formRes.results.map((f) => ({
+      ...f,
+      categories: bySlug.get(f.slug) ?? [],
+    })),
+  });
+});
+
+adminRoutes.post('/categories/:id/forms', async (c) => {
+  const admin = await requireAdmin(c);
+  if (admin instanceof Response) return admin;
+  const categoryId = c.req.param('id');
+  const body = (await c.req.json().catch(() => null)) as { form_slug?: string } | null;
+  const formSlug = (body?.form_slug ?? '').trim();
+  if (!formSlug) return c.json({ error: 'form_slug is required' }, 400);
+
+  const cat = await c.env.DB.prepare('SELECT id, name_gu FROM categories WHERE id = ? AND deleted_at IS NULL')
+    .bind(categoryId)
+    .first<{ id: string; name_gu: string }>();
+  if (!cat) return c.json({ error: 'Filter not found' }, 404);
+
+  const form = await c.env.DB.prepare('SELECT slug, title_gu FROM forms WHERE slug = ?')
+    .bind(formSlug)
+    .first<{ slug: string; title_gu: string }>();
+  if (!form) return c.json({ error: 'Form not found' }, 404);
+
+  await c.env.DB.prepare(
+    'INSERT OR IGNORE INTO form_categories (form_slug, category_id, added_by_admin_id) VALUES (?, ?, ?)',
+  )
+    .bind(formSlug, categoryId, admin.adminId)
+    .run();
+
+  await writeCategoryHistory(
+    c,
+    admin,
+    'ADD_FORM',
+    categoryId,
+    `Added "${form.title_gu || formSlug}" to "${cat.name_gu}"`,
+    { category_id: categoryId, form_slug: formSlug, linked: false },
+    { category_id: categoryId, form_slug: formSlug, linked: true },
+  );
+  return c.json({ ok: true });
+});
+
+adminRoutes.delete('/categories/:id/forms/:formSlug', async (c) => {
+  const admin = await requireAdmin(c);
+  if (admin instanceof Response) return admin;
+  const categoryId = c.req.param('id');
+  const formSlug = decodeURIComponent(c.req.param('formSlug'));
+
+  const cat = await c.env.DB.prepare('SELECT id, name_gu FROM categories WHERE id = ? AND deleted_at IS NULL')
+    .bind(categoryId)
+    .first<{ id: string; name_gu: string }>();
+  if (!cat) return c.json({ error: 'Filter not found' }, 404);
+
+  await c.env.DB.prepare('DELETE FROM form_categories WHERE category_id = ? AND form_slug = ?')
+    .bind(categoryId, formSlug)
+    .run();
+
+  await writeCategoryHistory(
+    c,
+    admin,
+    'REMOVE_FORM',
+    categoryId,
+    `Removed "${formSlug}" from "${cat.name_gu}"`,
+    { category_id: categoryId, form_slug: formSlug, linked: true },
+    { category_id: categoryId, form_slug: formSlug, linked: false },
+  );
+  return c.json({ ok: true });
+});
+
+adminRoutes.get('/categories/history', async (c) => {
+  const admin = await requireAdmin(c);
+  if (admin instanceof Response) return admin;
+  const { results } = await c.env.DB.prepare(
+    'SELECT * FROM category_change_history ORDER BY created_at DESC LIMIT 50',
+  ).all();
+  return c.json({ history: results });
+});
+
+adminRoutes.post('/categories/history/:logId/undo', async (c) => {
+  const admin = await requireAdmin(c);
+  if (admin instanceof Response) return admin;
+  const logId = c.req.param('logId');
+  const row = await c.env.DB.prepare('SELECT * FROM category_change_history WHERE id = ?')
+    .bind(logId)
+    .first<{
+      id: string;
+      action: string;
+      target_id: string;
+      summary: string;
+      before_json: string | null;
+      after_json: string | null;
+      undone_at: string | null;
+    }>();
+  if (!row) return c.json({ error: 'History item not found' }, 404);
+  if (row.undone_at) return c.json({ error: 'This change has already been undone' }, 409);
+
+  if (row.action === 'CREATE') {
+    await c.env.DB.batch([
+      c.env.DB.prepare("UPDATE categories SET is_active = 0, deleted_at = datetime('now') WHERE id = ?").bind(row.target_id),
+      c.env.DB.prepare('DELETE FROM form_categories WHERE category_id = ?').bind(row.target_id),
+    ]);
+  } else if (row.action === 'RENAME' || row.action === 'TOGGLE_ACTIVE') {
+    const before = safeJsonParse<{ name_gu: string; name_en: string; is_active: number } | null>(row.before_json, null);
+    if (!before) return c.json({ error: 'Missing undo snapshot' }, 400);
+    await c.env.DB.prepare('UPDATE categories SET name_gu = ?, name_en = ?, is_active = ? WHERE id = ?')
+      .bind(before.name_gu, before.name_en, before.is_active, row.target_id)
+      .run();
+  } else if (row.action === 'REORDER') {
+    const before = safeJsonParse<{ order?: Array<{ id: string; sort_order: number }> } | null>(row.before_json, null);
+    if (!before?.order) return c.json({ error: 'Missing undo snapshot' }, 400);
+    await c.env.DB.batch(
+      before.order.map((item) =>
+        c.env.DB.prepare('UPDATE categories SET sort_order = ? WHERE id = ?').bind(item.sort_order, item.id),
+      ),
+    );
+  } else if (row.action === 'DELETE') {
+    const before = safeJsonParse<{ category?: { id: string; is_active: number }; form_slugs?: string[] } | null>(
+      row.before_json,
+      null,
+    );
+    if (!before?.category) return c.json({ error: 'Missing undo snapshot' }, 400);
+    const stmts = [
+      c.env.DB.prepare('UPDATE categories SET is_active = ?, deleted_at = NULL WHERE id = ?').bind(
+        before.category.is_active,
+        before.category.id,
+      ),
+      ...(before.form_slugs ?? []).map((slug) =>
+        c.env.DB.prepare('INSERT OR IGNORE INTO form_categories (form_slug, category_id, added_by_admin_id) VALUES (?, ?, ?)')
+          .bind(slug, before.category!.id, admin.adminId),
+      ),
+    ];
+    await c.env.DB.batch(stmts);
+  } else if (row.action === 'ADD_FORM') {
+    const before = safeJsonParse<{ category_id: string; form_slug: string } | null>(row.before_json, null);
+    if (!before) return c.json({ error: 'Missing undo snapshot' }, 400);
+    await c.env.DB.prepare('DELETE FROM form_categories WHERE category_id = ? AND form_slug = ?')
+      .bind(before.category_id, before.form_slug)
+      .run();
+  } else if (row.action === 'REMOVE_FORM') {
+    const before = safeJsonParse<{ category_id: string; form_slug: string } | null>(row.before_json, null);
+    if (!before) return c.json({ error: 'Missing undo snapshot' }, 400);
+    await c.env.DB.prepare(
+      'INSERT OR IGNORE INTO form_categories (form_slug, category_id, added_by_admin_id) VALUES (?, ?, ?)',
+    )
+      .bind(before.form_slug, before.category_id, admin.adminId)
+      .run();
+  } else {
+    return c.json({ error: `Cannot undo action ${row.action}` }, 400);
+  }
+
+  await c.env.DB.prepare(
+    "UPDATE category_change_history SET undone_at = datetime('now'), undone_by_admin_id = ? WHERE id = ?",
+  )
+    .bind(admin.adminId, logId)
+    .run();
+
+  await writeCategoryHistory(c, admin, 'UNDO', row.target_id, `Undid: ${row.summary}`, { reverted_id: logId }, null);
+  return c.json({ ok: true });
 });

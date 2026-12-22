@@ -16,12 +16,6 @@ import {
 } from 'lucide-react';
 import { api } from '../lib/api';
 import { useLang } from '../lib/LanguageContext';
-import {
-  IS_PREVIEW_BUILD,
-  buildPreviewFormItems,
-  filterPreviewForms,
-  mergeCategoriesWithPreviewExtras,
-} from '../lib/previewCategories';
 import type { AuthUser, Category, FormItem } from '../types';
 import { BrandLoader } from '../components/BrandLoader';
 
@@ -33,7 +27,6 @@ export function AllFormsPage({ user }: { user?: AuthUser | null }) {
   const [total, setTotal] = useState(0);
   const [allCount, setAllCount] = useState(0);
   const [categories, setCategories] = useState<Category[]>([]);
-  const [previewExtras, setPreviewExtras] = useState<FormItem[]>([]);
   const [q, setQ] = useState('');
   const [cat, setCat] = useState('all');
   const [tab, setTab] = useState<'all' | 'most_downloaded' | 'upcoming'>('all');
@@ -47,21 +40,14 @@ export function AllFormsPage({ user }: { user?: AuthUser | null }) {
       .getCategories()
       .then((r) => {
         setCategories(r.categories);
-        const sum = r.categories.reduce((acc, c) => acc + (c.form_count ?? 0), 0);
-        if (sum > 0) setAllCount(sum);
       })
       .catch(() => undefined);
-
-    if (IS_PREVIEW_BUILD) {
-      api
-        .getForms({ limit: 200, offset: 0 })
-        .then((res) => {
-          setPreviewExtras(buildPreviewFormItems(res.forms));
-        })
-        .catch(() => {
-          setPreviewExtras(buildPreviewFormItems([]));
-        });
-    }
+    api
+      .getStats()
+      .then((r) => {
+        if (r.stats?.available_forms > 0) setAllCount(r.stats.available_forms);
+      })
+      .catch(() => undefined);
   }, []);
 
   useEffect(() => {
@@ -69,35 +55,16 @@ export function AllFormsPage({ user }: { user?: AuthUser | null }) {
   }, [q, cat, tab]);
 
   useEffect(() => {
-    const isD1Category = cat === 'all' || categories.some((c) => c.slug === cat);
-    const matchingExtras = filterPreviewForms(previewExtras, q, cat);
-
-    if (IS_PREVIEW_BUILD && cat !== 'all' && !isD1Category) {
-      const filtered = tab === 'upcoming' || tab === 'most_downloaded' ? [] : matchingExtras;
-      setTotal(filtered.length);
-      setForms(filtered.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE));
-      setLoading(false);
-      return;
-    }
-
     setLoading(true);
-    const shouldMergePreview = IS_PREVIEW_BUILD && tab === 'all' && matchingExtras.length > 0;
     api
       .getForms({
         q: q.trim() || undefined,
         category: cat !== 'all' ? cat : undefined,
         filter: tab !== 'all' ? tab : undefined,
-        limit: shouldMergePreview ? 200 : PAGE_SIZE,
-        offset: shouldMergePreview ? 0 : (page - 1) * PAGE_SIZE,
+        limit: PAGE_SIZE,
+        offset: (page - 1) * PAGE_SIZE,
       })
       .then((res) => {
-        if (shouldMergePreview) {
-          const merged = [...matchingExtras, ...res.forms];
-          setTotal(merged.length);
-          setForms(merged.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE));
-          if (!q.trim() && cat === 'all') setAllCount(merged.length);
-          return;
-        }
         setForms(res.forms);
         setTotal(res.total);
         if (!q.trim() && cat === 'all' && tab === 'all' && res.total > 0) {
@@ -106,7 +73,7 @@ export function AllFormsPage({ user }: { user?: AuthUser | null }) {
       })
       .catch(() => undefined)
       .finally(() => setLoading(false));
-  }, [q, cat, tab, page, previewExtras, categories]);
+  }, [q, cat, tab, page]);
 
   useEffect(() => {
     if (!dropdownOpen) return;
@@ -123,15 +90,7 @@ export function AllFormsPage({ user }: { user?: AuthUser | null }) {
   const startIdx = total === 0 ? 0 : (page - 1) * PAGE_SIZE + 1;
   const endIdx = Math.min(total, page * PAGE_SIZE);
 
-  const displayCategories = useMemo(() => {
-    if (!IS_PREVIEW_BUILD || previewExtras.length === 0) return categories;
-    const extraCounts: Record<string, number> = {};
-    for (const item of previewExtras) {
-      if (!item.category_slug) continue;
-      extraCounts[item.category_slug] = (extraCounts[item.category_slug] ?? 0) + 1;
-    }
-    return mergeCategoriesWithPreviewExtras(categories, extraCounts);
-  }, [categories, previewExtras]);
+  const displayCategories = categories;
 
   const activeCategoryObj = useMemo(
     () => displayCategories.find((c) => c.slug === cat) || null,
@@ -424,7 +383,7 @@ export function AllFormsPage({ user }: { user?: AuthUser | null }) {
                               </span>
                             ) : null}
                             <Link
-                              to={f.id.startsWith('preview-') ? `/forms/${f.slug}/fill` : `/forms/${f.slug}`}
+                              to={f.id.startsWith('reg-') ? `/forms/${f.slug}/fill` : `/forms/${f.slug}`}
                               className="font-bold text-sm sm:text-[15px] text-slate-900 hover:text-brand-blue block leading-snug"
                             >
                               {lang === 'en' ? f.title_en : f.title_gu}

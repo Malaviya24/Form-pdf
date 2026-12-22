@@ -24,3 +24,26 @@ bucket_name = "court-forms-pdfs"
 
 [browser]
 binding = "BROWSER"
+
+# Separate Preview D1 database (Production stays on court_forms_db 794decd2-c811-4c67-be7c-71b0fa0f0b5c)
+[env.preview.vars]
+APP_NAME = "Court Forms (Preview)"
+ENVIRONMENT = "preview"
+JWT_ISSUER = "court-forms"
+CORS_ORIGIN = "*"
+ADMIN_API_PREFIX = "/api/cf-ctrl-8f4k9m2x7p"
+DEV_ALLOW_BYPASS_TURNSTILE = "true"
+DEV_ADMIN_BYPASS = "false"
+CF_ACCOUNT_ID = "b02ecd99119c652922cc5f7684e47469"
+
+[[env.preview.d1_databases]]
+binding = "DB"
+database_name = "court_forms_db_preview"
+database_id = "794d9de9-ffa6-4618-b929-f4f243c2fb61"
+
+[[env.preview.r2_buckets]]
+binding = "PDF_BUCKET"
+bucket_name = "court-forms-pdfs"
+
+[env.preview.browser]
+binding = "BROWSER"

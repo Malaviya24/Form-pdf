@@ -1,0 +1,224 @@
+import fs from 'node:fs';
+import path from 'node:path';
+import { DatabaseSync } from 'node:sqlite';
+import { beforeEach, describe, expect, it } from 'vitest';
+import { app } from '../../../../worker/src/index';
+import { signJwt } from '../../../../worker/src/crypto';
+import type { Env } from '../../../../worker/src/types';
+
+function createD1FromSqlite(db: DatabaseSync) {
+  const wrapStmt = (sql: string, bound: unknown[] = []) => ({
+    bind: (...vals: unknown[]) => wrapStmt(sql, vals),
+    all: async () => {
+      const stmt = db.prepare(sql);
+      const results = stmt.all(...(bound as Array<string | number | null>));
+      return { results, success: true };
+    },
+    first: async () => {
+      const stmt = db.prepare(sql);
+      return stmt.get(...(bound as Array<string | number | null>)) ?? null;
+    },
+    run: async () => {
+      const stmt = db.prepare(sql);
+      const info = stmt.run(...(bound as Array<string | number | null>));
+      return { success: true, meta: { changes: Number(info.changes ?? 0) } };
+    },
+  });
+
+  return {
+    prepare: (sql: string) => wrapStmt(sql),
+    batch: async (stmts: Array<{ run: () => Promise<unknown> }>) => {
+      const out = [];
+      for (const s of stmts) out.push(await s.run());
+      return out;
+    },
+  };
+}
+
+const JWT_SECRET = 'test-secret-for-task-c-filters-123456';
+const ADMIN_API = '/api/cf-ctrl-8f4k9m2x7p';
+
+describe('Task C: Admin-managed Form Filters (Real SQLite + Worker Routes)', () => {
+  let db: DatabaseSync;
+  let env: Env;
+  let adminToken: string;
+  let userToken: string;
+
+  beforeEach(async () => {
+    db = new DatabaseSync(':memory:');
+    const initSql = fs.readFileSync(path.resolve(__dirname, '../../../../worker/migrations/0001_init.sql'), 'utf8');
+    db.exec(initSql);
+    // Add columns added in 0007/0010 so forms queries match live D1 schema
+    db.exec("ALTER TABLE forms ADD COLUMN render_mode TEXT NOT NULL DEFAULT 'overlay';");
+    db.exec("ALTER TABLE forms ADD COLUMN template_r2_key TEXT NOT NULL DEFAULT '';");
+
+    // Seed baseline category & forms (1 published + 1 draft)
+    db.exec(`
+      INSERT INTO admin_users (id, email, display_name, password_hash, password_salt, role, is_active)
+      VALUES ('adm-1', 'admin@test.local', 'Admin', 'h', 's', 'super_admin', 1);
+      INSERT INTO users (id, mobile, display_name, password_hash, password_salt, token_version, is_active)
+      VALUES ('usr-1', '9825012345', 'Citizen', 'h', 's', 1, 1);
+      INSERT INTO categories (id, slug, name_en, name_gu, icon_name, sort_order, is_active)
+      VALUES ('cat-6', 'janseva', 'Jan Seva', 'જનસેવા', 'folder', 6, 1);
+      INSERT INTO forms (id, slug, category_id, title_en, title_gu, pdf_r2_key, status, render_mode) VALUES
+        ('f-pub-1', 'closing-pursis-court', 'cat-6', 'Closing Pursis', 'ક્લોજીગ પુરસીસ', 'k1', 'published', 'html_flow'),
+        ('f-pub-2', 'income-certificate', 'cat-6', 'Income Cert', 'આવકનો દાખલો', 'k2', 'published', 'overlay'),
+        ('f-draft-1', 'future-court-draft', 'cat-6', 'Future Court Draft', 'ડ્રાફ્ટ કોર્ટ ફોર્મ', 'k3', 'draft', 'html_flow');
+    `);
+
+    // Apply Task C migration 0017
+    const migSql = fs.readFileSync(
+      path.resolve(__dirname, '../../../../worker/migrations/0017_form_filters_many_to_many.sql'),
+      'utf8',
+    );
+    db.exec(migSql);
+
+    env = {
+      DB: createD1FromSqlite(db) as unknown as Env['DB'],
+      JWT_SECRET,
+      JWT_ISSUER: 'court-forms',
+      ADMIN_API_PREFIX: ADMIN_API,
+      ENVIRONMENT: 'preview',
+      DEV_ADMIN_BYPASS: 'false',
+    } as Env;
+
+    adminToken = await signJwt({ sub: 'adm-1', kind: 'admin', tv: 1, role: 'super_admin', email: 'admin@test.local' }, JWT_SECRET, 'court-forms', 3600);
+    userToken = await signJwt({ sub: 'usr-1', kind: 'user', tv: 1 }, JWT_SECRET, 'court-forms', 3600);
+  });
+
+  const adminReq = (url: string, init?: RequestInit) =>
+    app.request(
+      url,
+      {
+        ...init,
+        headers: {
+          Authorization: `Bearer ${adminToken}`,
+          'Content-Type': 'application/json',
+          ...(init?.headers || {}),
+        },
+      },
+      env,
+    );
+
+  it('rejects unauthenticated and non-admin user requests on admin filter endpoints', async () => {
+    const rNoAuth = await app.request(`${ADMIN_API}/categories`, {}, env);
+    expect(rNoAuth.status).toBe(401);
+
+    const rUser = await app.request(
+      `${ADMIN_API}/categories`,
+      { headers: { Authorization: `Bearer ${userToken}` } },
+      env,
+    );
+    expect(rUser.status).toBe(401);
+
+    const rAdmin = await adminReq(`${ADMIN_API}/categories`);
+    expect(rAdmin.status).toBe(200);
+  });
+
+  it('hides empty filters and draft forms from public API, supports many-to-many without duplicates, rename, hide, safe delete & undo', async () => {
+    // Initially cat-court ("કોર્ટ ફોર્મ") has 0 forms -> hidden from public /api/categories
+    const pubCatsInit = (await (await app.request('/api/categories', {}, env)).json()) as {
+      categories: Array<{ slug: string; name_gu: string; form_count: number }>;
+    };
+    expect(pubCatsInit.categories.some((c) => c.slug === 'court-forms')).toBe(false);
+    expect(pubCatsInit.categories.find((c) => c.slug === 'janseva')?.form_count).toBe(2);
+
+    // Add a DRAFT form to cat-court -> still hidden publicly!
+    expect(
+      (await adminReq(`${ADMIN_API}/categories/cat-court/forms`, {
+        method: 'POST',
+        body: JSON.stringify({ form_slug: 'future-court-draft' }),
+      })).status,
+    ).toBe(200);
+    const pubAfterDraft = (await (await app.request('/api/categories', {}, env)).json()) as {
+      categories: Array<{ slug: string }>;
+    };
+    expect(pubAfterDraft.categories.some((c) => c.slug === 'court-forms')).toBe(false);
+
+    // Add a PUBLISHED form (closing-pursis-court) to cat-court (it stays in cat-6 too!)
+    expect(
+      (await adminReq(`${ADMIN_API}/categories/cat-court/forms`, {
+        method: 'POST',
+        body: JSON.stringify({ form_slug: 'closing-pursis-court' }),
+      })).status,
+    ).toBe(200);
+
+    // Public /api/categories now shows કોર્ટ ફોર્મ with count = 1 (draft excluded!)
+    const pubCatsLive = (await (await app.request('/api/categories', {}, env)).json()) as {
+      categories: Array<{ slug: string; name_gu: string; form_count: number }>;
+    };
+    const courtCat = pubCatsLive.categories.find((c) => c.slug === 'court-forms');
+    expect(courtCat?.name_gu).toBe('કોર્ટ ફોર્મ');
+    expect(courtCat?.form_count).toBe(1);
+
+    // Public /api/forms?category=court-forms returns only published form
+    const courtForms = (await (await app.request('/api/forms?category=court-forms', {}, env)).json()) as {
+      forms: Array<{ slug: string }>;
+      total: number;
+    };
+    expect(courtForms.total).toBe(1);
+    expect(courtForms.forms.map((f) => f.slug)).toEqual(['closing-pursis-court']);
+
+    // Public /api/forms?category=all deduplicates multi-filter form (still 2 published forms, not 3!)
+    const allForms = (await (await app.request('/api/forms?category=all', {}, env)).json()) as {
+      forms: Array<{ slug: string }>;
+      total: number;
+    };
+    expect(allForms.total).toBe(2);
+
+    // Hide filter -> disappears from public API
+    await adminReq(`${ADMIN_API}/categories/cat-court`, {
+      method: 'PATCH',
+      body: JSON.stringify({ is_active: false }),
+    });
+    const pubAfterHide = (await (await app.request('/api/categories', {}, env)).json()) as {
+      categories: Array<{ slug: string }>;
+    };
+    expect(pubAfterHide.categories.some((c) => c.slug === 'court-forms')).toBe(false);
+
+    // Delete cat-6 -> forms are NEVER deleted and still show under All Forms!
+    const delRes = await adminReq(`${ADMIN_API}/categories/cat-6`, { method: 'DELETE' });
+    expect(delRes.status).toBe(200);
+    const allAfterDel = (await (await app.request('/api/forms?category=all', {}, env)).json()) as {
+      total: number;
+    };
+    expect(allAfterDel.total).toBe(2);
+
+    // Check history and Undo delete -> restores cat-6 and its links!
+    const histRes = (await (await adminReq(`${ADMIN_API}/categories/history`)).json()) as {
+      history: Array<{ id: string; action: string; admin_email: string }>;
+    };
+    const delLog = histRes.history.find((h) => h.action === 'DELETE');
+    expect(delLog?.admin_email).toBe('admin@test.local');
+
+    const undoRes = await adminReq(`${ADMIN_API}/categories/history/${delLog!.id}/undo`, { method: 'POST' });
+    expect(undoRes.status).toBe(200);
+
+    // Double undo rejected with 409
+    const undoAgain = await adminReq(`${ADMIN_API}/categories/history/${delLog!.id}/undo`, { method: 'POST' });
+    expect(undoAgain.status).toBe(409);
+
+    const pubAfterUndo = (await (await app.request('/api/categories', {}, env)).json()) as {
+      categories: Array<{ slug: string; form_count: number }>;
+    };
+    expect(pubAfterUndo.categories.find((c) => c.slug === 'janseva')?.form_count).toBe(2);
+  });
+
+  it('creates a new custom filter with optional English name and reorders filters', async () => {
+    const created = (await (
+      await adminReq(`${ADMIN_API}/categories`, {
+        method: 'POST',
+        body: JSON.stringify({ name_gu: 'ખાસ ફોર્મ' }),
+      })
+    ).json()) as { ok: boolean; category: { id: string; name_gu: string; name_en: string } };
+    expect(created.ok).toBe(true);
+    expect(created.category.name_gu).toBe('ખાસ ફોર્મ');
+    expect(created.category.name_en).toBe('');
+
+    const reorderRes = await adminReq(`${ADMIN_API}/categories/reorder`, {
+      method: 'POST',
+      body: JSON.stringify({ ordered_ids: [created.category.id, 'cat-court'] }),
+    });
+    expect(reorderRes.status).toBe(200);
+  });
+});
