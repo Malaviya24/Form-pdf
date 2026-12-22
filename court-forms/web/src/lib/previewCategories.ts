@@ -141,6 +141,9 @@ export const FORM_CATEGORY_MAP: Record<string, string> = {
 
   // Jan Seva (School General Register Correction)
   'school-gr-correction-application': 'janseva',
+
+  // Jan Seva (Police Station NOC)
+  'police-station-noc-application': 'janseva',
 };
 
 export function resolvePreviewCategory(slug: string): PreviewCategoryDef {

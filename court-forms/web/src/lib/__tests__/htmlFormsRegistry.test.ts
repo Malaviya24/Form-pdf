@@ -1343,4 +1343,37 @@ describe('shared/helpers.js & new Chromium HTML forms', () => {
     expect(filledHtml).toContain('ધોરણ ૧૦');
     expect(filledHtml).not.toMatch(/undefined|null|—/);
   });
+
+  it('registers Form #55 (police-station-noc-application) as draft with 2 pages (dual certificates), Gujarati digits, and zero hardcoded defaults', () => {
+    const f = forms['police-station-noc-application'];
+    expect(f).toBeDefined();
+    expect(f.status).toBe('draft');
+    expect(f.schema.length).toBe(6);
+
+    const emptyHtml = f.template({});
+    expect(emptyHtml).toContain('કોઈ ગુન્હામાં સંડોવણી ના હોવાના મતલબનું પ્રમાણપત્ર મેળવવા માટે પો.ઈ. સાહેબશ્રીને રજૂ કરવાની અરજી.');
+    expect(emptyHtml).toContain('સ્વઘોષણા');
+    expect(emptyHtml).toContain('કચેરીની કોપી');
+    expect(emptyHtml).toContain('અરજદારની કોપી');
+    expect(emptyHtml).toContain('(પો. સ્ટેશન - સહી સિક્કો)');
+    expect(emptyHtml).not.toContain('malaviya');
+    expect(emptyHtml).not.toContain('varachha');
+    expect(emptyHtml).not.toContain('8866353250');
+    expect(emptyHtml).not.toMatch(/undefined|null|—/);
+
+    const filledHtml = f.template({
+      name: 'પટેલ રમેશભાઈ મગનભાઈ',
+      age: '28',
+      mobile: '9876543210',
+      current_address: 'પાલી, તા. ગળતેશ્વર, જિ. ખેડા',
+      police_station_name: 'સેવાલીયા',
+      purpose: 'પાસપોર્ટ માટે',
+    });
+    expect(filledHtml).toContain('૨૮ વર્ષ');
+    expect(filledHtml).toContain('૯૮૭૬૫૪૩૨૧૦');
+    expect(filledHtml).toContain('સેવાલીયા');
+    expect(filledHtml).toContain('પાસપોર્ટ માટે');
+    expect((filledHtml.match(/પટેલ રમેશભાઈ મગનભાઈ/g) || []).length).toBeGreaterThanOrEqual(7);
+    expect(filledHtml).not.toMatch(/undefined|null|—/);
+  });
 });

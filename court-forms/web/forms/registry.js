@@ -68,6 +68,8 @@ import naPermSchema from './na-permission-section-65-bharuch/schema.js';
 import naPermTemplate from './na-permission-section-65-bharuch/template.js';
 import pakSangrahSchema from './pak-sangrah-structure-sahay-darkhast/schema.js';
 import pakSangrahTemplate from './pak-sangrah-structure-sahay-darkhast/template.js';
+import policeNocSchema from './police-station-noc-application/schema.js';
+import policeNocTemplate from './police-station-noc-application/template.js';
 import nationalitySchema from './nationality-certificate-vadodara/schema.js';
 import nationalityTemplate from './nationality-certificate-vadodara/template.js';
 import nclSchema from './non-creamy-layer-certificate/schema.js';
@@ -431,6 +433,20 @@ export const forms = {
     officialSourceLabel: 'Gujarat Education Dept — School GR Correction Form & Affidavit',
     schema: schoolGrSchema,
     template: schoolGrTemplate,
+  },
+  'police-station-noc-application': {
+    id: 'police-station-noc-application',
+    formNumber: 55,
+    title: 'કોઈ ગુનાહમાં સંડોવણી ના હોવાનું પોલીસ સ્ટેશનથી NOC મેળવવાની અરજી અને પ્રમાણપત્ર (૨ પેજ)',
+    titleEn: 'Police Station No-Criminal-Involvement NOC Application & Certificate',
+    version: '1.0.0',
+    updatedAt: '2026-12-22',
+    status: 'draft',
+    replacesSlugs: [],
+    officialSourceUrl: 'https://police.gujarat.gov.in/',
+    officialSourceLabel: 'Gujarat Police Station NOC Application & Dual Certificate',
+    schema: policeNocSchema,
+    template: policeNocTemplate,
   },
   'apostille-document-verification': {
     id: 'apostille-document-verification',
