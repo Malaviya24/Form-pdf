@@ -1295,4 +1295,52 @@ describe('shared/helpers.js & new Chromium HTML forms', () => {
     expect(filledHtml).toContain('૨૨-૧૨-૨૦૨૬');
     expect(filledHtml).not.toMatch(/undefined|null|—/);
   });
+
+  it('registers Form #54 (school-gr-correction-application) as draft with 3 pages, verbatim text, optional DOBs, photo box, and zero hardcoded defaults', () => {
+    const f = forms['school-gr-correction-application'];
+    expect(f).toBeDefined();
+    expect(f.status).toBe('draft');
+    expect(f.schema.find((x) => x.id === 'requested_dob')?.required).toBe(false);
+    expect(f.schema.find((x) => x.id === 'current_gr_dob')?.required).toBe(false);
+    expect(f.schema.find((x) => x.id === 'other_proof')?.required).toBe(false);
+
+    const emptyHtml = f.template({});
+    expect(emptyHtml).toContain('જન્મતારીખ/નામ/અટક/જાતિ વિ. બદલવા માટે વિદ્યાર્થીએ ભરવાનું ફોર્મ');
+    expect(emptyHtml).toContain('એફીડેવીટની અસલ નકલ');
+    expect(emptyHtml).toContain('આચાર્યશ્રીનું પ્રમાણપત્ર');
+    expect(emptyHtml).toContain('સોગંદનામું');
+    expect(emptyHtml).toContain('વિદ્યાર્થીના શાળાના જનરલ રજીસ્ટરમાં વિગતો સુધારવા અરજી સાથે રજૂ કરવાનું સોગંદનામું');
+    expect(emptyHtml).toContain('કરવામાંઆવેલ');
+    expect(emptyHtml).toContain('35mm');
+    expect(emptyHtml).not.toContain('samarooan');
+    expect(emptyHtml).not.toContain('malaviya');
+    expect(emptyHtml).not.toContain('⊗');
+    expect(emptyHtml).not.toMatch(/undefined|null|—/);
+
+    const filledHtml = f.template({
+      school_name: 'શ્રી સરસ્વતી વિદ્યામંદિર',
+      district: 'ખેડા',
+      taluka: 'ગળતેશ્વર',
+      name: 'પટેલ રમેશભાઈ મગનભાઈ',
+      current_address: 'પાલી, તા. ગળતેશ્વર, જિ. ખેડા',
+      relation_with_student: 'પિતા',
+      date: '2026-12-22',
+      student_name: 'પટેલ પ્રેમ રમેશભાઈ',
+      student_birth_place: 'પાલી, ગળતેશ્વર, ખેડા',
+      student_std: '10',
+      student_division: 'A',
+      first_admission_details: 'પટેલ પ્રેમ રમેશભાઈ',
+      requested_dob: '2010-05-14',
+      current_gr_dob: '2010-06-18',
+      corrected_details: 'પટેલ પ્રેમકુમાર રમેશભાઈ',
+      correction_reason: 'જન્મ પ્રમાણપત્ર મુજબ સુધારો',
+      affidavit_old_entry: 'પટેલ પ્રેમ રમેશભાઈ',
+      affidavit_new_entry: 'પટેલ પ્રેમકુમાર રમેશભાઈ',
+    });
+    expect(filledHtml).toContain('૨૨/૧૨/૨૦૨૬');
+    expect(filledHtml).toContain('૧૪/૦૫/૨૦૧૦');
+    expect(filledHtml).toContain('૧૮/૦૬/૨૦૧૦');
+    expect(filledHtml).toContain('ધોરણ ૧૦');
+    expect(filledHtml).not.toMatch(/undefined|null|—/);
+  });
 });

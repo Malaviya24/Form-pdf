@@ -98,6 +98,8 @@ import rtiAppKSchema from './rti-application-form-k/schema.js';
 import rtiAppKTemplate from './rti-application-form-k/template.js';
 import rtiAppealSchema from './rti-first-appeal-prescribed-format/schema.js';
 import rtiAppealTemplate from './rti-first-appeal-prescribed-format/template.js';
+import schoolGrSchema from './school-gr-correction-application/schema.js';
+import schoolGrTemplate from './school-gr-correction-application/template.js';
 import sebcSchema from './sebc-certificate-form-39/schema.js';
 import sebcTemplate from './sebc-certificate-form-39/template.js';
 import seniorSchema from './senior-citizen-certificate-form-96/schema.js';
@@ -415,6 +417,20 @@ export const forms = {
     officialSourceLabel: 'i-Khedut Portal / District Panchayat Agriculture Branch (GR 11/05/2026)',
     schema: pakSangrahSchema,
     template: pakSangrahTemplate,
+  },
+  'school-gr-correction-application': {
+    id: 'school-gr-correction-application',
+    formNumber: 54,
+    title: 'શાળા જનરલ રજીસ્ટર નામ અટક જન્મ તારીખ વિગેરે સુધારવાની અરજી અને સોગંદનામુ (૩ પેજ)',
+    titleEn: 'School General Register Name / Surname / DOB Correction Application & Affidavit',
+    version: '1.0.0',
+    updatedAt: '2026-12-22',
+    status: 'draft',
+    replacesSlugs: [],
+    officialSourceUrl: 'https://gujarat-education.gov.in/',
+    officialSourceLabel: 'Gujarat Education Dept — School GR Correction Form & Affidavit',
+    schema: schoolGrSchema,
+    template: schoolGrTemplate,
   },
   'apostille-document-verification': {
     id: 'apostille-document-verification',

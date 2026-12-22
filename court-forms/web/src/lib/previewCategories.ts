@@ -138,6 +138,9 @@ export const FORM_CATEGORY_MAP: Record<string, string> = {
 
   // Panchayat / District Panchayat Agriculture Branch
   'pak-sangrah-structure-sahay-darkhast': 'panchayat',
+
+  // Jan Seva (School General Register Correction)
+  'school-gr-correction-application': 'janseva',
 };
 
 export function resolvePreviewCategory(slug: string): PreviewCategoryDef {
