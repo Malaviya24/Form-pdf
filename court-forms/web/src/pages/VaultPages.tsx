@@ -66,8 +66,8 @@ export function MyPdfsPage() {
       const text = await file.text();
       const res = await importLocalBackupJson(text);
       setMsg(t(`${res.profiles} પ્રોફાઈલ અને ${res.drafts} ડ્રાફ્ટ પુનઃસ્થાપિત થયા.`, `Restored ${res.profiles} profiles and ${res.drafts} drafts on this device.`));
-    } catch (err) {
-      setMsg(`Import error: ${(err as Error).message}`);
+    } catch {
+      setMsg(t('બેકઅપ ફાઇલ વાંચી શકાઈ નથી. કૃપા કરીને સાચી બેકઅપ ફાઇલ પસંદ કરો.', 'Could not read this backup file. Please choose a valid backup file.'));
     }
   };
 

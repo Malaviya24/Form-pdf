@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Calculator, ChevronRight, FileText, Image as ImageIcon, Mountain, Search, Wrench, X } from 'lucide-react';
-import { api } from '../lib/api';
+import { api, toUserFriendlyError } from '../lib/api';
 import { useLang } from '../lib/LanguageContext';
 import type { AuthUser, ToolItem } from '../types';
 import { BrandLoader } from '../components/BrandLoader';
@@ -65,15 +65,18 @@ export function ToolsPage({ user }: { user?: AuthUser | null }) {
   const [filterMode, setFilterMode] = useState<'all' | 'most_used' | 'new'>('all');
   const [q, setQ] = useState('');
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState('');
+  const [retryTick, setRetryTick] = useState(0);
 
   useEffect(() => {
     setLoading(true);
+    setLoadError('');
     api
       .getTools({ category: 'all' })
       .then((r) => setAllTools(r.tools))
-      .catch(() => undefined)
+      .catch((err) => setLoadError(toUserFriendlyError(err)))
       .finally(() => setLoading(false));
-  }, []);
+  }, [retryTick]);
 
   const filteredTools = useMemo(() => {
     const query = q.trim().toLowerCase();
@@ -168,6 +171,17 @@ export function ToolsPage({ user }: { user?: AuthUser | null }) {
 
       {loading && allTools.length === 0 ? (
         <BrandLoader label={t('ટૂલ્સ લોડ થઈ રહ્યા છે...', 'Loading tools...')} />
+      ) : loadError && allTools.length === 0 ? (
+        <div className="rounded-2xl border border-red-200 bg-red-50 p-8 text-center space-y-3">
+          <p className="text-sm font-bold text-red-700">{loadError}</p>
+          <button
+            type="button"
+            onClick={() => setRetryTick((n) => n + 1)}
+            className="rounded-xl bg-brand-blue px-4 py-2 text-xs font-bold text-white cursor-pointer"
+          >
+            {t('ફરી પ્રયાસ કરો', 'Retry')}
+          </button>
+        </div>
       ) : isDefaultView ? (
         <div className="space-y-7">
           {mostUsedTools.length > 0 && (

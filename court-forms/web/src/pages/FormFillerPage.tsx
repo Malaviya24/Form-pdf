@@ -3,7 +3,7 @@ import { Link, useParams } from 'react-router-dom';
 import * as pdfjsLib from 'pdfjs-dist';
 import pdfjsWorker from 'pdfjs-dist/build/pdf.worker.min.mjs?url';
 import { ArrowLeft, CheckCircle2, Download, ExternalLink, FileText, Image as ImageIcon, Info, Loader2, Printer, RotateCcw, UserCheck, X, Zap } from 'lucide-react';
-import { api, apiUrl } from '../lib/api';
+import { api, apiUrl, fetchWithTimeout, PDF_TIMEOUT_MS, toUserFriendlyError } from '../lib/api';
 import { useLang } from '../lib/LanguageContext';
 import { GUJARAT_DISTRICTS, findDistrictByTaluka, findDistrictEntry, findTalukaEntry } from '../lib/gujaratLocations';
 import { activeVaultUserId, vaultDb, saveCreatedPdfToVault, type SavedProfile } from '../lib/localVault';
@@ -110,7 +110,7 @@ export function FormFillerPage() {
           setStatusMsg('Loaded your saved local draft.');
         }
       })
-      .catch((e) => setError(e.message));
+      .catch((e) => setError(toUserFriendlyError(e)));
   }, [slug]);
 
   useEffect(() => {
@@ -278,11 +278,15 @@ export function FormFillerPage() {
       if (form.render_mode === 'docx_flow') {
         let serverPdfBytes: Uint8Array | null = null;
         try {
-          const genResp = await fetch(apiUrl(`/api/forms/${form.slug}/generate-pdf`), {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ values: effectiveValues, photoDataUrl: photoDataUrl || null }),
-          });
+          const genResp = await fetchWithTimeout(
+            apiUrl(`/api/forms/${form.slug}/generate-pdf`),
+            {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ values: effectiveValues, photoDataUrl: photoDataUrl || null }),
+            },
+            PDF_TIMEOUT_MS,
+          );
           const ct = genResp.headers.get('content-type') || '';
           if (genResp.ok && ct.includes('application/pdf')) {
             serverPdfBytes = new Uint8Array(await genResp.arrayBuffer());
@@ -297,8 +301,8 @@ export function FormFillerPage() {
           if (doc) pageCount = doc.numPages;
         } else {
           const pdfUrl = apiUrl(`/api/cdn/pdfs/${form.slug}/v${form.current_version}/blank.pdf`);
-          const resp = await fetch(pdfUrl);
-          if (!resp.ok) throw new Error(`DOCX renderer unavailable and could not fetch blank PDF (${resp.status}).`);
+          const resp = await fetchWithTimeout(pdfUrl);
+          if (!resp.ok) throw new Error('ફોર્મની PDF ફાઇલ લોડ થઈ શકી નથી. કૃપા કરીને થોડી વાર પછી ફરી પ્રયાસ કરો.');
           const blankBytes = new Uint8Array(await resp.arrayBuffer());
           const hints = await extractPrintedPdfHints(blankBytes, fields);
           const overlaid = await fillPdfOverlayInBrowser({
@@ -319,11 +323,15 @@ export function FormFillerPage() {
         let compiledHtml: string | null = null;
 
         try {
-          const genResp = await fetch(apiUrl(`/api/forms/${form.slug}/generate-pdf`), {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ values: effectiveValues, photoDataUrl: photoDataUrl || null }),
-          });
+          const genResp = await fetchWithTimeout(
+            apiUrl(`/api/forms/${form.slug}/generate-pdf`),
+            {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ values: effectiveValues, photoDataUrl: photoDataUrl || null }),
+            },
+            PDF_TIMEOUT_MS,
+          );
           const ct = genResp.headers.get('content-type') || '';
           if (genResp.ok && ct.includes('application/pdf')) {
             serverPdfBytes = new Uint8Array(await genResp.arrayBuffer());
@@ -337,8 +345,8 @@ export function FormFillerPage() {
 
         if (!compiledHtml) {
           const tplUrl = apiUrl(`/api/cdn/templates/${form.slug}/v${form.current_version}/template.html`);
-          const tplResp = await fetch(tplUrl);
-          if (!tplResp.ok) throw new Error(`Could not fetch flow template (${tplResp.status}).`);
+          const tplResp = await fetchWithTimeout(tplUrl);
+          if (!tplResp.ok) throw new Error('ફોર્મનું ટેમ્પલેટ લોડ થઈ શક્યું નથી. કૃપા કરીને થોડી વાર પછી ફરી પ્રયાસ કરો.');
           const templateHtml = await tplResp.text();
           compiledHtml = compileFlowHtml({
             templateHtml,
@@ -365,11 +373,15 @@ export function FormFillerPage() {
         let serverValidationError: string | null = null;
 
         try {
-          const genResp = await fetch(apiUrl(`/api/forms/${form.slug}/generate-pdf`), {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ values: effectiveValues, photoDataUrl: photoDataUrl || null }),
-          });
+          const genResp = await fetchWithTimeout(
+            apiUrl(`/api/forms/${form.slug}/generate-pdf`),
+            {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ values: effectiveValues, photoDataUrl: photoDataUrl || null }),
+            },
+            PDF_TIMEOUT_MS,
+          );
           const ct = genResp.headers.get('content-type') || '';
           if (genResp.ok && ct.includes('application/pdf')) {
             serverPdfBytes = new Uint8Array(await genResp.arrayBuffer());
@@ -397,8 +409,8 @@ export function FormFillerPage() {
           }
         } else {
           const pdfUrl = apiUrl(`/api/cdn/pdfs/${form.slug}/v${form.current_version}/blank.pdf`);
-          const resp = await fetch(pdfUrl);
-          if (!resp.ok) throw new Error(`Could not fetch blank PDF (${resp.status}).`);
+          const resp = await fetchWithTimeout(pdfUrl);
+          if (!resp.ok) throw new Error('ફોર્મની PDF ફાઇલ લોડ થઈ શકી નથી. કૃપા કરીને થોડી વાર પછી ફરી પ્રયાસ કરો.');
           const blankBytes = new Uint8Array(await resp.arrayBuffer());
           const hints = await extractPrintedPdfHints(blankBytes, fields);
 
@@ -448,7 +460,12 @@ export function FormFillerPage() {
             )) + dedupeNotice,
       );
     } catch (err) {
-      setError((err as Error).message);
+      setError(
+        toUserFriendlyError(
+          err,
+          'PDF બનાવવામાં ભૂલ આવી. તમારી ભરેલી વિગતો સુરક્ષિત છે — કૃપા કરીને ફરી પ્રયાસ કરો.',
+        ),
+      );
     } finally {
       setGenerating(false);
     }

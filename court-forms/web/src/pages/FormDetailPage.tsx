@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { ArrowLeft, CheckCircle, ExternalLink, FileDown, ShieldCheck } from 'lucide-react';
-import { api, apiUrl } from '../lib/api';
+import { ArrowLeft, CheckCircle, ExternalLink, FileDown, RefreshCw, ShieldCheck, WifiOff } from 'lucide-react';
+import { api, apiUrl, toUserFriendlyError } from '../lib/api';
 import { useLang } from '../lib/LanguageContext';
 import type { AuthUser, FormField, FormItem } from '../types';
 import { SkewButton } from '../components/SkewButton';
@@ -13,24 +13,41 @@ export function FormDetailPage({ user }: { user?: AuthUser | null }) {
   const [form, setForm] = useState<FormItem | null>(null);
   const [fields, setFields] = useState<FormField[]>([]);
   const [error, setError] = useState('');
+  const [retryTick, setRetryTick] = useState(0);
 
   useEffect(() => {
+    setError('');
     api
       .getFormDetail(slug)
       .then((res) => {
         setForm(res.form);
         setFields(res.fields);
       })
-      .catch((e) => setError(e.message));
-  }, [slug]);
+      .catch((e) => setError(toUserFriendlyError(e)));
+  }, [slug, retryTick]);
 
   if (error) {
     return (
-      <div className="container-app py-12 text-center">
-        <p className="text-red-600 font-bold">{error}</p>
-        <Link to="/all-forms" className="text-brand-blue underline mt-3 inline-block">
-          {t('બધા ફોર્મ જુઓ', 'Back to All Forms')}
-        </Link>
+      <div className="container-app py-12">
+        <div className="max-w-md mx-auto rounded-2xl border border-red-200 bg-red-50 p-6 text-center space-y-3">
+          <div className="w-11 h-11 mx-auto rounded-full bg-red-100 text-red-600 flex items-center justify-center">
+            <WifiOff className="w-5 h-5" />
+          </div>
+          <p className="text-sm font-bold text-red-800">{error}</p>
+          <div className="flex flex-wrap justify-center gap-2 pt-1">
+            <button
+              type="button"
+              onClick={() => setRetryTick((n) => n + 1)}
+              className="inline-flex min-h-10 items-center gap-1.5 rounded-xl bg-brand-blue px-4 text-xs font-bold text-white cursor-pointer"
+            >
+              <RefreshCw className="w-3.5 h-3.5" />
+              {t('ફરી પ્રયાસ કરો', 'Retry')}
+            </button>
+            <Link to="/all-forms" className="inline-flex min-h-10 items-center rounded-xl border border-slate-300 bg-white px-4 text-xs font-bold text-slate-700">
+              {t('બધા ફોર્મ જુઓ', 'Back to All Forms')}
+            </Link>
+          </div>
+        </div>
       </div>
     );
   }

@@ -13,7 +13,7 @@ import {
   X,
   Zap,
 } from 'lucide-react';
-import { api } from '../lib/api';
+import { api, toUserFriendlyError } from '../lib/api';
 import { useLang } from '../lib/LanguageContext';
 import type { AuthUser, Category, FormItem, PlatformStats } from '../types';
 import { SectionWatermark } from '../components/SectionWatermark';
@@ -46,6 +46,8 @@ export function HomePage({ user }: { user?: AuthUser | null }) {
   const [activeCat, setActiveCat] = useState('all');
   const [limit, setLimit] = useState(12);
   const [loading, setLoading] = useState(true);
+  const [formsError, setFormsError] = useState('');
+  const [formsRetryTick, setFormsRetryTick] = useState(0);
   const [catsLoading, setCatsLoading] = useState(true);
   const [catsError, setCatsError] = useState('');
   const [catsRetryTick, setCatsRetryTick] = useState(0);
@@ -84,7 +86,7 @@ export function HomePage({ user }: { user?: AuthUser | null }) {
         if (!cancelled) setCategories(r.categories);
       })
       .catch((err) => {
-        if (!cancelled) setCatsError((err as Error).message || 'Could not load categories.');
+        if (!cancelled) setCatsError(toUserFriendlyError(err));
       })
       .finally(() => {
         if (!cancelled) setCatsLoading(false);
@@ -101,7 +103,9 @@ export function HomePage({ user }: { user?: AuthUser | null }) {
   }, [catsRetryTick]);
 
   useEffect(() => {
+    let cancelled = false;
     setLoading(true);
+    setFormsError('');
     api
       .getForms({
         q: query || undefined,
@@ -111,12 +115,20 @@ export function HomePage({ user }: { user?: AuthUser | null }) {
         offset: 0,
       })
       .then((res) => {
+        if (cancelled) return;
         setForms(res.forms);
         setTotal(res.total);
       })
-      .catch(() => undefined)
-      .finally(() => setLoading(false));
-  }, [query, activeFilter, activeCat, limit]);
+      .catch((err) => {
+        if (!cancelled) setFormsError(toUserFriendlyError(err));
+      })
+      .finally(() => {
+        if (!cancelled) setLoading(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [query, activeFilter, activeCat, limit, formsRetryTick]);
 
   const displayCategories = categories;
   const displayAvailableForms = stats.available_forms;
@@ -319,6 +331,22 @@ export function HomePage({ user }: { user?: AuthUser | null }) {
                   <tr>
                     <td colSpan={3} className="px-6 py-4">
                       <BrandLoader label={t('ફોર્મ લોડ થઈ રહ્યા છે...', 'Loading forms catalog...')} />
+                    </td>
+                  </tr>
+                ) : formsError ? (
+                  <tr>
+                    <td colSpan={3} className="px-6 py-10 text-center space-y-3">
+                      <p className="text-sm font-bold text-red-700">{formsError}</p>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setFormsRetryTick((n) => n + 1);
+                          setCatsRetryTick((n) => n + 1);
+                        }}
+                        className="rounded-full bg-brand-blue px-4 py-1.5 text-xs font-bold text-white cursor-pointer"
+                      >
+                        {t('ફરી પ્રયાસ કરો', 'Retry')}
+                      </button>
                     </td>
                   </tr>
                 ) : forms.length === 0 ? (

@@ -13,7 +13,7 @@ import {
   TrendingUp,
   X,
 } from 'lucide-react';
-import { api } from '../lib/api';
+import { api, toUserFriendlyError } from '../lib/api';
 import { useLang } from '../lib/LanguageContext';
 import { resolveCategoryColor, resolveCategoryIcon } from '../lib/categoryAppearance';
 import type { AuthUser, Category, FormItem } from '../types';
@@ -33,6 +33,8 @@ export function AllFormsPage({ user }: { user?: AuthUser | null }) {
   const [tab, setTab] = useState<'all' | 'most_downloaded' | 'upcoming'>('all');
   const [page, setPage] = useState(1);
   const [loading, setLoading] = useState(true);
+  const [formsError, setFormsError] = useState('');
+  const [formsRetryTick, setFormsRetryTick] = useState(0);
   const [catsLoading, setCatsLoading] = useState(true);
   const [catsError, setCatsError] = useState('');
   const [catsRetryTick, setCatsRetryTick] = useState(0);
@@ -49,7 +51,7 @@ export function AllFormsPage({ user }: { user?: AuthUser | null }) {
         if (!cancelled) setCategories(r.categories);
       })
       .catch((err) => {
-        if (!cancelled) setCatsError((err as Error).message || 'Could not load categories.');
+        if (!cancelled) setCatsError(toUserFriendlyError(err));
       })
       .finally(() => {
         if (!cancelled) setCatsLoading(false);
@@ -70,7 +72,9 @@ export function AllFormsPage({ user }: { user?: AuthUser | null }) {
   }, [q, cat, tab]);
 
   useEffect(() => {
+    let cancelled = false;
     setLoading(true);
+    setFormsError('');
     api
       .getForms({
         q: q.trim() || undefined,
@@ -80,15 +84,23 @@ export function AllFormsPage({ user }: { user?: AuthUser | null }) {
         offset: (page - 1) * PAGE_SIZE,
       })
       .then((res) => {
+        if (cancelled) return;
         setForms(res.forms);
         setTotal(res.total);
         if (!q.trim() && cat === 'all' && tab === 'all' && res.total > 0) {
           setAllCount(res.total);
         }
       })
-      .catch(() => undefined)
-      .finally(() => setLoading(false));
-  }, [q, cat, tab, page]);
+      .catch((err) => {
+        if (!cancelled) setFormsError(toUserFriendlyError(err));
+      })
+      .finally(() => {
+        if (!cancelled) setLoading(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [q, cat, tab, page, formsRetryTick]);
 
   useEffect(() => {
     if (!dropdownOpen) return;
@@ -379,6 +391,22 @@ export function AllFormsPage({ user }: { user?: AuthUser | null }) {
                       <tr>
                         <td colSpan={3} className="px-6 py-4">
                           <BrandLoader label={t('ફોર્મ લોડ થઈ રહ્યા છે...', 'Loading forms...')} />
+                        </td>
+                      </tr>
+                    ) : formsError ? (
+                      <tr>
+                        <td colSpan={3} className="px-6 py-10 text-center space-y-3">
+                          <p className="text-sm font-bold text-red-700">{formsError}</p>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setFormsRetryTick((n) => n + 1);
+                              setCatsRetryTick((n) => n + 1);
+                            }}
+                            className="rounded-lg bg-brand-blue px-4 py-2 text-xs font-bold text-white cursor-pointer"
+                          >
+                            {t('ફરી પ્રયાસ કરો', 'Retry')}
+                          </button>
                         </td>
                       </tr>
                     ) : forms.length === 0 ? (
