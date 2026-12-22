@@ -26,6 +26,8 @@ import exhibitMarkingSchema from './exhibit-marking-application/schema.js';
 import exhibitMarkingTemplate from './exhibit-marking-application/template.js';
 import gpAssChgSchema from './gp-assessment-name-change-partition/schema.js';
 import gpAssChgTemplate from './gp-assessment-name-change-partition/template.js';
+import gpEncNotSchema from './gp-encroachment-notice-sec-105/schema.js';
+import gpEncNotTemplate from './gp-encroachment-notice-sec-105/template.js';
 import gpIncTalSchema from './gp-income-certificate-talati/schema.js';
 import gpIncTalTemplate from './gp-income-certificate-talati/template.js';
 import gpNaConstSchema from './gp-na-construction-permission/schema.js';
@@ -155,6 +157,20 @@ export const forms = {
     officialSourceLabel: 'Gram Panchayat Assessment Register Name Change Format',
     schema: gpAssChgSchema,
     template: gpAssChgTemplate,
+  },
+  'gp-encroachment-notice-sec-105': {
+    id: 'gp-encroachment-notice-sec-105',
+    formNumber: 50,
+    title: 'દબાણ કરનારને નોટીસ (કલમ ૧૦૫ / ગ્રામ પંચાયત)',
+    titleEn: 'Gram Panchayat Encroachment Notice (Section 105)',
+    version: '1.0.0',
+    updatedAt: '2026-12-22',
+    status: 'approved',
+    replacesSlugs: [],
+    officialSourceUrl: 'https://panchayat.gujarat.gov.in/',
+    officialSourceLabel: 'Gujarat Panchayats Act Section 105(1) Notice Format',
+    schema: gpEncNotSchema,
+    template: gpEncNotTemplate,
   },
   'gp-income-certificate-talati': {
     id: 'gp-income-certificate-talati',

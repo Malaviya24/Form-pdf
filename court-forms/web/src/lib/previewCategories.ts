@@ -104,6 +104,7 @@ export const FORM_CATEGORY_MAP: Record<string, string> = {
   'gp-property-heirship': 'panchayat',
   'gp-property-assessment-registration': 'panchayat',
   'gp-assessment-name-change-partition': 'panchayat',
+  'gp-encroachment-notice-sec-105': 'panchayat',
 
   // Gram Panchayat Certificates (new filter matching gujaratforms.com)
   'gp-income-certificate-talati': 'gp-dakhla',

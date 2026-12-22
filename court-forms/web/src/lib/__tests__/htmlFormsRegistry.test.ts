@@ -1125,4 +1125,37 @@ describe('shared/helpers.js & new Chromium HTML forms', () => {
     expect((filledHtml.match(/વિરમગામ/g) || []).length).toBe(2);
     expect((filledHtml.match(/અમદાવાદ/g) || []).length).toBe(2);
   });
+
+  it('registers Form #50 (gp-encroachment-notice-sec-105) as approved with separate encroacher fields, optional margin box, blank panchayat default, omitted Page 46, and verbatim wording', () => {
+    const f = forms['gp-encroachment-notice-sec-105'];
+    expect(f).toBeDefined();
+    expect(f.status).toBe('approved');
+    expect(findApprovedHtmlFormBySlug('gp-encroachment-notice-sec-105')?.id).toBe('gp-encroachment-notice-sec-105');
+    expect(f.schema.find((x) => x.id === 'encroacher_name')?.required).toBe(true);
+    expect(f.schema.find((x) => x.id === 'encroacher_address')?.required).toBe(true);
+    expect(f.schema.find((x) => x.id === 'encroachment_details')?.required).toBe(false);
+    expect(f.schema.find((x) => x.id === 'panchayat_name')?.required).toBe(false);
+
+    const emptyHtml = f.template({});
+    expect(emptyHtml).toContain('દબાણ કરનારને નોટીસ');
+    expect(emptyHtml).toContain('ગુજરાત રાજયના પંચાયતના કાયદાની કલમ ૧૦૫ મુજબ');
+    expect(emptyHtml).toContain('ગુજરાત રાજયના પંચાયત કાયદાની કલમ ૧૦૫ : ૧ : મુજબના');
+    expect(emptyHtml).toContain('ઉલંઘન');
+    expect(emptyHtml).toContain('મારજીનમાં');
+    expect(emptyHtml).toContain('દીન ૭ માં');
+    expect(emptyHtml).toContain('લેખીત');
+    expect(emptyHtml).toContain('તજવીજ');
+    expect(emptyHtml).toContain('સરપંચ');
+    expect(emptyHtml).not.toContain('Page 46');
+    expect(emptyHtml).not.toMatch(/undefined|null|—/);
+
+    const filledHtml = f.template({
+      encroacher_name: 'પરમાર રમેશભાઈ',
+      encroachment_details: 'સર્વે નં. ૨૪ પાસે દબાણ',
+      panchayat_name: 'પાલી',
+    });
+    expect(filledHtml).toContain('પરમાર રમેશભાઈ');
+    expect(filledHtml).toContain('સર્વે નં. ૨૪ પાસે દબાણ');
+    expect(filledHtml).toContain('પાલી');
+  });
 });
