@@ -41,6 +41,11 @@ const CAT_ID_BY_FORM = {
   'mgvcl-electric-pole-shifting-app': 'cat-electricity',
   // Jan Seva (Birth Record Correction)
   'anand-birth-record-correction-app': 'cat-6',
+  // Panchayat / Agriculture (Pak Sangrah)
+  'pak-sangrah-structure-sahay-darkhast': 'cat-panchayat',
+  // Jan Seva (School GR Correction & Police NOC)
+  'school-gr-correction-application': 'cat-6',
+  'police-station-noc-application': 'cat-6',
 };
 
 const sqlStr = (s) => `'${String(s ?? '').replace(/'/g, "''")}'`;

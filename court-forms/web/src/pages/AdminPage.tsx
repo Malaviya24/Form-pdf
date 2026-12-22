@@ -15,7 +15,7 @@ import {
   Users,
   Zap,
 } from 'lucide-react';
-import { apiUrl, getAdminToken, setAdminToken } from '../lib/api';
+import { apiUrl, fetchWithTimeout, FRIENDLY_MESSAGES, getAdminToken, setAdminToken, toUserFriendlyError } from '../lib/api';
 import { normalizeUploadedPdfToStraightA4 } from '../lib/pdfA4Normalizer';
 import { scanPdfForBlanks } from '../lib/pdfBlankScanner';
 import type { Category, FormField, FormItem } from '../types';
@@ -90,12 +90,15 @@ export function AdminPage() {
   };
 
   const fetchJson = async <T,>(url: string, init?: RequestInit): Promise<T> => {
-    const res = await fetch(apiUrl(url), {
+    const res = await fetchWithTimeout(apiUrl(url), {
       ...init,
       headers: { ...authHeaders(), ...(init?.headers || {}) },
     });
     const data = (await res.json().catch(() => ({}))) as { error?: string } & T;
-    if (!res.ok) throw new Error(data.error || `HTTP ${res.status}`);
+    if (!res.ok) {
+      if (res.status >= 500) throw new Error(FRIENDLY_MESSAGES.server);
+      throw new Error(toUserFriendlyError(data.error || '', FRIENDLY_MESSAGES.generic));
+    }
     return data;
   };
 

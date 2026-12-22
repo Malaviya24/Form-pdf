@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { BrowserRouter, Navigate, Route, Routes, useLocation, useParams } from 'react-router-dom';
 import { Navbar } from './components/Navbar';
+import { NetworkStatusBanner } from './components/NetworkStatusBanner';
 import { Footer } from './components/Footer';
 import { MobileBottomNav } from './components/MobileBottomNav';
 import { getStoredUser } from './lib/api';
@@ -55,6 +56,7 @@ function AppShell({ user, setUser }: { user: AuthUser | null; setUser: React.Dis
   return (
     <div className="min-h-screen flex flex-col bg-app-bg overflow-x-hidden">
       <Navbar user={user} onUserChange={setUser} drawerOpen={drawerOpen} onDrawerChange={setDrawerOpen} />
+      <NetworkStatusBanner />
       <main className={`flex-1 flex flex-col ${!isWorkspaceRunner ? 'pb-20 md:pb-0' : ''}`}>
         <Routes>
           <Route path="/" element={user ? <Navigate to="/all-forms" replace /> : <HomePage user={null} />} />

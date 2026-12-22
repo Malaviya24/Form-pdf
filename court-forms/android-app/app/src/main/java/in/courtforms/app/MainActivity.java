@@ -184,12 +184,20 @@ public class MainActivity extends Activity {
             public void onReceivedError(WebView view, WebResourceRequest request, WebResourceError error) {
                 if (request != null && request.isForMainFrame()) {
                     hideSplashOverlay();
-                    String html = "<html><body style='font-family:sans-serif;text-align:center;padding:48px 20px;background:#f8fafc;color:#0a2540'>"
-                            + "<h2 style='color:#0f4ba1;margin-bottom:8px'>Court Forms</h2>"
-                            + "<p style='color:#475569;font-size:14px;margin-bottom:20px'>Internet connection is required to load the latest forms.</p>"
-                            + "<button onclick=\"location.href='" + APP_URL + "'\" style='background:#ea580c;color:#fff;border:none;padding:12px 24px;border-radius:10px;font-weight:bold;font-size:15px'>Retry</button>"
-                            + "</body></html>";
-                    view.loadDataWithBaseURL(null, html, "text/html", "UTF-8", null);
+                    String failedUrl = request.getUrl() != null ? request.getUrl().toString() : APP_URL;
+                    boolean isTimeout = Build.VERSION.SDK_INT >= Build.VERSION_CODES.M
+                            && error != null
+                            && error.getErrorCode() == WebViewClient.ERROR_TIMEOUT;
+                    showFriendlyOfflinePage(view, failedUrl, isTimeout);
+                }
+            }
+
+            @Override
+            public void onReceivedHttpError(WebView view, WebResourceRequest request, android.webkit.WebResourceResponse errorResponse) {
+                if (request != null && request.isForMainFrame() && errorResponse != null && errorResponse.getStatusCode() >= 500) {
+                    hideSplashOverlay();
+                    String failedUrl = request.getUrl() != null ? request.getUrl().toString() : APP_URL;
+                    showFriendlyOfflinePage(view, failedUrl, true);
                 }
             }
         });
@@ -317,6 +325,30 @@ public class MainActivity extends Activity {
         return box;
     }
 
+    private void showFriendlyOfflinePage(WebView view, String targetUrl, boolean isSlowOrServer) {
+        String safeUrl = (targetUrl == null || targetUrl.isEmpty() || targetUrl.startsWith("data:"))
+                ? APP_URL
+                : targetUrl.replace("'", "\\'");
+        String title = isSlowOrServer ? "ઇન્ટરનેટ ધીમું છે" : "ઇન્ટરનેટ કનેક્શન નથી";
+        String msgGu = isSlowOrServer
+                ? "સર્વર જવાબ આપવામાં સમય લઈ રહ્યું છે. કૃપા કરીને થોડી વાર પછી ફરી પ્રયાસ કરો."
+                : "કૃપા કરીને તમારું Wi-Fi અથવા મોબાઇલ ડેટા ચાલુ કરો અને ફરી પ્રયાસ કરો.";
+        String msgEn = isSlowOrServer
+                ? "Connection is slow or the server is busy. Please try again in a moment."
+                : "No internet connection. Please turn on Wi-Fi or mobile data and try again.";
+        String html = "<!doctype html><html><head><meta name='viewport' content='width=device-width,initial-scale=1'>"
+                + "<style>body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:#f8fafc;font-family:sans-serif;padding:24px;box-sizing:border-box}"
+                + ".card{background:#fff;border:1px solid #e2e8f0;border-radius:20px;padding:32px 24px;max-width:340px;width:100%;text-align:center;box-shadow:0 4px 16px rgba(15,23,42,.06)}"
+                + ".badge{width:56px;height:56px;border-radius:16px;background:#fff7ed;color:#ea580c;display:inline-flex;align-items:center;justify-content:center;font-size:26px;font-weight:bold;margin-bottom:14px}"
+                + "h2{color:#0f4ba1;font-size:20px;margin:0 0 8px}p{color:#334155;font-size:14px;line-height:1.5;margin:0 0 8px}.en{color:#64748b;font-size:12px;margin-bottom:20px}"
+                + "button{width:100%;background:#ea580c;color:#fff;border:none;padding:13px 20px;border-radius:12px;font-weight:700;font-size:15px}</style></head>"
+                + "<body><div class='card'><div class='badge'>!</div>"
+                + "<h2>" + title + "</h2><p>" + msgGu + "</p><p class='en'>" + msgEn + "</p>"
+                + "<button onclick=\"location.href='" + safeUrl + "'\">ફરી પ્રયાસ કરો (Retry)</button>"
+                + "</div></body></html>";
+        view.loadDataWithBaseURL(null, html, "text/html", "UTF-8", null);
+    }
+
     private void hideSplashOverlay() {
         if (splashDismissed || splashOverlay == null) return;
         splashDismissed = true;
@@ -392,9 +424,9 @@ public class MainActivity extends Activity {
                     fos.write(bytes);
                 }
             }
-            runOnUiThread(() -> Toast.makeText(this, "Saved to Downloads/CourtForms: " + fileName, Toast.LENGTH_LONG).show());
+            runOnUiThread(() -> Toast.makeText(this, "PDF Downloads/CourtForms માં સેવ થઈ ગઈ: " + fileName, Toast.LENGTH_LONG).show());
         } catch (Exception e) {
-            runOnUiThread(() -> Toast.makeText(this, "Download failed: " + e.getMessage(), Toast.LENGTH_SHORT).show());
+            runOnUiThread(() -> Toast.makeText(this, "PDF સેવ થઈ શકી નથી. કૃપા કરીને ફરી પ્રયાસ કરો.", Toast.LENGTH_SHORT).show());
         }
     }
 

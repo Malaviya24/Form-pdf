@@ -19,7 +19,7 @@ import {
 import { forms } from '../../forms/registry.js';
 import { HtmlA4Preview } from '../components/HtmlA4Preview';
 import { PdfPagesCanvasPreview } from '../components/PdfPagesCanvasPreview';
-import { apiUrl, getAuthToken } from '../lib/api';
+import { apiUrl, fetchWithTimeout, FRIENDLY_MESSAGES, getAuthToken, PDF_TIMEOUT_MS, toUserFriendlyError } from '../lib/api';
 import { downloadBlobFile } from '../lib/downloadFile';
 import { buildRandomHtmlFormData } from '../lib/htmlFormDemoFill';
 import { saveCreatedPdfToVault } from '../lib/localVault';
@@ -228,6 +228,9 @@ export function HtmlFormPage({ forcedId }: { forcedId?: string } = {}) {
     setDownloading(true);
     setFormError(null);
     setDownloadStatus(null);
+    const slowTimer = window.setTimeout(() => {
+      setDownloadStatus('ઇન્ટરનેટ ધીમું છે, PDF બની રહી છે — કૃપા કરીને થોડી રાહ જુઓ...');
+    }, 8000);
     try {
       const payloadData: Record<string, string> = {};
       for (const f of form.schema) {
@@ -235,26 +238,33 @@ export function HtmlFormPage({ forcedId }: { forcedId?: string } = {}) {
           payloadData[f.id] = values[f.id];
         }
       }
-      const resp = await fetch(apiUrl('/api/pdf'), {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          Authorization: `Bearer ${token}`,
+      const resp = await fetchWithTimeout(
+        apiUrl('/api/pdf'),
+        {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${token}`,
+          },
+          body: JSON.stringify({
+            formId: form.id,
+            data: payloadData,
+            ...(previewKey ? { previewKey } : {}),
+          }),
         },
-        body: JSON.stringify({
-          formId: form.id,
-          data: payloadData,
-          ...(previewKey ? { previewKey } : {}),
-        }),
-      });
+        PDF_TIMEOUT_MS,
+      );
       if (resp.status === 401) {
-        throw new Error('તમારું લૉગિન સત્ર સમાપ્ત થયું છે. કૃપા કરીને ફરી લૉગિન કરો.');
+        throw new Error(FRIENDLY_MESSAGES.auth);
       }
       const ct = resp.headers.get('content-type') || '';
       if (!resp.ok || !ct.includes('application/pdf')) {
         const errPayload = (await resp.json().catch(() => ({}))) as { error?: string };
+        const cleanServerMsg = errPayload.error ? toUserFriendlyError(errPayload.error, '') : '';
         throw new Error(
-          errPayload.error || `PDF બનાવવામાં ભૂલ આવી (HTTP ${resp.status}). તમારી ભરેલી વિગતો સુરક્ષિત છે — ફરી પ્રયાસ કરો.`,
+          resp.status >= 500 || !cleanServerMsg
+            ? 'PDF બનાવવામાં તકનીકી ખામી આવી છે. તમારી ભરેલી વિગતો સુરક્ષિત છે — કૃપા કરીને ફરી પ્રયાસ કરો.'
+            : cleanServerMsg,
         );
       }
       const pdfBytes = new Uint8Array(await resp.arrayBuffer());
@@ -293,8 +303,15 @@ export function HtmlFormPage({ forcedId }: { forcedId?: string } = {}) {
           : 'PDF તૈયાર છે! ડાઉનલોડ શરૂ થઈ ગયો છે અને "મારી PDF" વિભાગમાં પણ સેવ થઈ ગઈ છે.',
       );
     } catch (err) {
-      setFormError((err as Error).message);
+      setDownloadStatus(null);
+      setFormError(
+        toUserFriendlyError(
+          err,
+          'PDF બનાવવામાં ભૂલ આવી. તમારી ભરેલી વિગતો સુરક્ષિત છે — કૃપા કરીને ફરી પ્રયાસ કરો.',
+        ),
+      );
     } finally {
+      window.clearTimeout(slowTimer);
       setDownloading(false);
     }
   };

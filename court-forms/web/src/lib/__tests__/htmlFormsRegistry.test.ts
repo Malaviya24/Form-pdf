@@ -1228,10 +1228,11 @@ describe('shared/helpers.js & new Chromium HTML forms', () => {
     expect((filledHtml.match(/પટેલ ભાવનાબેન/g) || []).length).toBe(2);
   });
 
-  it('registers Form #53 (pak-sangrah-structure-sahay-darkhast) as draft with 11 pages (P11 landscape), auto sq-ft, auto total & Gujarati words, 17 bills, uppercase bank details, and blank P7 receipt', () => {
+  it('registers Form #53 (pak-sangrah-structure-sahay-darkhast) as approved with 11 pages (P11 landscape), auto sq-ft, auto total & Gujarati words, 17 bills, uppercase bank details, and blank P7 receipt', () => {
     const f = forms['pak-sangrah-structure-sahay-darkhast'];
     expect(f).toBeDefined();
-    expect(f.status).toBe('draft');
+    expect(f.status).toBe('approved');
+    expect(findApprovedHtmlFormBySlug('pak-sangrah-structure-sahay-darkhast')?.id).toBe('pak-sangrah-structure-sahay-darkhast');
     expect(f.schema.find((x) => x.id === 'bill_1_desc')?.extraGroup).toBeUndefined();
     expect(f.schema.find((x) => x.id === 'bill_2_desc')?.extraGroup).toBe('extra_bills_2_5');
     expect(f.schema.find((x) => x.id === 'cost_other_1_label')?.extraGroup).toBe('extra_other_costs');
@@ -1296,10 +1297,11 @@ describe('shared/helpers.js & new Chromium HTML forms', () => {
     expect(filledHtml).not.toMatch(/undefined|null|—/);
   });
 
-  it('registers Form #54 (school-gr-correction-application) as draft with 3 pages, verbatim text, optional DOBs, photo box, and zero hardcoded defaults', () => {
+  it('registers Form #54 (school-gr-correction-application) as approved with 3 pages, verbatim text, optional DOBs, photo box, and zero hardcoded defaults', () => {
     const f = forms['school-gr-correction-application'];
     expect(f).toBeDefined();
-    expect(f.status).toBe('draft');
+    expect(f.status).toBe('approved');
+    expect(findApprovedHtmlFormBySlug('school-gr-correction-application')?.id).toBe('school-gr-correction-application');
     expect(f.schema.find((x) => x.id === 'requested_dob')?.required).toBe(false);
     expect(f.schema.find((x) => x.id === 'current_gr_dob')?.required).toBe(false);
     expect(f.schema.find((x) => x.id === 'other_proof')?.required).toBe(false);
@@ -1344,10 +1346,11 @@ describe('shared/helpers.js & new Chromium HTML forms', () => {
     expect(filledHtml).not.toMatch(/undefined|null|—/);
   });
 
-  it('registers Form #55 (police-station-noc-application) as draft with 2 pages (dual certificates), Gujarati digits, and zero hardcoded defaults', () => {
+  it('registers Form #55 (police-station-noc-application) as approved with 2 pages (dual certificates), Gujarati digits, and zero hardcoded defaults', () => {
     const f = forms['police-station-noc-application'];
     expect(f).toBeDefined();
-    expect(f.status).toBe('draft');
+    expect(f.status).toBe('approved');
+    expect(findApprovedHtmlFormBySlug('police-station-noc-application')?.id).toBe('police-station-noc-application');
     expect(f.schema.length).toBe(6);
 
     const emptyHtml = f.template({});
