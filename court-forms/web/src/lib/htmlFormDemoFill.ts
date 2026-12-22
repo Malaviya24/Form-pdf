@@ -1,9 +1,13 @@
+import { resolveDynamicSelectOptions } from './gujaratLocations';
+
 type DemoSchemaField = {
   id: string;
   label?: string;
   example?: string;
   type: string;
   options?: string[];
+  optionsSource?: 'gujarat_districts' | 'gujarat_talukas';
+  dependsOn?: string;
   required?: boolean;
 };
 
@@ -45,9 +49,18 @@ export function buildRandomHtmlFormData(schema: readonly DemoSchemaField[]): Rec
   for (const f of schema) {
     const id = f.id.toLowerCase();
 
-    if (f.type === 'select' && Array.isArray(f.options) && f.options.length > 0) {
-      out[f.id] = pick(f.options);
-      continue;
+    if (f.type === 'select') {
+      if (f.optionsSource) {
+        const dynamicOpts = resolveDynamicSelectOptions(f, out);
+        if (dynamicOpts.length > 0) {
+          out[f.id] = pick(dynamicOpts);
+          continue;
+        }
+      }
+      if (Array.isArray(f.options) && f.options.length > 0) {
+        out[f.id] = pick(f.options);
+        continue;
+      }
     }
 
     if (f.type === 'date' || id.includes('date')) {

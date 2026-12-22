@@ -1525,4 +1525,81 @@ describe('shared/helpers.js & new Chromium HTML forms', () => {
     expect(roundTripHtml).toContain('જવા માટે બસ જોઈએ છે: <span class="gs-inline-val">ના</span>');
     expect(roundTripHtml).toContain('જવા અને આવવા બંને માટે બસની જરૂરિયાત છે: <span class="gs-inline-val">હા</span>');
   });
+
+  it('registers Form #58 (firecrackers-temporary-license-app) as approved with 15 pages, cascading Gujarat district/taluka, fixed legal table & ₹900 challan, and conditional previous license', () => {
+    const f = forms['firecrackers-temporary-license-app'];
+    expect(f).toBeDefined();
+    expect(f.status).toBe('approved');
+    expect(f.formNumber).toBe(58);
+    expect(findApprovedHtmlFormBySlug('firecrackers-temporary-license-app')?.id).toBe('firecrackers-temporary-license-app');
+    expect(f.schema.find((x) => x.id === 'district')?.optionsSource).toBe('gujarat_districts');
+    expect(f.schema.find((x) => x.id === 'taluka')?.optionsSource).toBe('gujarat_talukas');
+    expect(f.schema.find((x) => x.id === 'taluka')?.dependsOn).toBe('district');
+    expect(f.schema.find((x) => x.id === 'pincode')?.required).toBe(true);
+    expect(f.schema.find((x) => x.id === 'prev_license_no')?.showWhen).toEqual({
+      field: 'has_prev_license',
+      equals: 'હા',
+    });
+
+    const emptyHtml = f.template({});
+    expect((emptyHtml.match(/class="tf-page"/g) || []).length).toBe(15);
+    expect(emptyHtml).toContain('મુદ્દા નં. ૫૬');
+    expect(emptyHtml).toContain('પરિશિષ્ટ :- ૧/૫૬');
+    expect(emptyHtml).toContain('પરિશિષ્ટ :- ૨/૫૬');
+    expect(emptyHtml).toContain('પરિશિષ્ટ :- ૩/૫૬');
+    expect(emptyHtml).toContain('૨૧ દિવસ');
+    expect(emptyHtml).toContain('કોર્ટ ફી સ્ટેમ્પ');
+    expect(emptyHtml).toContain('વર્ગ - ૭');
+    expect(emptyHtml).toContain('સબડિવિઝન - ૨');
+    expect(emptyHtml).toContain('૨૫ kg');
+    expect(emptyHtml).toContain('પો.સ્ટે.નું<br/>સીલ');
+    expect(emptyHtml).toContain('૬૦૦/-');
+    expect(emptyHtml).toContain('૩૦૦/-');
+    expect(emptyHtml).toContain('૯૦૦/-');
+    expect(emptyHtml).toContain('નવસો રૂપિયા પુરા');
+    expect(emptyHtml).not.toContain('સુરત');
+    expect(emptyHtml).not.toContain('punagam');
+    expect(emptyHtml).not.toContain('malaviya');
+    expect(emptyHtml).not.toContain('wedding saga');
+    expect(emptyHtml).not.toContain('8866353250');
+    expect(emptyHtml).not.toContain('⊗');
+    expect(emptyHtml).not.toMatch(/undefined|null|—/);
+
+    // Conditional gating: stale prev_* values must NOT appear when has_prev_license is 'ના'
+    const noPrevHtml = f.template({
+      has_prev_license: 'ના',
+      prev_license_no: 'STALE-TEMP-999',
+      prev_firm_name: 'STALE-FIRM-999',
+    });
+    expect(noPrevHtml).not.toContain('STALE-TEMP-999');
+    expect(noPrevHtml).not.toContain('STALE-FIRM-999');
+
+    const filledHtml = f.template({
+      name: 'પટેલ રમેશભાઈ મગનભાઈ',
+      age: '32',
+      mobile: '9876543210',
+      license_holder_type: 'વ્યક્તિગત',
+      experience: '૩ વર્ષનો અનુભવ',
+      current_address: '૧૪, શાંતિનગર સોસાયટી, પાલી',
+      pincode: '388235',
+      district: 'ખેડા',
+      taluka: 'ગળતેશ્વર',
+      village: 'પાલી',
+      firm_name: 'શ્રી ગણેશ ફટાકડા સ્ટોર્સ',
+      shop_place_details: 'દુકાન નં. ૧૨, મેઈન બજાર',
+      police_station_name: 'સેવાલીયા પોલીસ સ્ટેશન',
+      has_prev_license: 'હા',
+      prev_license_no: 'TEMP/2025/045',
+      prev_firm_name: 'શ્રી ગણેશ ટ્રેડર્સ',
+      prev_business_address: 'જુની બજાર, પાલી',
+      date: '2026-12-22',
+    });
+    expect(filledHtml).toContain('કલેકટર કચેરી, <span class="tf-val tf-bold">ખેડા</span>');
+    expect(filledHtml).toContain('TEMP/2025/045');
+    expect(filledHtml).toContain('મામલતદાર,તા. <strong>ગળતેશ્વર</strong>');
+    expect(filledHtml).toContain('૨૨/૧૨/૨૦૨૬');
+    expect(filledHtml).toContain('/ ૨૦૨૬');
+    expect(filledHtml).not.toContain('પોલીસ સ્ટેશન પોલીસ સ્ટેશન');
+    expect(filledHtml).not.toMatch(/undefined|null|—/);
+  });
 });

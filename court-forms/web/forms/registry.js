@@ -24,6 +24,8 @@ import ews10Schema from './ews-10-percent-income-asset-form/schema.js';
 import ews10Template from './ews-10-percent-income-asset-form/template.js';
 import fireworksLicSchema from './fireworks-permanent-license-app/schema.js';
 import fireworksLicTemplate from './fireworks-permanent-license-app/template.js';
+import firecrackersTempSchema from './firecrackers-temporary-license-app/schema.js';
+import firecrackersTempTemplate from './firecrackers-temporary-license-app/template.js';
 import exemptionAdjSchema from './exemption-adjournment-application/schema.js';
 import exemptionAdjTemplate from './exemption-adjournment-application/template.js';
 import exhibitMarkingSchema from './exhibit-marking-application/schema.js';
@@ -563,6 +565,20 @@ export const forms = {
     officialSourceLabel: 'District Magistrate / Collector Office (Explosive Act 1884 Sec 6B, Item 58)',
     schema: fireworksLicSchema,
     template: fireworksLicTemplate,
+  },
+  'firecrackers-temporary-license-app': {
+    id: 'firecrackers-temporary-license-app',
+    formNumber: 58,
+    title: 'દારૂખાનાના વેચાણ માટેનો હંગામી પરવાનો મેળવવા માટેની અરજી (મુદ્દા નં. ૫૬)',
+    titleEn: 'Temporary Fireworks Sale License Application (Item 56)',
+    version: '1.0.0',
+    updatedAt: '2026-12-22',
+    status: 'approved',
+    replacesSlugs: [],
+    officialSourceUrl: 'https://www.digitalgujarat.gov.in/',
+    officialSourceLabel: 'District Magistrate / Collector Office (Explosive Act 1884 Sec 6B, Rules 154/156, Item 56)',
+    schema: firecrackersTempSchema,
+    template: firecrackersTempTemplate,
   },
   'gsrtc-wedding-bus-concession-app': {
     id: 'gsrtc-wedding-bus-concession-app',

@@ -22,6 +22,7 @@ import { PdfPagesCanvasPreview } from '../components/PdfPagesCanvasPreview';
 import { apiUrl, fetchWithTimeout, FRIENDLY_MESSAGES, getAuthToken, PDF_TIMEOUT_MS, toUserFriendlyError } from '../lib/api';
 import { downloadBlobFile } from '../lib/downloadFile';
 import { buildRandomHtmlFormData } from '../lib/htmlFormDemoFill';
+import { applyCascadingFieldChange, resolveDynamicSelectOptions } from '../lib/gujaratLocations';
 import { saveCreatedPdfToVault } from '../lib/localVault';
 
 type ShowWhen = {
@@ -37,6 +38,8 @@ type SchemaField = {
   example?: string;
   type: 'text' | 'textarea' | 'date' | 'tel' | 'number' | 'select';
   options?: string[];
+  optionsSource?: 'gujarat_districts' | 'gujarat_talukas';
+  dependsOn?: string;
   required?: boolean;
   min?: number;
   minError?: string;
@@ -140,7 +143,7 @@ export function HtmlFormPage({ forcedId }: { forcedId?: string } = {}) {
   }
 
   const handleChange = (fieldId: string, nextVal: string) => {
-    setValues((prev) => ({ ...prev, [fieldId]: nextVal }));
+    setValues((prev) => applyCascadingFieldChange(form.schema, prev, fieldId, nextVal));
     if (fieldErrors[fieldId]) {
       setFieldErrors((prev) => {
         const copy = { ...prev };
@@ -500,19 +503,32 @@ export function HtmlFormPage({ forcedId }: { forcedId?: string } = {}) {
                             className={inputCls}
                           />
                         ) : f.type === 'select' ? (
-                          <select
-                            id={`hf-${f.id}`}
-                            value={val}
-                            onChange={(e) => handleChange(f.id, e.target.value)}
-                            className={inputCls}
-                          >
-                            <option value="">-- પસંદ કરો --</option>
-                            {(f.options || []).map((opt) => (
-                              <option key={opt} value={opt}>
-                                {opt}
-                              </option>
-                            ))}
-                          </select>
+                          (() => {
+                            const dynamicOpts = resolveDynamicSelectOptions(f, values);
+                            const waitingForParent = Boolean(
+                              f.optionsSource === 'gujarat_talukas' &&
+                              f.dependsOn &&
+                              !String(values[f.dependsOn] ?? '').trim(),
+                            );
+                            return (
+                              <select
+                                id={`hf-${f.id}`}
+                                value={val}
+                                disabled={waitingForParent}
+                                onChange={(e) => handleChange(f.id, e.target.value)}
+                                className={`${inputCls} ${waitingForParent ? 'opacity-65 cursor-not-allowed bg-slate-100' : ''}`}
+                              >
+                                <option value="">
+                                  {waitingForParent ? '-- પહેલા જીલ્લો પસંદ કરો --' : '-- પસંદ કરો --'}
+                                </option>
+                                {dynamicOpts.map((opt) => (
+                                  <option key={opt} value={opt}>
+                                    {opt}
+                                  </option>
+                                ))}
+                              </select>
+                            );
+                          })()
                         ) : (
                           <input
                             id={`hf-${f.id}`}
