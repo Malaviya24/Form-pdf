@@ -147,6 +147,9 @@ export const FORM_CATEGORY_MAP: Record<string, string> = {
 
   // Jan Seva (Permanent Fireworks Sale License)
   'fireworks-permanent-license-app': 'janseva',
+
+  // Jan Seva (GSRTC Wedding Bus Concession)
+  'gsrtc-wedding-bus-concession-app': 'janseva',
 };
 
 export function resolvePreviewCategory(slug: string): PreviewCategoryDef {

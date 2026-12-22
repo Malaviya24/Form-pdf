@@ -1462,4 +1462,67 @@ describe('shared/helpers.js & new Chromium HTML forms', () => {
     expect(filledHtml).not.toContain('પોલીસ સ્ટેશન પોલીસ સ્ટેશન');
     expect(filledHtml).not.toMatch(/undefined|null|—/);
   });
+
+  it('registers Form #57 (gsrtc-wedding-bus-concession-app) as approved with 2 framed pages, conflict-free trip_type, verbatim text, and zero hardcoded sample defaults', () => {
+    const f = forms['gsrtc-wedding-bus-concession-app'];
+    expect(f).toBeDefined();
+    expect(f.status).toBe('approved');
+    expect(f.formNumber).toBe(57);
+    expect(findApprovedHtmlFormBySlug('gsrtc-wedding-bus-concession-app')?.id).toBe('gsrtc-wedding-bus-concession-app');
+    expect(f.schema.find((x) => x.id === 'telephone')?.required).toBe(false);
+    expect(f.schema.find((x) => x.id === 'invitation_attached')?.required).toBe(false);
+    expect(f.schema.find((x) => x.id === 'special_note')?.required).toBe(false);
+    expect(f.schema.find((x) => x.id === 'bus_type')?.options).toEqual([
+      'સાદી (નોર્મલ)',
+      'એક્સપ્રેસ',
+      'ગુર્જરનગરી',
+      'લક્ઝરી / સ્લીપર',
+      'અન્ય',
+    ]);
+    expect(f.schema.find((x) => x.id === 'trip_type')?.options).toEqual([
+      'ફક્ત જવા માટે (એક તરફી)',
+      'જવા અને આવવા બંને માટે (બંને તરફી)',
+    ]);
+
+    const emptyHtml = f.template({});
+    expect((emptyHtml.match(/class="gs-page"/g) || []).length).toBe(2);
+    expect(emptyHtml).toContain('ગુજરાત રાજ્ય માર્ગ વાહન વ્યવહાર નિગમ');
+    expect(emptyHtml).toContain('શરતો :-');
+    expect(emptyHtml).toContain('હું મારા લગ્ન માટે');
+    expect(emptyHtml).toContain('આ સુવિધા મુસાફરોને જવા અને પરત આવવા માટે બસની માંગણી કરવાની રહેશે.');
+    expect(emptyHtml).toContain('શરત નં. ૧ અને ૨ ના ક્રમ નં. ૩');
+    expect(emptyHtml).not.toContain('malaviya');
+    expect(emptyHtml).not.toContain('8866353250');
+    expect(emptyHtml).not.toContain('anjnai');
+    expect(emptyHtml).not.toContain('varanama');
+    expect(emptyHtml).not.toContain('⊗');
+    expect(emptyHtml).not.toMatch(/undefined|null|—/);
+
+    // One-way trip mapping: (૧) હા / (૨) ના
+    const oneWayHtml = f.template({
+      name: 'પટેલ રમેશભાઈ મગનભાઈ',
+      current_address: 'પાલી, તા. ગળતેશ્વર, જિ. ખેડા',
+      mobile: '9876543210',
+      depot_name: 'નડિયાદ',
+      wedding_date: '2026-12-25',
+      bus_time: 'સવારે 09:30',
+      bus_type: 'સાદી (નોર્મલ)',
+      trip_type: 'ફક્ત જવા માટે (એક તરફી)',
+      pickup_place: 'પાલી બસ સ્ટેન્ડ',
+      drop_place: 'નડિયાદ સ્ટેશન રોડ',
+      invitation_attached: 'હા',
+      estimated_km: '85',
+    });
+    expect(oneWayHtml).toContain('25/12/2026');
+    expect(oneWayHtml).toContain('જવા માટે બસ જોઈએ છે: <span class="gs-inline-val">હા</span>');
+    expect(oneWayHtml).toContain('જવા અને આવવા બંને માટે બસની જરૂરિયાત છે: <span class="gs-inline-val">ના</span>');
+    expect(oneWayHtml).not.toMatch(/undefined|null|—/);
+
+    // Round-trip mapping: (૧) ના / (૨) હા
+    const roundTripHtml = f.template({
+      trip_type: 'જવા અને આવવા બંને માટે (બંને તરફી)',
+    });
+    expect(roundTripHtml).toContain('જવા માટે બસ જોઈએ છે: <span class="gs-inline-val">ના</span>');
+    expect(roundTripHtml).toContain('જવા અને આવવા બંને માટે બસની જરૂરિયાત છે: <span class="gs-inline-val">હા</span>');
+  });
 });

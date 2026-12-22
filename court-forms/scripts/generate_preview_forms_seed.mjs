@@ -47,6 +47,8 @@ const CAT_ID_BY_FORM = {
   'school-gr-correction-application': 'cat-6',
   'police-station-noc-application': 'cat-6',
   'fireworks-permanent-license-app': 'cat-6',
+  // Jan Seva (GSRTC Wedding Bus Concession)
+  'gsrtc-wedding-bus-concession-app': 'cat-6',
 };
 
 const sqlStr = (s) => `'${String(s ?? '').replace(/'/g, "''")}'`;

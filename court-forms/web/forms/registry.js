@@ -56,6 +56,8 @@ import gpSubAbSchema from './gp-property-subdivision-ab/schema.js';
 import gpSubAbTemplate from './gp-property-subdivision-ab/template.js';
 import gpSamePersSchema from './gp-same-person-certificate-talati/schema.js';
 import gpSamePersTemplate from './gp-same-person-certificate-talati/template.js';
+import gsrtcBusSchema from './gsrtc-wedding-bus-concession-app/schema.js';
+import gsrtcBusTemplate from './gsrtc-wedding-bus-concession-app/template.js';
 import marriageDeclSchema from './marriage-declaration-bride-groom-gu/schema.js';
 import marriageDeclTemplate from './marriage-declaration-bride-groom-gu/template.js';
 import marriageListFwdSchema from './marriage-list-forwarding-app/schema.js';
@@ -561,6 +563,20 @@ export const forms = {
     officialSourceLabel: 'District Magistrate / Collector Office (Explosive Act 1884 Sec 6B, Item 58)',
     schema: fireworksLicSchema,
     template: fireworksLicTemplate,
+  },
+  'gsrtc-wedding-bus-concession-app': {
+    id: 'gsrtc-wedding-bus-concession-app',
+    formNumber: 57,
+    title: 'લગ્નપ્રસંગ માટે રાહતદરે GSRTC બસ મેળવવાની અરજી',
+    titleEn: 'GSRTC Concessional Wedding Bus Application',
+    version: '1.0.0',
+    updatedAt: '2026-12-22',
+    status: 'approved',
+    replacesSlugs: [],
+    officialSourceUrl: 'https://gsrtc.in/',
+    officialSourceLabel: 'Gujarat State Road Transport Corporation (GSRTC) Concessional Group Booking',
+    schema: gsrtcBusSchema,
+    template: gsrtcBusTemplate,
   },
   'marriage-declaration-bride-groom-gu': {
     id: 'marriage-declaration-bride-groom-gu',
