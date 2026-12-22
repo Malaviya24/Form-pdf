@@ -24,10 +24,14 @@ import ews10Schema from './ews-10-percent-income-asset-form/schema.js';
 import ews10Template from './ews-10-percent-income-asset-form/template.js';
 import fireworksLicSchema from './fireworks-permanent-license-app/schema.js';
 import fireworksLicTemplate from './fireworks-permanent-license-app/template.js';
+import firecrackersTempSchema from './firecrackers-temporary-license-app/schema.js';
+import firecrackersTempTemplate from './firecrackers-temporary-license-app/template.js';
 import exemptionAdjSchema from './exemption-adjournment-application/schema.js';
 import exemptionAdjTemplate from './exemption-adjournment-application/template.js';
 import exhibitMarkingSchema from './exhibit-marking-application/schema.js';
 import exhibitMarkingTemplate from './exhibit-marking-application/template.js';
+import generalVoucherSchema from './general-transaction-voucher/schema.js';
+import generalVoucherTemplate from './general-transaction-voucher/template.js';
 import gpAssChgSchema from './gp-assessment-name-change-partition/schema.js';
 import gpAssChgTemplate from './gp-assessment-name-change-partition/template.js';
 import gpEncNotSchema from './gp-encroachment-notice-sec-105/schema.js';
@@ -56,6 +60,8 @@ import gpSubAbSchema from './gp-property-subdivision-ab/schema.js';
 import gpSubAbTemplate from './gp-property-subdivision-ab/template.js';
 import gpSamePersSchema from './gp-same-person-certificate-talati/schema.js';
 import gpSamePersTemplate from './gp-same-person-certificate-talati/template.js';
+import gsrtcBusSchema from './gsrtc-wedding-bus-concession-app/schema.js';
+import gsrtcBusTemplate from './gsrtc-wedding-bus-concession-app/template.js';
 import marriageDeclSchema from './marriage-declaration-bride-groom-gu/schema.js';
 import marriageDeclTemplate from './marriage-declaration-bride-groom-gu/template.js';
 import marriageListFwdSchema from './marriage-list-forwarding-app/schema.js';
@@ -561,6 +567,48 @@ export const forms = {
     officialSourceLabel: 'District Magistrate / Collector Office (Explosive Act 1884 Sec 6B, Item 58)',
     schema: fireworksLicSchema,
     template: fireworksLicTemplate,
+  },
+  'firecrackers-temporary-license-app': {
+    id: 'firecrackers-temporary-license-app',
+    formNumber: 58,
+    title: 'દારૂખાનાના વેચાણ માટેનો હંગામી પરવાનો મેળવવા માટેની અરજી (મુદ્દા નં. ૫૬)',
+    titleEn: 'Temporary Fireworks Sale License Application (Item 56)',
+    version: '1.0.0',
+    updatedAt: '2026-12-22',
+    status: 'approved',
+    replacesSlugs: [],
+    officialSourceUrl: 'https://www.digitalgujarat.gov.in/',
+    officialSourceLabel: 'District Magistrate / Collector Office (Explosive Act 1884 Sec 6B, Rules 154/156, Item 56)',
+    schema: firecrackersTempSchema,
+    template: firecrackersTempTemplate,
+  },
+  'general-transaction-voucher': {
+    id: 'general-transaction-voucher',
+    formNumber: 59,
+    title: 'જનરલ લેવડદેવડ વાઉચર',
+    titleEn: 'General Transaction Voucher & Receipt',
+    version: '1.0.0',
+    updatedAt: '2026-12-22',
+    status: 'approved',
+    replacesSlugs: [],
+    officialSourceUrl: 'https://www.digitalgujarat.gov.in/',
+    officialSourceLabel: 'Standard Gujarat Transaction Voucher & Payment Receipt',
+    schema: generalVoucherSchema,
+    template: generalVoucherTemplate,
+  },
+  'gsrtc-wedding-bus-concession-app': {
+    id: 'gsrtc-wedding-bus-concession-app',
+    formNumber: 57,
+    title: 'લગ્નપ્રસંગ માટે રાહતદરે GSRTC બસ મેળવવાની અરજી',
+    titleEn: 'GSRTC Concessional Wedding Bus Application',
+    version: '1.0.0',
+    updatedAt: '2026-12-22',
+    status: 'approved',
+    replacesSlugs: [],
+    officialSourceUrl: 'https://gsrtc.in/',
+    officialSourceLabel: 'Gujarat State Road Transport Corporation (GSRTC) Concessional Group Booking',
+    schema: gsrtcBusSchema,
+    template: gsrtcBusTemplate,
   },
   'marriage-declaration-bride-groom-gu': {
     id: 'marriage-declaration-bride-groom-gu',

@@ -556,3 +556,44 @@ export function findDistrictByTaluka(talukaValue: string): GujaratDistrict | und
   if (!v) return undefined;
   return GUJARAT_DISTRICTS.find((d) => Boolean(findTalukaEntry(d, talukaValue)));
 }
+
+export type CascadingSchemaField = {
+  id: string;
+  options?: string[];
+  optionsSource?: 'gujarat_districts' | 'gujarat_talukas';
+  dependsOn?: string;
+};
+
+export function resolveDynamicSelectOptions(
+  field: CascadingSchemaField,
+  values: Record<string, string>,
+): string[] {
+  if (field.optionsSource === 'gujarat_districts') {
+    return GUJARAT_DISTRICTS.map((d) => d.gu);
+  }
+  if (field.optionsSource === 'gujarat_talukas') {
+    const parentVal = field.dependsOn ? String(values[field.dependsOn] ?? '').trim() : '';
+    const dist = findDistrictEntry(parentVal);
+    return dist ? dist.talukas.map((tk) => tk.gu) : [];
+  }
+  return field.options || [];
+}
+
+export function applyCascadingFieldChange(
+  schema: readonly CascadingSchemaField[],
+  prevValues: Record<string, string>,
+  fieldId: string,
+  nextVal: string,
+): Record<string, string> {
+  const next = { ...prevValues, [fieldId]: nextVal };
+  for (const child of schema) {
+    if (child.dependsOn !== fieldId) continue;
+    const currentChildVal = String(next[child.id] ?? '').trim();
+    if (!currentChildVal) continue;
+    const allowed = resolveDynamicSelectOptions(child, next);
+    if (!allowed.includes(currentChildVal)) {
+      next[child.id] = '';
+    }
+  }
+  return next;
+}

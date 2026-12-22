@@ -1462,4 +1462,211 @@ describe('shared/helpers.js & new Chromium HTML forms', () => {
     expect(filledHtml).not.toContain('પોલીસ સ્ટેશન પોલીસ સ્ટેશન');
     expect(filledHtml).not.toMatch(/undefined|null|—/);
   });
+
+  it('registers Form #57 (gsrtc-wedding-bus-concession-app) as approved with 2 framed pages, conflict-free trip_type, verbatim text, and zero hardcoded sample defaults', () => {
+    const f = forms['gsrtc-wedding-bus-concession-app'];
+    expect(f).toBeDefined();
+    expect(f.status).toBe('approved');
+    expect(f.formNumber).toBe(57);
+    expect(findApprovedHtmlFormBySlug('gsrtc-wedding-bus-concession-app')?.id).toBe('gsrtc-wedding-bus-concession-app');
+    expect(f.schema.find((x) => x.id === 'telephone')?.required).toBe(false);
+    expect(f.schema.find((x) => x.id === 'invitation_attached')?.required).toBe(false);
+    expect(f.schema.find((x) => x.id === 'special_note')?.required).toBe(false);
+    expect(f.schema.find((x) => x.id === 'bus_type')?.options).toEqual([
+      'સાદી (નોર્મલ)',
+      'એક્સપ્રેસ',
+      'ગુર્જરનગરી',
+      'લક્ઝરી / સ્લીપર',
+      'અન્ય',
+    ]);
+    expect(f.schema.find((x) => x.id === 'trip_type')?.options).toEqual([
+      'ફક્ત જવા માટે (એક તરફી)',
+      'જવા અને આવવા બંને માટે (બંને તરફી)',
+    ]);
+
+    const emptyHtml = f.template({});
+    expect((emptyHtml.match(/class="gs-page"/g) || []).length).toBe(2);
+    expect(emptyHtml).toContain('ગુજરાત રાજ્ય માર્ગ વાહન વ્યવહાર નિગમ');
+    expect(emptyHtml).toContain('શરતો :-');
+    expect(emptyHtml).toContain('હું મારા લગ્ન માટે');
+    expect(emptyHtml).toContain('આ સુવિધા મુસાફરોને જવા અને પરત આવવા માટે બસની માંગણી કરવાની રહેશે.');
+    expect(emptyHtml).toContain('શરત નં. ૧ અને ૨ ના ક્રમ નં. ૩');
+    expect(emptyHtml).not.toContain('malaviya');
+    expect(emptyHtml).not.toContain('8866353250');
+    expect(emptyHtml).not.toContain('anjnai');
+    expect(emptyHtml).not.toContain('varanama');
+    expect(emptyHtml).not.toContain('⊗');
+    expect(emptyHtml).not.toMatch(/undefined|null|—/);
+
+    // One-way trip mapping: (૧) હા / (૨) ના
+    const oneWayHtml = f.template({
+      name: 'પટેલ રમેશભાઈ મગનભાઈ',
+      current_address: 'પાલી, તા. ગળતેશ્વર, જિ. ખેડા',
+      mobile: '9876543210',
+      depot_name: 'નડિયાદ',
+      wedding_date: '2026-12-25',
+      bus_time: 'સવારે 09:30',
+      bus_type: 'સાદી (નોર્મલ)',
+      trip_type: 'ફક્ત જવા માટે (એક તરફી)',
+      pickup_place: 'પાલી બસ સ્ટેન્ડ',
+      drop_place: 'નડિયાદ સ્ટેશન રોડ',
+      invitation_attached: 'હા',
+      estimated_km: '85',
+    });
+    expect(oneWayHtml).toContain('25/12/2026');
+    expect(oneWayHtml).toContain('જવા માટે બસ જોઈએ છે: <span class="gs-inline-val">હા</span>');
+    expect(oneWayHtml).toContain('જવા અને આવવા બંને માટે બસની જરૂરિયાત છે: <span class="gs-inline-val">ના</span>');
+    expect(oneWayHtml).not.toMatch(/undefined|null|—/);
+
+    // Round-trip mapping: (૧) ના / (૨) હા
+    const roundTripHtml = f.template({
+      trip_type: 'જવા અને આવવા બંને માટે (બંને તરફી)',
+    });
+    expect(roundTripHtml).toContain('જવા માટે બસ જોઈએ છે: <span class="gs-inline-val">ના</span>');
+    expect(roundTripHtml).toContain('જવા અને આવવા બંને માટે બસની જરૂરિયાત છે: <span class="gs-inline-val">હા</span>');
+  });
+
+  it('registers Form #58 (firecrackers-temporary-license-app) as approved with 15 pages, cascading Gujarat district/taluka, fixed legal table & ₹900 challan, and conditional previous license', () => {
+    const f = forms['firecrackers-temporary-license-app'];
+    expect(f).toBeDefined();
+    expect(f.status).toBe('approved');
+    expect(f.formNumber).toBe(58);
+    expect(findApprovedHtmlFormBySlug('firecrackers-temporary-license-app')?.id).toBe('firecrackers-temporary-license-app');
+    expect(f.schema.find((x) => x.id === 'district')?.optionsSource).toBe('gujarat_districts');
+    expect(f.schema.find((x) => x.id === 'taluka')?.optionsSource).toBe('gujarat_talukas');
+    expect(f.schema.find((x) => x.id === 'taluka')?.dependsOn).toBe('district');
+    expect(f.schema.find((x) => x.id === 'pincode')?.required).toBe(true);
+    expect(f.schema.find((x) => x.id === 'prev_license_no')?.showWhen).toEqual({
+      field: 'has_prev_license',
+      equals: 'હા',
+    });
+
+    const emptyHtml = f.template({});
+    expect((emptyHtml.match(/class="tf-page"/g) || []).length).toBe(15);
+    expect(emptyHtml).toContain('મુદ્દા નં. ૫૬');
+    expect(emptyHtml).toContain('પરિશિષ્ટ :- ૧/૫૬');
+    expect(emptyHtml).toContain('પરિશિષ્ટ :- ૨/૫૬');
+    expect(emptyHtml).toContain('પરિશિષ્ટ :- ૩/૫૬');
+    expect(emptyHtml).toContain('૨૧ દિવસ');
+    expect(emptyHtml).toContain('કોર્ટ ફી સ્ટેમ્પ');
+    expect(emptyHtml).toContain('વર્ગ - ૭');
+    expect(emptyHtml).toContain('સબડિવિઝન - ૨');
+    expect(emptyHtml).toContain('૨૫ kg');
+    expect(emptyHtml).toContain('પો.સ્ટે.નું<br/>સીલ');
+    expect(emptyHtml).toContain('૬૦૦/-');
+    expect(emptyHtml).toContain('૩૦૦/-');
+    expect(emptyHtml).toContain('૯૦૦/-');
+    expect(emptyHtml).toContain('નવસો રૂપિયા પુરા');
+    expect(emptyHtml).not.toContain('સુરત');
+    expect(emptyHtml).not.toContain('punagam');
+    expect(emptyHtml).not.toContain('malaviya');
+    expect(emptyHtml).not.toContain('wedding saga');
+    expect(emptyHtml).not.toContain('8866353250');
+    expect(emptyHtml).not.toContain('⊗');
+    expect(emptyHtml).not.toMatch(/undefined|null|—/);
+
+    // Conditional gating: stale prev_* values must NOT appear when has_prev_license is 'ના'
+    const noPrevHtml = f.template({
+      has_prev_license: 'ના',
+      prev_license_no: 'STALE-TEMP-999',
+      prev_firm_name: 'STALE-FIRM-999',
+    });
+    expect(noPrevHtml).not.toContain('STALE-TEMP-999');
+    expect(noPrevHtml).not.toContain('STALE-FIRM-999');
+
+    const filledHtml = f.template({
+      name: 'પટેલ રમેશભાઈ મગનભાઈ',
+      age: '32',
+      mobile: '9876543210',
+      license_holder_type: 'વ્યક્તિગત',
+      experience: '૩ વર્ષનો અનુભવ',
+      current_address: '૧૪, શાંતિનગર સોસાયટી, પાલી',
+      pincode: '388235',
+      district: 'ખેડા',
+      taluka: 'ગળતેશ્વર',
+      village: 'પાલી',
+      firm_name: 'શ્રી ગણેશ ફટાકડા સ્ટોર્સ',
+      shop_place_details: 'દુકાન નં. ૧૨, મેઈન બજાર',
+      police_station_name: 'સેવાલીયા પોલીસ સ્ટેશન',
+      has_prev_license: 'હા',
+      prev_license_no: 'TEMP/2025/045',
+      prev_firm_name: 'શ્રી ગણેશ ટ્રેડર્સ',
+      prev_business_address: 'જુની બજાર, પાલી',
+      date: '2026-12-22',
+    });
+    expect(filledHtml).toContain('કલેકટર કચેરી, <span class="tf-val tf-bold">ખેડા</span>');
+    expect(filledHtml).toContain('TEMP/2025/045');
+    expect(filledHtml).toContain('મામલતદાર,તા. <strong>ગળતેશ્વર</strong>');
+    expect(filledHtml).toContain('૨૨/૧૨/૨૦૨૬');
+    expect(filledHtml).toContain('/ ૨૦૨૬');
+    expect(filledHtml).not.toContain('પોલીસ સ્ટેશન પોલીસ સ્ટેશન');
+    expect(filledHtml).not.toMatch(/undefined|null|—/);
+  });
+
+  it('registers Form #59 (general-transaction-voucher) as approved with 2 pages, verbatim text, manual amount_words, sanitized 0/1/2 photo uploads, and zero hardcoded sample defaults', () => {
+    const f = forms['general-transaction-voucher'];
+    expect(f).toBeDefined();
+    expect(f.status).toBe('approved');
+    expect(f.formNumber).toBe(59);
+    expect(findApprovedHtmlFormBySlug('general-transaction-voucher')?.id).toBe('general-transaction-voucher');
+    expect(f.schema.find((x) => x.id === 'voucher_date')?.required).toBe(false);
+    expect(f.schema.find((x) => x.id === 'work_photos')?.type).toBe('photo_upload');
+    expect(f.schema.find((x) => x.id === 'work_photos')?.maxFiles).toBe(2);
+    expect(f.schema.find((x) => x.id === 'payment_mode')?.options).toEqual([
+      'રોકડા',
+      'ચેક',
+      'ઓનલાઈન / UPI',
+      'બેંક ટ્રાન્સફર (NEFT/RTGS)',
+      'અન્ય',
+    ]);
+
+    const emptyHtml = f.template({});
+    expect((emptyHtml.match(/class="gv-page"/g) || []).length).toBe(2);
+    expect((emptyHtml.match(/class="gv-photo-box"/g) || []).length).toBe(2);
+    expect(emptyHtml).toContain('વાઉચર');
+    expect(emptyHtml).toContain('પહોંચ');
+    expect(emptyHtml).toContain('✂ અહીંથી કટ કરવું ✂');
+    expect(emptyHtml).toContain('સહિ કરી');
+    expect(emptyHtml).toContain('ટીકીટ');
+    expect(emptyHtml).toContain('કામ/માલ સમાનની વિગતનો ફોટોગ્રાફ્સ');
+    expect(emptyHtml).not.toContain('<img');
+    expect(emptyHtml).not.toContain('malaviya');
+    expect(emptyHtml).not.toContain('dhdhc');
+    expect(emptyHtml).not.toContain('cash and for loan');
+    expect(emptyHtml).not.toContain('⊗');
+    expect(emptyHtml).not.toMatch(/undefined|null|—/);
+
+    // Sanitizes malicious URIs and renders exact valid photo count (1 valid, 1 SVG blocked)
+    const sampleJpg = 'data:image/jpeg;base64,/9j/4AAQSkZJRg==';
+    const samplePng = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAAB';
+    const onePhotoHtml = f.template({
+      giver_name: 'પટેલ રમેશભાઈ મગનભાઈ',
+      giver_address: 'પાલી, તા. ગળતેશ્વર',
+      receiver_name: 'શાહ અંકિતકુમાર',
+      receiver_address: 'નડિયાદ, જિ. ખેડા',
+      voucher_date: '2026-12-22',
+      payment_mode: 'રોકડા',
+      amount: '200000',
+      amount_words: 'બે લાખ',
+      work_description: 'દુકાનના ફર્નિચર કામ પેટે',
+      work_photos: JSON.stringify([sampleJpg, 'data:image/svg+xml;base64,PHN2Zz4=']),
+    });
+    expect(onePhotoHtml).toContain('૨૨/૧૨/૨૦૨૬');
+    expect(onePhotoHtml).toContain('૨૦૦૦૦૦/-');
+    expect(onePhotoHtml).toContain('બે લાખ');
+    expect(onePhotoHtml).toContain('પુરા');
+    expect((onePhotoHtml.match(/class="gv-photo-img"/g) || []).length).toBe(1);
+    expect(onePhotoHtml).not.toContain('svg+xml');
+    expect(onePhotoHtml).not.toContain('alert(');
+
+    // 2 valid photos both embedded
+    const twoPhotoHtml = f.template({
+      work_photos: JSON.stringify([sampleJpg, samplePng]),
+    });
+    expect((twoPhotoHtml.match(/class="gv-photo-img"/g) || []).length).toBe(2);
+
+    // Manual amount_words check (no auto conversion when only numeric amount is passed)
+    const numOnlyHtml = f.template({ amount: '200000' });
+    expect(numOnlyHtml).not.toContain('બે લાખ');
+  });
 });
