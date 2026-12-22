@@ -22,6 +22,8 @@ import closingPursisSchema from './closing-pursis-court/schema.js';
 import closingPursisTemplate from './closing-pursis-court/template.js';
 import ews10Schema from './ews-10-percent-income-asset-form/schema.js';
 import ews10Template from './ews-10-percent-income-asset-form/template.js';
+import fireworksLicSchema from './fireworks-permanent-license-app/schema.js';
+import fireworksLicTemplate from './fireworks-permanent-license-app/template.js';
 import exemptionAdjSchema from './exemption-adjournment-application/schema.js';
 import exemptionAdjTemplate from './exemption-adjournment-application/template.js';
 import exhibitMarkingSchema from './exhibit-marking-application/schema.js';
@@ -545,6 +547,20 @@ export const forms = {
     officialSourceLabel: 'Social Justice & Empowerment Dept, Gujarat (Central EWS Annexure II)',
     schema: ews10Schema,
     template: ews10Template,
+  },
+  'fireworks-permanent-license-app': {
+    id: 'fireworks-permanent-license-app',
+    formNumber: 56,
+    title: 'દારૂખાનાના વેચાણનો કાયમી પરવાનો | રિન્યુ કરવા માટે અરજી (મુદ્દા નં. ૫૮)',
+    titleEn: 'Permanent Fireworks Sale License / Renewal Application (Item 58)',
+    version: '1.0.0',
+    updatedAt: '2026-12-22',
+    status: 'approved',
+    replacesSlugs: [],
+    officialSourceUrl: 'https://www.digitalgujarat.gov.in/',
+    officialSourceLabel: 'District Magistrate / Collector Office (Explosive Act 1884 Sec 6B, Item 58)',
+    schema: fireworksLicSchema,
+    template: fireworksLicTemplate,
   },
   'marriage-declaration-bride-groom-gu': {
     id: 'marriage-declaration-bride-groom-gu',

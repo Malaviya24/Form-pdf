@@ -144,6 +144,9 @@ export const FORM_CATEGORY_MAP: Record<string, string> = {
 
   // Jan Seva (Police Station NOC)
   'police-station-noc-application': 'janseva',
+
+  // Jan Seva (Permanent Fireworks Sale License)
+  'fireworks-permanent-license-app': 'janseva',
 };
 
 export function resolvePreviewCategory(slug: string): PreviewCategoryDef {
