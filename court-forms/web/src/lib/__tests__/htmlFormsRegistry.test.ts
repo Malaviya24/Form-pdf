@@ -1190,4 +1190,41 @@ describe('shared/helpers.js & new Chromium HTML forms', () => {
     expect(filledHtml).toContain('ખેડા');
     expect(filledHtml).toContain('22/12/2026');
   });
+
+  it('registers Form #52 (anand-birth-record-correction-app) as approved with empty seal (logo pending), inline col2, extraGroup proofs, date stubs, and verbatim text', () => {
+    const f = forms['anand-birth-record-correction-app'];
+    expect(f).toBeDefined();
+    expect(f.status).toBe('approved');
+    expect(findApprovedHtmlFormBySlug('anand-birth-record-correction-app')?.id).toBe('anand-birth-record-correction-app');
+    expect(f.schema.find((x) => x.id === 'col2_5_child_name')?.extraGroup).toBeUndefined();
+    expect(f.schema.find((x) => x.id === 'col2_5_child_name')?.required).toBe(false);
+    expect(f.schema.find((x) => x.id === 'proof_1')?.extraGroup).toBe('extra_proofs_1_4');
+
+    const emptyHtml = f.template({});
+    expect(emptyHtml).toContain('જન્મની નોંધમાં સુધારા વધારા કરવાનું અરજી ફોર્મ');
+    expect(emptyHtml).toContain('આણંદ મહાનગરપાલિકા');
+    expect(emptyHtml).toContain('આણંદ નગરપાલિકા, આણંદ.');
+    expect(emptyHtml).toContain('ત્રણ રૂપિયાની કોર્ટ ફી');
+    expect(emptyHtml).toContain('નં.૧/૧૨/૨૦૧૪ જી.એસ.(સીઆરએસ) ૪૧૫૪');
+    expect(emptyHtml).toContain('રજૂ કરૂં છું.');
+    expect(emptyHtml).toContain('મારા/મારી પુત્રી/પુત્રનો');
+    expect(emptyHtml).toContain('logo pending');
+    expect(emptyHtml).toContain('/૨૦');
+    expect(emptyHtml).not.toContain('<svg');
+    expect(emptyHtml).not.toContain('line-through');
+    expect(emptyHtml).not.toMatch(/undefined|null|—/);
+
+    // Auto-fills birth_date, registration_date, father & mother names cleanly
+    const filledHtml = f.template({
+      date: '2026-12-22',
+      birth_date: '2018-05-14',
+      registration_date: '2018-05-20',
+      col1_3_father_name: 'પટેલ રમેશભાઈ',
+      col1_4_mother_name: 'પટેલ ભાવનાબેન',
+    });
+    expect((filledHtml.match(/14\/05\/2018/g) || []).length).toBe(2);
+    expect((filledHtml.match(/20\/05\/2018/g) || []).length).toBe(2);
+    expect((filledHtml.match(/પટેલ રમેશભાઈ/g) || []).length).toBe(2);
+    expect((filledHtml.match(/પટેલ ભાવનાબેન/g) || []).length).toBe(2);
+  });
 });

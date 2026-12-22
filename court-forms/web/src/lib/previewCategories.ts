@@ -69,7 +69,14 @@ export const PREVIEW_CATEGORY_DEFS: Record<string, PreviewCategoryDef> = {
     icon_name: 'folder',
     sort_order: 10,
   },
-  // Existing D1 category reused directly:
+  // Existing D1 categories reused directly:
+  janseva: {
+    slug: 'janseva',
+    name_en: 'Jan Seva',
+    name_gu: 'જનસેવા',
+    icon_name: 'support_agent',
+    sort_order: 6,
+  },
   'marriage-registration': {
     slug: 'marriage-registration',
     name_en: 'Marriage Registration',
@@ -125,6 +132,9 @@ export const FORM_CATEGORY_MAP: Record<string, string> = {
 
   // Electricity / MGVCL
   'mgvcl-electric-pole-shifting-app': 'electricity-mgvcl',
+
+  // Jan Seva (Birth Record Correction)
+  'anand-birth-record-correction-app': 'janseva',
 };
 
 export function resolvePreviewCategory(slug: string): PreviewCategoryDef {

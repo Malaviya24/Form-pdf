@@ -12,6 +12,8 @@ import edharaVarsaiSchema from './edhara-varsai-entry-application/schema.js';
 import edharaVarsaiTemplate from './edhara-varsai-entry-application/template.js';
 import ewsStateSchema from './ews-certificate-state-gujarat/schema.js';
 import ewsStateTemplate from './ews-certificate-state-gujarat/template.js';
+import anandBirthSchema from './anand-birth-record-correction-app/schema.js';
+import anandBirthTemplate from './anand-birth-record-correction-app/template.js';
 import apostilleSchema from './apostille-document-verification/schema.js';
 import apostilleTemplate from './apostille-document-verification/template.js';
 import binAnamatSchema from './bin-anamat-jati-pramanpatra/schema.js';
@@ -383,6 +385,20 @@ export const forms = {
     officialSourceLabel: 'Social Justice & Empowerment Dept, Gujarat (EWS Appendix K)',
     schema: ewsStateSchema,
     template: ewsStateTemplate,
+  },
+  'anand-birth-record-correction-app': {
+    id: 'anand-birth-record-correction-app',
+    formNumber: 52,
+    title: 'જન્મની નોંધમાં સુધારા વધારા કરવાનું અરજી ફોર્મ (આણંદ મહાનગરપાલિકા)',
+    titleEn: 'Anand Municipal Birth Record Correction Application (logo pending)',
+    version: '1.0.0',
+    updatedAt: '2026-12-22',
+    status: 'approved',
+    replacesSlugs: [],
+    officialSourceUrl: 'https://www.anandmc.org/',
+    officialSourceLabel: 'Anand Municipal Corporation — Birth Record Correction Form (logo pending)',
+    schema: anandBirthSchema,
+    template: anandBirthTemplate,
   },
   'apostille-document-verification': {
     id: 'apostille-document-verification',
