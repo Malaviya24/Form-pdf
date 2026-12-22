@@ -44,3 +44,18 @@ export function safeJsonParse<T>(raw: string | null | undefined, fallback: T): T
     return fallback;
   }
 }
+
+export type BatchCategoryOp =
+  | { type: 'create'; temp_id: string; name_gu: string; name_en?: string; icon_name?: string }
+  | { type: 'update'; id: string; name_gu?: string; name_en?: string; is_active?: boolean }
+  | { type: 'reorder'; ordered_ids: string[] }
+  | { type: 'delete'; id: string }
+  | { type: 'add_form'; category_id: string; form_slug: string }
+  | { type: 'remove_form'; category_id: string; form_slug: string }
+  | { type: 'undo'; history_id: string };
+
+export const NO_CACHE_HEADERS = {
+  'Cache-Control': 'no-store, no-cache, must-revalidate, max-age=0',
+  Pragma: 'no-cache',
+  Expires: '0',
+};

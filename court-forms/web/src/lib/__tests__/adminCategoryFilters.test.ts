@@ -221,4 +221,71 @@ describe('Task C: Admin-managed Form Filters (Real SQLite + Worker Routes)', () 
     });
     expect(reorderRes.status).toBe(200);
   });
+
+  it('sets no-store Cache-Control headers on public /api/categories and /api/forms', async () => {
+    const rCats = await app.request('/api/categories', {}, env);
+    expect(rCats.headers.get('Cache-Control')).toContain('no-store');
+    const rForms = await app.request('/api/forms', {}, env);
+    expect(rForms.headers.get('Cache-Control')).toContain('no-store');
+  });
+
+  it('applies batch-save atomically and saves NOTHING when one operation fails', async () => {
+    // Failing batch: valid create + invalid add_form (missing form slug)
+    const badBatch = await adminReq(`${ADMIN_API}/categories/batch-save`, {
+      method: 'POST',
+      body: JSON.stringify({
+        operations: [
+          { type: 'create', temp_id: 'tmp-1', name_gu: 'ટેસ્ટ નવું ફિલ્ટર', name_en: 'Test New' },
+          { type: 'add_form', category_id: 'tmp-1', form_slug: 'non-existent-form' },
+        ],
+      }),
+    });
+    expect(badBatch.status).toBe(404);
+
+    // Confirm NOTHING was saved!
+    const catsAfterBad = (await (await adminReq(`${ADMIN_API}/categories`)).json()) as {
+      categories: Array<{ name_gu: string }>;
+    };
+    expect(catsAfterBad.categories.some((c) => c.name_gu === 'ટેસ્ટ નવું ફિલ્ટર')).toBe(false);
+
+    // Valid atomic batch: create + add published form + hide cat-6
+    const goodBatch = await adminReq(`${ADMIN_API}/categories/batch-save`, {
+      method: 'POST',
+      body: JSON.stringify({
+        operations: [
+          { type: 'create', temp_id: 'tmp-2', name_gu: 'સફળ ફિલ્ટર', name_en: 'Success Filter' },
+          { type: 'add_form', category_id: 'tmp-2', form_slug: 'closing-pursis-court' },
+          { type: 'update', id: 'cat-6', is_active: false },
+        ],
+      }),
+    });
+    expect(goodBatch.status).toBe(200);
+
+    // Public API now shows સફળ ફિલ્ટર and hides janseva (cat-6)!
+    const pubCats = (await (await app.request('/api/categories', {}, env)).json()) as {
+      categories: Array<{ name_gu: string; slug: string; form_count: number }>;
+    };
+    expect(pubCats.categories.some((c) => c.slug === 'janseva')).toBe(false);
+    expect(pubCats.categories.find((c) => c.name_gu === 'સફળ ફિલ્ટર')?.form_count).toBe(1);
+
+    // Queue an Undo via batch-save for the HIDE action -> restores janseva!
+    const hist = (await (await adminReq(`${ADMIN_API}/categories/history`)).json()) as {
+      history: Array<{ id: string; action: string; target_id: string }>;
+    };
+    const hideLog = hist.history.find((h) => h.action === 'TOGGLE_ACTIVE' && h.target_id === 'cat-6');
+    expect(hideLog).toBeDefined();
+
+    const undoBatch = await adminReq(`${ADMIN_API}/categories/batch-save`, {
+      method: 'POST',
+      body: JSON.stringify({
+        operations: [{ type: 'undo', history_id: hideLog!.id }],
+      }),
+    });
+    expect(undoBatch.status).toBe(200);
+
+    const pubAfterUndo = (await (await app.request('/api/categories', {}, env)).json()) as {
+      categories: Array<{ slug: string }>;
+    };
+    expect(pubAfterUndo.categories.some((c) => c.slug === 'janseva')).toBe(true);
+  });
 });

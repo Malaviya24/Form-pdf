@@ -48,7 +48,8 @@ function AppShell({ user, setUser }: { user: AuthUser | null; setUser: React.Dis
   }, [location.pathname]);
   const isToolRunner = /^\/tools\/[^/]+$/.test(location.pathname);
   const isFormFiller = /^\/forms\/[^/]+\/fill$/.test(location.pathname) || /^\/v2\/forms\/[^/]+$/.test(location.pathname);
-  const isWorkspaceRunner = isToolRunner || isFormFiller;
+  const isAdminRoute = location.pathname.startsWith(SECRET_ADMIN_PATH);
+  const isWorkspaceRunner = isToolRunner || isFormFiller || isAdminRoute;
 
   return (
     <div className="min-h-screen flex flex-col bg-app-bg overflow-x-hidden">

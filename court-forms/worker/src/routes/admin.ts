@@ -4,7 +4,7 @@ import { generateTempPassword, hashPassword, sha256Hex, signJwt, verifyJwt, veri
 import { getJwtSecret } from './auth';
 import { compareDocxWithFields, inspectDocxPlaceholders } from '../lib/docxInspector';
 import { normalizeAdminFieldType } from '../lib/fieldConstraints';
-import { safeJsonParse, validateCategoryPayload } from '../lib/categoryFilters';
+import { NO_CACHE_HEADERS, safeJsonParse, validateCategoryPayload, type BatchCategoryOp } from '../lib/categoryFilters';
 import type { AdminUserRow, Env, TemplateRenderMode } from '../types';
 
 export const adminRoutes = new Hono<{ Bindings: Env }>();
@@ -568,7 +568,7 @@ adminRoutes.get('/categories', async (c) => {
      GROUP BY c.id
      ORDER BY c.sort_order ASC, c.name_gu ASC`,
   ).all();
-  return c.json({ categories: results });
+  return c.json({ categories: results }, 200, NO_CACHE_HEADERS);
 });
 
 adminRoutes.post('/categories', async (c) => {
@@ -758,12 +758,16 @@ adminRoutes.get('/forms-with-categories', async (c) => {
     bySlug.set(row.form_slug, arr);
   }
 
-  return c.json({
-    forms: formRes.results.map((f) => ({
-      ...f,
-      categories: bySlug.get(f.slug) ?? [],
-    })),
-  });
+  return c.json(
+    {
+      forms: formRes.results.map((f) => ({
+        ...f,
+        categories: bySlug.get(f.slug) ?? [],
+      })),
+    },
+    200,
+    NO_CACHE_HEADERS,
+  );
 });
 
 adminRoutes.post('/categories/:id/forms', async (c) => {
@@ -835,7 +839,332 @@ adminRoutes.get('/categories/history', async (c) => {
   const { results } = await c.env.DB.prepare(
     'SELECT * FROM category_change_history ORDER BY created_at DESC LIMIT 50',
   ).all();
-  return c.json({ history: results });
+  return c.json({ history: results }, 200, NO_CACHE_HEADERS);
+});
+
+// Atomic batch-save: validates ALL operations before writing, then runs ONE single DB.batch transaction.
+// If any validation or SQL step fails, zero changes are saved.
+adminRoutes.post('/categories/batch-save', async (c) => {
+  const admin = await requireAdmin(c);
+  if (admin instanceof Response) return admin;
+
+  const body = (await c.req.json().catch(() => null)) as { operations?: BatchCategoryOp[] } | null;
+  if (!Array.isArray(body?.operations) || body.operations.length === 0) {
+    return c.json({ error: 'No changes to save' }, 400);
+  }
+  if (body.operations.length > 100) {
+    return c.json({ error: 'Too many changes in a single save (max 100)' }, 400);
+  }
+
+  // Load current state snapshots once for validation & history before_json
+  const { results: currentCats } = await c.env.DB.prepare('SELECT * FROM categories').all<{
+    id: string;
+    slug: string;
+    name_en: string;
+    name_gu: string;
+    icon_name: string;
+    sort_order: number;
+    is_active: number;
+    deleted_at: string | null;
+  }>();
+  const { results: currentLinks } = await c.env.DB.prepare('SELECT form_slug, category_id FROM form_categories').all<{
+    form_slug: string;
+    category_id: string;
+  }>();
+  const { results: currentForms } = await c.env.DB.prepare('SELECT slug, title_gu FROM forms').all<{
+    slug: string;
+    title_gu: string;
+  }>();
+
+  const catMap = new Map(currentCats.map((row) => [row.id, { ...row }]));
+  const usedSlugs = new Set(currentCats.map((row) => row.slug));
+  const formMap = new Map(currentForms.map((f) => [f.slug, f]));
+  const tempIdMap = new Map<string, string>();
+  const linkSet = new Set(currentLinks.map((l) => `${l.category_id}::${l.form_slug}`));
+  const seenUndos = new Set<string>();
+  const ipHash = await sha256Hex(c.req.header('CF-Connecting-IP') ?? '127.0.0.1');
+
+  let nextSortOrder =
+    currentCats.filter((x) => !x.deleted_at).reduce((m, x) => Math.max(m, x.sort_order ?? 0), 0) + 1;
+
+  const stmts: D1PreparedStatement[] = [];
+  const pushHistory = (
+    action: string,
+    targetId: string,
+    summary: string,
+    beforeObj: unknown,
+    afterObj: unknown,
+  ) => {
+    const histId = `ch_${crypto.randomUUID()}`;
+    stmts.push(
+      c.env.DB.prepare(
+        `INSERT INTO category_change_history (id, admin_id, admin_email, action, target_id, summary, before_json, after_json)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
+      ).bind(
+        histId,
+        admin.adminId,
+        admin.email,
+        action,
+        targetId,
+        summary,
+        beforeObj === null ? null : JSON.stringify(beforeObj),
+        afterObj === null ? null : JSON.stringify(afterObj),
+      ),
+    );
+    stmts.push(
+      c.env.DB.prepare(
+        'INSERT INTO admin_audit_logs (id, admin_id, action, target_type, target_id, details_json, ip_hash) VALUES (?, ?, ?, ?, ?, ?, ?)',
+      ).bind(`aud_${crypto.randomUUID()}`, admin.adminId, `CATEGORY_${action}`, 'category', targetId, JSON.stringify({ summary, history_id: histId }), ipHash),
+    );
+  };
+
+  const resolveCatId = (idOrTemp: string) => tempIdMap.get(idOrTemp) ?? idOrTemp;
+
+  // Phase 1: Validate every operation and build atomic statement list
+  for (let i = 0; i < body.operations.length; i++) {
+    const op = body.operations[i];
+    if (!op || typeof op !== 'object' || !('type' in op)) {
+      return c.json({ error: `Invalid operation at index ${i}` }, 400);
+    }
+
+    if (op.type === 'create') {
+      const parsed = validateCategoryPayload({ name_gu: op.name_gu, name_en: op.name_en });
+      if (!parsed.ok) return c.json({ error: `Create failed: ${parsed.error}` }, 400);
+      let slug = parsed.slug;
+      if (usedSlugs.has(slug)) slug = `${slug}-${crypto.randomUUID().slice(0, 4)}`;
+      usedSlugs.add(slug);
+      const id = `cat-${crypto.randomUUID().slice(0, 8)}`;
+      const iconName = (op.icon_name ?? 'folder').trim() || 'folder';
+      const sortOrder = nextSortOrder++;
+      tempIdMap.set(op.temp_id, id);
+      const created = { id, slug, name_en: parsed.name_en, name_gu: parsed.name_gu, icon_name: iconName, sort_order: sortOrder, is_active: 1, deleted_at: null };
+      catMap.set(id, created);
+      stmts.push(
+        c.env.DB.prepare(
+          'INSERT INTO categories (id, slug, name_en, name_gu, icon_name, sort_order, is_active, deleted_at) VALUES (?, ?, ?, ?, ?, ?, 1, NULL)',
+        ).bind(id, slug, parsed.name_en, parsed.name_gu, iconName, sortOrder),
+      );
+      pushHistory('CREATE', id, `Created filter "${parsed.name_gu}"`, null, created);
+    } else if (op.type === 'update') {
+      const targetId = resolveCatId(op.id);
+      const existing = catMap.get(targetId);
+      if (!existing || existing.deleted_at) {
+        return c.json({ error: `Filter not found for update: ${op.id}` }, 404);
+      }
+      const nextNameGu = typeof op.name_gu === 'string' ? op.name_gu.trim() : existing.name_gu;
+      const nextNameEn = typeof op.name_en === 'string' ? op.name_en.trim() : existing.name_en;
+      const nextActive = typeof op.is_active === 'boolean' ? (op.is_active ? 1 : 0) : existing.is_active;
+      if (!nextNameGu) return c.json({ error: 'Gujarati filter name cannot be empty' }, 400);
+
+      const isToggleOnly =
+        typeof op.is_active === 'boolean' && nextNameGu === existing.name_gu && nextNameEn === existing.name_en;
+      const action = isToggleOnly ? 'TOGGLE_ACTIVE' : 'RENAME';
+      const summary = isToggleOnly
+        ? `${nextActive ? 'Showed' : 'Hid'} filter "${nextNameGu}"`
+        : `Renamed filter "${existing.name_gu}" -> "${nextNameGu}"`;
+
+      stmts.push(
+        c.env.DB.prepare('UPDATE categories SET name_gu = ?, name_en = ?, is_active = ? WHERE id = ?').bind(
+          nextNameGu,
+          nextNameEn,
+          nextActive,
+          targetId,
+        ),
+      );
+      pushHistory(
+        action,
+        targetId,
+        summary,
+        { name_gu: existing.name_gu, name_en: existing.name_en, is_active: existing.is_active },
+        { name_gu: nextNameGu, name_en: nextNameEn, is_active: nextActive },
+      );
+      catMap.set(targetId, { ...existing, name_gu: nextNameGu, name_en: nextNameEn, is_active: nextActive });
+    } else if (op.type === 'reorder') {
+      if (!Array.isArray(op.ordered_ids) || op.ordered_ids.length === 0) {
+        return c.json({ error: 'Invalid reorder payload' }, 400);
+      }
+      const beforeOrder = Array.from(catMap.values())
+        .filter((r) => !r.deleted_at)
+        .sort((a, b) => a.sort_order - b.sort_order)
+        .map((r) => ({ id: r.id, sort_order: r.sort_order }));
+      const resolvedIds = op.ordered_ids.map(resolveCatId);
+      for (const id of resolvedIds) {
+        const row = catMap.get(id);
+        if (!row || row.deleted_at) return c.json({ error: `Filter not found for reorder: ${id}` }, 404);
+      }
+      resolvedIds.forEach((id, idx) => {
+        stmts.push(c.env.DB.prepare('UPDATE categories SET sort_order = ? WHERE id = ?').bind(idx + 1, id));
+        const row = catMap.get(id)!;
+        row.sort_order = idx + 1;
+      });
+      pushHistory(
+        'REORDER',
+        'all',
+        `Reordered ${resolvedIds.length} filters`,
+        { order: beforeOrder },
+        { order: resolvedIds.map((id, idx) => ({ id, sort_order: idx + 1 })) },
+      );
+    } else if (op.type === 'delete') {
+      const targetId = resolveCatId(op.id);
+      const existing = catMap.get(targetId);
+      if (!existing || existing.deleted_at) {
+        return c.json({ error: `Filter not found for delete: ${op.id}` }, 404);
+      }
+      const linkedSlugs = Array.from(linkSet)
+        .filter((k) => k.startsWith(`${targetId}::`))
+        .map((k) => k.slice(targetId.length + 2));
+
+      stmts.push(
+        c.env.DB.prepare("UPDATE categories SET is_active = 0, deleted_at = datetime('now') WHERE id = ?").bind(targetId),
+      );
+      stmts.push(c.env.DB.prepare('DELETE FROM form_categories WHERE category_id = ?').bind(targetId));
+      for (const s of linkedSlugs) linkSet.delete(`${targetId}::${s}`);
+      pushHistory(
+        'DELETE',
+        targetId,
+        `Deleted filter "${existing.name_gu}" (${linkedSlugs.length} link(s) detached; forms kept)`,
+        { category: { ...existing }, form_slugs: linkedSlugs },
+        { deleted: true },
+      );
+      catMap.set(targetId, { ...existing, is_active: 0, deleted_at: new Date().toISOString() });
+    } else if (op.type === 'add_form') {
+      const targetId = resolveCatId(op.category_id);
+      const cat = catMap.get(targetId);
+      if (!cat || cat.deleted_at) return c.json({ error: `Filter not found: ${op.category_id}` }, 404);
+      const form = formMap.get(op.form_slug);
+      if (!form) return c.json({ error: `Form not found: ${op.form_slug}` }, 404);
+
+      stmts.push(
+        c.env.DB.prepare(
+          'INSERT OR IGNORE INTO form_categories (form_slug, category_id, added_by_admin_id) VALUES (?, ?, ?)',
+        ).bind(op.form_slug, targetId, admin.adminId),
+      );
+      linkSet.add(`${targetId}::${op.form_slug}`);
+      pushHistory(
+        'ADD_FORM',
+        targetId,
+        `Added "${form.title_gu || op.form_slug}" to "${cat.name_gu}"`,
+        { category_id: targetId, form_slug: op.form_slug, linked: false },
+        { category_id: targetId, form_slug: op.form_slug, linked: true },
+      );
+    } else if (op.type === 'remove_form') {
+      const targetId = resolveCatId(op.category_id);
+      const cat = catMap.get(targetId);
+      if (!cat || cat.deleted_at) return c.json({ error: `Filter not found: ${op.category_id}` }, 404);
+      const formTitle = formMap.get(op.form_slug)?.title_gu || op.form_slug;
+
+      stmts.push(
+        c.env.DB.prepare('DELETE FROM form_categories WHERE category_id = ? AND form_slug = ?').bind(
+          targetId,
+          op.form_slug,
+        ),
+      );
+      linkSet.delete(`${targetId}::${op.form_slug}`);
+      pushHistory(
+        'REMOVE_FORM',
+        targetId,
+        `Removed "${formTitle}" from "${cat.name_gu}"`,
+        { category_id: targetId, form_slug: op.form_slug, linked: true },
+        { category_id: targetId, form_slug: op.form_slug, linked: false },
+      );
+    } else if (op.type === 'undo') {
+      if (seenUndos.has(op.history_id)) {
+        return c.json({ error: `Duplicate undo for ${op.history_id}` }, 409);
+      }
+      seenUndos.add(op.history_id);
+      const row = await c.env.DB.prepare('SELECT * FROM category_change_history WHERE id = ?')
+        .bind(op.history_id)
+        .first<{
+          id: string;
+          action: string;
+          target_id: string;
+          summary: string;
+          before_json: string | null;
+          undone_at: string | null;
+        }>();
+      if (!row) return c.json({ error: `History item not found: ${op.history_id}` }, 404);
+      if (row.undone_at) return c.json({ error: `Change already undone: ${row.summary}` }, 409);
+
+      if (row.action === 'CREATE') {
+        stmts.push(
+          c.env.DB.prepare("UPDATE categories SET is_active = 0, deleted_at = datetime('now') WHERE id = ?").bind(row.target_id),
+        );
+        stmts.push(c.env.DB.prepare('DELETE FROM form_categories WHERE category_id = ?').bind(row.target_id));
+      } else if (row.action === 'RENAME' || row.action === 'TOGGLE_ACTIVE') {
+        const before = safeJsonParse<{ name_gu: string; name_en: string; is_active: number } | null>(row.before_json, null);
+        if (!before) return c.json({ error: 'Missing undo snapshot' }, 400);
+        stmts.push(
+          c.env.DB.prepare('UPDATE categories SET name_gu = ?, name_en = ?, is_active = ? WHERE id = ?').bind(
+            before.name_gu,
+            before.name_en,
+            before.is_active,
+            row.target_id,
+          ),
+        );
+      } else if (row.action === 'REORDER') {
+        const before = safeJsonParse<{ order?: Array<{ id: string; sort_order: number }> } | null>(row.before_json, null);
+        if (!before?.order) return c.json({ error: 'Missing undo snapshot' }, 400);
+        for (const item of before.order) {
+          stmts.push(c.env.DB.prepare('UPDATE categories SET sort_order = ? WHERE id = ?').bind(item.sort_order, item.id));
+        }
+      } else if (row.action === 'DELETE') {
+        const before = safeJsonParse<{ category?: { id: string; is_active: number }; form_slugs?: string[] } | null>(
+          row.before_json,
+          null,
+        );
+        if (!before?.category) return c.json({ error: 'Missing undo snapshot' }, 400);
+        stmts.push(
+          c.env.DB.prepare('UPDATE categories SET is_active = ?, deleted_at = NULL WHERE id = ?').bind(
+            before.category.is_active,
+            before.category.id,
+          ),
+        );
+        for (const slug of before.form_slugs ?? []) {
+          stmts.push(
+            c.env.DB.prepare('INSERT OR IGNORE INTO form_categories (form_slug, category_id, added_by_admin_id) VALUES (?, ?, ?)').bind(
+              slug,
+              before.category.id,
+              admin.adminId,
+            ),
+          );
+        }
+      } else if (row.action === 'ADD_FORM') {
+        const before = safeJsonParse<{ category_id: string; form_slug: string } | null>(row.before_json, null);
+        if (!before) return c.json({ error: 'Missing undo snapshot' }, 400);
+        stmts.push(
+          c.env.DB.prepare('DELETE FROM form_categories WHERE category_id = ? AND form_slug = ?').bind(
+            before.category_id,
+            before.form_slug,
+          ),
+        );
+      } else if (row.action === 'REMOVE_FORM') {
+        const before = safeJsonParse<{ category_id: string; form_slug: string } | null>(row.before_json, null);
+        if (!before) return c.json({ error: 'Missing undo snapshot' }, 400);
+        stmts.push(
+          c.env.DB.prepare('INSERT OR IGNORE INTO form_categories (form_slug, category_id, added_by_admin_id) VALUES (?, ?, ?)').bind(
+            before.form_slug,
+            before.category_id,
+            admin.adminId,
+          ),
+        );
+      } else {
+        return c.json({ error: `Cannot undo action ${row.action}` }, 400);
+      }
+
+      stmts.push(
+        c.env.DB.prepare(
+          "UPDATE category_change_history SET undone_at = datetime('now'), undone_by_admin_id = ? WHERE id = ?",
+        ).bind(admin.adminId, op.history_id),
+      );
+      pushHistory('UNDO', row.target_id, `Undid: ${row.summary}`, { reverted_id: op.history_id }, null);
+    } else {
+      return c.json({ error: `Unsupported operation type` }, 400);
+    }
+  }
+
+  // Phase 2: Execute ALL statements atomically (all-or-nothing transaction in D1 SQLite)
+  await c.env.DB.batch(stmts);
+  return c.json({ ok: true, applied: body.operations.length }, 200, NO_CACHE_HEADERS);
 });
 
 adminRoutes.post('/categories/history/:logId/undo', async (c) => {

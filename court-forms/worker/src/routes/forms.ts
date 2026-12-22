@@ -3,6 +3,7 @@ import type { Env } from '../types';
 import { compileFlowHtml } from '../lib/flowTemplate';
 import { validateFieldValuesConstraints } from '../lib/fieldConstraints';
 import { dedupeFormValues } from '../lib/textDedupe';
+import { NO_CACHE_HEADERS } from '../lib/categoryFilters';
 
 export const formsRoutes = new Hono<{ Bindings: Env }>();
 
@@ -18,7 +19,7 @@ formsRoutes.get('/categories', async (c) => {
      HAVING form_count > 0
      ORDER BY c.sort_order ASC, c.name_gu ASC`,
   ).all();
-  return c.json({ categories: results });
+  return c.json({ categories: results }, 200, NO_CACHE_HEADERS);
 });
 
 formsRoutes.get('/stats', async (c) => {
@@ -28,7 +29,7 @@ formsRoutes.get('/stats', async (c) => {
        (SELECT COALESCE(SUM(download_count), 0) FROM forms WHERE status = 'published') AS pdfs_generated,
        (SELECT COUNT(*) FROM users WHERE is_active = 1) AS registered_users`,
   ).first();
-  return c.json({ stats: row });
+  return c.json({ stats: row }, 200, NO_CACHE_HEADERS);
 });
 
 formsRoutes.get('/tools', async (c) => {
@@ -105,12 +106,16 @@ formsRoutes.get('/forms', async (c) => {
   const totalRow = await c.env.DB.prepare(countSql).bind(...binds).first<{ total: number }>();
   const { results } = await c.env.DB.prepare(listSql).bind(...binds, limit, offset).all();
 
-  return c.json({
-    forms: results,
-    total: totalRow?.total ?? 0,
-    limit,
-    offset,
-  });
+  return c.json(
+    {
+      forms: results,
+      total: totalRow?.total ?? 0,
+      limit,
+      offset,
+    },
+    200,
+    NO_CACHE_HEADERS,
+  );
 });
 
 formsRoutes.get('/forms/:slug', async (c) => {
