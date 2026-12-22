@@ -1,5 +1,6 @@
 import puppeteer from '@cloudflare/puppeteer';
 import { forms } from '../../forms/registry.js';
+import { renderDynamicFormHtml } from '../../shared/dynamicFormEngine.js';
 import css from '../../shared/print.css.js';
 
 function fromBase64Url(str) {
@@ -234,8 +235,43 @@ export async function onRequestPost({ request, env }) {
   }
 
   const { formId, data, previewKey } = body ?? {};
-  const form = Object.hasOwn(forms, formId) ? forms[formId] : null;
+  let form = Object.hasOwn(forms, formId) ? forms[formId] : null;
   const isOwner = Boolean(env.PREVIEW_KEY && previewKey === env.PREVIEW_KEY);
+
+  // If not in static registry.js, check D1 + R2 for an admin-published dynamic HTML form
+  if (!form && formId && env?.DB && env?.PDF_BUCKET) {
+    try {
+      const row = await env.DB.prepare(
+        `SELECT slug, title_gu, title_en, status, template_r2_key, schema_json, dynamic_engine_version
+         FROM forms WHERE slug = ? AND dynamic_engine_version = 1`,
+      )
+        .bind(String(formId))
+        .first();
+      if (row && (row.status === 'published' || isOwner) && row.template_r2_key) {
+        const obj = await env.PDF_BUCKET.get(row.template_r2_key);
+        if (obj) {
+          const tplHtml = await obj.text();
+          let schema = [];
+          try {
+            const parsed = JSON.parse(row.schema_json || '[]');
+            if (Array.isArray(parsed)) schema = parsed;
+          } catch {
+            schema = [];
+          }
+          form = {
+            id: row.slug,
+            title: row.title_gu || row.title_en,
+            status: row.status === 'published' ? 'approved' : 'draft',
+            schema,
+            template: (vals) => renderDynamicFormHtml(tplHtml, schema, vals),
+          };
+        }
+      }
+    } catch (err) {
+      console.error('Dynamic form lookup error:', err);
+    }
+  }
+
   if (!form || (form.status !== 'approved' && !isOwner)) {
     return new Response('Form not available', { status: 404 });
   }

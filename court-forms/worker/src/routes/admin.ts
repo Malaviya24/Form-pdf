@@ -5,6 +5,7 @@ import { getJwtSecret } from './auth';
 import { compareDocxWithFields, inspectDocxPlaceholders } from '../lib/docxInspector';
 import { normalizeAdminFieldType } from '../lib/fieldConstraints';
 import { NO_CACHE_HEADERS, safeJsonParse, sanitizeColorKey, sanitizeIconName, validateCategoryPayload, type BatchCategoryOp } from '../lib/categoryFilters';
+import { createAdminStudioRoutes } from './adminStudio';
 import type { AdminUserRow, Env, TemplateRenderMode } from '../types';
 
 export const adminRoutes = new Hono<{ Bindings: Env }>();
@@ -523,6 +524,9 @@ adminRoutes.get('/audit-logs', async (c) => {
   const { results } = await c.env.DB.prepare('SELECT * FROM admin_audit_logs ORDER BY created_at DESC LIMIT 100').all();
   return c.json({ logs: results });
 });
+
+// Mount Admin PDF Form Studio (inherits requireAdmin + secret admin URL prefix)
+adminRoutes.route('/studio', createAdminStudioRoutes(requireAdmin, writeAuditLog));
 
 // -------- Admin Form Filters (Categories, Many-to-Many Links, History & Undo) --------
 async function writeCategoryHistory(

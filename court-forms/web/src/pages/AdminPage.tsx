@@ -22,6 +22,7 @@ import type { Category, FormField, FormItem } from '../types';
 import { SectionWatermark } from '../components/SectionWatermark';
 import { AdminPdfMapper } from '../components/AdminPdfMapper';
 import { AdminFiltersManager } from '../components/AdminFiltersManager';
+import { AdminFormStudio } from '../components/AdminFormStudio';
 
 const ADMIN_API = import.meta.env.VITE_ADMIN_API_PREFIX || '/api/cf-ctrl-8f4k9m2x7p';
 
@@ -63,7 +64,7 @@ export function AdminPage() {
   const [password, setPassword] = useState('');
   const [authError, setAuthError] = useState('');
 
-  const [tab, setTab] = useState<'forms' | 'filters' | 'mapper' | 'users' | 'audit'>('forms');
+  const [tab, setTab] = useState<'forms' | 'studio' | 'filters' | 'mapper' | 'users' | 'audit'>('forms');
   const [forms, setForms] = useState<FormItem[]>([]);
   const [categories, setCategories] = useState<Category[]>([]);
   const [users, setUsers] = useState<AdminUserItem[]>([]);
@@ -398,6 +399,7 @@ export function AdminPage() {
         <div className="flex gap-2 overflow-x-auto pb-1 sm:pb-0">
           {[
             { id: 'forms', label: `Forms (${forms.length})`, icon: FileText },
+            { id: 'studio', label: 'PDF Form Studio', icon: FileUp },
             { id: 'filters', label: `Filters (${categories.length})`, icon: FolderKanban },
             { id: 'mapper', label: 'Visual Blank Studio', icon: Zap },
             { id: 'users', label: `Users (${users.length})`, icon: Users },
@@ -432,6 +434,15 @@ export function AdminPage() {
         <div className="rounded-xl border border-red-200 bg-red-50 px-4 py-2.5 text-xs font-bold text-red-700 flex items-center gap-2">
           <AlertCircle className="w-4 h-4 shrink-0" /> {statusError}
         </div>
+      )}
+
+      {tab === 'studio' && (
+        <AdminFormStudio
+          adminApiPrefix={ADMIN_API}
+          authHeaders={authHeaders}
+          categories={categories}
+          onRefreshGlobal={refreshAll}
+        />
       )}
 
       {tab === 'filters' && (

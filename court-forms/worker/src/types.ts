@@ -24,6 +24,8 @@ export interface Env {
   DEV_ALLOW_BYPASS_TURNSTILE?: string;
   DEV_ADMIN_BYPASS?: string;
   CLOUDFLARE_ACCESS_TEAM_DOMAIN?: string;
+  GEMINI_API_KEY?: string;
+  GEMINI_MODEL?: string;
 }
 
 export interface UserRow {

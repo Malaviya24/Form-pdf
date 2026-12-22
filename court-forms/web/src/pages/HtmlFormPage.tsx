@@ -95,15 +95,21 @@ type FormDef = {
   template: (data: Record<string, string>) => string;
 };
 
-export function HtmlFormPage({ forcedId }: { forcedId?: string } = {}) {
+export function HtmlFormPage({
+  forcedId,
+  dynamicForm,
+}: {
+  forcedId?: string;
+  dynamicForm?: FormDef;
+} = {}) {
   const { id: paramId = '' } = useParams();
-  const id = forcedId || paramId;
+  const id = dynamicForm?.id || forcedId || paramId;
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
   const location = useLocation();
   const previewKey = (searchParams.get('previewKey') || '').trim();
 
-  const form = (Object.hasOwn(forms, id) ? (forms as Record<string, FormDef>)[id] : null) ?? null;
+  const form = dynamicForm ?? ((Object.hasOwn(forms, id) ? (forms as Record<string, FormDef>)[id] : null) ?? null);
   const canAccess = Boolean(form && (form.status === 'approved' || previewKey));
 
   const [values, setValues] = useState<Record<string, string>>({});
