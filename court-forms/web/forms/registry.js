@@ -30,6 +30,8 @@ import exemptionAdjSchema from './exemption-adjournment-application/schema.js';
 import exemptionAdjTemplate from './exemption-adjournment-application/template.js';
 import exhibitMarkingSchema from './exhibit-marking-application/schema.js';
 import exhibitMarkingTemplate from './exhibit-marking-application/template.js';
+import generalVoucherSchema from './general-transaction-voucher/schema.js';
+import generalVoucherTemplate from './general-transaction-voucher/template.js';
 import gpAssChgSchema from './gp-assessment-name-change-partition/schema.js';
 import gpAssChgTemplate from './gp-assessment-name-change-partition/template.js';
 import gpEncNotSchema from './gp-encroachment-notice-sec-105/schema.js';
@@ -579,6 +581,20 @@ export const forms = {
     officialSourceLabel: 'District Magistrate / Collector Office (Explosive Act 1884 Sec 6B, Rules 154/156, Item 56)',
     schema: firecrackersTempSchema,
     template: firecrackersTempTemplate,
+  },
+  'general-transaction-voucher': {
+    id: 'general-transaction-voucher',
+    formNumber: 59,
+    title: 'જનરલ લેવડદેવડ વાઉચર',
+    titleEn: 'General Transaction Voucher & Receipt',
+    version: '1.0.0',
+    updatedAt: '2026-12-22',
+    status: 'approved',
+    replacesSlugs: [],
+    officialSourceUrl: 'https://www.digitalgujarat.gov.in/',
+    officialSourceLabel: 'Standard Gujarat Transaction Voucher & Payment Receipt',
+    schema: generalVoucherSchema,
+    template: generalVoucherTemplate,
   },
   'gsrtc-wedding-bus-concession-app': {
     id: 'gsrtc-wedding-bus-concession-app',

@@ -23,6 +23,11 @@ import { apiUrl, fetchWithTimeout, FRIENDLY_MESSAGES, getAuthToken, PDF_TIMEOUT_
 import { downloadBlobFile } from '../lib/downloadFile';
 import { buildRandomHtmlFormData } from '../lib/htmlFormDemoFill';
 import { applyCascadingFieldChange, resolveDynamicSelectOptions } from '../lib/gujaratLocations';
+import {
+  compressImageFileToDataUrl,
+  parsePhotoDataUrls,
+  validatePhotoFiles,
+} from '../lib/photoUpload';
 import { saveCreatedPdfToVault } from '../lib/localVault';
 
 type ShowWhen = {
@@ -36,10 +41,13 @@ type SchemaField = {
   id: string;
   label: string;
   example?: string;
-  type: 'text' | 'textarea' | 'date' | 'tel' | 'number' | 'select';
+  type: 'text' | 'textarea' | 'date' | 'tel' | 'number' | 'select' | 'photo_upload';
   options?: string[];
   optionsSource?: 'gujarat_districts' | 'gujarat_talukas';
   dependsOn?: string;
+  maxFiles?: number;
+  maxFileMb?: number;
+  maxTotalMb?: number;
   required?: boolean;
   min?: number;
   minError?: string;
@@ -493,7 +501,98 @@ export function HtmlFormPage({ forcedId }: { forcedId?: string } = {}) {
                           {f.required && <span className="text-red-600 ml-1">*</span>}
                         </label>
 
-                        {f.type === 'textarea' ? (
+                        {f.type === 'photo_upload' ? (
+                          (() => {
+                            const maxFiles = f.maxFiles ?? 2;
+                            const maxFileMb = f.maxFileMb ?? 10;
+                            const maxTotalMb = f.maxTotalMb ?? 20;
+                            const photos = parsePhotoDataUrls(val, maxFiles);
+
+                            const onSelectPhotos = async (e: React.ChangeEvent<HTMLInputElement>) => {
+                              const fileList = Array.from(e.target.files || []);
+                              e.target.value = '';
+                              if (!fileList.length) return;
+                              const check = validatePhotoFiles(fileList, photos.length, {
+                                maxFiles,
+                                maxFileMb,
+                                maxTotalMb,
+                              });
+                              if (!check.ok) {
+                                setFieldErrors((prev) => ({ ...prev, [f.id]: check.error }));
+                                return;
+                              }
+                              try {
+                                const compressed = await Promise.all(
+                                  fileList.map((file) => compressImageFileToDataUrl(file)),
+                                );
+                                handleChange(f.id, JSON.stringify([...photos, ...compressed].slice(0, maxFiles)));
+                              } catch (photoErr) {
+                                setFieldErrors((prev) => ({
+                                  ...prev,
+                                  [f.id]:
+                                    photoErr instanceof Error
+                                      ? photoErr.message
+                                      : 'ફોટો પ્રોસેસ કરવામાં ભૂલ આવી. ફરી પ્રયાસ કરો.',
+                                }));
+                              }
+                            };
+
+                            const onRemovePhoto = (removeIdx: number) => {
+                              const next = photos.filter((_, idx) => idx !== removeIdx);
+                              handleChange(f.id, next.length > 0 ? JSON.stringify(next) : '');
+                            };
+
+                            return (
+                              <div className="space-y-2.5">
+                                {photos.length < maxFiles && (
+                                  <label
+                                    htmlFor={`hf-${f.id}`}
+                                    className="flex flex-col items-center justify-center gap-1 rounded-xl border-2 border-dashed border-slate-300 bg-slate-50 hover:bg-blue-50/40 hover:border-brand-blue px-4 py-4 text-center cursor-pointer transition"
+                                  >
+                                    <span className="text-sm font-bold text-brand-blue">
+                                      + ફોટો પસંદ કરો ({photos.length}/{maxFiles})
+                                    </span>
+                                    <span className="text-xs text-slate-500">
+                                      JPG / PNG / WebP • દરેક વધુમાં વધુ {maxFileMb} MB • કુલ {maxTotalMb} MB
+                                    </span>
+                                    <input
+                                      id={`hf-${f.id}`}
+                                      type="file"
+                                      accept="image/jpeg,image/png,image/webp"
+                                      multiple={maxFiles > 1}
+                                      onChange={onSelectPhotos}
+                                      className="sr-only"
+                                    />
+                                  </label>
+                                )}
+                                {photos.length > 0 && (
+                                  <div className="grid grid-cols-2 gap-2.5">
+                                    {photos.map((src, idx) => (
+                                      <div
+                                        key={`${idx}-${src.slice(0, 32)}`}
+                                        className="relative rounded-xl border border-slate-200 bg-white overflow-hidden"
+                                      >
+                                        <img
+                                          src={src}
+                                          alt={`ફોટો ${idx + 1}`}
+                                          className="w-full h-28 object-contain bg-slate-50"
+                                        />
+                                        <button
+                                          type="button"
+                                          onClick={() => onRemovePhoto(idx)}
+                                          aria-label={`ફોટો ${idx + 1} દૂર કરો`}
+                                          className="absolute top-1.5 right-1.5 w-7 h-7 rounded-full bg-red-600 text-white flex items-center justify-center shadow hover:bg-red-700 cursor-pointer"
+                                        >
+                                          <X className="w-4 h-4" />
+                                        </button>
+                                      </div>
+                                    ))}
+                                  </div>
+                                )}
+                              </div>
+                            );
+                          })()
+                        ) : f.type === 'textarea' ? (
                           <textarea
                             id={`hf-${f.id}`}
                             rows={3}

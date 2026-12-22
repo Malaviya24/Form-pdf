@@ -47,6 +47,7 @@ export function buildRandomHtmlFormData(schema: readonly DemoSchemaField[]): Rec
   const today = new Date().toISOString().slice(0, 10);
 
   for (const f of schema) {
+    if (f.type === 'photo_upload') continue;
     const id = f.id.toLowerCase();
 
     if (f.type === 'select') {

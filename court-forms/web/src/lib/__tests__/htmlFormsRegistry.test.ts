@@ -1602,4 +1602,71 @@ describe('shared/helpers.js & new Chromium HTML forms', () => {
     expect(filledHtml).not.toContain('પોલીસ સ્ટેશન પોલીસ સ્ટેશન');
     expect(filledHtml).not.toMatch(/undefined|null|—/);
   });
+
+  it('registers Form #59 (general-transaction-voucher) as approved with 2 pages, verbatim text, manual amount_words, sanitized 0/1/2 photo uploads, and zero hardcoded sample defaults', () => {
+    const f = forms['general-transaction-voucher'];
+    expect(f).toBeDefined();
+    expect(f.status).toBe('approved');
+    expect(f.formNumber).toBe(59);
+    expect(findApprovedHtmlFormBySlug('general-transaction-voucher')?.id).toBe('general-transaction-voucher');
+    expect(f.schema.find((x) => x.id === 'voucher_date')?.required).toBe(false);
+    expect(f.schema.find((x) => x.id === 'work_photos')?.type).toBe('photo_upload');
+    expect(f.schema.find((x) => x.id === 'work_photos')?.maxFiles).toBe(2);
+    expect(f.schema.find((x) => x.id === 'payment_mode')?.options).toEqual([
+      'રોકડા',
+      'ચેક',
+      'ઓનલાઈન / UPI',
+      'બેંક ટ્રાન્સફર (NEFT/RTGS)',
+      'અન્ય',
+    ]);
+
+    const emptyHtml = f.template({});
+    expect((emptyHtml.match(/class="gv-page"/g) || []).length).toBe(2);
+    expect((emptyHtml.match(/class="gv-photo-box"/g) || []).length).toBe(2);
+    expect(emptyHtml).toContain('વાઉચર');
+    expect(emptyHtml).toContain('પહોંચ');
+    expect(emptyHtml).toContain('✂ અહીંથી કટ કરવું ✂');
+    expect(emptyHtml).toContain('સહિ કરી');
+    expect(emptyHtml).toContain('ટીકીટ');
+    expect(emptyHtml).toContain('કામ/માલ સમાનની વિગતનો ફોટોગ્રાફ્સ');
+    expect(emptyHtml).not.toContain('<img');
+    expect(emptyHtml).not.toContain('malaviya');
+    expect(emptyHtml).not.toContain('dhdhc');
+    expect(emptyHtml).not.toContain('cash and for loan');
+    expect(emptyHtml).not.toContain('⊗');
+    expect(emptyHtml).not.toMatch(/undefined|null|—/);
+
+    // Sanitizes malicious URIs and renders exact valid photo count (1 valid, 1 SVG blocked)
+    const sampleJpg = 'data:image/jpeg;base64,/9j/4AAQSkZJRg==';
+    const samplePng = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAAB';
+    const onePhotoHtml = f.template({
+      giver_name: 'પટેલ રમેશભાઈ મગનભાઈ',
+      giver_address: 'પાલી, તા. ગળતેશ્વર',
+      receiver_name: 'શાહ અંકિતકુમાર',
+      receiver_address: 'નડિયાદ, જિ. ખેડા',
+      voucher_date: '2026-12-22',
+      payment_mode: 'રોકડા',
+      amount: '200000',
+      amount_words: 'બે લાખ',
+      work_description: 'દુકાનના ફર્નિચર કામ પેટે',
+      work_photos: JSON.stringify([sampleJpg, 'data:image/svg+xml;base64,PHN2Zz4=']),
+    });
+    expect(onePhotoHtml).toContain('૨૨/૧૨/૨૦૨૬');
+    expect(onePhotoHtml).toContain('૨૦૦૦૦૦/-');
+    expect(onePhotoHtml).toContain('બે લાખ');
+    expect(onePhotoHtml).toContain('પુરા');
+    expect((onePhotoHtml.match(/class="gv-photo-img"/g) || []).length).toBe(1);
+    expect(onePhotoHtml).not.toContain('svg+xml');
+    expect(onePhotoHtml).not.toContain('alert(');
+
+    // 2 valid photos both embedded
+    const twoPhotoHtml = f.template({
+      work_photos: JSON.stringify([sampleJpg, samplePng]),
+    });
+    expect((twoPhotoHtml.match(/class="gv-photo-img"/g) || []).length).toBe(2);
+
+    // Manual amount_words check (no auto conversion when only numeric amount is passed)
+    const numOnlyHtml = f.template({ amount: '200000' });
+    expect(numOnlyHtml).not.toContain('બે લાખ');
+  });
 });
