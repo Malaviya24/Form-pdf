@@ -5,8 +5,11 @@ export interface Category {
   name_gu: string;
   icon_name: string;
   color_key?: string;
+  parent_id?: string | null;
   sort_order: number;
   form_count?: number;
+  direct_form_count?: number;
+  child_folder_count?: number;
 }
 
 export interface Placement {

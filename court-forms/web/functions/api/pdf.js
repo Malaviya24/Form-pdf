@@ -234,7 +234,9 @@ export async function onRequestPost({ request, env }) {
     return Response.json({ error: 'Invalid JSON request body' }, { status: 400 });
   }
 
-  const { formId, data, previewKey } = body ?? {};
+  const { formId, data, previewKey, blank } = body ?? {};
+  const isBlankPdf = Boolean(blank);
+  const renderData = isBlankPdf ? {} : (data ?? {});
   let form = Object.hasOwn(forms, formId) ? forms[formId] : null;
   const isOwner = Boolean(env.PREVIEW_KEY && previewKey === env.PREVIEW_KEY);
 
@@ -276,9 +278,9 @@ export async function onRequestPost({ request, env }) {
     return new Response('Form not available', { status: 404 });
   }
 
-  if (!isOwner) {
+  if (!isOwner && !isBlankPdf) {
     const missing = (form.schema || []).filter(
-      (f) => f.required && !String(data?.[f.id] ?? '').trim(),
+      (f) => f.required && !String(renderData?.[f.id] ?? '').trim(),
     );
     if (missing.length > 0) {
       return Response.json(
@@ -288,16 +290,18 @@ export async function onRequestPost({ request, env }) {
     }
   }
 
-  for (const f of form.schema || []) {
-    if (typeof f.min !== 'number') continue;
-    const raw = String(data?.[f.id] ?? '').trim();
-    if (!raw) continue;
-    const num = parseNumericInput(raw);
-    if (Number.isNaN(num) || num < f.min) {
-      return Response.json(
-        { error: f.minError || `${f.label} must be at least ${f.min}` },
-        { status: 400 },
-      );
+  if (!isBlankPdf) {
+    for (const f of form.schema || []) {
+      if (typeof f.min !== 'number') continue;
+      const raw = String(renderData?.[f.id] ?? '').trim();
+      if (!raw) continue;
+      const num = parseNumericInput(raw);
+      if (Number.isNaN(num) || num < f.min) {
+        return Response.json(
+          { error: f.minError || `${f.label} must be at least ${f.min}` },
+          { status: 400 },
+        );
+      }
     }
   }
 
@@ -311,7 +315,8 @@ export async function onRequestPost({ request, env }) {
     );
   }
 
-  const html = buildFormHtmlDocument(form, data ?? {});
+  const html = buildFormHtmlDocument(form, renderData);
+  const outName = isBlankPdf ? `${formId}-blank.pdf` : `${formId}.pdf`;
   const rendererToken = String(env?.HTML_PDF_RENDERER_TOKEN || env?.PDF_RENDER_SERVICE_TOKEN || '').trim();
   let lastErr;
 
@@ -323,7 +328,7 @@ export async function onRequestPost({ request, env }) {
           'Content-Type': 'application/pdf',
           'Cache-Control': 'no-store',
           'X-PDF-Renderer': 'remote-chromium',
-          'Content-Disposition': `attachment; filename="${formId}.pdf"`,
+          'Content-Disposition': `attachment; filename="${outName}"`,
         },
       });
     } catch (err) {
@@ -339,7 +344,7 @@ export async function onRequestPost({ request, env }) {
           'Content-Type': 'application/pdf',
           'Cache-Control': 'no-store',
           'X-PDF-Renderer': 'cloudflare-browser',
-          'Content-Disposition': `attachment; filename="${formId}.pdf"`,
+          'Content-Disposition': `attachment; filename="${outName}"`,
         },
       });
     } catch (err) {

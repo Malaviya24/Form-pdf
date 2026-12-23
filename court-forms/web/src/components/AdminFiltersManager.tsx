@@ -23,6 +23,7 @@ import {
 import {
   CATEGORY_COLOR_OPTIONS,
   CATEGORY_ICON_OPTIONS,
+  FOLDER_TILE_ORANGE_STYLE,
   normalizeCategoryIconKey,
   resolveCategoryColor,
   resolveCategoryIcon,
@@ -37,9 +38,12 @@ interface AdminCategory {
   name_gu: string;
   icon_name: string;
   color_key?: string;
+  parent_id?: string | null;
   sort_order: number;
   is_active: number;
   form_count: number;
+  total_form_count?: number;
+  child_folder_count?: number;
   draft_count: number;
 }
 
@@ -67,8 +71,8 @@ interface CategoryHistoryItem {
 }
 
 type DraftOp =
-  | { type: 'create'; temp_id: string; name_gu: string; name_en: string; icon_name: CategoryIconKey; color_key: CategoryColorKey; summary: string }
-  | { type: 'update'; id: string; name_gu?: string; name_en?: string; icon_name?: CategoryIconKey; color_key?: CategoryColorKey; is_active?: boolean; summary: string }
+  | { type: 'create'; temp_id: string; name_gu: string; name_en: string; icon_name: CategoryIconKey; color_key: CategoryColorKey; parent_id: string | null; summary: string }
+  | { type: 'update'; id: string; name_gu?: string; name_en?: string; icon_name?: CategoryIconKey; color_key?: CategoryColorKey; parent_id?: string | null; is_active?: boolean; summary: string }
   | { type: 'reorder'; ordered_ids: string[]; summary: string }
   | { type: 'delete'; id: string; summary: string }
   | { type: 'add_form'; category_id: string; form_slug: string; summary: string }
@@ -204,17 +208,41 @@ function applyDraftOps(
   const histById = new Map(baseHistory.map((h) => [h.id, h]));
 
   const recount = () => {
-    const pub = new Map<string, number>();
+    const pubSlugs = new Map<string, Set<string>>();
     const drf = new Map<string, number>();
     for (const f of forms) {
       for (const c of f.categories) {
-        if (f.status === 'published') pub.set(c.id, (pub.get(c.id) ?? 0) + 1);
+        if (f.status === 'published') {
+          const s = pubSlugs.get(c.id) ?? new Set<string>();
+          s.add(f.slug);
+          pubSlugs.set(c.id, s);
+        }
         if (f.status === 'draft') drf.set(c.id, (drf.get(c.id) ?? 0) + 1);
       }
     }
+    const kidsMap = new Map<string, string[]>();
+    for (const c of cats) {
+      const pid = c.parent_id ?? null;
+      if (!pid) continue;
+      const list = kidsMap.get(pid) ?? [];
+      list.push(c.id);
+      kidsMap.set(pid, list);
+    }
+    const getAll = (id: string, seen = new Set<string>()): Set<string> => {
+      if (seen.has(id)) return new Set();
+      seen.add(id);
+      const out = new Set<string>(pubSlugs.get(id) ?? []);
+      for (const kid of kidsMap.get(id) ?? []) {
+        for (const s of getAll(kid, seen)) out.add(s);
+      }
+      return out;
+    };
     cats = cats.map((c) => ({
       ...c,
-      form_count: pub.get(c.id) ?? 0,
+      parent_id: c.parent_id ?? null,
+      form_count: (pubSlugs.get(c.id) ?? new Set()).size,
+      total_form_count: getAll(c.id).size,
+      child_folder_count: (kidsMap.get(c.id) ?? []).length,
       draft_count: drf.get(c.id) ?? 0,
     }));
   };
@@ -242,9 +270,12 @@ function applyDraftOps(
         name_en: op.name_en,
         icon_name: op.icon_name,
         color_key: op.color_key,
+        parent_id: op.parent_id ?? null,
         sort_order: maxSort + 1,
         is_active: 1,
         form_count: 0,
+        total_form_count: 0,
+        child_folder_count: 0,
         draft_count: 0,
       });
     } else if (op.type === 'update') {
@@ -256,6 +287,7 @@ function applyDraftOps(
               name_en: op.name_en ?? c.name_en,
               icon_name: op.icon_name ?? c.icon_name,
               color_key: op.color_key ?? c.color_key,
+              parent_id: Object.prototype.hasOwnProperty.call(op, 'parent_id') ? (op.parent_id ?? null) : (c.parent_id ?? null),
               is_active: typeof op.is_active === 'boolean' ? (op.is_active ? 1 : 0) : c.is_active,
             }
           : c,
@@ -274,7 +306,11 @@ function applyDraftOps(
       for (const rest of byId.values()) next.push(rest);
       cats = next;
     } else if (op.type === 'delete') {
-      cats = cats.filter((c) => c.id !== op.id);
+      const deleted = cats.find((c) => c.id === op.id);
+      const liftTo = deleted?.parent_id ?? null;
+      cats = cats
+        .filter((c) => c.id !== op.id)
+        .map((c) => ((c.parent_id ?? null) === op.id ? { ...c, parent_id: liftTo } : c));
       syncFormCatMeta();
     } else if (op.type === 'add_form') {
       const targetCat = cats.find((c) => c.id === op.category_id);
@@ -406,6 +442,7 @@ export function AdminFiltersManager({ adminApi, fetchJson, onBanner, onError }: 
   const [saving, setSaving] = useState(false);
 
   const [selectedId, setSelectedId] = useState<string>('');
+  const [currentParentId, setCurrentParentId] = useState<string | null>(null);
   const [mobileView, setMobileView] = useState<'list' | 'forms'>('list');
   const [search, setSearch] = useState('');
   const [membershipFilter, setMembershipFilter] = useState<'all' | 'in' | 'out'>('all');
@@ -414,13 +451,14 @@ export function AdminFiltersManager({ adminApi, fetchJson, onBanner, onError }: 
   const [newNameGu, setNewNameGu] = useState('');
   const [newNameEn, setNewNameEn] = useState('');
   const [newIcon, setNewIcon] = useState<CategoryIconKey>('folder');
-  const [newColor, setNewColor] = useState<CategoryColorKey>('blue');
+  const [newColor, setNewColor] = useState<CategoryColorKey>('orange');
 
   const [editingId, setEditingId] = useState<string | null>(null);
   const [editGu, setEditGu] = useState('');
   const [editEn, setEditEn] = useState('');
   const [editIcon, setEditIcon] = useState<CategoryIconKey>('folder');
-  const [editColor, setEditColor] = useState<CategoryColorKey>('blue');
+  const [editColor, setEditColor] = useState<CategoryColorKey>('orange');
+  const [editParentId, setEditParentId] = useState<string>('');
 
   const [confirmDeleteCat, setConfirmDeleteCat] = useState<AdminCategory | null>(null);
   const [showSaveModal, setShowSaveModal] = useState(false);
@@ -470,10 +508,44 @@ export function AdminFiltersManager({ adminApi, fetchJson, onBanner, onError }: 
 
   const { categories, forms, queuedUndoIds } = draftView;
 
-  const selectedCat = useMemo(
-    () => categories.find((c) => c.id === selectedId) ?? categories[0] ?? null,
-    [categories, selectedId],
+  const catById = useMemo(() => new Map(categories.map((c) => [c.id, c])), [categories]);
+
+  const currentFolderBreadcrumbs = useMemo(() => {
+    const chain: AdminCategory[] = [];
+    const seen = new Set<string>();
+    let cur = currentParentId ? catById.get(currentParentId) : undefined;
+    while (cur && !seen.has(cur.id)) {
+      seen.add(cur.id);
+      chain.unshift(cur);
+      cur = cur.parent_id ? catById.get(cur.parent_id) : undefined;
+    }
+    return chain;
+  }, [currentParentId, catById]);
+
+  const visibleFolders = useMemo(
+    () => categories.filter((c) => (c.parent_id ?? null) === currentParentId),
+    [categories, currentParentId],
   );
+
+  const selectedCat = useMemo(
+    () => categories.find((c) => c.id === selectedId) ?? (currentParentId ? catById.get(currentParentId) : null) ?? visibleFolders[0] ?? categories[0] ?? null,
+    [categories, selectedId, currentParentId, catById, visibleFolders],
+  );
+
+  const getDescendantIds = (rootId: string): Set<string> => {
+    const out = new Set<string>([rootId]);
+    let grew = true;
+    while (grew) {
+      grew = false;
+      for (const c of categories) {
+        if (c.parent_id && out.has(c.parent_id) && !out.has(c.id)) {
+          out.add(c.id);
+          grew = true;
+        }
+      }
+    }
+    return out;
+  };
 
   const filteredForms = useMemo(() => {
     const needle = search.trim().toLowerCase();
@@ -505,6 +577,7 @@ export function AdminFiltersManager({ adminApi, fetchJson, onBanner, onError }: 
       return;
     }
     const tempId = `tmp-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
+    const parentLabel = currentParentId ? catById.get(currentParentId)?.name_gu : '';
     queueOp({
       type: 'create',
       temp_id: tempId,
@@ -512,12 +585,13 @@ export function AdminFiltersManager({ adminApi, fetchJson, onBanner, onError }: 
       name_en: en,
       icon_name: newIcon,
       color_key: newColor,
-      summary: `Create filter "${gu}"${en ? ` (${en})` : ''} [${newIcon}, ${newColor}]`,
+      parent_id: currentParentId,
+      summary: `Create folder "${gu}"${parentLabel ? ` inside "${parentLabel}"` : ' at Root'}`,
     });
     setNewNameGu('');
     setNewNameEn('');
     setNewIcon('folder');
-    setNewColor('blue');
+    setNewColor('orange');
     setShowCreate(false);
     setSelectedId(tempId);
   };
@@ -526,15 +600,18 @@ export function AdminFiltersManager({ adminApi, fetchJson, onBanner, onError }: 
     const gu = editGu.trim();
     const en = editEn.trim();
     if (!gu) {
-      onError('Gujarati filter name cannot be empty');
+      onError('Gujarati folder name cannot be empty');
       return;
     }
     const prevIcon = normalizeCategoryIconKey(cat.icon_name);
     const prevColor = resolveCategoryColor(cat.color_key).key;
-    if (gu === cat.name_gu && en === (cat.name_en || '') && editIcon === prevIcon && editColor === prevColor) {
+    const prevParent = cat.parent_id ?? null;
+    const nextParent = editParentId.trim() ? editParentId.trim() : null;
+    if (gu === cat.name_gu && en === (cat.name_en || '') && editIcon === prevIcon && editColor === prevColor && nextParent === prevParent) {
       setEditingId(null);
       return;
     }
+    const moved = nextParent !== prevParent;
     const styleChanged = editIcon !== prevIcon || editColor !== prevColor;
     const renamed = gu !== cat.name_gu || en !== (cat.name_en || '');
     queueOp({
@@ -544,9 +621,12 @@ export function AdminFiltersManager({ adminApi, fetchJson, onBanner, onError }: 
       name_en: en,
       icon_name: editIcon,
       color_key: editColor,
-      summary: renamed
-        ? `Update filter "${cat.name_gu}" -> "${gu}"${styleChanged ? ` (${editIcon}, ${editColor})` : ''}`
-        : `Update icon/colour for "${cat.name_gu}" (${editIcon}, ${editColor})`,
+      parent_id: nextParent,
+      summary: moved
+        ? `Move "${gu}" -> ${nextParent ? `"${catById.get(nextParent)?.name_gu || 'folder'}"` : 'Root'}`
+        : renamed
+          ? `Update folder "${cat.name_gu}" -> "${gu}"${styleChanged ? ` (${editIcon}, ${editColor})` : ''}`
+          : `Update icon/colour for "${cat.name_gu}" (${editIcon}, ${editColor})`,
     });
     setEditingId(null);
   };
@@ -561,16 +641,21 @@ export function AdminFiltersManager({ adminApi, fetchJson, onBanner, onError }: 
     });
   };
 
-  const handleMove = (idx: number, dir: -1 | 1) => {
-    const nextIdx = idx + dir;
-    if (nextIdx < 0 || nextIdx >= categories.length) return;
-    const copy = [...categories];
-    const [moved] = copy.splice(idx, 1);
-    copy.splice(nextIdx, 0, moved);
+  const handleMove = (visibleIdx: number, dir: -1 | 1) => {
+    const nextVisibleIdx = visibleIdx + dir;
+    if (nextVisibleIdx < 0 || nextVisibleIdx >= visibleFolders.length) return;
+    const moved = visibleFolders[visibleIdx];
+    const target = visibleFolders[nextVisibleIdx];
+    const fullCopy = [...categories];
+    const fromFull = fullCopy.findIndex((c) => c.id === moved.id);
+    const toFull = fullCopy.findIndex((c) => c.id === target.id);
+    if (fromFull < 0 || toFull < 0) return;
+    const [removed] = fullCopy.splice(fromFull, 1);
+    fullCopy.splice(toFull, 0, removed);
     queueOp({
       type: 'reorder',
-      ordered_ids: copy.map((c) => c.id),
-      summary: `Move "${moved.name_gu}" ${dir === -1 ? 'up' : 'down'} (position ${nextIdx + 1})`,
+      ordered_ids: fullCopy.map((c) => c.id),
+      summary: `Move "${moved.name_gu}" ${dir === -1 ? 'up' : 'down'}`,
     });
   };
 
@@ -635,10 +720,12 @@ export function AdminFiltersManager({ adminApi, fetchJson, onBanner, onError }: 
     try {
       const payloadOps = draftOps.map((op) => {
         if (op.type === 'create') {
-          return { type: 'create', temp_id: op.temp_id, name_gu: op.name_gu, name_en: op.name_en, icon_name: op.icon_name, color_key: op.color_key };
+          return { type: 'create', temp_id: op.temp_id, name_gu: op.name_gu, name_en: op.name_en, icon_name: op.icon_name, color_key: op.color_key, parent_id: op.parent_id };
         }
         if (op.type === 'update') {
-          return { type: 'update', id: op.id, name_gu: op.name_gu, name_en: op.name_en, icon_name: op.icon_name, color_key: op.color_key, is_active: op.is_active };
+          const out: Record<string, unknown> = { type: 'update', id: op.id, name_gu: op.name_gu, name_en: op.name_en, icon_name: op.icon_name, color_key: op.color_key, is_active: op.is_active };
+          if (Object.prototype.hasOwnProperty.call(op, 'parent_id')) out.parent_id = op.parent_id;
+          return out;
         }
         if (op.type === 'reorder') {
           return { type: 'reorder', ordered_ids: op.ordered_ids };
@@ -704,19 +791,65 @@ export function AdminFiltersManager({ adminApi, fetchJson, onBanner, onError }: 
             mobileView === 'forms' ? 'hidden lg:block' : 'block'
           }`}
         >
-          <div className="flex items-center justify-between gap-2 pb-2 border-b border-slate-100">
-            <div className="min-w-0">
-              <h2 className="text-base font-extrabold text-[#0a2540] font-exo">Filters ({categories.length})</h2>
-              <p className="text-[11px] text-slate-500">Tap a filter to manage its forms. Changes save as a draft first.</p>
+          <div className="space-y-2 pb-2 border-b border-slate-100">
+            <div className="flex items-center justify-between gap-2">
+              <div className="min-w-0">
+                <h2 className="text-base font-extrabold text-[#0a2540] font-exo truncate">
+                  {currentParentId ? catById.get(currentParentId)?.name_gu || 'Subfolder' : `Folders (${visibleFolders.length})`}
+                </h2>
+                <p className="text-[11px] text-slate-500">
+                  {currentParentId
+                    ? 'Create subfolders inside this folder or add forms on the right.'
+                    : 'Unlimited nesting: Folder → Folder → Folder → Form.'}
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setShowCreate((v) => !v)}
+                className="inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-xl bg-brand-blue px-3.5 text-xs font-bold text-white hover:bg-blue-800 cursor-pointer"
+              >
+                <FolderPlus className="w-4 h-4" />
+                <span>{currentParentId ? 'Subfolder' : 'New Folder'}</span>
+              </button>
             </div>
-            <button
-              type="button"
-              onClick={() => setShowCreate((v) => !v)}
-              className="inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-xl bg-brand-blue px-3.5 text-xs font-bold text-white hover:bg-blue-800 cursor-pointer"
-            >
-              <FolderPlus className="w-4 h-4" />
-              <span>New</span>
-            </button>
+
+            {/* Breadcrumbs inside Folder Explorer */}
+            {currentParentId && (
+              <nav aria-label="Admin folder breadcrumbs" className="flex items-center gap-1 overflow-x-auto text-xs font-semibold text-slate-600 pt-0.5">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setCurrentParentId(null);
+                    setSelectedId(categories.find((c) => !c.parent_id)?.id ?? '');
+                  }}
+                  className="shrink-0 text-brand-blue hover:underline cursor-pointer"
+                >
+                  Root
+                </button>
+                {currentFolderBreadcrumbs.map((bc, i) => {
+                  const isLast = i === currentFolderBreadcrumbs.length - 1;
+                  return (
+                    <span key={bc.id} className="inline-flex items-center gap-1 shrink-0">
+                      <ChevronRight className="w-3.5 h-3.5 text-slate-400" />
+                      {isLast ? (
+                        <span className="font-extrabold text-[#c2410c]">{bc.name_gu}</span>
+                      ) : (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setCurrentParentId(bc.id);
+                            setSelectedId(bc.id);
+                          }}
+                          className="text-brand-blue hover:underline cursor-pointer"
+                        >
+                          {bc.name_gu}
+                        </button>
+                      )}
+                    </span>
+                  );
+                })}
+              </nav>
+            )}
           </div>
 
           {showCreate && (
@@ -762,16 +895,36 @@ export function AdminFiltersManager({ adminApi, fetchJson, onBanner, onError }: 
           )}
 
           <div className="space-y-2.5 lg:max-h-[600px] lg:overflow-y-auto lg:pr-0.5">
-            {categories.map((cat, idx) => {
+            {currentParentId && (
+              <button
+                type="button"
+                onClick={() => {
+                  const parentOfCur = catById.get(currentParentId)?.parent_id ?? null;
+                  setCurrentParentId(parentOfCur);
+                  if (parentOfCur) setSelectedId(parentOfCur);
+                }}
+                className="w-full min-h-10 rounded-xl border border-dashed border-slate-300 bg-slate-50 px-3 text-xs font-bold text-slate-700 flex items-center gap-2 hover:bg-slate-100 cursor-pointer"
+              >
+                <ArrowLeft className="w-4 h-4" />
+                <span>Back to parent folder</span>
+              </button>
+            )}
+            {visibleFolders.length === 0 && currentParentId && (
+              <div className="rounded-xl border border-dashed border-orange-200 bg-orange-50/40 p-3 text-center text-xs font-semibold text-slate-600">
+                No subfolders inside here yet. Tap <strong>+ Subfolder</strong> to nest deeper, or add forms on the right.
+              </div>
+            )}
+            {visibleFolders.map((cat, idx) => {
               const isSelected = selectedCat?.id === cat.id;
               const isEditing = editingId === cat.id;
               const isNewDraft = cat.id.startsWith('tmp-');
+              const disallowedParents = isEditing ? getDescendantIds(cat.id) : new Set<string>();
               return (
                 <div
                   key={cat.id}
                   className={`rounded-xl border p-3 transition min-w-0 ${
                     isSelected
-                      ? 'border-brand-blue bg-blue-50/70 shadow-xs'
+                      ? 'border-brand-orange bg-orange-50/50 shadow-xs'
                       : 'border-slate-200 bg-white hover:bg-slate-50'
                   }`}
                 >
@@ -790,6 +943,23 @@ export function AdminFiltersManager({ adminApi, fetchJson, onBanner, onError }: 
                         placeholder="English name (optional)"
                         className="w-full min-h-11 rounded-xl border border-slate-300 bg-white px-3 text-sm"
                       />
+                      <div>
+                        <label className="block text-[11px] font-bold text-slate-600 mb-1">Parent folder (Move)</label>
+                        <select
+                          value={editParentId}
+                          onChange={(e) => setEditParentId(e.target.value)}
+                          className="w-full min-h-11 rounded-xl border border-slate-300 bg-white px-3 text-sm"
+                        >
+                          <option value="">Root (Top-level)</option>
+                          {categories
+                            .filter((candidate) => !disallowedParents.has(candidate.id))
+                            .map((candidate) => (
+                              <option key={candidate.id} value={candidate.id}>
+                                {candidate.name_gu}
+                              </option>
+                            ))}
+                        </select>
+                      </div>
                       <AppearancePicker
                         icon={editIcon}
                         color={editColor}
@@ -820,6 +990,7 @@ export function AdminFiltersManager({ adminApi, fetchJson, onBanner, onError }: 
                         type="button"
                         onClick={() => {
                           setSelectedId(cat.id);
+                          setCurrentParentId(cat.id);
                           setMobileView('forms');
                         }}
                         className="w-full text-left flex items-center justify-between gap-2 min-h-11 cursor-pointer"
@@ -827,10 +998,9 @@ export function AdminFiltersManager({ adminApi, fetchJson, onBanner, onError }: 
                         <div className="flex items-center gap-2.5 min-w-0">
                           {(() => {
                             const CatIcon = resolveCategoryIcon(cat.icon_name);
-                            const colorOpt = resolveCategoryColor(cat.color_key);
                             return (
-                              <span className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 ${colorOpt.iconBg} ${colorOpt.iconText}`}>
-                                <CatIcon className="w-4.5 h-4.5" />
+                              <span className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 ${FOLDER_TILE_ORANGE_STYLE.iconBg} ${FOLDER_TILE_ORANGE_STYLE.iconText}`}>
+                                <CatIcon className="w-5 h-5 stroke-[2]" />
                               </span>
                             );
                           })()}
@@ -849,7 +1019,7 @@ export function AdminFiltersManager({ adminApi, fetchJson, onBanner, onError }: 
                                 <span className="rounded bg-slate-200 px-1.5 py-0.5 text-[10px] font-bold text-slate-700">
                                   Hidden
                                 </span>
-                              ) : cat.form_count === 0 ? (
+                              ) : (cat.total_form_count ?? cat.form_count) === 0 ? (
                                 <span className="rounded bg-amber-100 px-1.5 py-0.5 text-[10px] font-bold text-amber-800">
                                   Empty (auto-hidden)
                                 </span>
@@ -859,13 +1029,14 @@ export function AdminFiltersManager({ adminApi, fetchJson, onBanner, onError }: 
                                 </span>
                               )}
                               <span className="text-[11px] font-semibold text-slate-600">
-                                {cat.form_count} form{cat.form_count === 1 ? '' : 's'}
+                                {(cat.child_folder_count ?? 0) > 0 ? `${cat.child_folder_count} sub • ` : ''}
+                                {cat.total_form_count ?? cat.form_count} form{(cat.total_form_count ?? cat.form_count) === 1 ? '' : 's'}
                                 {cat.draft_count > 0 ? ` (+${cat.draft_count} draft)` : ''}
                               </span>
                             </div>
                           </div>
                         </div>
-                        <ChevronRight className="w-5 h-5 text-slate-400 shrink-0 lg:hidden" />
+                        <ChevronRight className="w-5 h-5 text-slate-400 shrink-0" />
                       </button>
 
                       {/* 44px+ mobile-friendly action buttons */}
@@ -881,7 +1052,7 @@ export function AdminFiltersManager({ adminApi, fetchJson, onBanner, onError }: 
                         </button>
                         <button
                           type="button"
-                          disabled={idx === categories.length - 1}
+                          disabled={idx === visibleFolders.length - 1}
                           onClick={() => handleMove(idx, 1)}
                           aria-label={`Move ${cat.name_gu} down`}
                           className="min-h-11 rounded-lg border border-slate-200 bg-white flex items-center justify-center text-slate-600 hover:border-brand-blue hover:text-brand-blue disabled:opacity-30 cursor-pointer"
@@ -904,6 +1075,7 @@ export function AdminFiltersManager({ adminApi, fetchJson, onBanner, onError }: 
                             setEditEn(cat.name_en || '');
                             setEditIcon(normalizeCategoryIconKey(cat.icon_name));
                             setEditColor(resolveCategoryColor(cat.color_key).key);
+                            setEditParentId(cat.parent_id ?? '');
                           }}
                           aria-label={`Edit ${cat.name_gu}`}
                           className="min-h-11 rounded-lg border border-slate-200 bg-white flex items-center justify-center text-slate-600 hover:border-brand-blue hover:text-brand-blue cursor-pointer"
@@ -1278,7 +1450,10 @@ export function AdminFiltersManager({ adminApi, fetchJson, onBanner, onError }: 
                 <Trash2 className="w-5 h-5 text-red-600" />
               </div>
               <div>
-                <h3 className="text-base font-extrabold text-slate-900">Delete filter &ldquo;{confirmDeleteCat.name_gu}&rdquo;?</h3>
+                <h3 className="text-base font-extrabold text-slate-900">Delete folder &ldquo;{confirmDeleteCat.name_gu}&rdquo;?</h3>
+                <p className="text-xs text-slate-600 mt-1">
+                  Forms will <strong>never</strong> be deleted. Any direct subfolders inside this folder will move up one level safely.
+                </p>
                 <p className="text-xs text-slate-600 mt-1">
                   Forms will <strong>NOT</strong> be deleted — they stay safe under <strong>&ldquo;બધા ફોર્મ&rdquo; (All Forms)</strong>. This is queued as a draft until you tap Save changes.
                 </p>

@@ -1,6 +1,6 @@
 import {
   FileText,
-  Folder,
+  FolderOpen,
   Gavel,
   Heart,
   Home,
@@ -57,7 +57,7 @@ export interface CategoryColorOption {
 }
 
 export const CATEGORY_ICON_OPTIONS: CategoryIconOption[] = [
-  { key: 'folder', label: 'Folder', Icon: Folder },
+  { key: 'folder', label: 'Open Folder', Icon: FolderOpen },
   { key: 'gavel', label: 'Court', Icon: Gavel },
   { key: 'scale', label: 'Legal', Icon: Scale },
   { key: 'landmark', label: 'Panchayat', Icon: Landmark },
@@ -178,12 +178,12 @@ const LEGACY_ICON_ALIASES: Record<string, CategoryIconKey> = {
   bolt: 'zap',
 };
 
-export function resolveCategoryIcon(iconName?: string | null): LucideIcon {
-  const raw = (iconName ?? '').trim().toLowerCase();
-  if (ICON_BY_KEY.has(raw)) return ICON_BY_KEY.get(raw)!;
-  const alias = LEGACY_ICON_ALIASES[raw];
-  if (alias && ICON_BY_KEY.has(alias)) return ICON_BY_KEY.get(alias)!;
-  return Folder;
+/**
+ * Unified open-folder outline icon matching the user's brand-orange folder style.
+ * Used across all mobile folder tiles, nested folder views, desktop tree, and admin explorer.
+ */
+export function resolveCategoryIcon(_iconName?: string | null): LucideIcon {
+  return FolderOpen;
 }
 
 export function normalizeCategoryIconKey(iconName?: string | null): CategoryIconKey {
@@ -194,5 +194,15 @@ export function normalizeCategoryIconKey(iconName?: string | null): CategoryIcon
 
 export function resolveCategoryColor(colorKey?: string | null): CategoryColorOption {
   const raw = (colorKey ?? '').trim().toLowerCase();
-  return COLOR_BY_KEY.get(raw) ?? CATEGORY_COLOR_OPTIONS[0];
+  if (!raw) return CATEGORY_COLOR_OPTIONS[1]; // Brand Orange default
+  return COLOR_BY_KEY.get(raw) ?? CATEGORY_COLOR_OPTIONS[1];
 }
+
+export const FOLDER_TILE_ORANGE_STYLE = {
+  tileBg: 'bg-white',
+  tileBorder: 'border-orange-200/80 hover:border-brand-orange',
+  iconBg: 'bg-orange-50',
+  iconText: 'text-[#ea580c]',
+  countBg: 'bg-orange-50',
+  countText: 'text-[#c2410c]',
+} as const;

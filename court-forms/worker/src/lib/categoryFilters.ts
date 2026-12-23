@@ -5,9 +5,130 @@ export interface CategoryRow {
   name_gu: string;
   icon_name: string;
   color_key?: string;
+  parent_id?: string | null;
   sort_order: number;
   is_active: number;
   deleted_at?: string | null;
+}
+
+export function normalizeParentId(raw: unknown): string | null {
+  if (raw === null || raw === undefined) return null;
+  const s = String(raw).trim();
+  return s ? s : null;
+}
+
+/**
+ * Returns true if setting nodeId.parent_id = nextParentId would create a cycle
+ * (including moving a folder inside itself or any of its descendants).
+ */
+export function wouldCreateCycle(
+  catMap: Map<string, { id: string; parent_id?: string | null; deleted_at?: string | null }>,
+  nodeId: string,
+  nextParentId: string | null,
+): boolean {
+  if (!nextParentId) return false;
+  if (nextParentId === nodeId) return true;
+  const visited = new Set<string>([nodeId]);
+  let cur: string | null = nextParentId;
+  while (cur) {
+    if (visited.has(cur)) return true;
+    visited.add(cur);
+    const parentRow = catMap.get(cur);
+    if (!parentRow || parentRow.deleted_at) return false;
+    cur = normalizeParentId(parentRow.parent_id);
+  }
+  return false;
+}
+
+/**
+ * Collects rootId plus every descendant folder ID at any depth (cycle-safe).
+ */
+export function collectSubtreeIds(
+  categories: Array<{ id: string; parent_id?: string | null; is_active?: number; deleted_at?: string | null }>,
+  rootId: string,
+  activeOnly = false,
+): Set<string> {
+  const childrenByParent = new Map<string, string[]>();
+  for (const c of categories) {
+    if (c.deleted_at) continue;
+    if (activeOnly && c.is_active !== 1) continue;
+    const pid = normalizeParentId(c.parent_id);
+    if (!pid) continue;
+    const list = childrenByParent.get(pid) ?? [];
+    list.push(c.id);
+    childrenByParent.set(pid, list);
+  }
+  const result = new Set<string>();
+  const stack = [rootId];
+  while (stack.length > 0) {
+    const id = stack.pop()!;
+    if (result.has(id)) continue;
+    result.add(id);
+    const kids = childrenByParent.get(id);
+    if (kids) {
+      for (const kid of kids) stack.push(kid);
+    }
+  }
+  return result;
+}
+
+/**
+ * Computes deduplicated recursive published form counts across unlimited folder nesting depth,
+ * plus direct child folder counts.
+ */
+export function computeNestedFolderStats(
+  categories: Array<{ id: string; parent_id?: string | null; is_active?: number; deleted_at?: string | null }>,
+  directFormSlugsByCat: Map<string, Set<string>>,
+  activeOnly = false,
+): Map<string, { direct_form_count: number; total_form_count: number; child_folder_count: number; all_slugs: Set<string> }> {
+  const validIds = new Set(
+    categories
+      .filter((c) => !c.deleted_at && (!activeOnly || c.is_active === 1))
+      .map((c) => c.id),
+  );
+  const childrenByParent = new Map<string, string[]>();
+  for (const c of categories) {
+    if (!validIds.has(c.id)) continue;
+    const pid = normalizeParentId(c.parent_id);
+    if (!pid || !validIds.has(pid)) continue;
+    const list = childrenByParent.get(pid) ?? [];
+    list.push(c.id);
+    childrenByParent.set(pid, list);
+  }
+
+  const memo = new Map<string, Set<string>>();
+  const visiting = new Set<string>();
+
+  const getAllSlugs = (id: string): Set<string> => {
+    if (memo.has(id)) return memo.get(id)!;
+    if (visiting.has(id)) return new Set();
+    visiting.add(id);
+    const combined = new Set<string>(directFormSlugsByCat.get(id) ?? []);
+    const kids = childrenByParent.get(id) ?? [];
+    for (const kid of kids) {
+      for (const s of getAllSlugs(kid)) combined.add(s);
+    }
+    visiting.delete(id);
+    memo.set(id, combined);
+    return combined;
+  };
+
+  const out = new Map<string, { direct_form_count: number; total_form_count: number; child_folder_count: number; all_slugs: Set<string> }>();
+  for (const id of validIds) {
+    const direct = directFormSlugsByCat.get(id) ?? new Set<string>();
+    const allSlugs = getAllSlugs(id);
+    const kids = childrenByParent.get(id) ?? [];
+    const childCount = activeOnly
+      ? kids.filter((kid) => getAllSlugs(kid).size > 0).length
+      : kids.length;
+    out.set(id, {
+      direct_form_count: direct.size,
+      total_form_count: allSlugs.size,
+      child_folder_count: childCount,
+      all_slugs: allSlugs,
+    });
+  }
+  return out;
 }
 
 export const ALLOWED_ICON_KEYS = [
@@ -86,8 +207,8 @@ export function safeJsonParse<T>(raw: string | null | undefined, fallback: T): T
 }
 
 export type BatchCategoryOp =
-  | { type: 'create'; temp_id: string; name_gu: string; name_en?: string; icon_name?: string; color_key?: string }
-  | { type: 'update'; id: string; name_gu?: string; name_en?: string; is_active?: boolean; icon_name?: string; color_key?: string }
+  | { type: 'create'; temp_id: string; name_gu: string; name_en?: string; icon_name?: string; color_key?: string; parent_id?: string | null }
+  | { type: 'update'; id: string; name_gu?: string; name_en?: string; is_active?: boolean; icon_name?: string; color_key?: string; parent_id?: string | null }
   | { type: 'reorder'; ordered_ids: string[] }
   | { type: 'delete'; id: string }
   | { type: 'add_form'; category_id: string; form_slug: string }

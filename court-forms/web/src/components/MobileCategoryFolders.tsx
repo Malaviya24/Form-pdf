@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { AlertCircle, ChevronRight, FileDown, LayoutGrid, RefreshCw, Search, X } from 'lucide-react';
 import { api } from '../lib/api';
 import { useLang } from '../lib/LanguageContext';
-import { resolveCategoryColor, resolveCategoryIcon } from '../lib/categoryAppearance';
+import { FOLDER_TILE_ORANGE_STYLE, resolveCategoryIcon } from '../lib/categoryAppearance';
 import type { Category, FormItem } from '../types';
 import { BrandLoader } from './BrandLoader';
 
@@ -235,16 +235,17 @@ export function MobileCategoryFolders({
                 {t('ફરી પ્રયત્ન કરો', 'Retry')}
               </button>
             </div>
-          ) : categories.length === 0 ? (
+          ) : categories.filter((c) => !c.parent_id).length === 0 ? (
             <div className="rounded-2xl border border-slate-200 bg-white p-5 text-center text-sm font-semibold text-slate-600">
               {t('હાલમાં કોઈ કેટેગરી ઉપલબ્ધ નથી.', 'No active categories available right now.')}
             </div>
           ) : (
             <div className="grid grid-cols-2 gap-3">
-              {categories.map((c) => {
+              {categories.filter((c) => !c.parent_id).map((c) => {
                 const Icon = resolveCategoryIcon(c.icon_name);
-                const color = resolveCategoryColor(c.color_key);
+                const color = FOLDER_TILE_ORANGE_STYLE;
                 const count = c.form_count ?? 0;
+                const subCount = c.child_folder_count ?? 0;
                 return (
                   <Link
                     key={c.id}
@@ -255,7 +256,7 @@ export function MobileCategoryFolders({
                       <span
                         className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${color.iconBg} ${color.iconText}`}
                       >
-                        <Icon className="w-5 h-5" />
+                        <Icon className="w-5.5 h-5.5 stroke-[2]" />
                       </span>
                       <span
                         className={`rounded-full px-2 py-0.5 text-[11px] font-bold shrink-0 ${color.countBg} ${color.countText}`}
@@ -268,7 +269,9 @@ export function MobileCategoryFolders({
                         {lang === 'en' ? c.name_en || c.name_gu : c.name_gu}
                       </span>
                       <span className="block text-[11px] font-medium text-slate-500 mt-0.5">
-                        {count} {t('ફોર્મ', count === 1 ? 'form' : 'forms')}
+                        {subCount > 0
+                          ? t(`${subCount} ફોલ્ડર • ${count} ફોર્મ`, `${subCount} folders • ${count} forms`)
+                          : `${count} ${t('ફોર્મ', count === 1 ? 'form' : 'forms')}`}
                       </span>
                     </div>
                   </Link>

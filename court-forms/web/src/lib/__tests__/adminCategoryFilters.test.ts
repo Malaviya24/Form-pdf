@@ -85,6 +85,11 @@ describe('Task C: Admin-managed Form Filters (Real SQLite + Worker Routes)', () 
       'utf8',
     );
     db.exec(mig20Sql);
+    const mig21Sql = fs.readFileSync(
+      path.resolve(__dirname, '../../../../worker/migrations/0021_nested_folders.sql'),
+      'utf8',
+    );
+    db.exec(mig21Sql);
 
     env = {
       DB: createD1FromSqlite(db) as unknown as Env['DB'],
@@ -349,7 +354,7 @@ describe('Task C: Admin-managed Form Filters (Real SQLite + Worker Routes)', () 
       categories: Array<{ slug: string; icon_name: string; color_key: string }>;
     };
     const jansevaRestored = pubAfter.categories.find((c) => c.slug === 'janseva');
-    expect(jansevaRestored?.icon_name).toBe('users');
+    expect(jansevaRestored?.icon_name).toBe('folder');
     expect(jansevaRestored?.color_key).toBe('orange');
 
     // 3. Delete cat-6 -> forms with no category stay visible under GET /api/forms ("બધા ફોર્મ")

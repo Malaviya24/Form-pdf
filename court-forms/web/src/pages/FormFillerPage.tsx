@@ -17,6 +17,8 @@ import type { FormField, FormItem } from '../types';
 import { SkewButton } from '../components/SkewButton';
 import { BrandLoader } from '../components/BrandLoader';
 import { DatePickerInput } from '../components/DatePickerInput';
+import { ImportantNoticeCheckbox } from '../components/ImportantNoticeCheckbox';
+import { downloadBlobFile } from '../lib/downloadFile';
 
 pdfjsLib.GlobalWorkerOptions.workerSrc = pdfjsWorker;
 
@@ -92,6 +94,10 @@ export function FormFillerPage() {
   const [expandedOptionalSections, setExpandedOptionalSections] = useState<Record<string, boolean>>({});
   const [sameNativeAddr, setSameNativeAddr] = useState(false);
   const [sameBusinessAddr, setSameBusinessAddr] = useState(false);
+  const [noticeAccepted, setNoticeAccepted] = useState(false);
+  const [showNoticeError, setShowNoticeError] = useState(false);
+  const [downloadingBlank, setDownloadingBlank] = useState(false);
+  const noticeRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
     const uid = activeVaultUserId();
@@ -223,9 +229,37 @@ export function FormFillerPage() {
     }
   };
 
+  const handleDownloadBlankPdf = async () => {
+    if (!form) return;
+    setDownloadingBlank(true);
+    setError('');
+    setStatusMsg('');
+    try {
+      const pdfUrl = apiUrl(`/api/cdn/pdfs/${form.slug}/v${form.current_version}/blank.pdf`);
+      const resp = await fetchWithTimeout(pdfUrl, {}, PDF_TIMEOUT_MS);
+      if (!resp.ok) {
+        throw new Error(t('ખાલી PDF ઉપલબ્ધ નથી. કૃપા કરીને થોડી વાર પછી ફરી પ્રયાસ કરો.', 'Blank PDF is unavailable right now. Please try again shortly.'));
+      }
+      const bytes = new Uint8Array(await resp.arrayBuffer());
+      const blob = new Blob([bytes], { type: 'application/pdf' });
+      await downloadBlobFile(blob, `${form.slug}-blank.pdf`, 'application/pdf');
+      setStatusMsg(t('ખાલી PDF ડાઉનલોડ થઈ ગઈ છે.', 'Blank PDF downloaded.'));
+    } catch (err) {
+      setError(toUserFriendlyError(err));
+    } finally {
+      setDownloadingBlank(false);
+    }
+  };
+
   const generatePdf = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!form) return;
+
+    if (!noticeAccepted) {
+      setShowNoticeError(true);
+      noticeRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      return;
+    }
 
     for (const f of fields) {
       const constraint = detectNumericConstraint(f);
@@ -998,6 +1032,17 @@ export function FormFillerPage() {
             );
           })}
 
+          <ImportantNoticeCheckbox
+            checked={noticeAccepted}
+            onChange={(checked) => {
+              setNoticeAccepted(checked);
+              if (checked) setShowNoticeError(false);
+            }}
+            showError={showNoticeError}
+            containerRef={noticeRef}
+            id={`notice-legacy-${slug}`}
+          />
+
           <div className="rounded-2xl border border-slate-200 bg-white p-5 space-y-3">
             {error && <p className="text-xs font-bold text-red-600">{error}</p>}
             {statusMsg && (
@@ -1006,6 +1051,15 @@ export function FormFillerPage() {
               </p>
             )}
             <div className="flex flex-wrap gap-3 pt-1">
+              <button
+                type="button"
+                disabled={downloadingBlank}
+                onClick={handleDownloadBlankPdf}
+                className="inline-flex items-center gap-1.5 rounded-[0.3rem] border-2 border-brand-blue bg-white px-4 py-2 text-sm font-bold text-brand-blue hover:bg-blue-50 disabled:opacity-60 cursor-pointer"
+              >
+                {downloadingBlank ? <Loader2 className="w-4 h-4 animate-spin" /> : <Download className="w-4 h-4" />}
+                {downloadingBlank ? t('ખાલી PDF...', 'Loading...') : t('ખાલી ફોર્મ ડાઉનલોડ કરો', 'Download Blank Form')}
+              </button>
               <button
                 type="button"
                 onClick={resetForm}

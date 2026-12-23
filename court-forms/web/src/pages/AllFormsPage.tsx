@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   CalendarClock,
@@ -15,7 +15,7 @@ import {
 } from 'lucide-react';
 import { api, toUserFriendlyError } from '../lib/api';
 import { useLang } from '../lib/LanguageContext';
-import { resolveCategoryColor, resolveCategoryIcon } from '../lib/categoryAppearance';
+import { FOLDER_TILE_ORANGE_STYLE, resolveCategoryIcon } from '../lib/categoryAppearance';
 import type { AuthUser, Category, FormItem } from '../types';
 import { BrandLoader } from '../components/BrandLoader';
 import { MobileCategoryFolders } from '../components/MobileCategoryFolders';
@@ -39,6 +39,7 @@ export function AllFormsPage({ user }: { user?: AuthUser | null }) {
   const [catsError, setCatsError] = useState('');
   const [catsRetryTick, setCatsRetryTick] = useState(0);
   const [dropdownOpen, setDropdownOpen] = useState(false);
+  const [expandedFolderIds, setExpandedFolderIds] = useState<Set<string>>(() => new Set());
   const dropdownRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
@@ -201,35 +202,75 @@ export function AllFormsPage({ user }: { user?: AuthUser | null }) {
                 </span>
               </button>
 
-              {displayCategories.map((c) => {
-                const isActive = cat === c.slug;
-                const CatIcon = resolveCategoryIcon(c.icon_name);
-                const colorOpt = resolveCategoryColor(c.color_key);
-                return (
-                  <button
-                    key={c.id}
-                    type="button"
-                    onClick={() => setCat(c.slug)}
-                    className={`w-full flex items-center justify-between gap-2 rounded-xl px-3 py-2 text-sm font-semibold transition cursor-pointer ${
-                      isActive
-                        ? 'bg-brand-blue text-white shadow-xs'
-                        : 'text-slate-700 hover:bg-slate-50'
-                    }`}
-                  >
-                    <span className="flex items-center gap-2 min-w-0">
-                      <CatIcon className={`w-4 h-4 shrink-0 ${isActive ? 'text-white' : colorOpt.iconText}`} />
-                      <span className="truncate">{lang === 'en' ? c.name_en : c.name_gu}</span>
-                    </span>
-                    <span
-                      className={`rounded-md px-2 py-0.5 text-[11px] font-bold shrink-0 ${
-                        isActive ? 'bg-white/20 text-white' : 'bg-slate-100 text-slate-600'
-                      }`}
-                    >
-                      {c.form_count ?? 0}
-                    </span>
-                  </button>
-                );
-              })}
+              {(() => {
+                const byParent = new Map<string | null, Category[]>();
+                for (const c of displayCategories) {
+                  const pid = c.parent_id ?? null;
+                  const arr = byParent.get(pid) ?? [];
+                  arr.push(c);
+                  byParent.set(pid, arr);
+                }
+                const renderTree = (parentId: string | null, depth: number): React.ReactNode => {
+                  const rows = byParent.get(parentId) ?? [];
+                  return rows.map((c) => {
+                    const isActive = cat === c.slug;
+                    const CatIcon = resolveCategoryIcon(c.icon_name);
+                    const kids = byParent.get(c.id) ?? [];
+                    const isExpanded = expandedFolderIds.has(c.id);
+                    return (
+                      <div key={c.id} className="space-y-1">
+                        <div
+                          className="flex items-center gap-0.5"
+                          style={{ paddingLeft: `${Math.min(depth, 6) * 12}px` }}
+                        >
+                          {kids.length > 0 ? (
+                            <button
+                              type="button"
+                              aria-label={isExpanded ? 'Collapse folder' : 'Expand folder'}
+                              onClick={() =>
+                                setExpandedFolderIds((prev) => {
+                                  const next = new Set(prev);
+                                  if (next.has(c.id)) next.delete(c.id);
+                                  else next.add(c.id);
+                                  return next;
+                                })
+                              }
+                              className="w-6 h-6 rounded-md flex items-center justify-center text-slate-400 hover:bg-slate-100 shrink-0 cursor-pointer"
+                            >
+                              <ChevronRight className={`w-3.5 h-3.5 transition-transform ${isExpanded ? 'rotate-90' : ''}`} />
+                            </button>
+                          ) : (
+                            <span className="w-6 shrink-0" />
+                          )}
+                          <button
+                            type="button"
+                            onClick={() => setCat(c.slug)}
+                            className={`flex-1 min-w-0 flex items-center justify-between gap-2 rounded-xl px-2.5 py-2 text-sm font-semibold transition cursor-pointer ${
+                              isActive
+                                ? 'bg-brand-blue text-white shadow-xs'
+                                : 'text-slate-700 hover:bg-slate-50'
+                            }`}
+                          >
+                            <span className="flex items-center gap-2 min-w-0">
+                              <CatIcon className={`w-4 h-4 shrink-0 ${isActive ? 'text-white' : FOLDER_TILE_ORANGE_STYLE.iconText}`} />
+                              <span className="truncate">{lang === 'en' ? c.name_en : c.name_gu}</span>
+                            </span>
+                            <span
+                              className={`rounded-md px-2 py-0.5 text-[11px] font-bold shrink-0 ${
+                                isActive ? 'bg-white/20 text-white' : 'bg-slate-100 text-slate-600'
+                              }`}
+                            >
+                              {c.form_count ?? 0}
+                            </span>
+                          </button>
+                        </div>
+                        {kids.length > 0 && isExpanded && renderTree(c.id, depth + 1)}
+                      </div>
+                    );
+                  });
+                };
+                return renderTree(null, 0);
+              })()}
             </div>
           </aside>
 

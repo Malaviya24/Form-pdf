@@ -18,6 +18,7 @@ import {
 } from 'lucide-react';
 import { forms } from '../../forms/registry.js';
 import { HtmlA4Preview } from '../components/HtmlA4Preview';
+import { ImportantNoticeCheckbox } from '../components/ImportantNoticeCheckbox';
 import { PdfPagesCanvasPreview } from '../components/PdfPagesCanvasPreview';
 import { apiUrl, fetchWithTimeout, FRIENDLY_MESSAGES, getAuthToken, PDF_TIMEOUT_MS, toUserFriendlyError } from '../lib/api';
 import { downloadBlobFile } from '../lib/downloadFile';
@@ -119,6 +120,10 @@ export function HtmlFormPage({
   const [showInfoModal, setShowInfoModal] = useState(false);
   const previewSectionRef = useRef<HTMLDivElement | null>(null);
   const [downloading, setDownloading] = useState(false);
+  const [downloadingBlank, setDownloadingBlank] = useState(false);
+  const [noticeAccepted, setNoticeAccepted] = useState(false);
+  const [showNoticeError, setShowNoticeError] = useState(false);
+  const noticeRef = useRef<HTMLDivElement | null>(null);
   const [downloadStatus, setDownloadStatus] = useState<string | null>(null);
   const [lastPdf, setLastPdf] = useState<{ blob: Blob; bytes: Uint8Array; fileName: string } | null>(null);
   const [previewMode, setPreviewMode] = useState<'live' | 'pdf'>('live');
@@ -222,6 +227,8 @@ export function HtmlFormPage({
     setDownloadStatus(null);
     setLastPdf(null);
     setPreviewMode('live');
+    setNoticeAccepted(false);
+    setShowNoticeError(false);
   };
 
   const removeExtraGroup = (groupKey: string) => {
@@ -235,8 +242,65 @@ export function HtmlFormPage({
     });
   };
 
+  const handleDownloadBlankPdf = async () => {
+    const token = getAuthToken();
+    if (!token) {
+      navigate(`/login?next=${encodeURIComponent(location.pathname + location.search)}&reason=auth_required`);
+      return;
+    }
+    setDownloadingBlank(true);
+    setFormError(null);
+    setDownloadStatus(null);
+    try {
+      const resp = await fetchWithTimeout(
+        apiUrl('/api/pdf'),
+        {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${token}`,
+          },
+          body: JSON.stringify({
+            formId: form.id,
+            blank: true,
+            data: {},
+            ...(previewKey ? { previewKey } : {}),
+          }),
+        },
+        PDF_TIMEOUT_MS,
+      );
+      if (resp.status === 401) {
+        throw new Error(FRIENDLY_MESSAGES.auth);
+      }
+      const ct = resp.headers.get('content-type') || '';
+      if (!resp.ok || !ct.includes('application/pdf')) {
+        const errPayload = (await resp.json().catch(() => ({}))) as { error?: string };
+        const cleanServerMsg = errPayload.error ? toUserFriendlyError(errPayload.error, '') : '';
+        throw new Error(
+          resp.status >= 500 || !cleanServerMsg
+            ? 'ખાલી PDF બનાવવામાં તકનીકી ખામી આવી છે. કૃપા કરીને થોડી વાર પછી ફરી પ્રયાસ કરો.'
+            : cleanServerMsg,
+        );
+      }
+      const pdfBytes = new Uint8Array(await resp.arrayBuffer());
+      const blob = new Blob([pdfBytes], { type: 'application/pdf' });
+      const fileName = `${form.id}-blank.pdf`;
+      await downloadBlobFile(blob, fileName, 'application/pdf');
+      setDownloadStatus('ખાલી PDF ડાઉનલોડ થઈ ગઈ છે.');
+    } catch (err) {
+      setFormError(toUserFriendlyError(err));
+    } finally {
+      setDownloadingBlank(false);
+    }
+  };
+
   const handleDownloadPdf = async () => {
     if (!validateRequired()) return;
+    if (!noticeAccepted) {
+      setShowNoticeError(true);
+      noticeRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      return;
+    }
     const token = getAuthToken();
     if (!token) {
       navigate(`/login?next=${encodeURIComponent(location.pathname + location.search)}&reason=auth_required`);
@@ -654,6 +718,18 @@ export function HtmlFormPage({
               </div>
             </div>
 
+            {/* Compulsory Important Notice Checklist Gate */}
+            <ImportantNoticeCheckbox
+              checked={noticeAccepted}
+              onChange={(checked) => {
+                setNoticeAccepted(checked);
+                if (checked) setShowNoticeError(false);
+              }}
+              showError={showNoticeError}
+              containerRef={noticeRef}
+              id={`notice-${form.id}`}
+            />
+
             {/* Bottom Actions */}
             <div className="space-y-3">
               <button
@@ -665,6 +741,15 @@ export function HtmlFormPage({
               </button>
 
               <div className="flex flex-wrap items-center justify-end gap-2.5">
+                <button
+                  type="button"
+                  disabled={downloadingBlank}
+                  onClick={handleDownloadBlankPdf}
+                  className="flex-1 sm:flex-initial min-h-11 inline-flex items-center justify-center gap-1.5 rounded-xl border-2 border-brand-blue bg-white hover:bg-blue-50 text-brand-blue font-bold text-sm px-4 shadow-xs disabled:opacity-60 transition cursor-pointer"
+                >
+                  {downloadingBlank ? <Loader2 className="w-4 h-4 animate-spin" /> : <Download className="w-4 h-4" />}
+                  {downloadingBlank ? 'ખાલી PDF...' : 'ખાલી ફોર્મ ડાઉનલોડ કરો'}
+                </button>
                 <button
                   type="button"
                   onClick={handleReset}
@@ -682,6 +767,13 @@ export function HtmlFormPage({
                   {downloading ? 'PDF બની રહી છે...' : 'PDF ડાઉનલોડ કરો'}
                 </button>
               </div>
+
+              {downloadStatus && !lastPdf && (
+                <div className="rounded-xl border border-emerald-300 bg-emerald-50 px-4 py-3 text-emerald-950 flex items-center gap-2 text-sm font-bold">
+                  <CheckCircle2 className="w-5 h-5 text-emerald-600 shrink-0" />
+                  <span>{downloadStatus}</span>
+                </div>
+              )}
 
               {downloadStatus && lastPdf && (
                 <div className="rounded-xl border border-emerald-300 bg-emerald-50 px-4 py-3.5 text-emerald-950 space-y-2.5">
