@@ -3,23 +3,58 @@ import type { Env } from '../types';
 import { compileFlowHtml } from '../lib/flowTemplate';
 import { validateFieldValuesConstraints } from '../lib/fieldConstraints';
 import { dedupeFormValues } from '../lib/textDedupe';
-import { NO_CACHE_HEADERS } from '../lib/categoryFilters';
+import { collectSubtreeIds, computeNestedFolderStats, normalizeParentId, NO_CACHE_HEADERS } from '../lib/categoryFilters';
 
 export const formsRoutes = new Hono<{ Bindings: Env }>();
 
 formsRoutes.get('/categories', async (c) => {
-  const { results } = await c.env.DB.prepare(
-    `SELECT c.id, c.slug, c.name_en, c.name_gu, c.icon_name, COALESCE(c.color_key, 'blue') AS color_key, c.sort_order, c.is_active,
-            COUNT(DISTINCT f.id) AS form_count
+  const { results: catRows } = await c.env.DB.prepare(
+    `SELECT c.id, c.slug, c.name_en, c.name_gu, c.icon_name, COALESCE(c.color_key, 'orange') AS color_key,
+            c.parent_id, c.sort_order, c.is_active
      FROM categories c
-     JOIN form_categories fc ON fc.category_id = c.id
-     JOIN forms f ON f.slug = fc.form_slug AND f.status = 'published'
      WHERE c.is_active = 1 AND c.deleted_at IS NULL
-     GROUP BY c.id
-     HAVING form_count > 0
      ORDER BY c.sort_order ASC, c.name_gu ASC`,
-  ).all();
-  return c.json({ categories: results }, 200, NO_CACHE_HEADERS);
+  ).all<{
+    id: string;
+    slug: string;
+    name_en: string;
+    name_gu: string;
+    icon_name: string;
+    color_key: string;
+    parent_id: string | null;
+    sort_order: number;
+    is_active: number;
+  }>();
+
+  const { results: linkRows } = await c.env.DB.prepare(
+    `SELECT fc.category_id, f.slug AS form_slug
+     FROM form_categories fc
+     JOIN forms f ON f.slug = fc.form_slug AND f.status = 'published'
+     JOIN categories c ON c.id = fc.category_id AND c.is_active = 1 AND c.deleted_at IS NULL`,
+  ).all<{ category_id: string; form_slug: string }>();
+
+  const directSlugsByCat = new Map<string, Set<string>>();
+  for (const row of linkRows) {
+    const s = directSlugsByCat.get(row.category_id) ?? new Set<string>();
+    s.add(row.form_slug);
+    directSlugsByCat.set(row.category_id, s);
+  }
+
+  const stats = computeNestedFolderStats(catRows, directSlugsByCat, true);
+  const categories = catRows
+    .map((row) => {
+      const st = stats.get(row.id);
+      return {
+        ...row,
+        parent_id: normalizeParentId(row.parent_id),
+        direct_form_count: st?.direct_form_count ?? 0,
+        form_count: st?.total_form_count ?? 0,
+        child_folder_count: st?.child_folder_count ?? 0,
+      };
+    })
+    .filter((row) => row.form_count > 0);
+
+  return c.json({ categories }, 200, NO_CACHE_HEADERS);
 });
 
 formsRoutes.get('/stats', async (c) => {
@@ -60,6 +95,7 @@ formsRoutes.get('/tools', async (c) => {
 formsRoutes.get('/forms', async (c) => {
   const q = (c.req.query('q') ?? '').trim().toLowerCase();
   const category = (c.req.query('category') ?? '').trim();
+  const includeSubfolders = c.req.query('include_subfolders') === '1' || c.req.query('include_subfolders') === 'true';
   const filter = (c.req.query('filter') ?? '').trim(); // most_downloaded | trending | upcoming
   const limit = Math.min(Math.max(Number(c.req.query('limit') ?? 20), 1), 100);
   const offset = Math.max(Number(c.req.query('offset') ?? 0), 0);
@@ -68,17 +104,37 @@ formsRoutes.get('/forms', async (c) => {
   const binds: unknown[] = [];
 
   if (category && category !== 'all') {
-    clauses.push(
-      `EXISTS (
-         SELECT 1 FROM form_categories fc
-         JOIN categories fc_cat ON fc_cat.id = fc.category_id
-         WHERE fc.form_slug = f.slug
-           AND fc_cat.slug = ?
-           AND fc_cat.is_active = 1
-           AND fc_cat.deleted_at IS NULL
-       )`,
-    );
-    binds.push(category);
+    if (includeSubfolders) {
+      const { results: allCats } = await c.env.DB.prepare(
+        'SELECT id, slug, parent_id, is_active, deleted_at FROM categories WHERE is_active = 1 AND deleted_at IS NULL',
+      ).all<{ id: string; slug: string; parent_id: string | null; is_active: number; deleted_at: string | null }>();
+      const root = allCats.find((row) => row.slug === category);
+      if (!root) {
+        return c.json({ forms: [], total: 0, limit, offset }, 200, NO_CACHE_HEADERS);
+      }
+      const subtreeIds = Array.from(collectSubtreeIds(allCats, root.id, true));
+      const placeholders = subtreeIds.map(() => '?').join(',');
+      clauses.push(
+        `EXISTS (
+           SELECT 1 FROM form_categories fc
+           WHERE fc.form_slug = f.slug
+             AND fc.category_id IN (${placeholders})
+         )`,
+      );
+      binds.push(...subtreeIds);
+    } else {
+      clauses.push(
+        `EXISTS (
+           SELECT 1 FROM form_categories fc
+           JOIN categories fc_cat ON fc_cat.id = fc.category_id
+           WHERE fc.form_slug = f.slug
+             AND fc_cat.slug = ?
+             AND fc_cat.is_active = 1
+             AND fc_cat.deleted_at IS NULL
+         )`,
+      );
+      binds.push(category);
+    }
   }
   if (filter === 'trending') clauses.push('f.is_trending = 1');
   if (filter === 'upcoming') clauses.push('f.is_upcoming = 1');

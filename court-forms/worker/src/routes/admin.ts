@@ -4,7 +4,17 @@ import { generateTempPassword, hashPassword, sha256Hex, signJwt, verifyJwt, veri
 import { getJwtSecret } from './auth';
 import { compareDocxWithFields, inspectDocxPlaceholders } from '../lib/docxInspector';
 import { normalizeAdminFieldType } from '../lib/fieldConstraints';
-import { NO_CACHE_HEADERS, safeJsonParse, sanitizeColorKey, sanitizeIconName, validateCategoryPayload, type BatchCategoryOp } from '../lib/categoryFilters';
+import {
+  NO_CACHE_HEADERS,
+  computeNestedFolderStats,
+  normalizeParentId,
+  safeJsonParse,
+  sanitizeColorKey,
+  sanitizeIconName,
+  validateCategoryPayload,
+  wouldCreateCycle,
+  type BatchCategoryOp,
+} from '../lib/categoryFilters';
 import { createAdminStudioRoutes } from './adminStudio';
 import type { AdminUserRow, Env, TemplateRenderMode } from '../types';
 
@@ -561,18 +571,53 @@ async function writeCategoryHistory(
 adminRoutes.get('/categories', async (c) => {
   const admin = await requireAdmin(c);
   if (admin instanceof Response) return admin;
-  const { results } = await c.env.DB.prepare(
-    `SELECT c.id, c.slug, c.name_en, c.name_gu, c.icon_name, COALESCE(c.color_key, 'blue') AS color_key, c.sort_order, c.is_active,
-            COUNT(DISTINCT CASE WHEN f.status = 'published' THEN f.slug END) AS form_count,
+  const { results: catRows } = await c.env.DB.prepare(
+    `SELECT c.id, c.slug, c.name_en, c.name_gu, c.icon_name, COALESCE(c.color_key, 'orange') AS color_key,
+            c.parent_id, c.sort_order, c.is_active,
             COUNT(DISTINCT CASE WHEN f.status = 'draft' THEN f.slug END) AS draft_count
      FROM categories c
      LEFT JOIN form_categories fc ON fc.category_id = c.id
-     LEFT JOIN forms f ON f.slug = fc.form_slug AND f.status IN ('published', 'draft')
+     LEFT JOIN forms f ON f.slug = fc.form_slug AND f.status = 'draft'
      WHERE c.deleted_at IS NULL
      GROUP BY c.id
      ORDER BY c.sort_order ASC, c.name_gu ASC`,
-  ).all();
-  return c.json({ categories: results }, 200, NO_CACHE_HEADERS);
+  ).all<{
+    id: string;
+    slug: string;
+    name_en: string;
+    name_gu: string;
+    icon_name: string;
+    color_key: string;
+    parent_id: string | null;
+    sort_order: number;
+    is_active: number;
+    draft_count: number;
+  }>();
+
+  const { results: pubLinks } = await c.env.DB.prepare(
+    `SELECT fc.category_id, f.slug AS form_slug
+     FROM form_categories fc
+     JOIN forms f ON f.slug = fc.form_slug AND f.status = 'published'`,
+  ).all<{ category_id: string; form_slug: string }>();
+
+  const directPubByCat = new Map<string, Set<string>>();
+  for (const l of pubLinks) {
+    const s = directPubByCat.get(l.category_id) ?? new Set<string>();
+    s.add(l.form_slug);
+    directPubByCat.set(l.category_id, s);
+  }
+  const stats = computeNestedFolderStats(catRows, directPubByCat, false);
+  const categories = catRows.map((row) => {
+    const st = stats.get(row.id);
+    return {
+      ...row,
+      parent_id: normalizeParentId(row.parent_id),
+      form_count: st?.direct_form_count ?? 0,
+      total_form_count: st?.total_form_count ?? 0,
+      child_folder_count: st?.child_folder_count ?? 0,
+    };
+  });
+  return c.json({ categories }, 200, NO_CACHE_HEADERS);
 });
 
 adminRoutes.post('/categories', async (c) => {
@@ -584,9 +629,18 @@ adminRoutes.post('/categories', async (c) => {
     slug?: string;
     icon_name?: string;
     color_key?: string;
+    parent_id?: string | null;
   } | null;
   const parsed = validateCategoryPayload(body);
   if (!parsed.ok) return c.json({ error: parsed.error }, 400);
+
+  const parentId = normalizeParentId(body?.parent_id);
+  if (parentId) {
+    const parentRow = await c.env.DB.prepare('SELECT id FROM categories WHERE id = ? AND deleted_at IS NULL')
+      .bind(parentId)
+      .first();
+    if (!parentRow) return c.json({ error: 'Parent folder not found' }, 404);
+  }
 
   let slug = parsed.slug;
   const clash = await c.env.DB.prepare('SELECT id FROM categories WHERE slug = ?').bind(slug).first();
@@ -596,17 +650,17 @@ adminRoutes.post('/categories', async (c) => {
   const maxRow = await c.env.DB.prepare('SELECT COALESCE(MAX(sort_order), 0) AS m FROM categories WHERE deleted_at IS NULL').first<{ m: number }>();
   const sortOrder = (maxRow?.m ?? 0) + 1;
   const id = `cat-${crypto.randomUUID().slice(0, 8)}`;
-  const iconName = sanitizeIconName(body?.icon_name);
-  const colorKey = sanitizeColorKey(body?.color_key);
+  const iconName = sanitizeIconName(body?.icon_name || 'folder');
+  const colorKey = sanitizeColorKey(body?.color_key || 'orange');
 
   await c.env.DB.prepare(
-    'INSERT INTO categories (id, slug, name_en, name_gu, icon_name, color_key, sort_order, is_active, deleted_at) VALUES (?, ?, ?, ?, ?, ?, ?, 1, NULL)',
+    'INSERT INTO categories (id, slug, name_en, name_gu, icon_name, color_key, parent_id, sort_order, is_active, deleted_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, 1, NULL)',
   )
-    .bind(id, slug, parsed.name_en, parsed.name_gu, iconName, colorKey, sortOrder)
+    .bind(id, slug, parsed.name_en, parsed.name_gu, iconName, colorKey, parentId, sortOrder)
     .run();
 
-  const created = { id, slug, name_en: parsed.name_en, name_gu: parsed.name_gu, icon_name: iconName, color_key: colorKey, sort_order: sortOrder, is_active: 1 };
-  await writeCategoryHistory(c, admin, 'CREATE', id, `Created filter "${parsed.name_gu}"`, null, created);
+  const created = { id, slug, name_en: parsed.name_en, name_gu: parsed.name_gu, icon_name: iconName, color_key: colorKey, parent_id: parentId, sort_order: sortOrder, is_active: 1 };
+  await writeCategoryHistory(c, admin, 'CREATE', id, `Created folder "${parsed.name_gu}"`, null, created);
   return c.json({ ok: true, category: created }, 201);
 });
 
@@ -616,7 +670,7 @@ adminRoutes.patch('/categories/:id', async (c) => {
   const id = c.req.param('id');
   const existing = await c.env.DB.prepare('SELECT * FROM categories WHERE id = ? AND deleted_at IS NULL')
     .bind(id)
-    .first<{ id: string; slug: string; name_en: string; name_gu: string; icon_name: string; color_key?: string; sort_order: number; is_active: number }>();
+    .first<{ id: string; slug: string; name_en: string; name_gu: string; icon_name: string; color_key?: string; parent_id?: string | null; sort_order: number; is_active: number }>();
   if (!existing) return c.json({ error: 'Filter not found' }, 404);
 
   const body = (await c.req.json().catch(() => null)) as {
@@ -625,6 +679,7 @@ adminRoutes.patch('/categories/:id', async (c) => {
     is_active?: boolean;
     icon_name?: string;
     color_key?: string;
+    parent_id?: string | null;
   } | null;
   if (!body) return c.json({ error: 'Invalid JSON' }, 400);
 
@@ -632,11 +687,31 @@ adminRoutes.patch('/categories/:id', async (c) => {
   const nextNameEn = typeof body.name_en === 'string' ? body.name_en.trim() : existing.name_en;
   const nextActive = typeof body.is_active === 'boolean' ? (body.is_active ? 1 : 0) : existing.is_active;
   const nextIcon = typeof body.icon_name === 'string' ? sanitizeIconName(body.icon_name) : existing.icon_name;
-  const nextColor = typeof body.color_key === 'string' ? sanitizeColorKey(body.color_key) : (existing.color_key || 'blue');
+  const nextColor = typeof body.color_key === 'string' ? sanitizeColorKey(body.color_key) : (existing.color_key || 'orange');
+  const prevParentId = normalizeParentId(existing.parent_id);
+  const nextParentId = Object.prototype.hasOwnProperty.call(body, 'parent_id')
+    ? normalizeParentId(body.parent_id)
+    : prevParentId;
   if (!nextNameGu) return c.json({ error: 'Gujarati filter name cannot be empty' }, 400);
 
-  await c.env.DB.prepare('UPDATE categories SET name_gu = ?, name_en = ?, icon_name = ?, color_key = ?, is_active = ? WHERE id = ?')
-    .bind(nextNameGu, nextNameEn, nextIcon, nextColor, nextActive, id)
+  if (nextParentId !== prevParentId && nextParentId !== null) {
+    const { results: allCats } = await c.env.DB.prepare('SELECT id, parent_id, deleted_at FROM categories').all<{
+      id: string;
+      parent_id: string | null;
+      deleted_at: string | null;
+    }>();
+    const map = new Map(allCats.map((r) => [r.id, r]));
+    const targetParent = map.get(nextParentId);
+    if (!targetParent || targetParent.deleted_at) {
+      return c.json({ error: 'Target parent folder not found' }, 404);
+    }
+    if (wouldCreateCycle(map, id, nextParentId)) {
+      return c.json({ error: 'Cannot move a folder inside itself or its own subfolder' }, 400);
+    }
+  }
+
+  await c.env.DB.prepare('UPDATE categories SET name_gu = ?, name_en = ?, icon_name = ?, color_key = ?, parent_id = ?, is_active = ? WHERE id = ?')
+    .bind(nextNameGu, nextNameEn, nextIcon, nextColor, nextParentId, nextActive, id)
     .run();
 
   const isToggleOnly =
@@ -644,21 +719,22 @@ adminRoutes.patch('/categories/:id', async (c) => {
     nextNameGu === existing.name_gu &&
     nextNameEn === existing.name_en &&
     nextIcon === existing.icon_name &&
-    nextColor === (existing.color_key || 'blue');
+    nextColor === (existing.color_key || 'orange') &&
+    nextParentId === prevParentId;
   const action = isToggleOnly ? 'TOGGLE_ACTIVE' : 'RENAME';
   const summary = isToggleOnly
-    ? `${nextActive ? 'Showed' : 'Hid'} filter "${nextNameGu}"`
-    : `Updated filter "${existing.name_gu}" -> "${nextNameGu}"`;
+    ? `${nextActive ? 'Showed' : 'Hid'} folder "${nextNameGu}"`
+    : `Updated folder "${existing.name_gu}" -> "${nextNameGu}"`;
   await writeCategoryHistory(
     c,
     admin,
     action,
     id,
     summary,
-    { name_gu: existing.name_gu, name_en: existing.name_en, icon_name: existing.icon_name, color_key: existing.color_key || 'blue', is_active: existing.is_active },
-    { name_gu: nextNameGu, name_en: nextNameEn, icon_name: nextIcon, color_key: nextColor, is_active: nextActive },
+    { name_gu: existing.name_gu, name_en: existing.name_en, icon_name: existing.icon_name, color_key: existing.color_key || 'orange', parent_id: prevParentId, is_active: existing.is_active },
+    { name_gu: nextNameGu, name_en: nextNameEn, icon_name: nextIcon, color_key: nextColor, parent_id: nextParentId, is_active: nextActive },
   );
-  return c.json({ ok: true, category: { ...existing, name_gu: nextNameGu, name_en: nextNameEn, icon_name: nextIcon, color_key: nextColor, is_active: nextActive } });
+  return c.json({ ok: true, category: { ...existing, name_gu: nextNameGu, name_en: nextNameEn, icon_name: nextIcon, color_key: nextColor, parent_id: nextParentId, is_active: nextActive } });
 });
 
 adminRoutes.post('/categories/reorder', async (c) => {
@@ -695,15 +771,21 @@ adminRoutes.delete('/categories/:id', async (c) => {
   const id = c.req.param('id');
   const existing = await c.env.DB.prepare('SELECT * FROM categories WHERE id = ? AND deleted_at IS NULL')
     .bind(id)
-    .first<{ id: string; slug: string; name_gu: string; name_en: string; is_active: number }>();
+    .first<{ id: string; slug: string; name_gu: string; name_en: string; parent_id?: string | null; is_active: number }>();
   if (!existing) return c.json({ error: 'Filter not found' }, 404);
 
-  // Snapshot all form links so Undo restores everything cleanly; forms themselves are NEVER deleted.
+  // Snapshot form links + direct child folders so Undo restores hierarchy cleanly;
+  // forms are NEVER deleted and subfolders move up one level safely.
   const { results: links } = await c.env.DB.prepare('SELECT form_slug FROM form_categories WHERE category_id = ?')
     .bind(id)
     .all<{ form_slug: string }>();
+  const { results: kids } = await c.env.DB.prepare('SELECT id FROM categories WHERE parent_id = ? AND deleted_at IS NULL')
+    .bind(id)
+    .all<{ id: string }>();
+  const parentId = normalizeParentId(existing.parent_id);
 
   await c.env.DB.batch([
+    c.env.DB.prepare('UPDATE categories SET parent_id = ? WHERE parent_id = ? AND deleted_at IS NULL').bind(parentId, id),
     c.env.DB.prepare("UPDATE categories SET is_active = 0, deleted_at = datetime('now') WHERE id = ?").bind(id),
     c.env.DB.prepare('DELETE FROM form_categories WHERE category_id = ?').bind(id),
   ]);
@@ -713,11 +795,11 @@ adminRoutes.delete('/categories/:id', async (c) => {
     admin,
     'DELETE',
     id,
-    `Deleted filter "${existing.name_gu}" (${links.length} form link(s) detached; forms kept)`,
-    { category: existing, form_slugs: links.map((l) => l.form_slug) },
+    `Deleted folder "${existing.name_gu}" (${links.length} link(s) detached, ${kids.length} subfolder(s) moved up; forms kept)`,
+    { category: { ...existing, parent_id: parentId }, form_slugs: links.map((l) => l.form_slug), child_ids: kids.map((k) => k.id) },
     { deleted: true },
   );
-  return c.json({ ok: true, detached_links: links.length });
+  return c.json({ ok: true, detached_links: links.length, moved_subfolders: kids.length });
 });
 
 adminRoutes.get('/forms-with-categories', async (c) => {
@@ -878,6 +960,7 @@ adminRoutes.post('/categories/batch-save', async (c) => {
     name_gu: string;
     icon_name: string;
     color_key?: string;
+    parent_id?: string | null;
     sort_order: number;
     is_active: number;
     deleted_at: string | null;
@@ -945,22 +1028,30 @@ adminRoutes.post('/categories/batch-save', async (c) => {
     if (op.type === 'create') {
       const parsed = validateCategoryPayload({ name_gu: op.name_gu, name_en: op.name_en });
       if (!parsed.ok) return c.json({ error: `Create failed: ${parsed.error}` }, 400);
+      const rawParent = normalizeParentId(op.parent_id);
+      const parentId = rawParent ? resolveCatId(rawParent) : null;
+      if (parentId) {
+        const parentRow = catMap.get(parentId);
+        if (!parentRow || parentRow.deleted_at) {
+          return c.json({ error: `Parent folder not found for "${parsed.name_gu}"` }, 404);
+        }
+      }
       let slug = parsed.slug;
       if (usedSlugs.has(slug)) slug = `${slug}-${crypto.randomUUID().slice(0, 4)}`;
       usedSlugs.add(slug);
       const id = `cat-${crypto.randomUUID().slice(0, 8)}`;
-      const iconName = sanitizeIconName(op.icon_name);
-      const colorKey = sanitizeColorKey(op.color_key);
+      const iconName = sanitizeIconName(op.icon_name || 'folder');
+      const colorKey = sanitizeColorKey(op.color_key || 'orange');
       const sortOrder = nextSortOrder++;
       tempIdMap.set(op.temp_id, id);
-      const created = { id, slug, name_en: parsed.name_en, name_gu: parsed.name_gu, icon_name: iconName, color_key: colorKey, sort_order: sortOrder, is_active: 1, deleted_at: null };
+      const created = { id, slug, name_en: parsed.name_en, name_gu: parsed.name_gu, icon_name: iconName, color_key: colorKey, parent_id: parentId, sort_order: sortOrder, is_active: 1, deleted_at: null };
       catMap.set(id, created);
       stmts.push(
         c.env.DB.prepare(
-          'INSERT INTO categories (id, slug, name_en, name_gu, icon_name, color_key, sort_order, is_active, deleted_at) VALUES (?, ?, ?, ?, ?, ?, ?, 1, NULL)',
-        ).bind(id, slug, parsed.name_en, parsed.name_gu, iconName, colorKey, sortOrder),
+          'INSERT INTO categories (id, slug, name_en, name_gu, icon_name, color_key, parent_id, sort_order, is_active, deleted_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, 1, NULL)',
+        ).bind(id, slug, parsed.name_en, parsed.name_gu, iconName, colorKey, parentId, sortOrder),
       );
-      pushHistory('CREATE', id, `Created filter "${parsed.name_gu}"`, null, created);
+      pushHistory('CREATE', id, `Created folder "${parsed.name_gu}"`, null, created);
     } else if (op.type === 'update') {
       const targetId = resolveCatId(op.id);
       const existing = catMap.get(targetId);
@@ -971,26 +1062,41 @@ adminRoutes.post('/categories/batch-save', async (c) => {
       const nextNameEn = typeof op.name_en === 'string' ? op.name_en.trim() : existing.name_en;
       const nextActive = typeof op.is_active === 'boolean' ? (op.is_active ? 1 : 0) : existing.is_active;
       const nextIcon = typeof op.icon_name === 'string' ? sanitizeIconName(op.icon_name) : existing.icon_name;
-      const nextColor = typeof op.color_key === 'string' ? sanitizeColorKey(op.color_key) : (existing.color_key || 'blue');
+      const nextColor = typeof op.color_key === 'string' ? sanitizeColorKey(op.color_key) : (existing.color_key || 'orange');
+      const prevParentId = normalizeParentId(existing.parent_id);
+      const nextParentId = Object.prototype.hasOwnProperty.call(op, 'parent_id')
+        ? (normalizeParentId(op.parent_id) ? resolveCatId(normalizeParentId(op.parent_id)!) : null)
+        : prevParentId;
       if (!nextNameGu) return c.json({ error: 'Gujarati filter name cannot be empty' }, 400);
+      if (nextParentId !== prevParentId && nextParentId !== null) {
+        const parentRow = catMap.get(nextParentId);
+        if (!parentRow || parentRow.deleted_at) {
+          return c.json({ error: `Parent folder not found for move: ${op.parent_id}` }, 404);
+        }
+        if (wouldCreateCycle(catMap, targetId, nextParentId)) {
+          return c.json({ error: 'Cannot move a folder inside itself or its own subfolder' }, 400);
+        }
+      }
 
       const isToggleOnly =
         typeof op.is_active === 'boolean' &&
         nextNameGu === existing.name_gu &&
         nextNameEn === existing.name_en &&
         nextIcon === existing.icon_name &&
-        nextColor === (existing.color_key || 'blue');
+        nextColor === (existing.color_key || 'orange') &&
+        nextParentId === prevParentId;
       const action = isToggleOnly ? 'TOGGLE_ACTIVE' : 'RENAME';
       const summary = isToggleOnly
-        ? `${nextActive ? 'Showed' : 'Hid'} filter "${nextNameGu}"`
-        : `Updated filter "${existing.name_gu}" -> "${nextNameGu}"`;
+        ? `${nextActive ? 'Showed' : 'Hid'} folder "${nextNameGu}"`
+        : `Updated folder "${existing.name_gu}" -> "${nextNameGu}"`;
 
       stmts.push(
-        c.env.DB.prepare('UPDATE categories SET name_gu = ?, name_en = ?, icon_name = ?, color_key = ?, is_active = ? WHERE id = ?').bind(
+        c.env.DB.prepare('UPDATE categories SET name_gu = ?, name_en = ?, icon_name = ?, color_key = ?, parent_id = ?, is_active = ? WHERE id = ?').bind(
           nextNameGu,
           nextNameEn,
           nextIcon,
           nextColor,
+          nextParentId,
           nextActive,
           targetId,
         ),
@@ -999,10 +1105,10 @@ adminRoutes.post('/categories/batch-save', async (c) => {
         action,
         targetId,
         summary,
-        { name_gu: existing.name_gu, name_en: existing.name_en, icon_name: existing.icon_name, color_key: existing.color_key || 'blue', is_active: existing.is_active },
-        { name_gu: nextNameGu, name_en: nextNameEn, icon_name: nextIcon, color_key: nextColor, is_active: nextActive },
+        { name_gu: existing.name_gu, name_en: existing.name_en, icon_name: existing.icon_name, color_key: existing.color_key || 'orange', parent_id: prevParentId, is_active: existing.is_active },
+        { name_gu: nextNameGu, name_en: nextNameEn, icon_name: nextIcon, color_key: nextColor, parent_id: nextParentId, is_active: nextActive },
       );
-      catMap.set(targetId, { ...existing, name_gu: nextNameGu, name_en: nextNameEn, icon_name: nextIcon, color_key: nextColor, is_active: nextActive });
+      catMap.set(targetId, { ...existing, name_gu: nextNameGu, name_en: nextNameEn, icon_name: nextIcon, color_key: nextColor, parent_id: nextParentId, is_active: nextActive });
     } else if (op.type === 'reorder') {
       if (!Array.isArray(op.ordered_ids) || op.ordered_ids.length === 0) {
         return c.json({ error: 'Invalid reorder payload' }, 400);
@@ -1037,7 +1143,16 @@ adminRoutes.post('/categories/batch-save', async (c) => {
       const linkedSlugs = Array.from(linkSet)
         .filter((k) => k.startsWith(`${targetId}::`))
         .map((k) => k.slice(targetId.length + 2));
+      const parentId = normalizeParentId(existing.parent_id);
+      const childIds: string[] = [];
+      for (const row of catMap.values()) {
+        if (!row.deleted_at && normalizeParentId(row.parent_id) === targetId) {
+          childIds.push(row.id);
+          row.parent_id = parentId;
+        }
+      }
 
+      stmts.push(c.env.DB.prepare('UPDATE categories SET parent_id = ? WHERE parent_id = ? AND deleted_at IS NULL').bind(parentId, targetId));
       stmts.push(
         c.env.DB.prepare("UPDATE categories SET is_active = 0, deleted_at = datetime('now') WHERE id = ?").bind(targetId),
       );
@@ -1046,8 +1161,8 @@ adminRoutes.post('/categories/batch-save', async (c) => {
       pushHistory(
         'DELETE',
         targetId,
-        `Deleted filter "${existing.name_gu}" (${linkedSlugs.length} link(s) detached; forms kept)`,
-        { category: { ...existing }, form_slugs: linkedSlugs },
+        `Deleted folder "${existing.name_gu}" (${linkedSlugs.length} link(s) detached, ${childIds.length} subfolder(s) moved up; forms kept)`,
+        { category: { ...existing, parent_id: parentId }, form_slugs: linkedSlugs, child_ids: childIds },
         { deleted: true },
       );
       catMap.set(targetId, { ...existing, is_active: 0, deleted_at: new Date().toISOString() });
@@ -1115,17 +1230,34 @@ adminRoutes.post('/categories/batch-save', async (c) => {
         );
         stmts.push(c.env.DB.prepare('DELETE FROM form_categories WHERE category_id = ?').bind(row.target_id));
       } else if (row.action === 'RENAME' || row.action === 'TOGGLE_ACTIVE') {
-        const before = safeJsonParse<{ name_gu: string; name_en: string; icon_name?: string; color_key?: string; is_active: number } | null>(row.before_json, null);
+        const before = safeJsonParse<{ name_gu: string; name_en: string; icon_name?: string; color_key?: string; parent_id?: string | null; is_active: number } | null>(row.before_json, null);
         if (!before) return c.json({ error: 'Missing undo snapshot' }, 400);
-        if (before.icon_name || before.color_key) {
+        const hasParentProp = Object.prototype.hasOwnProperty.call(before, 'parent_id');
+        if (before.icon_name || before.color_key || hasParentProp) {
           stmts.push(
-            c.env.DB.prepare('UPDATE categories SET name_gu = ?, name_en = ?, icon_name = COALESCE(?, icon_name), color_key = COALESCE(?, color_key), is_active = ? WHERE id = ?').bind(
-              before.name_gu,
-              before.name_en,
-              before.icon_name ? sanitizeIconName(before.icon_name) : null,
-              before.color_key ? sanitizeColorKey(before.color_key) : null,
-              before.is_active,
-              row.target_id,
+            c.env.DB.prepare(
+              hasParentProp
+                ? 'UPDATE categories SET name_gu = ?, name_en = ?, icon_name = COALESCE(?, icon_name), color_key = COALESCE(?, color_key), parent_id = ?, is_active = ? WHERE id = ?'
+                : 'UPDATE categories SET name_gu = ?, name_en = ?, icon_name = COALESCE(?, icon_name), color_key = COALESCE(?, color_key), is_active = ? WHERE id = ?',
+            ).bind(
+              ...(hasParentProp
+                ? [
+                    before.name_gu,
+                    before.name_en,
+                    before.icon_name ? sanitizeIconName(before.icon_name) : null,
+                    before.color_key ? sanitizeColorKey(before.color_key) : null,
+                    normalizeParentId(before.parent_id),
+                    before.is_active,
+                    row.target_id,
+                  ]
+                : [
+                    before.name_gu,
+                    before.name_en,
+                    before.icon_name ? sanitizeIconName(before.icon_name) : null,
+                    before.color_key ? sanitizeColorKey(before.color_key) : null,
+                    before.is_active,
+                    row.target_id,
+                  ]),
             ),
           );
         } else {
@@ -1145,7 +1277,7 @@ adminRoutes.post('/categories/batch-save', async (c) => {
           stmts.push(c.env.DB.prepare('UPDATE categories SET sort_order = ? WHERE id = ?').bind(item.sort_order, item.id));
         }
       } else if (row.action === 'DELETE') {
-        const before = safeJsonParse<{ category?: { id: string; is_active: number }; form_slugs?: string[] } | null>(
+        const before = safeJsonParse<{ category?: { id: string; is_active: number; parent_id?: string | null }; form_slugs?: string[]; child_ids?: string[] } | null>(
           row.before_json,
           null,
         );
@@ -1156,6 +1288,14 @@ adminRoutes.post('/categories/batch-save', async (c) => {
             before.category.id,
           ),
         );
+        for (const cid of before.child_ids ?? []) {
+          stmts.push(
+            c.env.DB.prepare('UPDATE categories SET parent_id = ? WHERE id = ? AND deleted_at IS NULL').bind(
+              before.category.id,
+              cid,
+            ),
+          );
+        }
         for (const slug of before.form_slugs ?? []) {
           stmts.push(
             c.env.DB.prepare('INSERT OR IGNORE INTO form_categories (form_slug, category_id, added_by_admin_id) VALUES (?, ?, ?)').bind(
@@ -1255,7 +1395,7 @@ adminRoutes.post('/categories/history/:logId/undo', async (c) => {
       ),
     );
   } else if (row.action === 'DELETE') {
-    const before = safeJsonParse<{ category?: { id: string; is_active: number }; form_slugs?: string[] } | null>(
+    const before = safeJsonParse<{ category?: { id: string; is_active: number; parent_id?: string | null }; form_slugs?: string[]; child_ids?: string[] } | null>(
       row.before_json,
       null,
     );
@@ -1264,6 +1404,12 @@ adminRoutes.post('/categories/history/:logId/undo', async (c) => {
       c.env.DB.prepare('UPDATE categories SET is_active = ?, deleted_at = NULL WHERE id = ?').bind(
         before.category.is_active,
         before.category.id,
+      ),
+      ...(before.child_ids ?? []).map((cid) =>
+        c.env.DB.prepare('UPDATE categories SET parent_id = ? WHERE id = ? AND deleted_at IS NULL').bind(
+          before.category!.id,
+          cid,
+        ),
       ),
       ...(before.form_slugs ?? []).map((slug) =>
         c.env.DB.prepare('INSERT OR IGNORE INTO form_categories (form_slug, category_id, added_by_admin_id) VALUES (?, ?, ?)')

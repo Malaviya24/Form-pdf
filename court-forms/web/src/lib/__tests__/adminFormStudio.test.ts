@@ -77,6 +77,7 @@ describe('Admin PDF Form Studio End-to-End (SQLite + R2 + Worker Routes)', () =>
     db.exec(fs.readFileSync(path.resolve(__dirname, '../../../../worker/migrations/0017_form_filters_many_to_many.sql'), 'utf8'));
     db.exec(fs.readFileSync(path.resolve(__dirname, '../../../../worker/migrations/0019_category_icon_and_color.sql'), 'utf8'));
     db.exec(fs.readFileSync(path.resolve(__dirname, '../../../../worker/migrations/0020_admin_pdf_form_studio.sql'), 'utf8'));
+    db.exec(fs.readFileSync(path.resolve(__dirname, '../../../../worker/migrations/0021_nested_folders.sql'), 'utf8'));
 
     r2 = createMemoryR2();
     env = {
