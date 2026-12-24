@@ -5,6 +5,7 @@ type DemoSchemaField = {
   label?: string;
   example?: string;
   type: string;
+  defaultValue?: string;
   options?: string[];
   optionsSource?: 'gujarat_districts' | 'gujarat_talukas';
   dependsOn?: string;
@@ -48,7 +49,26 @@ export function buildRandomHtmlFormData(schema: readonly DemoSchemaField[]): Rec
 
   for (const f of schema) {
     if (f.type === 'photo_upload') continue;
+    if (f.type === 'checkbox') {
+      out[f.id] = f.defaultValue !== undefined ? f.defaultValue : '';
+      continue;
+    }
     const id = f.id.toLowerCase();
+
+    if (id.includes('aadhaar')) {
+      out[f.id] = '000011112222';
+      continue;
+    }
+
+    if (id.includes('ration_card_no')) {
+      out[f.id] = '123456789012';
+      continue;
+    }
+
+    if (id.includes('pmjay_card_no')) {
+      out[f.id] = 'PMJAY-TEST-001';
+      continue;
+    }
 
     if (f.type === 'select') {
       if (f.optionsSource) {

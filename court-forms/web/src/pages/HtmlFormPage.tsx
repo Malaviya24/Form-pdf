@@ -6,7 +6,6 @@ import {
   CheckCircle2,
   Download,
   ExternalLink,
-  Eye,
   FileText,
   Info,
   Loader2,
@@ -17,9 +16,8 @@ import {
   Zap,
 } from 'lucide-react';
 import { forms } from '../../forms/registry.js';
-import { HtmlA4Preview } from '../components/HtmlA4Preview';
+import { FormToggleCard } from '../components/FormToggleCard';
 import { ImportantNoticeCheckbox } from '../components/ImportantNoticeCheckbox';
-import { PdfPagesCanvasPreview } from '../components/PdfPagesCanvasPreview';
 import { apiUrl, fetchWithTimeout, FRIENDLY_MESSAGES, getAuthToken, PDF_TIMEOUT_MS, toUserFriendlyError } from '../lib/api';
 import { downloadBlobFile } from '../lib/downloadFile';
 import { buildRandomHtmlFormData } from '../lib/htmlFormDemoFill';
@@ -34,15 +32,23 @@ import { saveCreatedPdfToVault } from '../lib/localVault';
 type ShowWhen = {
   field: string;
   equals?: string;
+  notEquals?: string;
   startsWith?: string;
   in?: string[];
 };
 
 type SchemaField = {
   id: string;
+  section?: string;
+  sectionFn?: (values: Record<string, string>) => string;
+  colSpanFn?: (values: Record<string, string>) => number;
   label: string;
+  labelFn?: (values: Record<string, string>) => string;
   example?: string;
-  type: 'text' | 'textarea' | 'date' | 'tel' | 'number' | 'select' | 'photo_upload';
+  type: 'text' | 'textarea' | 'date' | 'tel' | 'number' | 'select' | 'photo_upload' | 'checkbox';
+  defaultValue?: string;
+  uncheckedValue?: string;
+  isTopToggle?: boolean;
   options?: string[];
   optionsSource?: 'gujarat_districts' | 'gujarat_talukas';
   dependsOn?: string;
@@ -50,12 +56,36 @@ type SchemaField = {
   maxFileMb?: number;
   maxTotalMb?: number;
   required?: boolean;
+  requiredFn?: (values: Record<string, string>) => boolean;
+  exactDigits?: number;
+  exactDigitsError?: string;
   min?: number;
   minError?: string;
   extraGroup?: string;
   extraGroupLabel?: string;
   showWhen?: ShowWhen;
 };
+
+function buildInitialValues(schema: readonly SchemaField[]): Record<string, string> {
+  const init: Record<string, string> = {};
+  for (const f of schema) {
+    if (f.defaultValue !== undefined) init[f.id] = f.defaultValue;
+  }
+  return init;
+}
+
+function resolveFieldSection(f: SchemaField, values: Record<string, string>): string {
+  if (typeof f.sectionFn === 'function') return f.sectionFn(values);
+  return f.section || 'અરજદાર અને ફોર્મની વિગતો';
+}
+
+function resolveFieldLabel(f: SchemaField, values: Record<string, string>): string {
+  return typeof f.labelFn === 'function' ? f.labelFn(values) : f.label;
+}
+
+function resolveFieldRequired(f: SchemaField, values: Record<string, string>): boolean {
+  return typeof f.requiredFn === 'function' ? f.requiredFn(values) : Boolean(f.required);
+}
 
 function isFieldVisible(
   f: SchemaField,
@@ -70,6 +100,7 @@ function isFieldVisible(
   if (parent && !isFieldVisible(parent, values, schemaById, seen)) return false;
   const actual = String(values[f.showWhen.field] ?? '').trim();
   if (f.showWhen.equals !== undefined && actual !== f.showWhen.equals) return false;
+  if (f.showWhen.notEquals !== undefined && actual === f.showWhen.notEquals) return false;
   if (f.showWhen.startsWith !== undefined && !actual.startsWith(f.showWhen.startsWith)) return false;
   if (f.showWhen.in !== undefined && !f.showWhen.in.includes(actual)) return false;
   return true;
@@ -113,12 +144,13 @@ export function HtmlFormPage({
   const form = dynamicForm ?? ((Object.hasOwn(forms, id) ? (forms as Record<string, FormDef>)[id] : null) ?? null);
   const canAccess = Boolean(form && (form.status === 'approved' || previewKey));
 
-  const [values, setValues] = useState<Record<string, string>>({});
+  const [values, setValues] = useState<Record<string, string>>(() =>
+    form ? buildInitialValues(form.schema) : {},
+  );
   const [expandedGroups, setExpandedGroups] = useState<Record<string, boolean>>({});
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
   const [formError, setFormError] = useState<string | null>(null);
   const [showInfoModal, setShowInfoModal] = useState(false);
-  const previewSectionRef = useRef<HTMLDivElement | null>(null);
   const [downloading, setDownloading] = useState(false);
   const [downloadingBlank, setDownloadingBlank] = useState(false);
   const [noticeAccepted, setNoticeAccepted] = useState(false);
@@ -126,7 +158,6 @@ export function HtmlFormPage({
   const noticeRef = useRef<HTMLDivElement | null>(null);
   const [downloadStatus, setDownloadStatus] = useState<string | null>(null);
   const [lastPdf, setLastPdf] = useState<{ blob: Blob; bytes: Uint8Array; fileName: string } | null>(null);
-  const [previewMode, setPreviewMode] = useState<'live' | 'pdf'>('live');
 
   const schemaById = useMemo(() => {
     const map = new Map<string, SchemaField>();
@@ -135,11 +166,6 @@ export function HtmlFormPage({
     }
     return map;
   }, [form]);
-
-  const previewBodyHtml = useMemo(() => {
-    if (!form) return '';
-    return form.template(values);
-  }, [form, values]);
 
   if (!form || !canAccess) {
     return (
@@ -171,22 +197,39 @@ export function HtmlFormPage({
       });
     }
     setFormError(null);
-    if (previewMode === 'pdf') setPreviewMode('live');
   };
+
+  const topToggleFields = useMemo(
+    () => form.schema.filter((f) => f.isTopToggle),
+    [form],
+  );
 
   const validateRequired = (): boolean => {
     const errors: Record<string, string> = {};
     for (const f of form.schema) {
+      if (f.isTopToggle) continue;
       if (!isFieldVisible(f, values, schemaById)) continue;
       const raw = String(values[f.id] ?? '').trim();
-      if (f.required && !raw) {
-        errors[f.id] = `કૃપા કરીને "${f.label}" ભરો.`;
+      const displayLabel = resolveFieldLabel(f, values);
+      const isReq = resolveFieldRequired(f, values);
+      if (isReq && !raw) {
+        errors[f.id] = `કૃપા કરીને "${displayLabel}" ભરો.`;
         continue;
+      }
+      if (raw && typeof f.exactDigits === 'number') {
+        const digitsOnly = raw
+          .replace(/[૦-૯]/g, (d) => String('૦૧૨૩૪૫૬૭૮૯'.indexOf(d)))
+          .replace(/[\s-]/g, '');
+        if (!/^\d+$/.test(digitsOnly) || digitsOnly.length !== f.exactDigits) {
+          errors[f.id] =
+            f.exactDigitsError || `"${displayLabel}" બરાબર ${f.exactDigits} અંકનો હોવો જરૂરી છે.`;
+          continue;
+        }
       }
       if (raw && typeof f.min === 'number') {
         const num = parseNumericValue(raw);
         if (Number.isNaN(num) || num < f.min) {
-          errors[f.id] = f.minError || `"${f.label}" ઓછામાં ઓછું ${f.min} હોવું જરૂરી છે.`;
+          errors[f.id] = f.minError || `"${displayLabel}" ઓછામાં ઓછું ${f.min} હોવું જરૂરી છે.`;
         }
       }
     }
@@ -203,10 +246,6 @@ export function HtmlFormPage({
     return true;
   };
 
-  const scrollToPreview = () => {
-    previewSectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-  };
-
   const handleDemoFill = () => {
     setValues(buildRandomHtmlFormData(form.schema));
     const allGroups: Record<string, boolean> = {};
@@ -216,17 +255,15 @@ export function HtmlFormPage({
     setExpandedGroups(allGroups);
     setFieldErrors({});
     setFormError(null);
-    if (previewMode === 'pdf') setPreviewMode('live');
   };
 
   const handleReset = () => {
-    setValues({});
+    setValues(buildInitialValues(form.schema));
     setExpandedGroups({});
     setFieldErrors({});
     setFormError(null);
     setDownloadStatus(null);
     setLastPdf(null);
-    setPreviewMode('live');
     setNoticeAccepted(false);
     setShowNoticeError(false);
   };
@@ -376,7 +413,6 @@ export function HtmlFormPage({
       }
 
       setLastPdf({ blob, bytes: pdfBytes, fileName });
-      setPreviewMode('pdf');
       const mode = await downloadBlobFile(blob, fileName, 'application/pdf');
       setDownloadStatus(
         mode === 'android-bridge'
@@ -494,9 +530,17 @@ export function HtmlFormPage({
           </div>
         </div>
 
-        {/* 2-Column Split: Guided Single-Page Form (Left) + True-A4 Preview (Right Sticky) */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-          <div className="lg:col-span-6 space-y-4">
+        {/* Optional Top Toggle Card (e.g. Form #61 self-patient & checklist toggles) */}
+        {topToggleFields.length > 0 && (
+          <FormToggleCard
+            fields={topToggleFields}
+            values={values}
+            onToggle={handleChange}
+          />
+        )}
+
+        {/* Full-Width Sectioned Form Cards (3-column responsive grid, no Preview pane) */}
+        <div className="space-y-4">
             {formError && (
               <div className="rounded-xl border border-red-300 bg-red-50 p-3.5 text-sm font-semibold text-red-800 flex items-start gap-2">
                 <AlertTriangle className="w-5 h-5 shrink-0 mt-0.5" />
@@ -504,72 +548,102 @@ export function HtmlFormPage({
               </div>
             )}
 
-            {/* Main Questions Card with signature left brand-blue bar */}
-            <div className="rounded-2xl border border-slate-200 bg-white p-4 sm:p-5 shadow-xs space-y-4">
-              <div className="flex items-center justify-between border-b border-slate-100 pb-2.5">
-                <h2 className="border-l-3 border-brand-blue pl-2.5 text-sm sm:text-base font-extrabold text-brand-blue">
-                  અરજદાર અને ફોર્મની વિગતો
-                </h2>
-                <button
-                  type="button"
-                  onClick={handleReset}
-                  className="inline-flex items-center gap-1 text-xs font-bold text-slate-500 hover:text-brand-orange cursor-pointer"
-                >
-                  <RotateCcw className="w-3.5 h-3.5" /> સાફ કરો
-                </button>
-              </div>
+            {(() => {
+              const sectionOrder: string[] = [];
+              const sectionBuckets = new Map<string, SchemaField[]>();
 
-              <div className="space-y-4">
-                {(() => {
-                  const seenCollapsed = new Set<string>();
-                  const seenExpandedHeader = new Set<string>();
+              for (const f of form.schema) {
+                if (f.isTopToggle) continue;
+                if (!isFieldVisible(f, values, schemaById)) continue;
+                const sec = resolveFieldSection(f, values);
+                if (!sectionBuckets.has(sec)) {
+                  sectionBuckets.set(sec, []);
+                  sectionOrder.push(sec);
+                }
+                sectionBuckets.get(sec)!.push(f);
+              }
 
-                  return form.schema.map((f) => {
-                    if (!isFieldVisible(f, values, schemaById)) return null;
-                    if (f.extraGroup && !expandedGroups[f.extraGroup]) {
-                      if (seenCollapsed.has(f.extraGroup)) return null;
-                      seenCollapsed.add(f.extraGroup);
-                      return (
+              return sectionOrder.map((secTitle, secIdx) => {
+                const secFields = sectionBuckets.get(secTitle) || [];
+                const seenCollapsed = new Set<string>();
+                const seenExpandedHeader = new Set<string>();
+
+                return (
+                  <div
+                    key={secTitle}
+                    className="rounded-2xl border border-slate-200 bg-white p-4 sm:p-5 shadow-xs space-y-4"
+                  >
+                    <div className="flex items-center justify-between border-b border-slate-100 pb-2.5">
+                      <h2 className="border-l-4 border-brand-blue pl-2.5 text-sm sm:text-base font-extrabold text-brand-blue">
+                        {secTitle}
+                      </h2>
+                      {secIdx === 0 && (
                         <button
-                          key={`add-${f.extraGroup}`}
                           type="button"
-                          onClick={() => setExpandedGroups((prev) => ({ ...prev, [f.extraGroup!]: true }))}
-                          className="w-full min-h-11 flex items-center justify-center gap-1.5 rounded-xl border border-dashed border-brand-blue/50 bg-blue-50/40 px-3 py-2.5 text-sm font-bold text-brand-blue hover:bg-blue-50 cursor-pointer"
+                          onClick={handleReset}
+                          className="inline-flex items-center gap-1 text-xs font-bold text-slate-500 hover:text-brand-orange cursor-pointer"
                         >
-                          <Plus className="w-4 h-4 shrink-0" /> {f.extraGroupLabel || 'વધારાની વિગત ઉમેરો'}
+                          <RotateCcw className="w-3.5 h-3.5" /> સાફ કરો
                         </button>
-                      );
-                    }
+                      )}
+                    </div>
 
-                    const showGroupHeader = Boolean(f.extraGroup && !seenExpandedHeader.has(f.extraGroup));
-                    if (f.extraGroup) seenExpandedHeader.add(f.extraGroup);
-
-                    const val = values[f.id] ?? '';
-                    const err = fieldErrors[f.id];
-                    const inputCls = `w-full min-h-11 rounded-xl border px-3.5 py-2.5 text-[16px] leading-normal text-slate-900 bg-white focus:outline-none focus:ring-2 focus:ring-brand-blue/20 focus:border-brand-blue ${
-                      err ? 'border-red-500 bg-red-50/40' : 'border-slate-300'
-                    }`;
-
-                    return (
-                      <div key={f.id} className="space-y-1.5">
-                        {showGroupHeader && f.extraGroup && (
-                          <div className="flex items-center justify-between pt-3 mt-1 border-t border-slate-200">
-                            <span className="border-l-3 border-brand-blue pl-2 text-xs font-extrabold text-brand-blue">
-                              {f.extraGroupLabel || 'વધારાના સભ્યની વિગત'}
-                            </span>
+                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 items-start">
+                      {secFields.map((f) => {
+                        if (f.extraGroup && !expandedGroups[f.extraGroup]) {
+                          if (seenCollapsed.has(f.extraGroup)) return null;
+                          seenCollapsed.add(f.extraGroup);
+                          return (
                             <button
+                              key={`add-${f.extraGroup}`}
                               type="button"
-                              onClick={() => removeExtraGroup(f.extraGroup!)}
-                              className="inline-flex items-center gap-1 text-xs font-bold text-red-600 hover:underline cursor-pointer"
+                              onClick={() => setExpandedGroups((prev) => ({ ...prev, [f.extraGroup!]: true }))}
+                              className="col-span-full w-full min-h-11 flex items-center justify-center gap-1.5 rounded-xl border border-dashed border-brand-blue/50 bg-blue-50/40 px-3 py-2.5 text-sm font-bold text-brand-blue hover:bg-blue-50 cursor-pointer"
                             >
-                              <Trash2 className="w-3.5 h-3.5" /> દૂર કરો
+                              <Plus className="w-4 h-4 shrink-0" /> {f.extraGroupLabel || 'વધારાની વિગત ઉમેરો'}
                             </button>
-                          </div>
-                        )}
-                        <label htmlFor={`hf-${f.id}`} className="block text-sm font-bold text-slate-800">
-                          {f.label}
-                          {f.required && <span className="text-red-600 ml-1">*</span>}
-                        </label>
+                          );
+                        }
+
+                        const showGroupHeader = Boolean(f.extraGroup && !seenExpandedHeader.has(f.extraGroup));
+                        if (f.extraGroup) seenExpandedHeader.add(f.extraGroup);
+
+                        const val = values[f.id] ?? '';
+                        const err = fieldErrors[f.id];
+                        const isWide = f.type === 'textarea' || f.type === 'photo_upload';
+                        const dynSpan = typeof f.colSpanFn === 'function' ? f.colSpanFn(values) : 1;
+                        const spanCls = isWide
+                          ? 'col-span-full'
+                          : dynSpan >= 3
+                            ? 'col-span-full'
+                            : dynSpan === 2
+                              ? 'md:col-span-2 lg:col-span-2'
+                              : '';
+                        const inputCls = `w-full min-h-11 rounded-xl border px-3.5 py-2.5 text-[15px] leading-normal text-slate-900 bg-white focus:outline-none focus:ring-2 focus:ring-brand-blue/20 focus:border-brand-blue ${
+                          err ? 'border-red-500 bg-red-50/40' : 'border-slate-300'
+                        }`;
+
+                        return (
+                          <React.Fragment key={f.id}>
+                            {showGroupHeader && f.extraGroup && (
+                              <div className="col-span-full flex items-center justify-between pt-3 mt-1 border-t border-slate-200">
+                                <span className="border-l-3 border-brand-blue pl-2 text-xs font-extrabold text-brand-blue">
+                                  {f.extraGroupLabel || 'વધારાના સભ્યની વિગત'}
+                                </span>
+                                <button
+                                  type="button"
+                                  onClick={() => removeExtraGroup(f.extraGroup!)}
+                                  className="inline-flex items-center gap-1 text-xs font-bold text-red-600 hover:underline cursor-pointer"
+                                >
+                                  <Trash2 className="w-3.5 h-3.5" /> દૂર કરો
+                                </button>
+                              </div>
+                            )}
+                            <div className={`space-y-1.5 ${spanCls}`}>
+                              <label htmlFor={`hf-${f.id}`} className="block text-sm font-bold text-slate-800">
+                                {resolveFieldLabel(f, values)}
+                                {resolveFieldRequired(f, values) && <span className="text-red-600 ml-1">*</span>}
+                              </label>
 
                         {f.type === 'photo_upload' ? (
                           (() => {
@@ -710,13 +784,16 @@ export function HtmlFormPage({
                           />
                         )}
 
-                        {err && <p className="text-xs font-bold text-red-600">{err}</p>}
-                      </div>
-                    );
-                  });
-                })()}
-              </div>
-            </div>
+                              {err && <p className="text-xs font-bold text-red-600">{err}</p>}
+                            </div>
+                          </React.Fragment>
+                        );
+                      })}
+                    </div>
+                  </div>
+                );
+              });
+            })()}
 
             {/* Compulsory Important Notice Checklist Gate */}
             <ImportantNoticeCheckbox
@@ -732,14 +809,6 @@ export function HtmlFormPage({
 
             {/* Bottom Actions */}
             <div className="space-y-3">
-              <button
-                type="button"
-                onClick={scrollToPreview}
-                className="lg:hidden w-full min-h-11 flex items-center justify-center gap-2 rounded-xl border-2 border-brand-blue bg-blue-50 text-brand-blue font-bold text-sm"
-              >
-                <Eye className="w-4 h-4" /> નીચે A4 પૂર્વાવલોકન જુઓ (A4 Preview)
-              </button>
-
               <div className="flex flex-wrap items-center justify-end gap-2.5">
                 <button
                   type="button"
@@ -799,49 +868,6 @@ export function HtmlFormPage({
                 </div>
               )}
             </div>
-          </div>
-
-          {/* Sticky Right-Side True-A4 Preview (Desktop) / Inline Below (Mobile) */}
-          <div
-            ref={previewSectionRef}
-            id="form-a4-preview"
-            className="lg:col-span-6 lg:sticky lg:top-20 rounded-2xl border border-slate-200 bg-white p-4 shadow-xs space-y-3"
-          >
-            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-2">
-              <h2 className="border-l-3 border-brand-blue pl-2.5 text-sm sm:text-base font-bold text-slate-900">
-                પૂર્વાવલોકન (A4 Preview)
-              </h2>
-              {lastPdf ? (
-                <div className="inline-flex rounded-lg border border-slate-200 bg-slate-100 p-0.5 text-[11px] font-bold">
-                  <button
-                    type="button"
-                    onClick={() => setPreviewMode('pdf')}
-                    className={`px-2.5 py-1 rounded-md transition cursor-pointer ${previewMode === 'pdf' ? 'bg-brand-blue text-white shadow-xs' : 'text-slate-600'}`}
-                  >
-                    અસલ PDF
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setPreviewMode('live')}
-                    className={`px-2.5 py-1 rounded-md transition cursor-pointer ${previewMode === 'live' ? 'bg-brand-blue text-white shadow-xs' : 'text-slate-600'}`}
-                  >
-                    લાઇવ ફોર્મ
-                  </button>
-                </div>
-              ) : (
-                <span className="shrink-0 whitespace-nowrap rounded-full bg-blue-50 border border-blue-200 px-2.5 py-0.5 text-[11px] font-bold text-brand-blue">
-                  A4 સાઇઝ • આ જ પેજ પર
-                </span>
-              )}
-            </div>
-            <div className="lg:max-h-[calc(100vh-9.5rem)] lg:overflow-y-auto rounded-xl">
-              {previewMode === 'pdf' && lastPdf ? (
-                <PdfPagesCanvasPreview pdfBytes={lastPdf.bytes} />
-              ) : (
-                <HtmlA4Preview formId={form.id} bodyHtml={previewBodyHtml} />
-              )}
-            </div>
-          </div>
         </div>
       </div>
     </div>

@@ -148,7 +148,7 @@ export function FormDetailPage({ user }: { user?: AuthUser | null }) {
             rel="noreferrer"
             className="inline-flex items-center gap-1.5 rounded-[0.3rem] border border-slate-300 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50"
           >
-            {t('કોરું PDF જુઓ', 'Preview Blank PDF')}
+            {t('ખાલી ફોર્મ ડાઉનલોડ કરો', 'Download Blank PDF')}
           </a>
         </div>
       </div>

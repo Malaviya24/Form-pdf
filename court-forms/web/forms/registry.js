@@ -20,6 +20,8 @@ import binAnamatSchema from './bin-anamat-jati-pramanpatra/schema.js';
 import binAnamatTemplate from './bin-anamat-jati-pramanpatra/template.js';
 import closingPursisSchema from './closing-pursis-court/schema.js';
 import closingPursisTemplate from './closing-pursis-court/template.js';
+import cmReliefSchema from './cm-relief-fund-medical-aid-app/schema.js';
+import cmReliefTemplate from './cm-relief-fund-medical-aid-app/template.js';
 import ews10Schema from './ews-10-percent-income-asset-form/schema.js';
 import ews10Template from './ews-10-percent-income-asset-form/template.js';
 import fireworksLicSchema from './fireworks-permanent-license-app/schema.js';
@@ -133,6 +135,20 @@ export const forms = {
     officialSourceLabel: 'Digital Gujarat Portal (Revenue Department Form 1/40)',
     schema: scStSchema,
     template: scStTemplate,
+  },
+  'cm-relief-fund-medical-aid-app': {
+    id: 'cm-relief-fund-medical-aid-app',
+    formNumber: 61,
+    title: 'માન. મુખ્યમંત્રીશ્રીના રાહતફંડમાંથી બીમાર ના કિસ્સામાં નાણાકીય સહાય મેળવવા માટેની અરજી',
+    titleEn: 'CM Relief Fund Medical Aid Application (2-in-1, 6 Pages)',
+    version: '1.0.0',
+    updatedAt: '2026-12-24',
+    status: 'approved',
+    replacesSlugs: [],
+    officialSourceUrl: 'https://cmo.gujarat.gov.in/',
+    officialSourceLabel: 'CMO Gujarat — Chief Minister Relief Fund Medical Assistance Application',
+    schema: cmReliefSchema,
+    template: cmReliefTemplate,
   },
   'exemption-adjournment-application': {
     id: 'exemption-adjournment-application',
