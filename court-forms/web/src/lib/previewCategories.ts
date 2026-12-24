@@ -104,6 +104,8 @@ export const FORM_CATEGORY_MAP: Record<string, string> = {
 
   // Court Forms (new filter)
   'closing-pursis-court': 'court-forms',
+  'delayed-birth-registration-court-app': 'court-forms',
+  'delayed-death-registration-court-app': 'court-forms',
   'exhibit-marking-application': 'court-forms',
   'exemption-adjournment-application': 'court-forms',
 

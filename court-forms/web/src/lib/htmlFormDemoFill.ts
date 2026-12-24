@@ -70,6 +70,13 @@ export function buildRandomHtmlFormData(schema: readonly DemoSchemaField[]): Rec
       continue;
     }
 
+    if (f.type === 'radio_checkbox') {
+      if (Array.isArray(f.options) && f.options.length > 0) {
+        out[f.id] = f.options[0];
+        continue;
+      }
+    }
+
     if (f.type === 'select') {
       if (f.optionsSource) {
         const dynamicOpts = resolveDynamicSelectOptions(f, out);

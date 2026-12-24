@@ -16,12 +16,17 @@ import {
   Zap,
 } from 'lucide-react';
 import { forms } from '../../forms/registry.js';
+import { FormGateCard } from '../components/FormGateCard';
 import { FormToggleCard } from '../components/FormToggleCard';
 import { ImportantNoticeCheckbox } from '../components/ImportantNoticeCheckbox';
 import { apiUrl, fetchWithTimeout, FRIENDLY_MESSAGES, getAuthToken, PDF_TIMEOUT_MS, toUserFriendlyError } from '../lib/api';
 import { downloadBlobFile } from '../lib/downloadFile';
 import { buildRandomHtmlFormData } from '../lib/htmlFormDemoFill';
-import { applyCascadingFieldChange, resolveDynamicSelectOptions } from '../lib/gujaratLocations';
+import {
+  applyCascadingFieldChange,
+  resolveDynamicSelectOptions,
+  resolveEffectiveCascadingFields,
+} from '../lib/gujaratLocations';
 import {
   compressImageFileToDataUrl,
   parsePhotoDataUrls,
@@ -45,11 +50,13 @@ type SchemaField = {
   label: string;
   labelFn?: (values: Record<string, string>) => string;
   example?: string;
-  type: 'text' | 'textarea' | 'date' | 'tel' | 'number' | 'select' | 'photo_upload' | 'checkbox';
+  type: 'text' | 'textarea' | 'date' | 'tel' | 'number' | 'select' | 'photo_upload' | 'checkbox' | 'radio_checkbox';
   defaultValue?: string;
   uncheckedValue?: string;
   isTopToggle?: boolean;
+  isGate?: boolean;
   options?: string[];
+  optionLabels?: Record<string, string>;
   optionsSource?: 'gujarat_districts' | 'gujarat_talukas';
   dependsOn?: string;
   maxFiles?: number;
@@ -123,6 +130,8 @@ type FormDef = {
   status: 'draft' | 'approved';
   officialSourceUrl: string;
   officialSourceLabel: string;
+  gateFields?: string[];
+  gateHint?: string;
   schema: SchemaField[];
   template: (data: Record<string, string>) => string;
 };
@@ -159,13 +168,16 @@ export function HtmlFormPage({
   const [downloadStatus, setDownloadStatus] = useState<string | null>(null);
   const [lastPdf, setLastPdf] = useState<{ blob: Blob; bytes: Uint8Array; fileName: string } | null>(null);
 
+  const effectiveSchema = useMemo(
+    () => (form ? resolveEffectiveCascadingFields(form.schema) : []),
+    [form],
+  );
+
   const schemaById = useMemo(() => {
     const map = new Map<string, SchemaField>();
-    if (form) {
-      for (const f of form.schema) map.set(f.id, f);
-    }
+    for (const f of effectiveSchema) map.set(f.id, f);
     return map;
-  }, [form]);
+  }, [effectiveSchema]);
 
   if (!form || !canAccess) {
     return (
@@ -188,7 +200,7 @@ export function HtmlFormPage({
   }
 
   const handleChange = (fieldId: string, nextVal: string) => {
-    setValues((prev) => applyCascadingFieldChange(form.schema, prev, fieldId, nextVal));
+    setValues((prev) => applyCascadingFieldChange(effectiveSchema, prev, fieldId, nextVal));
     if (fieldErrors[fieldId]) {
       setFieldErrors((prev) => {
         const copy = { ...prev };
@@ -204,10 +216,22 @@ export function HtmlFormPage({
     [form],
   );
 
+  const gateFieldDefs = useMemo(() => {
+    if (!form?.gateFields?.length) return [];
+    return form.gateFields
+      .map((gid) => schemaById.get(gid))
+      .filter((x): x is SchemaField => Boolean(x));
+  }, [form, schemaById]);
+
+  const gateFieldIdSet = useMemo(() => new Set(gateFieldDefs.map((f) => f.id)), [gateFieldDefs]);
+  const gateLocked =
+    gateFieldDefs.length > 0 &&
+    gateFieldDefs.some((gf) => !String(values[gf.id] ?? '').trim());
+
   const validateRequired = (): boolean => {
     const errors: Record<string, string> = {};
     for (const f of form.schema) {
-      if (f.isTopToggle) continue;
+      if (f.isTopToggle || f.isGate || gateFieldIdSet.has(f.id)) continue;
       if (!isFieldVisible(f, values, schemaById)) continue;
       const raw = String(values[f.id] ?? '').trim();
       const displayLabel = resolveFieldLabel(f, values);
@@ -247,7 +271,14 @@ export function HtmlFormPage({
   };
 
   const handleDemoFill = () => {
-    setValues(buildRandomHtmlFormData(form.schema));
+    const demo = buildRandomHtmlFormData(effectiveSchema);
+    if (gateFieldDefs.length > 0) {
+      for (const gf of gateFieldDefs) {
+        const existing = String(values[gf.id] ?? '').trim();
+        demo[gf.id] = existing || (gf.options?.[0] ?? '');
+      }
+    }
+    setValues(demo);
     const allGroups: Record<string, boolean> = {};
     for (const f of form.schema) {
       if (f.extraGroup) allGroups[f.extraGroup] = true;
@@ -530,8 +561,18 @@ export function HtmlFormPage({
           </div>
         </div>
 
-        {/* Optional Top Toggle Card (e.g. Form #61 self-patient & checklist toggles) */}
-        {topToggleFields.length > 0 && (
+        {/* First-step Gate Card (shown only when form declares gateFields) */}
+        {gateFieldDefs.length > 0 && (
+          <FormGateCard
+            fields={gateFieldDefs}
+            values={values}
+            onSelect={handleChange}
+            hint={form.gateHint}
+          />
+        )}
+
+        {/* Optional Top Toggle Card (e.g. Form #61 self-patient toggle) */}
+        {!gateLocked && topToggleFields.length > 0 && (
           <FormToggleCard
             fields={topToggleFields}
             values={values}
@@ -540,6 +581,7 @@ export function HtmlFormPage({
         )}
 
         {/* Full-Width Sectioned Form Cards (3-column responsive grid, no Preview pane) */}
+        {!gateLocked && (
         <div className="space-y-4">
             {formError && (
               <div className="rounded-xl border border-red-300 bg-red-50 p-3.5 text-sm font-semibold text-red-800 flex items-start gap-2">
@@ -552,8 +594,8 @@ export function HtmlFormPage({
               const sectionOrder: string[] = [];
               const sectionBuckets = new Map<string, SchemaField[]>();
 
-              for (const f of form.schema) {
-                if (f.isTopToggle) continue;
+              for (const f of effectiveSchema) {
+                if (f.isTopToggle || f.isGate || gateFieldIdSet.has(f.id)) continue;
                 if (!isFieldVisible(f, values, schemaById)) continue;
                 const sec = resolveFieldSection(f, values);
                 if (!sectionBuckets.has(sec)) {
@@ -610,7 +652,7 @@ export function HtmlFormPage({
 
                         const val = values[f.id] ?? '';
                         const err = fieldErrors[f.id];
-                        const isWide = f.type === 'textarea' || f.type === 'photo_upload';
+                        const isWide = f.type === 'textarea' || f.type === 'photo_upload' || f.type === 'checkbox';
                         const dynSpan = typeof f.colSpanFn === 'function' ? f.colSpanFn(values) : 1;
                         const spanCls = isWide
                           ? 'col-span-full'
@@ -640,12 +682,28 @@ export function HtmlFormPage({
                               </div>
                             )}
                             <div className={`space-y-1.5 ${spanCls}`}>
-                              <label htmlFor={`hf-${f.id}`} className="block text-sm font-bold text-slate-800">
-                                {resolveFieldLabel(f, values)}
-                                {resolveFieldRequired(f, values) && <span className="text-red-600 ml-1">*</span>}
-                              </label>
+                              {f.type === 'checkbox' ? (
+                                <label
+                                  htmlFor={`hf-${f.id}`}
+                                  className="inline-flex min-h-11 max-w-full cursor-pointer select-none items-center gap-3 rounded-xl border border-slate-200 bg-slate-50/70 px-3.5 py-2.5 text-sm font-bold text-slate-900 hover:border-brand-blue transition"
+                                >
+                                  <input
+                                    id={`hf-${f.id}`}
+                                    type="checkbox"
+                                    checked={val === 'હા'}
+                                    onChange={(e) => handleChange(f.id, e.target.checked ? 'હા' : '')}
+                                    className="h-5 w-5 shrink-0 cursor-pointer accent-brand-blue"
+                                  />
+                                  <span>{resolveFieldLabel(f, values)}</span>
+                                </label>
+                              ) : (
+                                <label htmlFor={`hf-${f.id}`} className="block text-sm font-bold text-slate-800">
+                                  {resolveFieldLabel(f, values)}
+                                  {resolveFieldRequired(f, values) && <span className="text-red-600 ml-1">*</span>}
+                                </label>
+                              )}
 
-                        {f.type === 'photo_upload' ? (
+                        {f.type === 'checkbox' ? null : f.type === 'photo_upload' ? (
                           (() => {
                             const maxFiles = f.maxFiles ?? 2;
                             const maxFileMb = f.maxFileMb ?? 10;
@@ -745,7 +803,7 @@ export function HtmlFormPage({
                             onChange={(e) => handleChange(f.id, e.target.value)}
                             className={inputCls}
                           />
-                        ) : f.type === 'select' ? (
+                        ) : f.type === 'select' || f.optionsSource ? (
                           (() => {
                             const dynamicOpts = resolveDynamicSelectOptions(f, values);
                             const waitingForParent = Boolean(
@@ -869,6 +927,7 @@ export function HtmlFormPage({
               )}
             </div>
         </div>
+        )}
       </div>
     </div>
   );

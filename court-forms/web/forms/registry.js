@@ -22,6 +22,10 @@ import closingPursisSchema from './closing-pursis-court/schema.js';
 import closingPursisTemplate from './closing-pursis-court/template.js';
 import cmReliefSchema from './cm-relief-fund-medical-aid-app/schema.js';
 import cmReliefTemplate from './cm-relief-fund-medical-aid-app/template.js';
+import delayedBirthSchema from './delayed-birth-registration-court-app/schema.js';
+import delayedBirthTemplate from './delayed-birth-registration-court-app/template.js';
+import delayedDeathSchema from './delayed-death-registration-court-app/schema.js';
+import delayedDeathTemplate from './delayed-death-registration-court-app/template.js';
 import ews10Schema from './ews-10-percent-income-asset-form/schema.js';
 import ews10Template from './ews-10-percent-income-asset-form/template.js';
 import fireworksLicSchema from './fireworks-permanent-license-app/schema.js';
@@ -149,6 +153,38 @@ export const forms = {
     officialSourceLabel: 'CMO Gujarat — Chief Minister Relief Fund Medical Assistance Application',
     schema: cmReliefSchema,
     template: cmReliefTemplate,
+  },
+  'delayed-birth-registration-court-app': {
+    id: 'delayed-birth-registration-court-app',
+    formNumber: 60,
+    title: 'જન્મ નોંધણીના કિસ્સામાં વિલંબ બાબતે દાખલ કરવાની અરજી',
+    titleEn: 'Delayed Birth Registration Court Application (Section 13(3), 5 Pages)',
+    version: '1.0.0',
+    updatedAt: '2026-12-24',
+    status: 'approved',
+    replacesSlugs: [],
+    gateFields: ['area_type'],
+    gateHint: 'આગળ વધવા માટે પહેલા વિસ્તારનો પ્રકાર પસંદ કરો.',
+    officialSourceUrl: 'https://egram.gujarat.gov.in/',
+    officialSourceLabel: 'Registration of Births and Deaths Act 1969 — Section 13(3)',
+    schema: delayedBirthSchema,
+    template: delayedBirthTemplate,
+  },
+  'delayed-death-registration-court-app': {
+    id: 'delayed-death-registration-court-app',
+    formNumber: 62,
+    title: 'મરણ નોંધણીના કિસ્સામાં વિલંબ બાબતે દાખલ કરવાની અરજી',
+    titleEn: 'Delayed Death Registration Court Application (Section 13(3), 5 Pages)',
+    version: '1.0.0',
+    updatedAt: '2026-12-24',
+    status: 'approved',
+    replacesSlugs: [],
+    gateFields: ['area_type'],
+    gateHint: 'આગળ વધવા માટે પહેલા વિસ્તારનો પ્રકાર પસંદ કરો.',
+    officialSourceUrl: 'https://egram.gujarat.gov.in/',
+    officialSourceLabel: 'Registration of Births and Deaths Act 1969 — Section 13(3)',
+    schema: delayedDeathSchema,
+    template: delayedDeathTemplate,
   },
   'exemption-adjournment-application': {
     id: 'exemption-adjournment-application',

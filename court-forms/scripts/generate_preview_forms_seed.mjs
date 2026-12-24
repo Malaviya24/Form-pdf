@@ -15,6 +15,8 @@ const CAT_ID_BY_FORM = {
   'marriage-registration-list-mem': 'cat-12',
   // Court Forms ("કોર્ટ ફોર્મ")
   'closing-pursis-court': 'cat-court',
+  'delayed-birth-registration-court-app': 'cat-court',
+  'delayed-death-registration-court-app': 'cat-court',
   'exhibit-marking-application': 'cat-court',
   'exemption-adjournment-application': 'cat-court',
   // Panchayat
@@ -53,6 +55,12 @@ const CAT_ID_BY_FORM = {
   'general-transaction-voucher': 'cat-6',
   // Jan Seva (CM Relief Fund Medical Aid)
   'cm-relief-fund-medical-aid-app': 'cat-6',
+};
+
+// Many-to-many extra category links (form appears in BOTH Court Forms & Jan Seva subfolder)
+const EXTRA_CAT_IDS_BY_FORM = {
+  'delayed-birth-registration-court-app': ['cat-js-birth-school', 'cat-court'],
+  'delayed-death-registration-court-app': ['cat-js-birth-school', 'cat-court'],
 };
 
 const sqlStr = (s) => `'${String(s ?? '').replace(/'/g, "''")}'`;
@@ -111,6 +119,11 @@ for (const f of Object.values(forms)) {
   if (CAT_ID_BY_FORM[f.id]) {
     lines.push(
       `INSERT OR IGNORE INTO form_categories (form_slug, category_id, added_by_admin_id) VALUES (${sqlStr(f.id)}, ${sqlStr(catId)}, 'preview-seed');`,
+    );
+  }
+  for (const extraCatId of EXTRA_CAT_IDS_BY_FORM[f.id] || []) {
+    lines.push(
+      `INSERT OR IGNORE INTO form_categories (form_slug, category_id, added_by_admin_id) VALUES (${sqlStr(f.id)}, ${sqlStr(extraCatId)}, 'preview-seed');`,
     );
   }
 }
