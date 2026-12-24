@@ -1,4 +1,4 @@
-// Official 34 Gujarat Districts & 305 Talukas (including Vav-Tharad) for cascading District -> Taluka selectors
+// Official 34 Gujarat Districts & 309 Talukas/City Revenue Zones (incl. Vav-Tharad & all 17 Sept 2025 new talukas) for cascading District -> Taluka selectors
 
 export interface GujaratTaluka {
   gu: string;
@@ -63,6 +63,7 @@ export const GUJARAT_DISTRICTS: GujaratDistrict[] = [
       { gu: "મેઘરજ", en: "Meghraj" },
       { gu: "મોડાસા", en: "Modasa" },
       { gu: "શામળાજી", en: "Shamlaji" },
+      { gu: "સાથંબા", en: "Sathamba" },
     ],
   },
   {
@@ -77,7 +78,6 @@ export const GUJARAT_DISTRICTS: GujaratDistrict[] = [
       { gu: "તારાપુર", en: "Tarapur" },
       { gu: "પેટલાદ", en: "Petlad" },
       { gu: "બોરસદ", en: "Borsad" },
-      { gu: "રસ", en: "Ras" },
       { gu: "સોજિત્રા", en: "Sojitra" },
     ],
   },
@@ -110,6 +110,7 @@ export const GUJARAT_DISTRICTS: GujaratDistrict[] = [
       { gu: "ઠાસરા", en: "Thasra" },
       { gu: "નડીયાદ ગ્રામ્ય", en: "Nadiad Rural" },
       { gu: "નડીયાદ શહેર", en: "Nadiad City" },
+      { gu: "ફાગવેલ", en: "Fagvel" },
       { gu: "મહુધા", en: "Mahudha" },
       { gu: "મહેમદાવાદ", en: "Mehmedabad" },
       { gu: "માતર", en: "Matar" },
@@ -135,7 +136,7 @@ export const GUJARAT_DISTRICTS: GujaratDistrict[] = [
       { gu: "કોડીનાર", en: "Kodinar" },
       { gu: "ગીર ગઢડા", en: "Gir Gadhada" },
       { gu: "તાલાલા", en: "Talala" },
-      { gu: "પાટન-વેરાવળ", en: "Patan-Veraval" },
+      { gu: "પાટણ-વેરાવળ", en: "Patan-Veraval" },
       { gu: "વેરાવળ શહેર", en: "Veraval City" },
       { gu: "સુત્રાપાડા", en: "Sutrapada" },
     ],
@@ -212,6 +213,7 @@ export const GUJARAT_DISTRICTS: GujaratDistrict[] = [
     en: "Dahod",
     talukas: [
       { gu: "ગરબાડા", en: "Garbada" },
+      { gu: "ગુરુ ગોવિંદ લીમડી", en: "Guru Govind Limdi" },
       { gu: "ઝાલોદ", en: "Jhalod" },
       { gu: "દાહોદ", en: "Dahod" },
       { gu: "દેવગઢ બારીયા", en: "Devgadh Baria" },
@@ -220,6 +222,7 @@ export const GUJARAT_DISTRICTS: GujaratDistrict[] = [
       { gu: "લીમખેડા", en: "Limkheda" },
       { gu: "સંજેલી", en: "Sanjeli" },
       { gu: "સિંગવડ", en: "Singvad" },
+      { gu: "સુખસર", en: "Sukhsar" },
     ],
   },
   {
@@ -238,6 +241,7 @@ export const GUJARAT_DISTRICTS: GujaratDistrict[] = [
     en: "Narmada",
     talukas: [
       { gu: "ગરુડેશ્વર", en: "Garudeshwar" },
+      { gu: "ચીકડા", en: "Chikda" },
       { gu: "તિલકવાડા", en: "Tilakwada" },
       { gu: "દેડીયાપાડા", en: "Dediapada" },
       { gu: "નાંદોદ (રાજપીપળા)", en: "Nandod (Rajpipla)" },
@@ -308,7 +312,6 @@ export const GUJARAT_DISTRICTS: GujaratDistrict[] = [
       { gu: "ડીસા શહેર", en: "Deesa City" },
       { gu: "દાંતા", en: "Danta" },
       { gu: "દાંતીવાડા", en: "Dantiwada" },
-      { gu: "દિયોદર", en: "Deodar" },
       { gu: "ધાનેરા", en: "Dhanera" },
       { gu: "પાલનપુર", en: "Palanpur" },
       { gu: "પાલનપુર શહેર", en: "Palanpur City" },
@@ -354,7 +357,6 @@ export const GUJARAT_DISTRICTS: GujaratDistrict[] = [
       { gu: "જેસર", en: "Jesar" },
       { gu: "તળાજા", en: "Talaja" },
       { gu: "પાલિતાણા", en: "Palitana" },
-      { gu: "બોટાદ", en: "Botad" },
       { gu: "ભાવનગર", en: "Bhavnagar" },
       { gu: "ભાવનગર શહેર", en: "Bhavnagar City" },
       { gu: "મહુવા", en: "Mahuva" },
@@ -454,6 +456,7 @@ export const GUJARAT_DISTRICTS: GujaratDistrict[] = [
       { gu: "ઉમરગામ", en: "Umbergaon" },
       { gu: "કપરાડા", en: "Kaprada" },
       { gu: "ધરમપુર", en: "Dharampur" },
+      { gu: "નાનાપોંઢા", en: "Nanapondha" },
       { gu: "પારડી", en: "Pardi" },
       { gu: "વલસાડ", en: "Valsad" },
       { gu: "વલસાડ શહેર", en: "Valsad City" },
@@ -467,13 +470,13 @@ export const GUJARAT_DISTRICTS: GujaratDistrict[] = [
     aliases: ["વાવ થરાદ"],
     talukas: [
       { gu: "થરાદ", en: "Tharad" },
-      { gu: "દીયોદર", en: "Deodar" },
+      { gu: "દિયોદર", en: "Deodar" },
       { gu: "ધરણીધર", en: "Dharnidhar" },
       { gu: "ભાભર", en: "Bhabhar" },
       { gu: "રાહ", en: "Rah" },
       { gu: "લાખણી", en: "Lakhani" },
       { gu: "વાવ", en: "Vav" },
-      { gu: "સુઇગામ", en: "Suigam" },
+      { gu: "સુઈગામ", en: "Suigam" },
     ],
   },
   {
@@ -494,11 +497,12 @@ export const GUJARAT_DISTRICTS: GujaratDistrict[] = [
     gu: "સુરત",
     en: "Surat",
     talukas: [
+      { gu: "અંબિકા", en: "Ambika" },
       { gu: "અડાજણ", en: "Adajan" },
-      { gu: "અબ્રામા", en: "Abrama" },
+      { gu: "અરેઠ", en: "Areth" },
       { gu: "ઉધના", en: "Udhna" },
       { gu: "ઉમરપાડા", en: "Umarpada" },
-      { gu: "ઓલપાડા", en: "Olpad" },
+      { gu: "ઓલપાડ", en: "Olpad" },
       { gu: "કતારગામ", en: "Katargam" },
       { gu: "કામરેજ", en: "Kamrej" },
       { gu: "ચોરાસી", en: "Choryasi" },
@@ -559,10 +563,44 @@ export function findDistrictByTaluka(talukaValue: string): GujaratDistrict | und
 
 export type CascadingSchemaField = {
   id: string;
+  type?: string;
   options?: string[];
   optionsSource?: 'gujarat_districts' | 'gujarat_talukas';
   dependsOn?: string;
 };
+
+/**
+ * Infers automatic Gujarat district -> taluka cascading for ANY plain text
+ * `district` / `*_district` and `taluka` / `*_taluka` pair across all forms.
+ */
+export function resolveEffectiveCascadingFields<T extends CascadingSchemaField>(
+  schema: readonly T[],
+): Array<T & CascadingSchemaField & { autoCascading?: boolean }> {
+  const idSet = new Set(schema.map((f) => f.id));
+  return schema.map((f) => {
+    if (f.optionsSource) return f;
+    if (f.type && f.type !== 'text') return f;
+    const idLower = f.id.toLowerCase();
+    if (idLower === 'district' || idLower.endsWith('_district')) {
+      return { ...f, optionsSource: 'gujarat_districts' as const, autoCascading: true };
+    }
+    if (idLower === 'taluka' || idLower.endsWith('_taluka')) {
+      let parentId: string | undefined;
+      if (idLower === 'taluka' && idSet.has('district')) {
+        parentId = 'district';
+      } else if (idLower.endsWith('_taluka')) {
+        const prefix = f.id.slice(0, -'_taluka'.length);
+        const candidate = `${prefix}_district`;
+        if (idSet.has(candidate)) parentId = candidate;
+        else if (idSet.has('district')) parentId = 'district';
+      }
+      if (parentId) {
+        return { ...f, optionsSource: 'gujarat_talukas' as const, dependsOn: parentId, autoCascading: true };
+      }
+    }
+    return f;
+  });
+}
 
 export function resolveDynamicSelectOptions(
   field: CascadingSchemaField,
