@@ -156,6 +156,9 @@ export const FORM_CATEGORY_MAP: Record<string, string> = {
 
   // Jan Seva (General Transaction Voucher)
   'general-transaction-voucher': 'janseva',
+
+  // Jan Seva (CM Relief Fund Medical Aid)
+  'cm-relief-fund-medical-aid-app': 'janseva',
 };
 
 export function resolvePreviewCategory(slug: string): PreviewCategoryDef {

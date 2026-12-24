@@ -51,6 +51,8 @@ const CAT_ID_BY_FORM = {
   'gsrtc-wedding-bus-concession-app': 'cat-6',
   'firecrackers-temporary-license-app': 'cat-6',
   'general-transaction-voucher': 'cat-6',
+  // Jan Seva (CM Relief Fund Medical Aid)
+  'cm-relief-fund-medical-aid-app': 'cat-6',
 };
 
 const sqlStr = (s) => `'${String(s ?? '').replace(/'/g, "''")}'`;
