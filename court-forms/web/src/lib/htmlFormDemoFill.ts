@@ -49,6 +49,12 @@ export function buildRandomHtmlFormData(schema: readonly DemoSchemaField[]): Rec
 
   for (const f of schema) {
     if (f.type === 'photo_upload') continue;
+    if (f.type === 'dynamic_table') {
+      out[f.id] = JSON.stringify([
+        { name: pick(NAMES), age: '32', relation: 'પુત્ર' },
+      ]);
+      continue;
+    }
     if (f.type === 'checkbox') {
       out[f.id] = f.defaultValue !== undefined ? f.defaultValue : '';
       continue;
