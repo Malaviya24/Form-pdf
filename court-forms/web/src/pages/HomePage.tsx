@@ -1,7 +1,9 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   CalendarClock,
+  ChevronLeft,
+  ChevronRight,
   FileDown,
   FileText,
   Flame,
@@ -52,6 +54,29 @@ export function HomePage({ user }: { user?: AuthUser | null }) {
   const [catsError, setCatsError] = useState('');
   const [catsRetryTick, setCatsRetryTick] = useState(0);
   const [hintText, setHintText] = useState('');
+  const chipsRef = useRef<HTMLDivElement | null>(null);
+  const [canScrollLeft, setCanScrollLeft] = useState(false);
+  const [canScrollRight, setCanScrollRight] = useState(false);
+
+  const updateChipsScroll = useCallback(() => {
+    const el = chipsRef.current;
+    if (!el) return;
+    setCanScrollLeft(el.scrollLeft > 4);
+    setCanScrollRight(el.scrollLeft + el.clientWidth < el.scrollWidth - 4);
+  }, []);
+
+  useEffect(() => {
+    const id = window.setTimeout(updateChipsScroll, 60);
+    window.addEventListener('resize', updateChipsScroll);
+    return () => {
+      window.clearTimeout(id);
+      window.removeEventListener('resize', updateChipsScroll);
+    };
+  }, [categories, lang, updateChipsScroll]);
+
+  const scrollChips = (dir: -1 | 1) => {
+    chipsRef.current?.scrollBy({ left: dir * 340, behavior: 'smooth' });
+  };
 
   useEffect(() => {
     const hints = lang === 'en' ? TYPEWRITER_HINTS_EN : TYPEWRITER_HINTS_GU;
@@ -286,33 +311,73 @@ export function HomePage({ user }: { user?: AuthUser | null }) {
           </div>
         </div>
 
-        {/* Category Filter Chips (horizontal touch-scrollable slider on mobile, wrapped on desktop) */}
-        <div className="mt-3 flex flex-nowrap items-center justify-start gap-2 overflow-x-auto no-scrollbar pb-1 snap-x snap-mandatory touch-pan-x lg:flex-wrap lg:overflow-visible lg:pb-0">
-          <button
-            type="button"
-            onClick={() => setActiveCat('all')}
-            className={`shrink-0 whitespace-nowrap snap-start rounded-full px-3.5 py-1.5 text-xs font-bold border transition cursor-pointer ${
-              activeCat === 'all'
-                ? 'bg-brand-blue text-white border-brand-blue shadow-xs'
-                : 'bg-white text-slate-700 border-slate-200 hover:border-brand-blue'
-            }`}
-          >
-            {t('બધી શ્રેણીઓ', 'All Categories')} ({displayAvailableForms})
-          </button>
-          {displayCategories.map((cat) => (
+        {/* Category Filter Chips — single sleek horizontal swipe/scroll strip on all screens */}
+        <div className="relative mt-3 flex items-center gap-1.5">
+          {canScrollLeft && (
             <button
-              key={cat.id}
               type="button"
-              onClick={() => setActiveCat(cat.slug)}
-              className={`shrink-0 whitespace-nowrap snap-start rounded-full px-3.5 py-1.5 text-xs font-bold border transition cursor-pointer ${
-                activeCat === cat.slug
-                  ? 'bg-brand-blue text-white border-brand-blue shadow-xs'
-                  : 'bg-white text-slate-700 border-slate-200 hover:border-brand-blue'
-              }`}
+              aria-label={t('ડાબી બાજુ સ્ક્રોલ કરો', 'Scroll categories left')}
+              onClick={() => scrollChips(-1)}
+              className="hidden sm:inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-slate-200 bg-white text-brand-blue shadow-sm hover:border-brand-blue hover:bg-blue-50 transition cursor-pointer z-10"
             >
-              {lang === 'en' ? cat.name_en : cat.name_gu} ({cat.form_count ?? 0})
+              <ChevronLeft className="h-4 w-4" />
             </button>
-          ))}
+          )}
+          <div className="relative min-w-0 flex-1">
+            {canScrollLeft && (
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-y-0 left-0 w-8 bg-gradient-to-r from-[#f8fafc] to-transparent z-[1]"
+              />
+            )}
+            <div
+              ref={chipsRef}
+              onScroll={updateChipsScroll}
+              className="flex flex-nowrap items-center justify-start gap-2 overflow-x-auto no-scrollbar py-1 snap-x snap-mandatory touch-pan-x scroll-smooth"
+            >
+              <button
+                type="button"
+                onClick={() => setActiveCat('all')}
+                className={`shrink-0 whitespace-nowrap snap-start rounded-full px-3.5 py-1.5 text-xs font-bold border transition cursor-pointer ${
+                  activeCat === 'all'
+                    ? 'bg-brand-blue text-white border-brand-blue shadow-xs'
+                    : 'bg-white text-slate-700 border-slate-200 hover:border-brand-blue'
+                }`}
+              >
+                {t('બધી શ્રેણીઓ', 'All Categories')} ({displayAvailableForms})
+              </button>
+              {displayCategories.map((cat) => (
+                <button
+                  key={cat.id}
+                  type="button"
+                  onClick={() => setActiveCat(cat.slug)}
+                  className={`shrink-0 whitespace-nowrap snap-start rounded-full px-3.5 py-1.5 text-xs font-bold border transition cursor-pointer ${
+                    activeCat === cat.slug
+                      ? 'bg-brand-blue text-white border-brand-blue shadow-xs'
+                      : 'bg-white text-slate-700 border-slate-200 hover:border-brand-blue'
+                  }`}
+                >
+                  {lang === 'en' ? cat.name_en : cat.name_gu} ({cat.form_count ?? 0})
+                </button>
+              ))}
+            </div>
+            {canScrollRight && (
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-y-0 right-0 w-10 bg-gradient-to-l from-[#f8fafc] to-transparent z-[1]"
+              />
+            )}
+          </div>
+          {canScrollRight && (
+            <button
+              type="button"
+              aria-label={t('જમણી બાજુ સ્ક્રોલ કરો', 'Scroll categories right')}
+              onClick={() => scrollChips(1)}
+              className="hidden sm:inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-slate-200 bg-white text-brand-blue shadow-sm hover:border-brand-blue hover:bg-blue-50 transition cursor-pointer z-10"
+            >
+              <ChevronRight className="h-4 w-4" />
+            </button>
+          )}
         </div>
 
         {/* Royal Blue & Action Orange Bordered Table */}
