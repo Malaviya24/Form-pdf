@@ -54,7 +54,13 @@ type SchemaField = {
   defaultValue?: string;
   uncheckedValue?: string;
   isTopToggle?: boolean;
+  isToggleCard?: boolean;
   isGate?: boolean;
+  tableGroup?: string;
+  tableGroupLabel?: string;
+  tableRow?: number;
+  tableColLabel?: string;
+  tableColWidth?: string;
   options?: string[];
   optionLabels?: Record<string, string>;
   optionsSource?: 'gujarat_districts' | 'gujarat_talukas';
@@ -132,6 +138,7 @@ type FormDef = {
   officialSourceLabel: string;
   gateFields?: string[];
   gateHint?: string;
+  sectionGridCols?: Record<string, number>;
   schema: SchemaField[];
   template: (data: Record<string, string>) => string;
 };
@@ -231,7 +238,7 @@ export function HtmlFormPage({
   const validateRequired = (): boolean => {
     const errors: Record<string, string> = {};
     for (const f of form.schema) {
-      if (f.isTopToggle || f.isGate || gateFieldIdSet.has(f.id)) continue;
+      if (f.isTopToggle || f.isToggleCard || f.isGate || gateFieldIdSet.has(f.id)) continue;
       if (!isFieldVisible(f, values, schemaById)) continue;
       const raw = String(values[f.id] ?? '').trim();
       const displayLabel = resolveFieldLabel(f, values);
@@ -591,24 +598,64 @@ export function HtmlFormPage({
             )}
 
             {(() => {
-              const sectionOrder: string[] = [];
-              const sectionBuckets = new Map<string, SchemaField[]>();
+              type RenderBlock =
+                | { type: 'section'; title: string; fields: SchemaField[] }
+                | { type: 'toggle'; field: SchemaField };
+
+              const blocks: RenderBlock[] = [];
+              const sectionIndexMap = new Map<string, number>();
 
               for (const f of effectiveSchema) {
                 if (f.isTopToggle || f.isGate || gateFieldIdSet.has(f.id)) continue;
                 if (!isFieldVisible(f, values, schemaById)) continue;
-                const sec = resolveFieldSection(f, values);
-                if (!sectionBuckets.has(sec)) {
-                  sectionBuckets.set(sec, []);
-                  sectionOrder.push(sec);
+                if (f.isToggleCard) {
+                  blocks.push({ type: 'toggle', field: f });
+                  continue;
                 }
-                sectionBuckets.get(sec)!.push(f);
+                const sec = resolveFieldSection(f, values);
+                const existingIdx = sectionIndexMap.get(sec);
+                if (existingIdx === undefined) {
+                  sectionIndexMap.set(sec, blocks.length);
+                  blocks.push({ type: 'section', title: sec, fields: [f] });
+                } else {
+                  const target = blocks[existingIdx];
+                  if (target.type === 'section') target.fields.push(f);
+                }
               }
 
-              return sectionOrder.map((secTitle, secIdx) => {
-                const secFields = sectionBuckets.get(secTitle) || [];
+              let renderedSectionCount = 0;
+
+              return blocks.map((block) => {
+                if (block.type === 'toggle') {
+                  const tf = block.field;
+                  return (
+                    <FormToggleCard
+                      key={`toggle-${tf.id}`}
+                      fields={[
+                        {
+                          id: tf.id,
+                          label: resolveFieldLabel(tf, values),
+                          checkedValue: 'હા',
+                          uncheckedValue: tf.uncheckedValue ?? '',
+                        },
+                      ]}
+                      values={values}
+                      onToggle={handleChange}
+                    />
+                  );
+                }
+
+                const secTitle = block.title;
+                const secFields = block.fields;
+                const secIdx = renderedSectionCount++;
+                const secCols = form.sectionGridCols?.[secTitle] ?? 3;
+                const gridCls =
+                  secCols === 4
+                    ? 'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 items-start'
+                    : 'grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 items-start';
                 const seenCollapsed = new Set<string>();
                 const seenExpandedHeader = new Set<string>();
+                const seenTableGroups = new Set<string>();
 
                 return (
                   <div
@@ -630,8 +677,140 @@ export function HtmlFormPage({
                       )}
                     </div>
 
-                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 items-start">
+                    <div className={gridCls}>
                       {secFields.map((f) => {
+                        if (f.tableGroup) {
+                          if (seenTableGroups.has(f.tableGroup)) return null;
+                          seenTableGroups.add(f.tableGroup);
+                          const groupFields = secFields.filter((gf) => gf.tableGroup === f.tableGroup);
+                          const colOrder: string[] = [];
+                          const colWidths: Record<string, string> = {};
+                          const rowMap = new Map<number, Map<string, SchemaField>>();
+                          for (const gf of groupFields) {
+                            const colKey = gf.tableColLabel || gf.label;
+                            if (!colOrder.includes(colKey)) {
+                              colOrder.push(colKey);
+                              if (gf.tableColWidth) colWidths[colKey] = gf.tableColWidth;
+                            }
+                            const rNum = gf.tableRow ?? 1;
+                            if (!rowMap.has(rNum)) rowMap.set(rNum, new Map());
+                            rowMap.get(rNum)!.set(colKey, gf);
+                          }
+                          const sortedRows = Array.from(rowMap.entries()).sort((a, b) => a[0] - b[0]);
+
+                          return (
+                            <div key={`tbl-${f.tableGroup}`} className="col-span-full space-y-3">
+                              {/* Mobile stacked cards (< 768px) — zero horizontal scrolling */}
+                              <div className="md:hidden space-y-3">
+                                {sortedRows.map(([rowNum, cells]) => (
+                                  <div
+                                    key={`m-${rowNum}`}
+                                    className="rounded-xl border border-slate-200 bg-slate-50/50 p-3 space-y-2.5"
+                                  >
+                                    <div className="text-xs font-extrabold text-brand-blue">ક્રમ નં. {rowNum}</div>
+                                    {colOrder.map((colKey) => {
+                                      const cellField = cells.get(colKey);
+                                      if (!cellField) return null;
+                                      const cellErr = fieldErrors[cellField.id];
+                                      return (
+                                        <div key={`m-${rowNum}-${colKey}`} className="space-y-1">
+                                          <label
+                                            htmlFor={`hfm-${cellField.id}`}
+                                            className="block text-xs font-bold text-slate-700"
+                                          >
+                                            {colKey}
+                                          </label>
+                                          <input
+                                            id={`hfm-${cellField.id}`}
+                                            type={cellField.type === 'number' ? 'text' : cellField.type}
+                                            inputMode={cellField.type === 'number' ? 'numeric' : undefined}
+                                            value={values[cellField.id] ?? ''}
+                                            placeholder={cellField.example || ''}
+                                            onChange={(e) => handleChange(cellField.id, e.target.value)}
+                                            className={`w-full min-h-10 rounded-lg border px-3 py-2 text-sm text-slate-900 bg-white focus:outline-none focus:ring-2 focus:ring-brand-blue/20 focus:border-brand-blue ${
+                                              cellErr ? 'border-red-500 bg-red-50/40' : 'border-slate-300'
+                                            }`}
+                                          />
+                                          {cellErr && <p className="text-xs font-bold text-red-600">{cellErr}</p>}
+                                        </div>
+                                      );
+                                    })}
+                                  </div>
+                                ))}
+                              </div>
+
+                              {/* Desktop/tablet bordered table (>= 768px) */}
+                              <div className="hidden md:block overflow-x-auto rounded-xl border border-slate-200">
+                                <table className="w-full min-w-[540px] border-collapse text-sm">
+                                  <thead>
+                                    <tr className="bg-slate-50 text-slate-800">
+                                      <th className="w-16 border-b border-r border-slate-200 px-3 py-2.5 text-center text-xs sm:text-sm font-extrabold">
+                                        ક્રમ નં.
+                                      </th>
+                                      {colOrder.map((colKey, cIdx) => (
+                                        <th
+                                          key={colKey}
+                                          style={colWidths[colKey] ? { width: colWidths[colKey] } : undefined}
+                                          className={`border-b border-slate-200 px-3 py-2.5 text-center text-xs sm:text-sm font-extrabold ${
+                                            cIdx < colOrder.length - 1 ? 'border-r' : ''
+                                          }`}
+                                        >
+                                          {colKey}
+                                        </th>
+                                      ))}
+                                    </tr>
+                                  </thead>
+                                  <tbody>
+                                    {sortedRows.map(([rowNum, cells], rIdx) => (
+                                      <tr key={rowNum} className="bg-white">
+                                        <td
+                                          className={`border-r border-slate-200 px-3 py-2.5 text-center text-sm font-extrabold text-slate-800 ${
+                                            rIdx < sortedRows.length - 1 ? 'border-b' : ''
+                                          }`}
+                                        >
+                                          {rowNum}
+                                        </td>
+                                        {colOrder.map((colKey, cIdx) => {
+                                          const cellField = cells.get(colKey);
+                                          const cellErr = cellField ? fieldErrors[cellField.id] : undefined;
+                                          return (
+                                            <td
+                                              key={colKey}
+                                              className={`px-3 py-2 align-top ${
+                                                cIdx < colOrder.length - 1 ? 'border-r border-slate-200' : ''
+                                              } ${rIdx < sortedRows.length - 1 ? 'border-b border-slate-200' : ''}`}
+                                            >
+                                              {cellField ? (
+                                                <div className="space-y-1">
+                                                  <input
+                                                    id={`hf-${cellField.id}`}
+                                                    type={cellField.type === 'number' ? 'text' : cellField.type}
+                                                    inputMode={cellField.type === 'number' ? 'numeric' : undefined}
+                                                    value={values[cellField.id] ?? ''}
+                                                    placeholder={cellField.example || ''}
+                                                    aria-label={`${rowNum}. ${colKey}`}
+                                                    onChange={(e) => handleChange(cellField.id, e.target.value)}
+                                                    className={`w-full min-h-10 rounded-lg border px-3 py-2 text-sm text-slate-900 bg-white focus:outline-none focus:ring-2 focus:ring-brand-blue/20 focus:border-brand-blue ${
+                                                      cellErr ? 'border-red-500 bg-red-50/40' : 'border-slate-300'
+                                                    }`}
+                                                  />
+                                                  {cellErr && (
+                                                    <p className="text-xs font-bold text-red-600">{cellErr}</p>
+                                                  )}
+                                                </div>
+                                              ) : null}
+                                            </td>
+                                          );
+                                        })}
+                                      </tr>
+                                    ))}
+                                  </tbody>
+                                </table>
+                              </div>
+                            </div>
+                          );
+                        }
+
                         if (f.extraGroup && !expandedGroups[f.extraGroup]) {
                           if (seenCollapsed.has(f.extraGroup)) return null;
                           seenCollapsed.add(f.extraGroup);

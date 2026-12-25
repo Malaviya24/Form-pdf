@@ -16,6 +16,8 @@ import anandBirthSchema from './anand-birth-record-correction-app/schema.js';
 import anandBirthTemplate from './anand-birth-record-correction-app/template.js';
 import apostilleSchema from './apostille-document-verification/schema.js';
 import apostilleTemplate from './apostille-document-verification/template.js';
+import avakJavabSchema from './avak-ange-javab-panchnamu/schema.js';
+import avakJavabTemplate from './avak-ange-javab-panchnamu/template.js';
 import binAnamatSchema from './bin-anamat-jati-pramanpatra/schema.js';
 import binAnamatTemplate from './bin-anamat-jati-pramanpatra/template.js';
 import closingPursisSchema from './closing-pursis-court/schema.js';
@@ -139,6 +141,24 @@ export const forms = {
     officialSourceLabel: 'Digital Gujarat Portal (Revenue Department Form 1/40)',
     schema: scStSchema,
     template: scStTemplate,
+  },
+  'avak-ange-javab-panchnamu': {
+    id: 'avak-ange-javab-panchnamu',
+    formNumber: 63,
+    title: 'આવક અંગેનું જવાબ/પંચનામું',
+    titleEn: 'જ્યારે આવકના પુરાવા ઉપલબ્ધ ના હોય તેવા કિસ્સામાં / ઓનલાઈન અરજી માટે',
+    version: '1.0.0',
+    updatedAt: '2026-12-25',
+    status: 'approved',
+    replacesSlugs: [],
+    sectionGridCols: {
+      'અરજદારની વિગત': 4,
+      'પરિવારની આવકની વિગત': 4,
+    },
+    officialSourceUrl: 'https://www.digitalgujarat.gov.in/',
+    officialSourceLabel: 'Digital Gujarat / Talati Income Certificate Statement & Panchnamu',
+    schema: avakJavabSchema,
+    template: avakJavabTemplate,
   },
   'cm-relief-fund-medical-aid-app': {
     id: 'cm-relief-fund-medical-aid-app',
