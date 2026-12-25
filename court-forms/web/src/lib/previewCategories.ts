@@ -168,6 +168,9 @@ export const FORM_CATEGORY_MAP: Record<string, string> = {
 
   // Jan Seva (Farmer Accidental Insurance Scheme)
   'khedut-aksamat-vima-sahay': 'janseva',
+
+  // Jan Seva (Wood Charcoal Making Permission)
+  'kolso-banavani-parvangi-arji': 'janseva',
 };
 
 export function resolvePreviewCategory(slug: string): PreviewCategoryDef {

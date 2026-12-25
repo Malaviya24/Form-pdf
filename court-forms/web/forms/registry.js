@@ -74,6 +74,8 @@ import hitAndRunSchema from './hit-and-run-compensation-app/schema.js';
 import hitAndRunTemplate from './hit-and-run-compensation-app/template.js';
 import khedutVimaSchema from './khedut-aksamat-vima-sahay/schema.js';
 import khedutVimaTemplate from './khedut-aksamat-vima-sahay/template.js';
+import kolsoSchema from './kolso-banavani-parvangi-arji/schema.js';
+import kolsoTemplate from './kolso-banavani-parvangi-arji/template.js';
 import marriageDeclSchema from './marriage-declaration-bride-groom-gu/schema.js';
 import marriageDeclTemplate from './marriage-declaration-bride-groom-gu/template.js';
 import marriageListFwdSchema from './marriage-list-forwarding-app/schema.js';
@@ -254,6 +256,24 @@ export const forms = {
     officialSourceLabel: 'Gujarat Farmer Accidental Insurance Scheme (GR 01/04/2013 — Appendix 2, Appendix 3, Checklist)',
     schema: khedutVimaSchema,
     template: khedutVimaTemplate,
+  },
+  'kolso-banavani-parvangi-arji': {
+    id: 'kolso-banavani-parvangi-arji',
+    formNumber: 66,
+    title: 'લાકડામાંથી કોલસો બનાવવા પરવાનગી માટેની અરજી',
+    titleEn: 'લાકડામાંથી કોલસો બનાવવા (ભા.વ.અધિ.કલમ ૪૧ અને વન નિયમો ૧૯૫૧ નિયમ ૮૮) મુજબ પરવાનગી માટેની અરજી',
+    version: '1.0.0',
+    updatedAt: '2026-12-25',
+    status: 'approved',
+    replacesSlugs: [],
+    sectionGridCols: {
+      'અરજદારની વિગત': 12,
+      'જમીનની વિગત': 12,
+    },
+    officialSourceUrl: 'https://forests.gujarat.gov.in/',
+    officialSourceLabel: 'Indian Forest Act 1927 Sec 41 / Bombay Forest Rules 1951 Rule 88',
+    schema: kolsoSchema,
+    template: kolsoTemplate,
   },
   'exemption-adjournment-application': {
     id: 'exemption-adjournment-application',
