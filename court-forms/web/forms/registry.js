@@ -70,6 +70,8 @@ import gpSamePersSchema from './gp-same-person-certificate-talati/schema.js';
 import gpSamePersTemplate from './gp-same-person-certificate-talati/template.js';
 import gsrtcBusSchema from './gsrtc-wedding-bus-concession-app/schema.js';
 import gsrtcBusTemplate from './gsrtc-wedding-bus-concession-app/template.js';
+import hitAndRunSchema from './hit-and-run-compensation-app/schema.js';
+import hitAndRunTemplate from './hit-and-run-compensation-app/template.js';
 import marriageDeclSchema from './marriage-declaration-bride-groom-gu/schema.js';
 import marriageDeclTemplate from './marriage-declaration-bride-groom-gu/template.js';
 import marriageListFwdSchema from './marriage-list-forwarding-app/schema.js';
@@ -205,6 +207,28 @@ export const forms = {
     officialSourceLabel: 'Registration of Births and Deaths Act 1969 — Section 13(3)',
     schema: delayedDeathSchema,
     template: delayedDeathTemplate,
+  },
+  'hit-and-run-compensation-app': {
+    id: 'hit-and-run-compensation-app',
+    formNumber: 64,
+    title: 'હિટ એન્ડ રન કેસમાં વળતર અરજી ફોર્મ',
+    titleEn: 'હિટ એન્ડ રન કેસમાં કમ્પેન્સેશન ફંડમાંથી વળતર મેળવવાનું અરજી ફોર્મ',
+    version: '1.0.0',
+    updatedAt: '2026-12-25',
+    status: 'approved',
+    replacesSlugs: [],
+    sectionGridCols: {
+      'કિસ્સાનો પ્રકાર': 12,
+      'અરજદારની વિગત': 12,
+      'ગુજરનારની વિગત': 12,
+      'ઈજાગ્રસ્તની વિગત': 12,
+      'અરજદારની બેંકની વિગત': 12,
+      'ઈજાગ્રસ્તની બેંકની વિગત': 12,
+    },
+    officialSourceUrl: 'https://parivahan.gov.in/',
+    officialSourceLabel: 'Motor Vehicles Act 1988 Sec 161 / Compensation of Victims of Hit and Run Motor Accidents Scheme 2022 (Form I, II, IV)',
+    schema: hitAndRunSchema,
+    template: hitAndRunTemplate,
   },
   'exemption-adjournment-application': {
     id: 'exemption-adjournment-application',

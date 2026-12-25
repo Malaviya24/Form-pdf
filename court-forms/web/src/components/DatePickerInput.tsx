@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Calendar, ChevronLeft, ChevronRight, X } from 'lucide-react';
-import { buildCalendarGrid, formatDisplayDate, parseDisplayDate } from '../lib/dateUtils';
+import { buildCalendarGrid, formatDisplayDate, pad2, parseDisplayDate } from '../lib/dateUtils';
 
 const MONTHS_EN = [
   'January', 'February', 'March', 'April', 'May', 'June',
@@ -21,24 +21,33 @@ for (let y = 2035; y >= 1925; y--) {
 }
 
 interface DatePickerInputProps {
+  id?: string;
   value: string;
   onChange: (next: string) => void;
   required?: boolean;
   lang: 'gu' | 'en';
   label?: string;
   placeholder?: string;
+  outputFormat?: 'DD/MM/YYYY' | 'YYYY-MM-DD';
+  inputClassName?: string;
 }
 
 export function DatePickerInput({
+  id,
   value,
   onChange,
   required = false,
   lang,
   label,
   placeholder,
+  outputFormat = 'DD/MM/YYYY',
+  inputClassName,
 }: DatePickerInputProps) {
   const today = new Date();
   const parsed = parseDisplayDate(value);
+  const displayValue = parsed ? formatDisplayDate(parsed) : value;
+  const formatOutput = (d: { day: number; month: number; year: number }) =>
+    outputFormat === 'YYYY-MM-DD' ? `${d.year}-${pad2(d.month)}-${pad2(d.day)}` : formatDisplayDate(d);
   const [open, setOpen] = useState(false);
   const [viewYear, setViewYear] = useState<number>(parsed?.year ?? today.getFullYear());
   const [viewMonth, setViewMonth] = useState<number>(parsed?.month ?? today.getMonth() + 1);
@@ -92,13 +101,13 @@ export function DatePickerInput({
   };
 
   const pickDay = (day: number) => {
-    onChange(formatDisplayDate({ day, month: viewMonth, year: viewYear }));
+    onChange(formatOutput({ day, month: viewMonth, year: viewYear }));
     setOpen(false);
   };
 
   const pickToday = () => {
     const now = new Date();
-    onChange(formatDisplayDate({ day: now.getDate(), month: now.getMonth() + 1, year: now.getFullYear() }));
+    onChange(formatOutput({ day: now.getDate(), month: now.getMonth() + 1, year: now.getFullYear() }));
     setViewYear(now.getFullYear());
     setViewMonth(now.getMonth() + 1);
     setOpen(false);
@@ -112,11 +121,12 @@ export function DatePickerInput({
     <div ref={containerRef} className="relative">
       <div className="relative flex items-center">
         <input
+          id={id}
           type="text"
           inputMode="none"
           aria-label={label || 'Select date'}
           required={required}
-          value={value}
+          value={displayValue}
           placeholder={displayPlaceholder}
           onChange={() => undefined}
           onKeyDown={(e: React.KeyboardEvent<HTMLInputElement>) => {
@@ -129,7 +139,10 @@ export function DatePickerInput({
           }}
           onPaste={(e) => e.preventDefault()}
           onClick={() => setOpen((o) => !o)}
-          className="w-full rounded-xl border border-slate-300 bg-white pl-3 pr-16 py-2 text-sm font-medium text-slate-900 caret-transparent cursor-pointer focus:border-brand-blue outline-none"
+          className={
+            inputClassName ||
+            'w-full rounded-xl border border-slate-300 bg-white pl-3 pr-16 py-2 text-sm font-medium text-slate-900 caret-transparent cursor-pointer focus:border-brand-blue outline-none'
+          }
         />
         <div className="absolute right-2 flex items-center gap-1">
           {value && (

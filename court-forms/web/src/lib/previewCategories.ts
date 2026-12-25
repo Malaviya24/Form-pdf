@@ -162,6 +162,9 @@ export const FORM_CATEGORY_MAP: Record<string, string> = {
 
   // Jan Seva (CM Relief Fund Medical Aid)
   'cm-relief-fund-medical-aid-app': 'janseva',
+
+  // Jan Seva (Hit & Run Motor Accident Compensation)
+  'hit-and-run-compensation-app': 'janseva',
 };
 
 export function resolvePreviewCategory(slug: string): PreviewCategoryDef {

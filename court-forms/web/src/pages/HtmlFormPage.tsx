@@ -16,6 +16,7 @@ import {
   Zap,
 } from 'lucide-react';
 import { forms } from '../../forms/registry.js';
+import { DatePickerInput } from '../components/DatePickerInput';
 import { FormGateCard } from '../components/FormGateCard';
 import { FormToggleCard } from '../components/FormToggleCard';
 import { ImportantNoticeCheckbox } from '../components/ImportantNoticeCheckbox';
@@ -47,15 +48,18 @@ type SchemaField = {
   section?: string;
   sectionFn?: (values: Record<string, string>) => string;
   colSpanFn?: (values: Record<string, string>) => number;
+  orderFn?: (values: Record<string, string>) => number;
   label: string;
   labelFn?: (values: Record<string, string>) => string;
   example?: string;
-  type: 'text' | 'textarea' | 'date' | 'tel' | 'number' | 'select' | 'photo_upload' | 'checkbox' | 'radio_checkbox';
+  type: 'text' | 'textarea' | 'date' | 'tel' | 'number' | 'select' | 'photo_upload' | 'checkbox' | 'radio_checkbox' | 'radio_cards';
   defaultValue?: string;
   uncheckedValue?: string;
   isTopToggle?: boolean;
   isToggleCard?: boolean;
+  isInlineOrangeCheckbox?: boolean;
   isGate?: boolean;
+  visibleFn?: (values: Record<string, string>) => boolean;
   tableGroup?: string;
   tableGroupLabel?: string;
   tableRow?: number;
@@ -106,6 +110,7 @@ function isFieldVisible(
   schemaById: Map<string, SchemaField>,
   seen = new Set<string>(),
 ): boolean {
+  if (typeof f.visibleFn === 'function' && !f.visibleFn(values)) return false;
   if (!f.showWhen) return true;
   if (seen.has(f.id)) return true;
   seen.add(f.id);
@@ -646,13 +651,19 @@ export function HtmlFormPage({
                 }
 
                 const secTitle = block.title;
-                const secFields = block.fields;
+                const secFields = [...block.fields].sort((a, b) => {
+                  const oa = typeof a.orderFn === 'function' ? a.orderFn(values) : 0;
+                  const ob = typeof b.orderFn === 'function' ? b.orderFn(values) : 0;
+                  return oa - ob;
+                });
                 const secIdx = renderedSectionCount++;
                 const secCols = form.sectionGridCols?.[secTitle] ?? 3;
                 const gridCls =
-                  secCols === 4
-                    ? 'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 items-start'
-                    : 'grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 items-start';
+                  secCols === 12
+                    ? 'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-4 items-start'
+                    : secCols === 4
+                      ? 'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 items-start'
+                      : 'grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 items-start';
                 const seenCollapsed = new Set<string>();
                 const seenExpandedHeader = new Set<string>();
                 const seenTableGroups = new Set<string>();
@@ -831,15 +842,27 @@ export function HtmlFormPage({
 
                         const val = values[f.id] ?? '';
                         const err = fieldErrors[f.id];
-                        const isWide = f.type === 'textarea' || f.type === 'photo_upload' || f.type === 'checkbox';
+                        const isWide =
+                          f.type === 'textarea' ||
+                          f.type === 'photo_upload' ||
+                          f.type === 'checkbox' ||
+                          f.type === 'radio_cards';
                         const dynSpan = typeof f.colSpanFn === 'function' ? f.colSpanFn(values) : 1;
                         const spanCls = isWide
                           ? 'col-span-full'
-                          : dynSpan >= 3
-                            ? 'col-span-full'
-                            : dynSpan === 2
-                              ? 'md:col-span-2 lg:col-span-2'
-                              : '';
+                          : secCols === 12
+                            ? dynSpan >= 12
+                              ? 'col-span-full'
+                              : dynSpan === 6
+                                ? 'sm:col-span-2 lg:col-span-6'
+                                : dynSpan === 4
+                                  ? 'sm:col-span-1 lg:col-span-4'
+                                  : 'sm:col-span-1 lg:col-span-3'
+                            : dynSpan >= 3
+                              ? 'col-span-full'
+                              : dynSpan === 2
+                                ? 'md:col-span-2 lg:col-span-2'
+                                : '';
                         const inputCls = `w-full min-h-11 rounded-xl border px-3.5 py-2.5 text-[15px] leading-normal text-slate-900 bg-white focus:outline-none focus:ring-2 focus:ring-brand-blue/20 focus:border-brand-blue ${
                           err ? 'border-red-500 bg-red-50/40' : 'border-slate-300'
                         }`;
@@ -862,19 +885,45 @@ export function HtmlFormPage({
                             )}
                             <div className={`space-y-1.5 ${spanCls}`}>
                               {f.type === 'checkbox' ? (
-                                <label
-                                  htmlFor={`hf-${f.id}`}
-                                  className="inline-flex min-h-11 max-w-full cursor-pointer select-none items-center gap-3 rounded-xl border border-slate-200 bg-slate-50/70 px-3.5 py-2.5 text-sm font-bold text-slate-900 hover:border-brand-blue transition"
-                                >
-                                  <input
-                                    id={`hf-${f.id}`}
-                                    type="checkbox"
-                                    checked={val === 'હા'}
-                                    onChange={(e) => handleChange(f.id, e.target.checked ? 'હા' : '')}
-                                    className="h-5 w-5 shrink-0 cursor-pointer accent-brand-blue"
-                                  />
-                                  <span>{resolveFieldLabel(f, values)}</span>
-                                </label>
+                                f.isInlineOrangeCheckbox ? (
+                                  <button
+                                    type="button"
+                                    role="checkbox"
+                                    aria-checked={val === 'હા'}
+                                    onClick={() => handleChange(f.id, val === 'હા' ? '' : 'હા')}
+                                    className="inline-flex max-w-full items-center gap-2.5 text-left min-h-9 cursor-pointer select-none rounded-lg py-1 transition hover:bg-orange-50/70 focus:outline-none focus:ring-2 focus:ring-brand-blue/25"
+                                  >
+                                    <span className="text-sm font-extrabold text-brand-orange leading-snug">
+                                      {resolveFieldLabel(f, values)}
+                                    </span>
+                                    <span
+                                      aria-hidden="true"
+                                      className={`inline-flex h-4.5 w-4.5 shrink-0 items-center justify-center rounded border-2 transition-colors ${
+                                        val === 'હા'
+                                          ? 'border-[#1d4ed8] bg-[#1d4ed8] text-white'
+                                          : 'border-slate-500 bg-white text-transparent'
+                                      }`}
+                                    >
+                                      <svg viewBox="0 0 12 10" className="h-3 w-3" fill="none" stroke="currentColor" strokeWidth="2.5">
+                                        <path d="M1 5l3.2 3.2L11 1.5" strokeLinecap="round" strokeLinejoin="round" />
+                                      </svg>
+                                    </span>
+                                  </button>
+                                ) : (
+                                  <label
+                                    htmlFor={`hf-${f.id}`}
+                                    className="inline-flex min-h-11 max-w-full cursor-pointer select-none items-center gap-3 rounded-xl border border-slate-200 bg-slate-50/70 px-3.5 py-2.5 text-sm font-bold text-slate-900 hover:border-brand-blue transition"
+                                  >
+                                    <input
+                                      id={`hf-${f.id}`}
+                                      type="checkbox"
+                                      checked={val === 'હા'}
+                                      onChange={(e) => handleChange(f.id, e.target.checked ? 'હા' : '')}
+                                      className="h-5 w-5 shrink-0 cursor-pointer accent-brand-blue"
+                                    />
+                                    <span>{resolveFieldLabel(f, values)}</span>
+                                  </label>
+                                )
                               ) : (
                                 <label htmlFor={`hf-${f.id}`} className="block text-sm font-bold text-slate-800">
                                   {resolveFieldLabel(f, values)}
@@ -882,7 +931,42 @@ export function HtmlFormPage({
                                 </label>
                               )}
 
-                        {f.type === 'checkbox' ? null : f.type === 'photo_upload' ? (
+                        {f.type === 'checkbox' ? null : f.type === 'radio_cards' ? (
+                          <div
+                            role="radiogroup"
+                            aria-label={resolveFieldLabel(f, values)}
+                            className="grid grid-cols-1 sm:grid-cols-2 gap-3"
+                          >
+                            {(f.options || []).map((opt) => {
+                              const optLabel = f.optionLabels?.[opt] || opt;
+                              const selected = val === opt;
+                              return (
+                                <button
+                                  key={opt}
+                                  type="button"
+                                  role="radio"
+                                  aria-checked={selected}
+                                  onClick={() => handleChange(f.id, opt)}
+                                  className={`flex min-h-12 w-full items-center gap-3 rounded-xl border-2 px-4 py-2.5 text-left text-sm font-bold transition cursor-pointer ${
+                                    selected
+                                      ? 'border-[#1d4ed8] bg-blue-50/50 text-[#0a2540]'
+                                      : 'border-slate-300 bg-white text-slate-700 hover:border-brand-blue/50'
+                                  }`}
+                                >
+                                  <span
+                                    aria-hidden="true"
+                                    className={`inline-flex h-4.5 w-4.5 shrink-0 items-center justify-center rounded-full border-2 ${
+                                      selected ? 'border-[#1d4ed8]' : 'border-slate-400'
+                                    }`}
+                                  >
+                                    {selected && <span className="h-2.5 w-2.5 rounded-full bg-[#1d4ed8]" />}
+                                  </span>
+                                  <span>{optLabel}</span>
+                                </button>
+                              );
+                            })}
+                          </div>
+                        ) : f.type === 'photo_upload' ? (
                           (() => {
                             const maxFiles = f.maxFiles ?? 2;
                             const maxFileMb = f.maxFileMb ?? 10;
@@ -1009,6 +1093,18 @@ export function HtmlFormPage({
                               </select>
                             );
                           })()
+                        ) : f.type === 'date' ? (
+                          <DatePickerInput
+                            id={`hf-${f.id}`}
+                            value={val}
+                            onChange={(next) => handleChange(f.id, next)}
+                            required={resolveFieldRequired(f, values)}
+                            lang="gu"
+                            label={resolveFieldLabel(f, values)}
+                            placeholder={f.example || 'તારીખ પસંદ કરો (DD/MM/YYYY)'}
+                            outputFormat="YYYY-MM-DD"
+                            inputClassName={`${inputCls} pr-16 caret-transparent cursor-pointer`}
+                          />
                         ) : (
                           <input
                             id={`hf-${f.id}`}
