@@ -123,6 +123,7 @@ export const FORM_CATEGORY_MAP: Record<string, string> = {
   'gp-encroachment-notice-sec-105': 'panchayat',
 
   // Gram Panchayat Certificates (new filter matching gujaratforms.com)
+  'avak-ange-javab-panchnamu': 'gp-dakhla',
   'gp-income-certificate-talati': 'gp-dakhla',
   'gp-pedhinamu-panchrojkam': 'gp-dakhla',
   'gp-same-person-certificate-talati': 'gp-dakhla',
