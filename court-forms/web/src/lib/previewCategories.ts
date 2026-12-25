@@ -165,6 +165,9 @@ export const FORM_CATEGORY_MAP: Record<string, string> = {
 
   // Jan Seva (Hit & Run Motor Accident Compensation)
   'hit-and-run-compensation-app': 'janseva',
+
+  // Jan Seva (Farmer Accidental Insurance Scheme)
+  'khedut-aksamat-vima-sahay': 'janseva',
 };
 
 export function resolvePreviewCategory(slug: string): PreviewCategoryDef {

@@ -72,6 +72,8 @@ import gsrtcBusSchema from './gsrtc-wedding-bus-concession-app/schema.js';
 import gsrtcBusTemplate from './gsrtc-wedding-bus-concession-app/template.js';
 import hitAndRunSchema from './hit-and-run-compensation-app/schema.js';
 import hitAndRunTemplate from './hit-and-run-compensation-app/template.js';
+import khedutVimaSchema from './khedut-aksamat-vima-sahay/schema.js';
+import khedutVimaTemplate from './khedut-aksamat-vima-sahay/template.js';
 import marriageDeclSchema from './marriage-declaration-bride-groom-gu/schema.js';
 import marriageDeclTemplate from './marriage-declaration-bride-groom-gu/template.js';
 import marriageListFwdSchema from './marriage-list-forwarding-app/schema.js';
@@ -229,6 +231,29 @@ export const forms = {
     officialSourceLabel: 'Motor Vehicles Act 1988 Sec 161 / Compensation of Victims of Hit and Run Motor Accidents Scheme 2022 (Form I, II, IV)',
     schema: hitAndRunSchema,
     template: hitAndRunTemplate,
+  },
+  'khedut-aksamat-vima-sahay': {
+    id: 'khedut-aksamat-vima-sahay',
+    formNumber: 65,
+    title: 'ખેડૂત ખાતેદાર અકસ્માત વીમા સહાય યોજના',
+    titleEn: 'ખેડૂત ખાતેદાર અકસ્માત (ગુજરાત સામૂહિક જૂથ જનતા અકસ્માત વીમા યોજના) મૃત્યુ અથવા કાયમી અપંગતાના કિસ્સામાં જિલ્લા ખેતીવાડી અધિકારીની કચેરીએ કરવાની અરજી',
+    version: '1.0.0',
+    updatedAt: '2026-12-25',
+    status: 'approved',
+    replacesSlugs: [],
+    sectionGridCols: {
+      'કિસ્સાનો પ્રકાર': 12,
+      'અરજદારની વિગત': 12,
+      'મરનારની વિગત': 12,
+      'અપંગ ના કિસ્સાની વિગત': 12,
+      'મૃત્યુ પામેલ વ્યક્તિના વારસદારો ની વિગત': 12,
+      'સાક્ષીઓની વિગત': 12,
+      'બેંકની વિગત': 12,
+    },
+    officialSourceUrl: 'https://ikhedut.gujarat.gov.in/',
+    officialSourceLabel: 'Gujarat Farmer Accidental Insurance Scheme (GR 01/04/2013 — Appendix 2, Appendix 3, Checklist)',
+    schema: khedutVimaSchema,
+    template: khedutVimaTemplate,
   },
   'exemption-adjournment-application': {
     id: 'exemption-adjournment-application',

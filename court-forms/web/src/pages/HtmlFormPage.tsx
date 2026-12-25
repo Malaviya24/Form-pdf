@@ -52,7 +52,7 @@ type SchemaField = {
   label: string;
   labelFn?: (values: Record<string, string>) => string;
   example?: string;
-  type: 'text' | 'textarea' | 'date' | 'tel' | 'number' | 'select' | 'photo_upload' | 'checkbox' | 'radio_checkbox' | 'radio_cards';
+  type: 'text' | 'textarea' | 'date' | 'tel' | 'number' | 'select' | 'photo_upload' | 'checkbox' | 'radio_checkbox' | 'radio_cards' | 'dynamic_table';
   defaultValue?: string;
   uncheckedValue?: string;
   isTopToggle?: boolean;
@@ -65,6 +65,16 @@ type SchemaField = {
   tableRow?: number;
   tableColLabel?: string;
   tableColWidth?: string;
+  tableColumns?: Array<{
+    key: string;
+    label: string;
+    example?: string;
+    type?: 'text' | 'number';
+    width?: string;
+    required?: boolean;
+  }>;
+  minRows?: number;
+  addRowLabel?: string;
   options?: string[];
   optionLabels?: Record<string, string>;
   optionsSource?: 'gujarat_districts' | 'gujarat_talukas';
@@ -248,6 +258,30 @@ export function HtmlFormPage({
       const raw = String(values[f.id] ?? '').trim();
       const displayLabel = resolveFieldLabel(f, values);
       const isReq = resolveFieldRequired(f, values);
+      if (f.type === 'dynamic_table') {
+        const cols = f.tableColumns || [];
+        let rows: Array<Record<string, string>> = [];
+        try {
+          const parsed = raw ? JSON.parse(raw) : [];
+          rows = Array.isArray(parsed) ? parsed : [];
+        } catch {
+          rows = [];
+        }
+        const effectiveRows = rows.length > 0 ? rows : [{}];
+        if (isReq) {
+          for (let rIdx = 0; rIdx < effectiveRows.length; rIdx++) {
+            const row = effectiveRows[rIdx] || {};
+            for (const col of cols) {
+              if (col.required && !String(row[col.key] ?? '').trim()) {
+                errors[f.id] = `કૃપા કરીને "${displayLabel}" ની પંક્તિ ${rIdx + 1} માં "${col.label}" ભરો.`;
+                break;
+              }
+            }
+            if (errors[f.id]) break;
+          }
+        }
+        continue;
+      }
       if (isReq && !raw) {
         errors[f.id] = `કૃપા કરીને "${displayLabel}" ભરો.`;
         continue;
@@ -696,6 +730,7 @@ export function HtmlFormPage({
                           const groupFields = secFields.filter((gf) => gf.tableGroup === f.tableGroup);
                           const colOrder: string[] = [];
                           const colWidths: Record<string, string> = {};
+                          const colRequired: Record<string, boolean> = {};
                           const rowMap = new Map<number, Map<string, SchemaField>>();
                           for (const gf of groupFields) {
                             const colKey = gf.tableColLabel || gf.label;
@@ -703,6 +738,7 @@ export function HtmlFormPage({
                               colOrder.push(colKey);
                               if (gf.tableColWidth) colWidths[colKey] = gf.tableColWidth;
                             }
+                            if (resolveFieldRequired(gf, values)) colRequired[colKey] = true;
                             const rNum = gf.tableRow ?? 1;
                             if (!rowMap.has(rNum)) rowMap.set(rNum, new Map());
                             rowMap.get(rNum)!.set(colKey, gf);
@@ -730,6 +766,7 @@ export function HtmlFormPage({
                                             className="block text-xs font-bold text-slate-700"
                                           >
                                             {colKey}
+                                            {colRequired[colKey] && <span className="text-red-600 ml-0.5">*</span>}
                                           </label>
                                           <input
                                             id={`hfm-${cellField.id}`}
@@ -767,6 +804,7 @@ export function HtmlFormPage({
                                           }`}
                                         >
                                           {colKey}
+                                          {colRequired[colKey] && <span className="text-red-600 ml-0.5">*</span>}
                                         </th>
                                       ))}
                                     </tr>
@@ -846,7 +884,8 @@ export function HtmlFormPage({
                           f.type === 'textarea' ||
                           f.type === 'photo_upload' ||
                           f.type === 'checkbox' ||
-                          f.type === 'radio_cards';
+                          f.type === 'radio_cards' ||
+                          f.type === 'dynamic_table';
                         const dynSpan = typeof f.colSpanFn === 'function' ? f.colSpanFn(values) : 1;
                         const spanCls = isWide
                           ? 'col-span-full'
@@ -857,7 +896,9 @@ export function HtmlFormPage({
                                 ? 'sm:col-span-2 lg:col-span-6'
                                 : dynSpan === 4
                                   ? 'sm:col-span-1 lg:col-span-4'
-                                  : 'sm:col-span-1 lg:col-span-3'
+                                  : dynSpan === 2
+                                    ? 'sm:col-span-1 lg:col-span-2'
+                                    : 'sm:col-span-1 lg:col-span-3'
                             : dynSpan >= 3
                               ? 'col-span-full'
                               : dynSpan === 2
@@ -924,14 +965,147 @@ export function HtmlFormPage({
                                     <span>{resolveFieldLabel(f, values)}</span>
                                   </label>
                                 )
-                              ) : (
+                              ) : f.type === 'dynamic_table' ? null : (
                                 <label htmlFor={`hf-${f.id}`} className="block text-sm font-bold text-slate-800">
                                   {resolveFieldLabel(f, values)}
                                   {resolveFieldRequired(f, values) && <span className="text-red-600 ml-1">*</span>}
                                 </label>
                               )}
 
-                        {f.type === 'checkbox' ? null : f.type === 'radio_cards' ? (
+                        {f.type === 'checkbox' ? null : f.type === 'dynamic_table' ? (
+                          (() => {
+                            const cols = f.tableColumns || [];
+                            const minRows = f.minRows ?? 1;
+                            let rows: Array<Record<string, string>> = [];
+                            try {
+                              const parsed = val ? JSON.parse(val) : [];
+                              rows = Array.isArray(parsed) && parsed.length > 0 ? parsed : [{}];
+                            } catch {
+                              rows = [{}];
+                            }
+                            const setRows = (nextRows: Array<Record<string, string>>) => {
+                              handleChange(f.id, JSON.stringify(nextRows));
+                            };
+                            const updateCell = (rIdx: number, colKey: string, nextVal: string) => {
+                              const next = rows.map((r, i) => (i === rIdx ? { ...r, [colKey]: nextVal } : r));
+                              setRows(next);
+                            };
+                            const addRow = () => setRows([...rows, {}]);
+                            const removeRow = (rIdx: number) => {
+                              if (rows.length <= minRows) {
+                                setRows([{}]);
+                                return;
+                              }
+                              setRows(rows.filter((_, i) => i !== rIdx));
+                            };
+                            return (
+                              <div className="space-y-3">
+                                {/* Mobile stacked cards (< 768px) */}
+                                <div className="md:hidden space-y-3">
+                                  {rows.map((row, rIdx) => (
+                                    <div key={`dm-${rIdx}`} className="rounded-xl border border-slate-200 bg-slate-50/50 p-3 space-y-2.5">
+                                      <div className="flex items-center justify-between">
+                                        <span className="text-xs font-extrabold text-brand-blue">ક્રમ {rIdx + 1}</span>
+                                        <button
+                                          type="button"
+                                          aria-label={`પંક્તિ ${rIdx + 1} કાઢો`}
+                                          onClick={() => removeRow(rIdx)}
+                                          className="inline-flex h-8 w-10 items-center justify-center rounded-lg bg-red-600 text-white hover:bg-red-700 cursor-pointer"
+                                        >
+                                          <Trash2 className="w-4 h-4" />
+                                        </button>
+                                      </div>
+                                      {cols.map((col) => (
+                                        <div key={`dm-${rIdx}-${col.key}`} className="space-y-1">
+                                          <label className="block text-xs font-bold text-slate-700">
+                                            {col.label}
+                                            {col.required && <span className="text-red-600 ml-0.5">*</span>}
+                                          </label>
+                                          <input
+                                            type={col.type === 'number' ? 'text' : 'text'}
+                                            inputMode={col.type === 'number' ? 'numeric' : undefined}
+                                            value={row[col.key] ?? ''}
+                                            placeholder={col.example || ''}
+                                            onChange={(e) => updateCell(rIdx, col.key, e.target.value)}
+                                            className="w-full min-h-10 rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-brand-blue/20 focus:border-brand-blue"
+                                          />
+                                        </div>
+                                      ))}
+                                    </div>
+                                  ))}
+                                </div>
+
+                                {/* Desktop bordered dynamic table (>= 768px) */}
+                                <div className="hidden md:block overflow-x-auto rounded-xl border border-slate-200">
+                                  <table className="w-full min-w-[600px] border-collapse text-sm">
+                                    <thead>
+                                      <tr className="bg-slate-50 text-slate-800">
+                                        <th className="w-14 border-b border-r border-slate-200 px-2.5 py-2.5 text-center text-xs sm:text-sm font-extrabold">ક્રમ</th>
+                                        {cols.map((col) => (
+                                          <th
+                                            key={col.key}
+                                            style={col.width ? { width: col.width } : undefined}
+                                            className="border-b border-r border-slate-200 px-3 py-2.5 text-center text-xs sm:text-sm font-extrabold"
+                                          >
+                                            {col.label}
+                                            {col.required && <span className="text-red-600 ml-0.5">*</span>}
+                                          </th>
+                                        ))}
+                                        <th className="w-20 border-b border-slate-200 px-2.5 py-2.5 text-center text-xs sm:text-sm font-extrabold">નિકાલ</th>
+                                      </tr>
+                                    </thead>
+                                    <tbody>
+                                      {rows.map((row, rIdx) => (
+                                        <tr key={`dd-${rIdx}`} className="bg-white">
+                                          <td className={`border-r border-slate-200 px-2.5 py-2 text-center text-sm font-extrabold text-slate-800 ${rIdx < rows.length - 1 ? 'border-b' : ''}`}>
+                                            {rIdx + 1}
+                                          </td>
+                                          {cols.map((col) => (
+                                            <td
+                                              key={`dd-${rIdx}-${col.key}`}
+                                              className={`border-r border-slate-200 px-3 py-2 ${rIdx < rows.length - 1 ? 'border-b' : ''}`}
+                                            >
+                                              <input
+                                                id={rIdx === 0 ? `hf-${f.id}-${col.key}` : undefined}
+                                                type="text"
+                                                inputMode={col.type === 'number' ? 'numeric' : undefined}
+                                                value={row[col.key] ?? ''}
+                                                placeholder={col.example || ''}
+                                                aria-label={`${rIdx + 1}. ${col.label}`}
+                                                onChange={(e) => updateCell(rIdx, col.key, e.target.value)}
+                                                className="w-full min-h-10 rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-brand-blue/20 focus:border-brand-blue"
+                                              />
+                                            </td>
+                                          ))}
+                                          <td className={`px-2.5 py-2 text-center ${rIdx < rows.length - 1 ? 'border-b border-slate-200' : ''}`}>
+                                            <button
+                                              type="button"
+                                              aria-label={`પંક્તિ ${rIdx + 1} કાઢો`}
+                                              onClick={() => removeRow(rIdx)}
+                                              className="inline-flex h-9 w-12 items-center justify-center rounded-lg bg-red-600 text-white hover:bg-red-700 transition cursor-pointer"
+                                            >
+                                              <Trash2 className="w-4 h-4" />
+                                            </button>
+                                          </td>
+                                        </tr>
+                                      ))}
+                                    </tbody>
+                                  </table>
+                                </div>
+
+                                <div className="flex justify-end">
+                                  <button
+                                    type="button"
+                                    onClick={addRow}
+                                    className="inline-flex min-h-9 items-center gap-1.5 rounded-lg bg-brand-blue hover:bg-blue-800 px-3.5 py-2 text-xs sm:text-sm font-bold text-white shadow-xs transition cursor-pointer"
+                                  >
+                                    <Plus className="w-4 h-4 text-brand-orange" /> {f.addRowLabel || 'પંક્તિ ઉમેરો'}
+                                  </button>
+                                </div>
+                              </div>
+                            );
+                          })()
+                        ) : f.type === 'radio_cards' ? (
                           <div
                             role="radiogroup"
                             aria-label={resolveFieldLabel(f, values)}
