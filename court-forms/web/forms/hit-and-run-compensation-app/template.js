@@ -177,6 +177,7 @@ export default function renderHitAndRunCompensation(data = {}) {
     margin-top: 56px;
   }
   .hr-p3-sign td {
+    border: none;
     vertical-align: bottom;
     font-weight: 700;
     font-size: 10.2pt;

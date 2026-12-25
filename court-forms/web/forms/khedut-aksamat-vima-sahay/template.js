@@ -287,6 +287,7 @@ export default function renderKhedutAksamatVima(data = {}) {
     margin-top: 22px;
   }
   .ka-sign-row td {
+    border: none;
     vertical-align: bottom;
     font-size: 10pt;
     font-weight: 700;

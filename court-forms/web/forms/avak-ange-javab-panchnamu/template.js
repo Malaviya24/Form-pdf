@@ -100,6 +100,7 @@ export default function renderAvakAngeJavabPanchnamu(data = {}) {
     table-layout: fixed;
   }
   .ajp-sign-table td {
+    border: none;
     vertical-align: bottom;
     padding: 0;
     font-size: 10.8pt;

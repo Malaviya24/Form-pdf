@@ -107,6 +107,7 @@ export default function renderKolsoPermissionApp(data = {}) {
     margin: 6px 0 6px 26px;
   }
   .kb-sub-grid td {
+    border: none;
     padding: 5px 8px 5px 0;
     font-size: 10.6pt;
     overflow-wrap: anywhere;
@@ -117,6 +118,7 @@ export default function renderKolsoPermissionApp(data = {}) {
     margin-top: 40px;
   }
   .kb-sign-table td {
+    border: none;
     vertical-align: bottom;
     font-size: 10.8pt;
     line-height: 1.9;
@@ -149,6 +151,10 @@ export default function renderKolsoPermissionApp(data = {}) {
     width: 100%;
     border-collapse: collapse;
     margin-top: 12px;
+  }
+  .kb-p2-bottom td {
+    border: none;
+    padding: 0;
   }
   .kb-multi-sig-line {
     border-bottom: 1.2px dotted #000;
