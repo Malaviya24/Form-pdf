@@ -8,6 +8,7 @@ export type ParsedPageConfig = {
   namedRules: Record<string, PageRuleInfo>;
   classToPageName: Record<string, string>;
   breakClasses: Set<string>;
+  breakAfterClasses: Set<string>;
 };
 
 export function parseTemplatePageRules(templateHtml: string): ParsedPageConfig {
@@ -15,6 +16,7 @@ export function parseTemplatePageRules(templateHtml: string): ParsedPageConfig {
   const namedRules: Record<string, PageRuleInfo> = {};
   const classToPageName: Record<string, string> = {};
   const breakClasses = new Set<string>(['new-page']);
+  const breakAfterClasses = new Set<string>();
 
   const styleMatches = [...String(templateHtml || '').matchAll(/<style[^>]*>([\s\S]*?)<\/style>/gi)];
   const cssText = styleMatches.map((m) => m[1]).join('\n');
@@ -52,9 +54,12 @@ export function parseTemplatePageRules(templateHtml: string): ParsedPageConfig {
     if (/break-before\s*:\s*(page|always)|page-break-before\s*:\s*always/i.test(body)) {
       breakClasses.add(cls);
     }
+    if (/break-after\s*:\s*(page|always)|page-break-after\s*:\s*always/i.test(body)) {
+      breakAfterClasses.add(cls);
+    }
   }
 
-  return { defaultRule, namedRules, classToPageName, breakClasses };
+  return { defaultRule, namedRules, classToPageName, breakClasses, breakAfterClasses };
 }
 
 export type SheetDescriptor = {
@@ -80,9 +85,17 @@ function isBreakElement(el: Element, cfg: ParsedPageConfig): boolean {
   return /break-before\s*:\s*(page|always)|page-break-before\s*:\s*always/i.test(styleAttr);
 }
 
+function isBreakAfterElement(el: Element, cfg: ParsedPageConfig): boolean {
+  for (const cls of Array.from(el.classList)) {
+    if (cfg.breakAfterClasses.has(cls)) return true;
+  }
+  const styleAttr = el.getAttribute('style') || '';
+  return /break-after\s*:\s*(page|always)|page-break-after\s*:\s*always/i.test(styleAttr);
+}
+
 function hasDescendantBreak(el: Element, cfg: ParsedPageConfig): boolean {
   for (const child of Array.from(el.children)) {
-    if (isBreakElement(child, cfg) || hasDescendantBreak(child, cfg)) {
+    if (isBreakElement(child, cfg) || isBreakAfterElement(child, cfg) || hasDescendantBreak(child, cfg)) {
       return true;
     }
   }
@@ -206,6 +219,9 @@ export function buildPaginatedSheetsInDocument(doc: Document, templateHtml: stri
         currentWrappers = [...inheritedWrappers];
       }
       currentNodes.push(clone);
+      if (isBreakAfterElement(el, cfg)) {
+        flushSheet();
+      }
     }
   };
 

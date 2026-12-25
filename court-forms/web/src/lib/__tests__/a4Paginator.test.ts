@@ -21,4 +21,17 @@ describe('parseTemplatePageRules', () => {
     expect(cfg.breakClasses.has('rc2-land-sec')).toBe(true);
     expect(cfg.breakClasses.has('new-page')).toBe(true);
   });
+
+  it('detects page-break-after: always / break-after: page classes cleanly', () => {
+    const html = `
+      <style>
+        .kb-page { page-break-after: always; }
+        .kb-page:last-child { page-break-after: auto; }
+      </style>
+      <div class="kb-page">P1</div>
+      <div class="kb-page">P2</div>
+    `;
+    const cfg = parseTemplatePageRules(html);
+    expect(cfg.breakAfterClasses.has('kb-page')).toBe(true);
+  });
 });
