@@ -58,6 +58,7 @@ type SchemaField = {
   isTopToggle?: boolean;
   isToggleCard?: boolean;
   isInlineOrangeCheckbox?: boolean;
+  inlineField?: boolean;
   isGate?: boolean;
   visibleFn?: (values: Record<string, string>) => boolean;
   tableGroup?: string;
@@ -881,11 +882,12 @@ export function HtmlFormPage({
                         const val = values[f.id] ?? '';
                         const err = fieldErrors[f.id];
                         const isWide =
-                          f.type === 'textarea' ||
-                          f.type === 'photo_upload' ||
-                          f.type === 'checkbox' ||
-                          f.type === 'radio_cards' ||
-                          f.type === 'dynamic_table';
+                          !f.inlineField &&
+                          (f.type === 'textarea' ||
+                            f.type === 'photo_upload' ||
+                            f.type === 'checkbox' ||
+                            f.type === 'radio_cards' ||
+                            f.type === 'dynamic_table');
                         const dynSpan = typeof f.colSpanFn === 'function' ? f.colSpanFn(values) : 1;
                         const spanCls = isWide
                           ? 'col-span-full'
@@ -927,29 +929,35 @@ export function HtmlFormPage({
                             <div className={`space-y-1.5 ${spanCls}`}>
                               {f.type === 'checkbox' ? (
                                 f.isInlineOrangeCheckbox ? (
-                                  <button
-                                    type="button"
-                                    role="checkbox"
-                                    aria-checked={val === 'હા'}
-                                    onClick={() => handleChange(f.id, val === 'હા' ? '' : 'હા')}
-                                    className="inline-flex max-w-full items-center gap-2.5 text-left min-h-9 cursor-pointer select-none rounded-lg py-1 transition hover:bg-orange-50/70 focus:outline-none focus:ring-2 focus:ring-brand-blue/25"
-                                  >
-                                    <span className="text-sm font-extrabold text-brand-orange leading-snug">
-                                      {resolveFieldLabel(f, values)}
-                                    </span>
-                                    <span
-                                      aria-hidden="true"
-                                      className={`inline-flex h-4.5 w-4.5 shrink-0 items-center justify-center rounded border-2 transition-colors ${
-                                        val === 'હા'
-                                          ? 'border-[#1d4ed8] bg-[#1d4ed8] text-white'
-                                          : 'border-slate-500 bg-white text-transparent'
+                                  <div className={f.inlineField ? 'pt-6' : ''}>
+                                    <button
+                                      type="button"
+                                      role="checkbox"
+                                      aria-checked={val === 'હા'}
+                                      onClick={() => handleChange(f.id, val === 'હા' ? '' : 'હા')}
+                                      className={`inline-flex max-w-full items-center gap-2.5 text-left cursor-pointer select-none rounded-xl transition focus:outline-none focus:ring-2 focus:ring-brand-blue/25 ${
+                                        f.inlineField
+                                          ? 'w-full min-h-12 justify-between border border-slate-300 bg-white px-3.5 py-2 hover:border-brand-orange/60'
+                                          : 'min-h-9 py-1 hover:bg-orange-50/70'
                                       }`}
                                     >
-                                      <svg viewBox="0 0 12 10" className="h-3 w-3" fill="none" stroke="currentColor" strokeWidth="2.5">
-                                        <path d="M1 5l3.2 3.2L11 1.5" strokeLinecap="round" strokeLinejoin="round" />
-                                      </svg>
-                                    </span>
-                                  </button>
+                                      <span className="text-sm font-extrabold text-brand-orange leading-snug">
+                                        {resolveFieldLabel(f, values)}
+                                      </span>
+                                      <span
+                                        aria-hidden="true"
+                                        className={`inline-flex h-4.5 w-4.5 shrink-0 items-center justify-center rounded border-2 transition-colors ${
+                                          val === 'હા'
+                                            ? 'border-[#1d4ed8] bg-[#1d4ed8] text-white'
+                                            : 'border-slate-500 bg-white text-transparent'
+                                        }`}
+                                      >
+                                        <svg viewBox="0 0 12 10" className="h-3 w-3" fill="none" stroke="currentColor" strokeWidth="2.5">
+                                          <path d="M1 5l3.2 3.2L11 1.5" strokeLinecap="round" strokeLinejoin="round" />
+                                        </svg>
+                                      </span>
+                                    </button>
+                                  </div>
                                 ) : (
                                   <label
                                     htmlFor={`hf-${f.id}`}
