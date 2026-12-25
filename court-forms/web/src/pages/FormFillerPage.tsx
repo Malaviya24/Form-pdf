@@ -18,6 +18,7 @@ import { SkewButton } from '../components/SkewButton';
 import { BrandLoader } from '../components/BrandLoader';
 import { DatePickerInput } from '../components/DatePickerInput';
 import { ImportantNoticeCheckbox } from '../components/ImportantNoticeCheckbox';
+import { PdfPagesCanvasPreview } from '../components/PdfPagesCanvasPreview';
 import { downloadBlobFile } from '../lib/downloadFile';
 
 pdfjsLib.GlobalWorkerOptions.workerSrc = pdfjsWorker;
@@ -559,8 +560,8 @@ export function FormFillerPage() {
         </div>
       )}
 
-      <div className="space-y-5">
-        <form onSubmit={generatePdf} className="space-y-5">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <form onSubmit={generatePdf} className="lg:col-span-7 space-y-5">
           <div className="rounded-2xl border border-blue-200 bg-white p-5 shadow-md">
             <div className="flex flex-wrap justify-between items-start gap-2">
               <div>
@@ -1048,6 +1049,25 @@ export function FormFillerPage() {
             </div>
           </div>
         </form>
+
+        {/* Sticky Live Multi-Page Canvas PDF Preview Section */}
+        <div className="lg:col-span-5 lg:sticky lg:top-20 rounded-2xl border border-slate-200 bg-white p-4 shadow-md">
+          <div className="flex items-center justify-between border-b border-slate-100 pb-2.5 mb-3">
+            <h3 className="font-bold text-sm text-brand-blue font-exo">{t('PDF પ્રીવ્યૂ', 'PDF Preview')}</h3>
+            <span className="text-[11px] font-semibold text-slate-500">{t('સીધું તમારા ડિવાઇસ પર', 'Instant On-Device Preview')}</span>
+          </div>
+          {lastPdfBytes ? (
+            <PdfPagesCanvasPreview pdfBytes={lastPdfBytes} />
+          ) : (
+            <div className="h-[420px] rounded-xl border-2 border-dashed border-slate-200 flex flex-col items-center justify-center text-center p-6 text-slate-500 text-xs space-y-2">
+              <FileText className="w-10 h-10 text-brand-blue/40" />
+              <p className="font-bold text-slate-700">
+                {t('વિગતો ભરો અથવા "ડેમો ભરો" પર ક્લિક કરી "PDF બનાવો અને સેવ કરો" દબાવો.', 'Fill fields or click "Sample Demo Fill", then press "Generate & Save PDF".')}
+              </p>
+              <p>{t('તમામ ગુજરાતી અને અંગ્રેજી વિગતો સીધી તમારા ડિવાઇસ પર જ PDF માં ગોઠવાશે.', 'All Gujarati & English entries align cleanly onto every PDF page on your device.')}</p>
+            </div>
+          )}
+        </div>
       </div>
     </div>
   );
