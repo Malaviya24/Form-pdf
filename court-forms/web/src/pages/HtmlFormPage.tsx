@@ -89,6 +89,10 @@ type SchemaField = {
   requiredFn?: (values: Record<string, string>) => boolean;
   exactDigits?: number;
   exactDigitsError?: string;
+  maxLength?: number;
+  autoUppercase?: boolean;
+  pattern?: string;
+  patternError?: string;
   min?: number;
   minError?: string;
   extraGroup?: string;
@@ -313,6 +317,17 @@ export function HtmlFormPage({
           errors[f.id] =
             f.exactDigitsError || `"${displayLabel}" બરાબર ${f.exactDigits} અંકનો હોવો જરૂરી છે.`;
           continue;
+        }
+      }
+      if (raw && f.pattern) {
+        try {
+          const rx = new RegExp(f.pattern);
+          if (!rx.test(raw)) {
+            errors[f.id] = f.patternError || `"${displayLabel}" માન્ય ફોર્મેટમાં નથી.`;
+            continue;
+          }
+        } catch {
+          // ignore invalid regex
         }
       }
       if (raw && typeof f.min === 'number') {
@@ -1279,8 +1294,12 @@ export function HtmlFormPage({
                             id={`hf-${f.id}`}
                             rows={3}
                             value={val}
+                            maxLength={f.maxLength}
                             placeholder={f.example || ''}
-                            onChange={(e) => handleChange(f.id, e.target.value)}
+                            onChange={(e) => {
+                              const next = f.autoUppercase ? e.target.value.toUpperCase() : e.target.value;
+                              handleChange(f.id, next);
+                            }}
                             className={inputCls}
                           />
                         ) : f.type === 'select' || f.optionsSource ? (
@@ -1328,8 +1347,12 @@ export function HtmlFormPage({
                             type={f.type === 'number' ? 'text' : f.type}
                             inputMode={f.type === 'tel' ? 'tel' : f.type === 'number' ? 'numeric' : undefined}
                             value={val}
+                            maxLength={f.maxLength}
                             placeholder={f.example || ''}
-                            onChange={(e) => handleChange(f.id, e.target.value)}
+                            onChange={(e) => {
+                              const next = f.autoUppercase ? e.target.value.toUpperCase() : e.target.value;
+                              handleChange(f.id, next);
+                            }}
                             className={inputCls}
                           />
                         )}

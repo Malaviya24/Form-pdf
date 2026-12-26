@@ -48,6 +48,13 @@ export const PREVIEW_CATEGORY_DEFS: Record<string, PreviewCategoryDef> = {
     icon_name: 'folder',
     sort_order: 4,
   },
+  'mamlatdar-revenue': {
+    slug: 'mamlatdar-revenue',
+    name_en: 'Revenue',
+    name_gu: 'રેવન્યુ',
+    icon_name: 'folder',
+    sort_order: 2,
+  },
   'court-forms': {
     slug: 'court-forms',
     name_en: 'Court Forms',
@@ -171,6 +178,9 @@ export const FORM_CATEGORY_MAP: Record<string, string> = {
 
   // Jan Seva (Wood Charcoal Making Permission)
   'kolso-banavani-parvangi-arji': 'janseva',
+
+  // Mamlatdar Office -> Revenue (SHCIL e-Stamping Form 3)
+  'e-stamping-application-form-3': 'mamlatdar-revenue',
 };
 
 export function resolvePreviewCategory(slug: string): PreviewCategoryDef {

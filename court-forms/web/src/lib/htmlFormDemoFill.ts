@@ -61,6 +61,11 @@ export function buildRandomHtmlFormData(schema: readonly DemoSchemaField[]): Rec
     }
     const id = f.id.toLowerCase();
 
+    if (id.includes('pan') && !id.includes('panch') && !id.includes('panchayat')) {
+      out[f.id] = 'ABCDE1234F';
+      continue;
+    }
+
     if (id.includes('aadhaar')) {
       out[f.id] = '000011112222';
       continue;

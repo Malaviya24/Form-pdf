@@ -4,6 +4,8 @@ import incomeSchema from './income-certificate-application/schema.js';
 import incomeTemplate from './income-certificate-application/template.js';
 import domicileSchema from './domicile-residence-certificate/schema.js';
 import domicileTemplate from './domicile-residence-certificate/template.js';
+import eStampingSchema from './e-stamping-application-form-3/schema.js';
+import eStampingTemplate from './e-stamping-application-form-3/template.js';
 import edharaDelSchema from './edhara-deceased-name-deletion/schema.js';
 import edharaDelTemplate from './edhara-deceased-name-deletion/template.js';
 import edharaRelSchema from './edhara-right-release-minor-major/schema.js';
@@ -274,6 +276,26 @@ export const forms = {
     officialSourceLabel: 'Indian Forest Act 1927 Sec 41 / Bombay Forest Rules 1951 Rule 88',
     schema: kolsoSchema,
     template: kolsoTemplate,
+  },
+  'e-stamping-application-form-3': {
+    id: 'e-stamping-application-form-3',
+    formNumber: 67,
+    title: 'ઇ-સ્ટેમ્પીંગ અરજી પત્રક ફોર્મ નં. ૩ (નિયમ-૨૧)',
+    titleEn: 'SHCIL e-Stamping Application Form No. 3 (Rule 21)',
+    version: '1.0.0',
+    updatedAt: '2026-12-26',
+    status: 'approved',
+    replacesSlugs: [],
+    sectionGridCols: {
+      'સ્ટેમ્પ અને રકમની વિગત': 12,
+      'પ્રથમ પક્ષકારની માહિતી': 12,
+      'બીજા પક્ષકારની માહિતી': 12,
+      'સ્ટેમ્પ ડ્યુટીની ચૂકવણીની વિગત': 12,
+    },
+    officialSourceUrl: 'https://www.shcilestamp.com/',
+    officialSourceLabel: 'SHCIL e-Stamping Form No. 3 (Rule 21)',
+    schema: eStampingSchema,
+    template: eStampingTemplate,
   },
   'exemption-adjournment-application': {
     id: 'exemption-adjournment-application',
