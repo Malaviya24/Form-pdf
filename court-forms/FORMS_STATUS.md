@@ -19,6 +19,7 @@ Each form is converted one by one from `source-forms/` / `r2-seed/pdfs/` as clea
 ## ALWAYS
 - Never deploy to production unless explicitly instructed (`"deploy"`).
 - Never change approved forms or shared files without asking first.
+- **Strict Black & White PDF Rule:** Every form PDF template must use pure black text/borders (`#000`) on pure white (`#fff`) backgrounds only — NO pink, blue, colored text, or shaded header fills (`#f5f5f5`, `#eaeaea`, `#f8fafc`, etc.).
 - Login is required for PDFs (`POST /api/pdf`). Never store or log user details.
 - If something fails, report honestly — never mark it as passed.
 - If the chat restarts, read `FORMS_STATUS.md` and continue from there.

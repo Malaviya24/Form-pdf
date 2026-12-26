@@ -53,7 +53,7 @@ html, body {
 }
 table.cf-table { width: 100%; border-collapse: collapse; margin: 6px 0 10px; font-size: 9.8pt; }
 table.cf-table th, table.cf-table td { border: 1px solid #111827; padding: 4px 6px; vertical-align: top; text-align: left; }
-table.cf-table th { font-weight: 700; background: #f8fafc; text-align: center; }
+table.cf-table th { font-weight: 700; background: #ffffff; text-align: center; }
 table.cf-kv { width: 100%; border-collapse: collapse; font-size: 10pt; }
 table.cf-kv td { padding: 2px 3px; vertical-align: top; }
 .header-3col table.cf-kv td { vertical-align: bottom; }

@@ -109,7 +109,7 @@ export default function renderRationCardDivisionForm5(d = {}) {
     text-align: center;
     font-size: 8.6pt;
     line-height: 1.28;
-    color: #1d4ed8;
+    color: #000;
     padding: 4px;
   }
   .rc5-form-no {

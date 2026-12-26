@@ -37,6 +37,7 @@ describe('Form #67: e-Stamping Application Form No. 3 (Rule 21)', () => {
     expect(html).toContain('સ્ટેમ્પ ડ્યુટીની રકમ :');
     expect(html).toContain('USER Signature');
     expect(html).toContain('SUPERVISOR Signature');
+    expect(html).not.toMatch(/#f5f5f5|#eaeaea|#1d4ed8|pink|rose|blue|red/i);
     expect(html).not.toMatch(/undefined|null|NaN/);
   });
 

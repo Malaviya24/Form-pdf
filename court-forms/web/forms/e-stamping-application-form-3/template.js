@@ -74,7 +74,7 @@ export default function renderEStampingForm3(data = {}) {
     font-size: 9.3pt;
   }
   .es-hdr-cell {
-    background: #f5f5f5;
+    background: #fff;
     padding: 7px 10px !important;
     border-bottom: 1.6px solid #000 !important;
   }
@@ -98,11 +98,11 @@ export default function renderEStampingForm3(data = {}) {
     font-size: 8.6pt;
     font-weight: 600;
     text-align: center;
-    color: #111;
+    color: #000;
     margin-top: 2px;
   }
   .es-sec-hdr {
-    background: #eaeaea;
+    background: #fff;
     text-align: center;
     font-weight: 700;
     font-size: 10pt;
@@ -202,7 +202,7 @@ export default function renderEStampingForm3(data = {}) {
     padding: 3px 6px !important;
     height: 42px;
     font-size: 8.2pt;
-    color: #111;
+    color: #000;
   }
   .es-receipt-cell {
     padding: 8px 10px 9px 10px !important;
@@ -236,7 +236,7 @@ export default function renderEStampingForm3(data = {}) {
   .es-seal {
     width: 66px;
     height: 66px;
-    border: 1.2px solid #222;
+    border: 1.2px solid #000;
     border-radius: 50%;
     margin-left: auto;
   }
