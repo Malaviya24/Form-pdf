@@ -96,7 +96,7 @@ function parseNumericInput(raw) {
 export function buildFormHtmlDocument(form, data) {
   const bodyHtml = form.template(data ?? {});
   return `<!doctype html><html lang="gu"><head><meta charset="utf-8">
-<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+Gujarati:wght@400;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Gujarati:wght@400;600;700&family=Noto+Serif+Gujarati:wght@400;700&family=Noto+Sans:wght@400;600;700&display=swap" rel="stylesheet">
 <style>${css}</style></head><body>${bodyHtml}</body></html>`;
 }
 

@@ -189,7 +189,7 @@ export default function renderKhedutAksamatVima(data = {}) {
 <style>
   @page { size: A4 portrait; margin: 12mm 16mm 12mm 16mm; }
   .ka-page {
-    font-family: 'Noto Sans Gujarati', 'Shruti', sans-serif;
+    font-family: 'Noto Sans Gujarati', 'Noto Serif Gujarati', 'Shruti', sans-serif;
     font-size: 9.8pt;
     line-height: 1.56;
     color: #000;

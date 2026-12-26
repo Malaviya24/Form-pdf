@@ -61,7 +61,7 @@ export default function renderKolsoPermissionApp(data = {}) {
 <style>
   @page { size: A4 portrait; margin: 14mm 17mm 14mm 17mm; }
   .kb-page {
-    font-family: 'Noto Sans Gujarati', 'Shruti', sans-serif;
+    font-family: 'Noto Sans Gujarati', 'Noto Serif Gujarati', 'Shruti', sans-serif;
     font-size: 10.6pt;
     line-height: 1.72;
     color: #000;

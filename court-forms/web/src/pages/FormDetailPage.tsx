@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { ArrowLeft, CheckCircle, ExternalLink, FileDown, RefreshCw, ShieldCheck, WifiOff } from 'lucide-react';
 import { api, apiUrl, toUserFriendlyError } from '../lib/api';
@@ -6,6 +6,7 @@ import { useLang } from '../lib/LanguageContext';
 import type { AuthUser, FormField, FormItem } from '../types';
 import { SkewButton } from '../components/SkewButton';
 import { BrandLoader } from '../components/BrandLoader';
+import { ImportantNoticeCheckbox } from '../components/ImportantNoticeCheckbox';
 
 export function FormDetailPage({ user }: { user?: AuthUser | null }) {
   const { slug = '' } = useParams();
@@ -14,6 +15,9 @@ export function FormDetailPage({ user }: { user?: AuthUser | null }) {
   const [fields, setFields] = useState<FormField[]>([]);
   const [error, setError] = useState('');
   const [retryTick, setRetryTick] = useState(0);
+  const [noticeAccepted, setNoticeAccepted] = useState(false);
+  const [showNoticeError, setShowNoticeError] = useState(false);
+  const noticeRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
     setError('');
@@ -135,21 +139,40 @@ export function FormDetailPage({ user }: { user?: AuthUser | null }) {
           </div>
         </div>
 
-        <div className="mt-6 flex flex-wrap gap-3">
+        <div className="mt-6">
+          <ImportantNoticeCheckbox
+            checked={noticeAccepted}
+            onChange={(checked) => {
+              setNoticeAccepted(checked);
+              if (checked) setShowNoticeError(false);
+            }}
+            showError={showNoticeError}
+            containerRef={noticeRef}
+            id={`notice-detail-${form.slug}`}
+          />
+        </div>
+
+        <div className="mt-5 flex flex-wrap gap-3">
           <Link to={`/forms/${form.slug}/fill`}>
             <SkewButton size="lg">
               <FileDown className="w-4 h-4" />
               {user ? t('ફોર્મ ભરો અને PDF બનાવો', 'Fill Form & Generate PDF') : t('PDF બનાવવા લૉગિન કરો', 'Login to Fill & Create PDF')}
             </SkewButton>
           </Link>
-          <a
-            href={apiUrl(`/api/cdn/pdfs/${form.slug}/v${form.current_version}/blank.pdf`)}
-            target="_blank"
-            rel="noreferrer"
-            className="inline-flex items-center gap-1.5 rounded-[0.3rem] border border-slate-300 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50"
+          <button
+            type="button"
+            onClick={() => {
+              if (!noticeAccepted) {
+                setShowNoticeError(true);
+                noticeRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                return;
+              }
+              window.open(apiUrl(`/api/cdn/pdfs/${form.slug}/v${form.current_version}/blank.pdf`), '_blank', 'noopener,noreferrer');
+            }}
+            className="inline-flex items-center gap-1.5 rounded-[0.3rem] border border-slate-300 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50 cursor-pointer"
           >
             {t('ખાલી ફોર્મ ડાઉનલોડ કરો', 'Download Blank PDF')}
-          </a>
+          </button>
         </div>
       </div>
     </div>

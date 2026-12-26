@@ -52,7 +52,7 @@ export default function renderAvakAngeJavabPanchnamu(data = {}) {
 <style>
   @page { size: A4 portrait; margin: 16mm 18mm 14mm 18mm; }
   .ajp-page {
-    font-family: 'Noto Sans Gujarati', 'Shruti', sans-serif;
+    font-family: 'Noto Sans Gujarati', 'Noto Serif Gujarati', 'Shruti', sans-serif;
     font-size: 11.2pt;
     line-height: 1.72;
     color: #000;

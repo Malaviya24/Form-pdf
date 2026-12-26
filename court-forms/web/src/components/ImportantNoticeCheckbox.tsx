@@ -15,7 +15,7 @@ interface Props {
 /**
  * Compulsory checklist notice gate shown on ALL form fillers (existing HTML forms,
  * legacy overlay PDF forms, and all future dynamic Admin Studio forms).
- * Users must check this box before creating/downloading a filled PDF.
+ * Users must check this box before creating/downloading ANY PDF (filled OR blank).
  */
 export function ImportantNoticeCheckbox({
   checked,
@@ -60,7 +60,7 @@ export function ImportantNoticeCheckbox({
       {showError && !checked && (
         <p className="mt-2 flex items-center gap-1.5 text-xs font-bold text-red-700" role="alert">
           <AlertCircle className="w-4 h-4 shrink-0" aria-hidden="true" />
-          PDF બનાવતા પહેલા કૃપા કરીને ઉપરોક્ત મહત્વપૂર્ણ સૂચના વાંચીને ચેકબોક્સ પર ટિક કરો.
+          PDF ડાઉનલોડ કરતા પહેલા કૃપા કરીને ઉપરોક્ત મહત્વપૂર્ણ સૂચના વાંચીને ચેકબોક્સ પર ટિક કરો.
         </p>
       )}
     </div>

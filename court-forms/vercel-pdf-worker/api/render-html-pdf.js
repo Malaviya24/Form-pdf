@@ -71,13 +71,22 @@ async function launchBrowser() {
 }
 
 const SYMBOL_FONT_LINK =
-  '<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Symbols+2&text=%E2%9C%93%E2%9C%94%E2%9C%97%E2%9C%98%E2%96%A1%E2%96%A0%E2%98%90%E2%98%91%E2%98%92%E2%80%A2%E2%97%8F%E2%97%8B&display=swap" rel="stylesheet">';
+  '<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Symbols+2&text=%E2%9C%93%E2%9C%94%E2%9C%97%E2%9C%98%E2%96%A1%E2%96%A0%E2%98%90%E2%98%91%E2%98%92%E2%80%A2%E2%97%8F%E2%97%8B%E2%82%B9&display=swap" rel="stylesheet">';
 
 function withSymbolFontFallback(html) {
   let out = html.replace(
     /font-family:\s*(['"]?Noto Serif Gujarati['"]?),\s*serif\s*;/gi,
     "font-family: $1, 'Noto Sans Symbols 2', serif;",
   );
+  if (!out.includes('Noto+Sans+Gujarati')) {
+    const guFontLink =
+      '<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Gujarati:wght@400;600;700&family=Noto+Sans:wght@400;600;700&display=swap" rel="stylesheet">';
+    if (out.includes('</head>')) {
+      out = out.replace('</head>', `${guFontLink}</head>`);
+    } else {
+      out = `${guFontLink}${out}`;
+    }
+  }
   if (!out.includes('Noto+Sans+Symbols+2')) {
     if (out.includes('</head>')) {
       out = out.replace('</head>', `${SYMBOL_FONT_LINK}</head>`);

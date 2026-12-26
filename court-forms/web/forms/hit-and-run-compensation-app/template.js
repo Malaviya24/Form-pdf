@@ -91,7 +91,7 @@ export default function renderHitAndRunCompensation(data = {}) {
 <style>
   @page { size: A4 portrait; margin: 13mm 16mm 13mm 16mm; }
   .hr-page {
-    font-family: 'Noto Sans Gujarati', 'Shruti', sans-serif;
+    font-family: 'Noto Sans Gujarati', 'Noto Serif Gujarati', 'Shruti', sans-serif;
     font-size: 10.2pt;
     line-height: 1.5;
     color: #000;

@@ -179,6 +179,11 @@ export function FormFillerPage() {
 
   const handleDownloadBlankPdf = async () => {
     if (!form) return;
+    if (!noticeAccepted) {
+      setShowNoticeError(true);
+      noticeRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      return;
+    }
     setDownloadingBlank(true);
     setError('');
     setStatusMsg('');

@@ -397,6 +397,11 @@ export function HtmlFormPage({
       navigate(`/login?next=${encodeURIComponent(location.pathname + location.search)}&reason=auth_required`);
       return;
     }
+    if (!noticeAccepted) {
+      setShowNoticeError(true);
+      noticeRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      return;
+    }
     setDownloadingBlank(true);
     setFormError(null);
     setDownloadStatus(null);
@@ -653,16 +658,28 @@ export function HtmlFormPage({
               hint={form.gateHint}
             />
             {gateLocked && (
-              <div className="flex justify-end">
-                <button
-                  type="button"
-                  disabled={downloadingBlank}
-                  onClick={handleDownloadBlankPdf}
-                  className="min-h-11 inline-flex items-center justify-center gap-1.5 rounded-xl border-2 border-brand-blue bg-white hover:bg-blue-50 text-brand-blue font-bold text-sm px-4 shadow-xs disabled:opacity-60 transition cursor-pointer"
-                >
-                  {downloadingBlank ? <Loader2 className="w-4 h-4 animate-spin" /> : <Download className="w-4 h-4" />}
-                  {downloadingBlank ? 'ખાલી PDF...' : 'ખાલી ફોર્મ ડાઉનલોડ કરો'}
-                </button>
+              <div className="space-y-3">
+                <ImportantNoticeCheckbox
+                  checked={noticeAccepted}
+                  onChange={(checked) => {
+                    setNoticeAccepted(checked);
+                    if (checked) setShowNoticeError(false);
+                  }}
+                  showError={showNoticeError}
+                  containerRef={noticeRef}
+                  id={`notice-${form.id}`}
+                />
+                <div className="flex justify-end">
+                  <button
+                    type="button"
+                    disabled={downloadingBlank}
+                    onClick={handleDownloadBlankPdf}
+                    className="min-h-11 inline-flex items-center justify-center gap-1.5 rounded-xl border-2 border-brand-blue bg-white hover:bg-blue-50 text-brand-blue font-bold text-sm px-4 shadow-xs disabled:opacity-60 transition cursor-pointer"
+                  >
+                    {downloadingBlank ? <Loader2 className="w-4 h-4 animate-spin" /> : <Download className="w-4 h-4" />}
+                    {downloadingBlank ? 'ખાલી PDF...' : 'ખાલી ફોર્મ ડાઉનલોડ કરો'}
+                  </button>
+                </div>
               </div>
             )}
           </>

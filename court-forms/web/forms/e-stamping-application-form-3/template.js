@@ -49,7 +49,7 @@ export default function renderEStampingForm3(data = {}) {
 <style>
   @page { size: A4 portrait; margin: 9mm 11mm 9mm 11mm; }
   .es-page {
-    font-family: 'Noto Sans Gujarati', 'Shruti', 'Noto Sans', sans-serif;
+    font-family: 'Noto Sans Gujarati', 'Noto Serif Gujarati', 'Shruti', 'Noto Sans', sans-serif;
     font-size: 9.4pt;
     line-height: 1.38;
     color: #000;
