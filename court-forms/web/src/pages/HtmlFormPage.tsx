@@ -630,12 +630,27 @@ export function HtmlFormPage({
 
         {/* First-step Gate Card (shown only when form declares gateFields) */}
         {gateFieldDefs.length > 0 && (
-          <FormGateCard
-            fields={gateFieldDefs}
-            values={values}
-            onSelect={handleChange}
-            hint={form.gateHint}
-          />
+          <>
+            <FormGateCard
+              fields={gateFieldDefs}
+              values={values}
+              onSelect={handleChange}
+              hint={form.gateHint}
+            />
+            {gateLocked && (
+              <div className="flex justify-end">
+                <button
+                  type="button"
+                  disabled={downloadingBlank}
+                  onClick={handleDownloadBlankPdf}
+                  className="min-h-11 inline-flex items-center justify-center gap-1.5 rounded-xl border-2 border-brand-blue bg-white hover:bg-blue-50 text-brand-blue font-bold text-sm px-4 shadow-xs disabled:opacity-60 transition cursor-pointer"
+                >
+                  {downloadingBlank ? <Loader2 className="w-4 h-4 animate-spin" /> : <Download className="w-4 h-4" />}
+                  {downloadingBlank ? 'ખાલી PDF...' : 'ખાલી ફોર્મ ડાઉનલોડ કરો'}
+                </button>
+              </div>
+            )}
+          </>
         )}
 
         {/* Optional Top Toggle Card (e.g. Form #61 self-patient toggle) */}

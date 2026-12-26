@@ -133,15 +133,15 @@ describe('Task C: Admin-managed Form Filters (Real SQLite + Worker Routes)', () 
     expect(rAdmin.status).toBe(200);
   });
 
-  it('hides empty filters and draft forms from public API, supports many-to-many without duplicates, rename, hide, safe delete & undo', async () => {
-    // Initially cat-court ("કોર્ટ ફોર્મ") has 0 forms -> hidden from public /api/categories
+  it('shows active empty filters publicly (0 count), excludes draft forms, supports many-to-many without duplicates, rename, hide, safe delete & undo', async () => {
+    // Initially cat-court ("કોર્ટ ફોર્મ") has 0 forms -> visible publicly with form_count = 0
     const pubCatsInit = (await (await app.request('/api/categories', {}, env)).json()) as {
       categories: Array<{ slug: string; name_gu: string; form_count: number }>;
     };
-    expect(pubCatsInit.categories.some((c) => c.slug === 'court-forms')).toBe(false);
+    expect(pubCatsInit.categories.find((c) => c.slug === 'court-forms')?.form_count).toBe(0);
     expect(pubCatsInit.categories.find((c) => c.slug === 'janseva')?.form_count).toBe(2);
 
-    // Add a DRAFT form to cat-court -> still hidden publicly!
+    // Add a DRAFT form to cat-court -> still excluded from public count (remains 0)!
     expect(
       (await adminReq(`${ADMIN_API}/categories/cat-court/forms`, {
         method: 'POST',
@@ -149,9 +149,9 @@ describe('Task C: Admin-managed Form Filters (Real SQLite + Worker Routes)', () 
       })).status,
     ).toBe(200);
     const pubAfterDraft = (await (await app.request('/api/categories', {}, env)).json()) as {
-      categories: Array<{ slug: string }>;
+      categories: Array<{ slug: string; form_count: number }>;
     };
-    expect(pubAfterDraft.categories.some((c) => c.slug === 'court-forms')).toBe(false);
+    expect(pubAfterDraft.categories.find((c) => c.slug === 'court-forms')?.form_count).toBe(0);
 
     // Add a PUBLISHED form (closing-pursis-court) to cat-court (it stays in cat-6 too!)
     expect(

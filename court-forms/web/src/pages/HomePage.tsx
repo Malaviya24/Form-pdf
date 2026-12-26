@@ -135,6 +135,7 @@ export function HomePage({ user }: { user?: AuthUser | null }) {
       .getForms({
         q: query || undefined,
         category: activeCat !== 'all' ? activeCat : undefined,
+        include_subfolders: activeCat !== 'all' ? true : undefined,
         filter: activeFilter !== 'all' ? activeFilter : undefined,
         limit,
         offset: 0,
@@ -420,7 +421,9 @@ export function HomePage({ user }: { user?: AuthUser | null }) {
                       <p className="text-sm font-semibold text-slate-600">
                         {activeFilter === 'upcoming'
                           ? t('નવા કોર્ટ અને સરકારી ફોર્મ ટૂંક સમયમાં ઉમેરવામાં આવશે!', 'New court & department forms are being added soon in our 1,000+ rollout!')
-                          : t('કોઈ ફોર્મ મળ્યું નથી.', 'No matching forms found for this filter.')}
+                          : activeCat !== 'all' && !query.trim()
+                            ? t('ટૂંક સમયમાં ઉપલબ્ધ — આ ફોલ્ડરમાં હાલમાં કોઈ ફોર્મ ઉપલબ્ધ નથી.', 'Coming soon — no forms are available in this folder yet.')
+                            : t('કોઈ ફોર્મ મળ્યું નથી.', 'No matching forms found for this filter.')}
                       </p>
                       <button
                         type="button"

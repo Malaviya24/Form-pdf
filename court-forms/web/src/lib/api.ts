@@ -163,10 +163,11 @@ const NO_STORE_INIT: RequestInit = { cache: 'no-store' };
 export const api = {
   getCategories: () => requestJson<{ categories: Category[] }>('/api/categories', NO_STORE_INIT),
   getStats: () => requestJson<{ stats: PlatformStats }>('/api/stats', NO_STORE_INIT),
-  getForms: (params?: { q?: string; category?: string; filter?: string; limit?: number; offset?: number }) => {
+  getForms: (params?: { q?: string; category?: string; include_subfolders?: boolean; filter?: string; limit?: number; offset?: number }) => {
     const sp = new URLSearchParams();
     if (params?.q) sp.set('q', params.q);
     if (params?.category) sp.set('category', params.category);
+    if (params?.include_subfolders) sp.set('include_subfolders', '1');
     if (params?.filter) sp.set('filter', params.filter);
     if (params?.limit) sp.set('limit', String(params.limit));
     if (params?.offset) sp.set('offset', String(params.offset));

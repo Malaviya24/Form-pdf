@@ -42,7 +42,7 @@ export function CategoryFormsPage({ user }: { user?: AuthUser | null }) {
       const sp = new URLSearchParams();
       if (!isAll) {
         sp.set('category', slug);
-        if (q.trim()) sp.set('include_subfolders', '1');
+        sp.set('include_subfolders', '1');
       }
       if (q.trim()) sp.set('q', q.trim());
       sp.set('limit', '100');
@@ -247,7 +247,9 @@ export function CategoryFormsPage({ user }: { user?: AuthUser | null }) {
                       <span className="block text-[11px] font-medium text-slate-500 mt-0.5">
                         {subCount > 0
                           ? t(`${subCount} ફોલ્ડર • ${count} ફોર્મ`, `${subCount} folders • ${count} forms`)
-                          : `${count} ${t('ફોર્મ', count === 1 ? 'form' : 'forms')}`}
+                          : count === 0
+                            ? t('ટૂંક સમયમાં ઉપલબ્ધ', 'Coming soon')
+                            : `${count} ${t('ફોર્મ', count === 1 ? 'form' : 'forms')}`}
                       </span>
                     </div>
                   </Link>
@@ -282,7 +284,7 @@ export function CategoryFormsPage({ user }: { user?: AuthUser | null }) {
             <p className="text-sm font-semibold text-slate-700">
               {q.trim()
                 ? t('આ શોધ માટે કોઈ ફોર્મ મળ્યું નથી.', 'No forms matched your search.')
-                : t('આ કેટેગરીમાં હાલમાં કોઈ ફોર્મ ઉપલબ્ધ નથી.', 'No forms are currently available in this category.')}
+                : t('ટૂંક સમયમાં ઉપલબ્ધ — આ ફોલ્ડરમાં હાલમાં કોઈ ફોર્મ ઉપલબ્ધ નથી.', 'Coming soon — no forms are available in this folder yet.')}
             </p>
             <div className="flex flex-wrap justify-center gap-2">
               {q.trim() && (

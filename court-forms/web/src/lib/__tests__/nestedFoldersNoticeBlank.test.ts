@@ -128,6 +128,7 @@ describe('Nested Folders, Unified Open-Folder Icon & Compulsory Notice', () => {
           { type: 'create', temp_id: 'tmp-2', name_gu: 'લેવલ ૨', name_en: 'level-2', parent_id: 'tmp-1' },
           { type: 'create', temp_id: 'tmp-3', name_gu: 'લેવલ ૩', name_en: 'level-3', parent_id: 'tmp-2' },
           { type: 'create', temp_id: 'tmp-4', name_gu: 'લેવલ ૪', name_en: 'level-4', parent_id: 'tmp-3' },
+          { type: 'create', temp_id: 'tmp-empty', name_gu: 'ખાલી ફોલ્ડર', name_en: 'empty-sub', parent_id: 'tmp-1' },
           { type: 'add_form', category_id: 'tmp-4', form_slug: 'deep-form-a' },
           { type: 'add_form', category_id: 'tmp-1', form_slug: 'deep-form-a' }, // duplicate link in ancestor must still count as 1
         ],
@@ -151,6 +152,8 @@ describe('Nested Folders, Unified Open-Folder Icon & Compulsory Notice', () => {
     expect(l3.parent_id).toBe(l2.id);
     expect(l4.parent_id).toBe(l3.id);
     expect(l1.form_count).toBe(1); // deduplicated!
+    expect(l1.child_folder_count).toBe(2); // level-2 + empty-sub both counted
+    expect(categories.find((c) => c.slug === 'empty-sub')?.form_count).toBe(0);
     expect(l2.form_count).toBe(1);
     expect(l2.direct_form_count).toBe(0);
     expect(l2.child_folder_count).toBe(1);

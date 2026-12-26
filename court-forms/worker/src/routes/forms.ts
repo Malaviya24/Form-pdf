@@ -41,18 +41,16 @@ formsRoutes.get('/categories', async (c) => {
   }
 
   const stats = computeNestedFolderStats(catRows, directSlugsByCat, true);
-  const categories = catRows
-    .map((row) => {
-      const st = stats.get(row.id);
-      return {
-        ...row,
-        parent_id: normalizeParentId(row.parent_id),
-        direct_form_count: st?.direct_form_count ?? 0,
-        form_count: st?.total_form_count ?? 0,
-        child_folder_count: st?.child_folder_count ?? 0,
-      };
-    })
-    .filter((row) => row.form_count > 0);
+  const categories = catRows.map((row) => {
+    const st = stats.get(row.id);
+    return {
+      ...row,
+      parent_id: normalizeParentId(row.parent_id),
+      direct_form_count: st?.direct_form_count ?? 0,
+      form_count: st?.total_form_count ?? 0,
+      child_folder_count: st?.child_folder_count ?? 0,
+    };
+  });
 
   return c.json({ categories }, 200, NO_CACHE_HEADERS);
 });

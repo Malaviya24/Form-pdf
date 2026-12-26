@@ -271,7 +271,9 @@ export function MobileCategoryFolders({
                       <span className="block text-[11px] font-medium text-slate-500 mt-0.5">
                         {subCount > 0
                           ? t(`${subCount} ફોલ્ડર • ${count} ફોર્મ`, `${subCount} folders • ${count} forms`)
-                          : `${count} ${t('ફોર્મ', count === 1 ? 'form' : 'forms')}`}
+                          : count === 0
+                            ? t('ટૂંક સમયમાં ઉપલબ્ધ', 'Coming soon')
+                            : `${count} ${t('ફોર્મ', count === 1 ? 'form' : 'forms')}`}
                       </span>
                     </div>
                   </Link>

@@ -80,6 +80,7 @@ export function AllFormsPage({ user }: { user?: AuthUser | null }) {
       .getForms({
         q: q.trim() || undefined,
         category: cat !== 'all' ? cat : undefined,
+        include_subfolders: cat !== 'all' ? true : undefined,
         filter: tab !== 'all' ? tab : undefined,
         limit: PAGE_SIZE,
         offset: (page - 1) * PAGE_SIZE,
@@ -306,24 +307,45 @@ export function AllFormsPage({ user }: { user?: AuthUser | null }) {
                   >
                     {t(`બધી કેટેગરી (${allCount || total})`, `All categories (${allCount || total})`)}
                   </button>
-                  {displayCategories.map((c) => {
-                    const isActive = cat === c.slug;
-                    return (
-                      <button
-                        key={c.id}
-                        type="button"
-                        onClick={() => {
-                          setCat(c.slug);
-                          setDropdownOpen(false);
-                        }}
-                        className={`w-full text-left px-4 py-2.5 text-sm font-semibold transition cursor-pointer ${
-                          isActive ? 'bg-brand-blue text-white' : 'text-slate-700 hover:bg-slate-50'
-                        }`}
-                      >
-                        {lang === 'en' ? c.name_en : c.name_gu} ({c.form_count ?? 0})
-                      </button>
-                    );
-                  })}
+                  {(() => {
+                    const byParent = new Map<string | null, Category[]>();
+                    for (const c of displayCategories) {
+                      const pid = c.parent_id ?? null;
+                      const arr = byParent.get(pid) ?? [];
+                      arr.push(c);
+                      byParent.set(pid, arr);
+                    }
+                    const rows: Array<{ c: Category; depth: number }> = [];
+                    const walk = (parentId: string | null, depth: number, seen = new Set<string>()) => {
+                      for (const c of byParent.get(parentId) ?? []) {
+                        if (seen.has(c.id)) continue;
+                        seen.add(c.id);
+                        rows.push({ c, depth });
+                        walk(c.id, depth + 1, seen);
+                      }
+                    };
+                    walk(null, 0);
+                    return rows.map(({ c, depth }) => {
+                      const isActive = cat === c.slug;
+                      return (
+                        <button
+                          key={c.id}
+                          type="button"
+                          onClick={() => {
+                            setCat(c.slug);
+                            setDropdownOpen(false);
+                          }}
+                          style={{ paddingLeft: `${16 + Math.min(depth, 5) * 14}px` }}
+                          className={`w-full text-left pr-4 py-2.5 text-sm font-semibold transition cursor-pointer ${
+                            isActive ? 'bg-brand-blue text-white' : 'text-slate-700 hover:bg-slate-50'
+                          }`}
+                        >
+                          {depth > 0 ? '↳ ' : ''}
+                          {lang === 'en' ? c.name_en : c.name_gu} ({c.form_count ?? 0})
+                        </button>
+                      );
+                    });
+                  })()}
                 </div>
               )}
             </div>
@@ -456,7 +478,9 @@ export function AllFormsPage({ user }: { user?: AuthUser | null }) {
                           <p className="text-sm font-semibold text-slate-600">
                             {tab === 'upcoming'
                               ? t('નવા કોર્ટ અને સરકારી ફોર્મ ટૂંક સમયમાં ઉમેરવામાં આવશે!', 'New court & department forms are coming soon!')
-                              : t('કોઈ ફોર્મ મળ્યું નથી.', 'No matching forms found.')}
+                              : cat !== 'all' && !q.trim()
+                                ? t('ટૂંક સમયમાં ઉપલબ્ધ — આ ફોલ્ડરમાં હાલમાં કોઈ ફોર્મ ઉપલબ્ધ નથી.', 'Coming soon — no forms are available in this folder yet.')
+                                : t('કોઈ ફોર્મ મળ્યું નથી.', 'No matching forms found.')}
                           </p>
                           <button
                             type="button"

@@ -118,9 +118,7 @@ export function computeNestedFolderStats(
     const direct = directFormSlugsByCat.get(id) ?? new Set<string>();
     const allSlugs = getAllSlugs(id);
     const kids = childrenByParent.get(id) ?? [];
-    const childCount = activeOnly
-      ? kids.filter((kid) => getAllSlugs(kid).size > 0).length
-      : kids.length;
+    const childCount = kids.length;
     out.set(id, {
       direct_form_count: direct.size,
       total_form_count: allSlugs.size,
