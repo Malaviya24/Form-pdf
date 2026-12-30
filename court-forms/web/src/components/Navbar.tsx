@@ -28,12 +28,12 @@ function BrandMark({ compact = false }: { compact?: boolean }) {
         <path d="M35 15.5l-3.8 8.5h7.6L35 15.5Z" stroke="#ffffff" strokeWidth="1.4" strokeLinejoin="round" fill="none" />
         <path d="M31.2 24c0 2.2 1.7 3.5 3.8 3.5s3.8-1.3 3.8-3.5" stroke="#ffffff" strokeWidth="1.5" fill="none" />
       </svg>
-      <span className="flex flex-col leading-none min-w-0">
-        <span className="font-exo font-extrabold text-base sm:text-lg tracking-tight text-brand-blue whitespace-nowrap">
+      <span className="flex flex-col leading-tight min-w-0">
+        <span className="font-exo font-extrabold text-[15px] sm:text-lg tracking-tight text-brand-blue whitespace-nowrap">
           COURT <span className="text-brand-orange">FORMS</span>
         </span>
         {!compact && (
-          <span className="text-[10px] sm:text-[11px] font-semibold text-slate-600 truncate mt-0.5">
+          <span className="text-[9.5px] sm:text-[11px] font-semibold text-slate-600 truncate pt-0.5 leading-snug">
             કોર્ટ • જનસેવા • મહેસૂલ પોર્ટલ
           </span>
         )}

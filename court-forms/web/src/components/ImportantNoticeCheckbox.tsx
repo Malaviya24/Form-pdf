@@ -35,9 +35,9 @@ export function ImportantNoticeCheckbox({
             : 'border-amber-200 bg-[#fff8ed]'
       }`}
     >
-      <div className="flex items-start gap-2.5 text-sm leading-relaxed text-[#7c3f00]">
-        <Megaphone className="w-4.5 h-4.5 shrink-0 mt-0.5 text-brand-orange" aria-hidden="true" />
-        <p>
+      <div className="flex items-start gap-2 sm:gap-2.5 text-[12.5px] sm:text-sm leading-relaxed text-[#7c3f00]">
+        <Megaphone className="w-4 h-4 sm:w-4.5 sm:h-4.5 shrink-0 mt-0.5 text-brand-orange" aria-hidden="true" />
+        <p className="min-w-0 break-words">
           <span className="font-extrabold">મહત્વપૂર્ણ સૂચના :</span>{' '}
           <span>{IMPORTANT_NOTICE_TEXT_GU}</span>
         </p>
@@ -45,7 +45,7 @@ export function ImportantNoticeCheckbox({
 
       <label
         htmlFor={id}
-        className="mt-3 flex min-h-11 cursor-pointer select-none items-center gap-3 rounded-xl border border-amber-300/80 bg-white px-3.5 py-2.5 text-sm font-bold text-slate-900 shadow-2xs transition hover:border-brand-orange"
+        className="mt-3 flex min-h-11 cursor-pointer select-none items-center gap-2.5 sm:gap-3 rounded-xl border border-amber-300/80 bg-white px-3 py-2 sm:px-3.5 sm:py-2.5 text-[12.5px] sm:text-sm font-bold text-slate-900 leading-snug shadow-2xs transition hover:border-brand-orange"
       >
         <input
           id={id}

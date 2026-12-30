@@ -240,7 +240,7 @@ export function MobileCategoryFolders({
               {t('હાલમાં કોઈ કેટેગરી ઉપલબ્ધ નથી.', 'No active categories available right now.')}
             </div>
           ) : (
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid grid-cols-2 gap-2.5 sm:gap-3">
               {categories.filter((c) => !c.parent_id).map((c) => {
                 const Icon = resolveCategoryIcon(c.icon_name);
                 const color = FOLDER_TILE_ORANGE_STYLE;
@@ -250,25 +250,25 @@ export function MobileCategoryFolders({
                   <Link
                     key={c.id}
                     to={`/category/${encodeURIComponent(c.slug)}`}
-                    className={`min-h-[100px] rounded-2xl border ${color.tileBg} ${color.tileBorder} p-3.5 shadow-[0_1px_3px_rgba(15,23,42,0.05)] active:scale-[0.98] transition flex flex-col justify-between gap-2.5`}
+                    className={`min-h-[88px] sm:min-h-[100px] min-w-0 rounded-2xl border ${color.tileBg} ${color.tileBorder} p-3 sm:p-3.5 shadow-[0_1px_3px_rgba(15,23,42,0.05)] active:scale-[0.98] transition flex flex-col justify-between gap-2`}
                   >
-                    <div className="flex items-start justify-between gap-2">
+                    <div className="flex items-start justify-between gap-1.5">
                       <span
-                        className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${color.iconBg} ${color.iconText}`}
+                        className={`w-9 h-9 sm:w-10 sm:h-10 rounded-xl flex items-center justify-center shrink-0 ${color.iconBg} ${color.iconText}`}
                       >
-                        <Icon className="w-5.5 h-5.5 stroke-[2]" />
+                        <Icon className="w-5 h-5 sm:w-5.5 sm:h-5.5 stroke-[2]" />
                       </span>
                       <span
-                        className={`rounded-full px-2 py-0.5 text-[11px] font-bold shrink-0 ${color.countBg} ${color.countText}`}
+                        className={`rounded-full px-1.5 sm:px-2 py-0.5 text-[10.5px] sm:text-[11px] font-bold shrink-0 ${color.countBg} ${color.countText}`}
                       >
                         {count}
                       </span>
                     </div>
                     <div className="min-w-0">
-                      <span className="block text-[14px] font-bold leading-snug text-slate-900 line-clamp-2">
+                      <span className="block text-[13px] sm:text-[14px] font-bold leading-snug text-slate-900 line-clamp-2 break-words">
                         {lang === 'en' ? c.name_en || c.name_gu : c.name_gu}
                       </span>
-                      <span className="block text-[11px] font-medium text-slate-500 mt-0.5">
+                      <span className="block text-[10.5px] sm:text-[11px] font-medium text-slate-500 mt-0.5 leading-tight">
                         {subCount > 0
                           ? t(`${subCount} ફોલ્ડર • ${count} ફોર્મ`, `${subCount} folders • ${count} forms`)
                           : count === 0

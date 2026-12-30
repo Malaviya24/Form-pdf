@@ -571,7 +571,7 @@ export function FormFillerPage() {
             <div className="flex flex-wrap justify-between items-start gap-2">
               <div>
                 <span className="text-xs font-bold text-brand-orange">{form.official_form_code} • v{form.current_version}</span>
-                <h1 className="text-xl font-extrabold text-brand-blue">{lang === 'en' ? form.title_en : form.title_gu}</h1>
+                <h1 className="text-base sm:text-xl font-extrabold text-brand-blue leading-snug break-words">{lang === 'en' ? form.title_en : form.title_gu}</h1>
                 <p className="text-xs text-slate-500">{lang === 'en' ? form.title_gu : form.title_en}</p>
               </div>
               <div className="flex flex-wrap items-center gap-2">
@@ -1003,26 +1003,27 @@ export function FormFillerPage() {
                 <CheckCircle2 className="w-4 h-4 shrink-0" /> {statusMsg}
               </p>
             )}
-            <div className="flex flex-wrap gap-3 pt-1">
+            <div className="grid grid-cols-2 sm:flex sm:flex-wrap gap-2 sm:gap-3 pt-1">
               <button
                 type="button"
                 disabled={downloadingBlank}
                 onClick={handleDownloadBlankPdf}
-                className="inline-flex items-center gap-1.5 rounded-[0.3rem] border-2 border-brand-blue bg-white px-4 py-2 text-sm font-bold text-brand-blue hover:bg-blue-50 disabled:opacity-60 cursor-pointer"
+                className="inline-flex min-h-10 items-center justify-center gap-1.5 rounded-[0.3rem] border-2 border-brand-blue bg-white px-2.5 sm:px-4 py-2 text-xs sm:text-sm font-bold text-brand-blue hover:bg-blue-50 disabled:opacity-60 cursor-pointer text-center leading-tight"
               >
-                {downloadingBlank ? <Loader2 className="w-4 h-4 animate-spin" /> : <Download className="w-4 h-4" />}
-                {downloadingBlank ? t('ખાલી PDF...', 'Loading...') : t('ખાલી ફોર્મ ડાઉનલોડ કરો', 'Download Blank Form')}
+                {downloadingBlank ? <Loader2 className="w-4 h-4 animate-spin shrink-0" /> : <Download className="w-4 h-4 shrink-0" />}
+                <span>{downloadingBlank ? t('ખાલી PDF...', 'Loading...') : t('ખાલી ફોર્મ ડાઉનલોડ કરો', 'Download Blank Form')}</span>
               </button>
               <button
                 type="button"
                 onClick={resetForm}
-                className="inline-flex items-center gap-1.5 rounded-[0.3rem] border border-slate-300 bg-slate-50 px-4 py-2 text-sm font-bold text-slate-700 hover:bg-slate-100 cursor-pointer"
+                className="inline-flex min-h-10 items-center justify-center gap-1.5 rounded-[0.3rem] border border-slate-300 bg-slate-50 px-2.5 sm:px-4 py-2 text-xs sm:text-sm font-bold text-slate-700 hover:bg-slate-100 cursor-pointer text-center leading-tight"
               >
-                <RotateCcw className="w-4 h-4" /> {t('નવું ફોર્મ ભરો', 'Start Fresh')}
+                <RotateCcw className="w-4 h-4 shrink-0" />
+                <span>{t('નવું ફોર્મ ભરો', 'Start Fresh')}</span>
               </button>
-              <SkewButton type="submit" size="lg" disabled={generating}>
-                {generating ? <Loader2 className="w-4 h-4 animate-spin" /> : <FileText className="w-4 h-4" />}
-                {generating ? t('PDF બની રહી છે...', 'Generating PDF...') : t('PDF બનાવો અને ડાઉનલોડ કરો', 'Generate & Download PDF')}
+              <SkewButton type="submit" size="lg" disabled={generating} className="col-span-2 sm:col-span-1 w-full sm:w-auto">
+                {generating ? <Loader2 className="w-4 h-4 animate-spin shrink-0" /> : <FileText className="w-4 h-4 shrink-0" />}
+                <span>{generating ? t('PDF બની રહી છે...', 'Generating PDF...') : t('PDF બનાવો અને ડાઉનલોડ કરો', 'Generate & Download PDF')}</span>
               </SkewButton>
               {lastPdfBytes && (
                 <>

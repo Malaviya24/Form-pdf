@@ -127,29 +127,29 @@ export function CategoryFormsPage({ user }: { user?: AuthUser | null }) {
     <div className="flex-1 bg-[#f8fafc] py-4 sm:py-6">
       <div className="container-app space-y-4">
         {/* Top bar: Back button + Category heading */}
-        <div className="rounded-2xl border border-slate-200 bg-white p-3.5 sm:p-4 shadow-xs space-y-3">
-          <div className="flex items-center gap-3 min-w-0">
+        <div className="rounded-2xl border border-slate-200 bg-white p-3 sm:p-4 shadow-xs space-y-3">
+          <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
             <button
               type="button"
               onClick={handleBack}
               aria-label={t('પાછા જાઓ', 'Back')}
-              className="w-11 h-11 rounded-xl border border-slate-200 bg-slate-50 flex items-center justify-center text-slate-700 hover:border-brand-blue hover:text-brand-blue shrink-0 cursor-pointer"
+              className="w-10 h-10 sm:w-11 sm:h-11 rounded-xl border border-slate-200 bg-slate-50 flex items-center justify-center text-slate-700 hover:border-brand-blue hover:text-brand-blue shrink-0 cursor-pointer"
             >
-              <ArrowLeft className="w-5 h-5" />
+              <ArrowLeft className="w-4.5 h-4.5 sm:w-5 sm:h-5" />
             </button>
 
             <span
-              className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${headerColor.iconBg} ${headerColor.iconText}`}
+              className={`w-9 h-9 sm:w-10 sm:h-10 rounded-xl flex items-center justify-center shrink-0 ${headerColor.iconBg} ${headerColor.iconText}`}
             >
-              <HeaderIcon className="w-5 h-5" />
+              <HeaderIcon className="w-4.5 h-4.5 sm:w-5 sm:h-5" />
             </span>
 
             <div className="min-w-0 flex-1">
-              <h1 className="text-base sm:text-lg font-extrabold text-[#0a2540] leading-snug line-clamp-2">
+              <h1 className="text-[15px] sm:text-lg font-extrabold text-[#0a2540] leading-snug line-clamp-2 break-words">
                 {categoryTitle}
               </h1>
               {!loading && !error && (
-                <p className="text-xs font-semibold text-slate-500">
+                <p className="text-[11px] sm:text-xs font-semibold text-slate-500">
                   {childFolders.length > 0 && !q.trim()
                     ? t(`${childFolders.length} ફોલ્ડર • ${total} ફોર્મ`, `${childFolders.length} folders • ${total} forms`)
                     : `${total} ${t('ફોર્મ', total === 1 ? 'form' : 'forms')}`}
@@ -222,7 +222,7 @@ export function CategoryFormsPage({ user }: { user?: AuthUser | null }) {
             <h2 className="text-xs font-extrabold uppercase tracking-wide text-slate-500 px-0.5">
               {t('ફોલ્ડર', 'Subfolders')} ({childFolders.length})
             </h2>
-            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3">
+            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2.5 sm:gap-3">
               {childFolders.map((sub) => {
                 const count = sub.form_count ?? 0;
                 const subCount = sub.child_folder_count ?? 0;
@@ -230,21 +230,21 @@ export function CategoryFormsPage({ user }: { user?: AuthUser | null }) {
                   <Link
                     key={sub.id}
                     to={`/category/${encodeURIComponent(sub.slug)}`}
-                    className={`min-h-[96px] rounded-2xl border ${FOLDER_TILE_ORANGE_STYLE.tileBg} ${FOLDER_TILE_ORANGE_STYLE.tileBorder} p-3.5 shadow-[0_1px_3px_rgba(15,23,42,0.05)] active:scale-[0.98] transition flex flex-col justify-between gap-2`}
+                    className={`min-h-[88px] sm:min-h-[96px] min-w-0 rounded-2xl border ${FOLDER_TILE_ORANGE_STYLE.tileBg} ${FOLDER_TILE_ORANGE_STYLE.tileBorder} p-3 sm:p-3.5 shadow-[0_1px_3px_rgba(15,23,42,0.05)] active:scale-[0.98] transition flex flex-col justify-between gap-2`}
                   >
-                    <div className="flex items-start justify-between gap-2">
-                      <span className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${FOLDER_TILE_ORANGE_STYLE.iconBg} ${FOLDER_TILE_ORANGE_STYLE.iconText}`}>
-                        <FolderOpen className="w-5.5 h-5.5 stroke-[2]" />
+                    <div className="flex items-start justify-between gap-1.5">
+                      <span className={`w-9 h-9 sm:w-10 sm:h-10 rounded-xl flex items-center justify-center shrink-0 ${FOLDER_TILE_ORANGE_STYLE.iconBg} ${FOLDER_TILE_ORANGE_STYLE.iconText}`}>
+                        <FolderOpen className="w-5 h-5 sm:w-5.5 sm:h-5.5 stroke-[2]" />
                       </span>
-                      <span className={`rounded-full px-2 py-0.5 text-[11px] font-bold shrink-0 ${FOLDER_TILE_ORANGE_STYLE.countBg} ${FOLDER_TILE_ORANGE_STYLE.countText}`}>
+                      <span className={`rounded-full px-1.5 sm:px-2 py-0.5 text-[10.5px] sm:text-[11px] font-bold shrink-0 ${FOLDER_TILE_ORANGE_STYLE.countBg} ${FOLDER_TILE_ORANGE_STYLE.countText}`}>
                         {count}
                       </span>
                     </div>
                     <div className="min-w-0">
-                      <span className="block text-[14px] font-bold leading-snug text-slate-900 line-clamp-2">
+                      <span className="block text-[13px] sm:text-[14px] font-bold leading-snug text-slate-900 line-clamp-2 break-words">
                         {lang === 'en' ? sub.name_en || sub.name_gu : sub.name_gu}
                       </span>
-                      <span className="block text-[11px] font-medium text-slate-500 mt-0.5">
+                      <span className="block text-[10.5px] sm:text-[11px] font-medium text-slate-500 mt-0.5 leading-tight">
                         {subCount > 0
                           ? t(`${subCount} ફોલ્ડર • ${count} ફોર્મ`, `${subCount} folders • ${count} forms`)
                           : count === 0

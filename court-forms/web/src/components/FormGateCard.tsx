@@ -39,7 +39,7 @@ export function FormGateCard({
         return (
           <div key={f.id} className="space-y-3">
             <div className="border-b border-slate-200 pb-2">
-              <h2 className="border-l-4 border-brand-blue pl-2.5 text-base sm:text-lg font-extrabold text-[#0a2540]">
+              <h2 className="border-l-4 border-brand-blue pl-2.5 text-[14.5px] sm:text-lg font-extrabold text-[#0a2540] break-words">
                 {f.label}
               </h2>
             </div>
@@ -63,7 +63,7 @@ export function FormGateCard({
                     }}
                     className="inline-flex min-h-11 items-center gap-2.5 cursor-pointer select-none rounded-lg px-1.5 py-1 transition hover:bg-orange-50/70 focus:outline-none focus:ring-2 focus:ring-brand-blue/25"
                   >
-                    <span className="text-[15px] sm:text-base font-extrabold text-brand-orange">
+                    <span className="text-[13.5px] sm:text-base font-extrabold text-brand-orange leading-snug break-words">
                       {display}
                     </span>
                     <span

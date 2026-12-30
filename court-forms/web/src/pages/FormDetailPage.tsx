@@ -80,29 +80,29 @@ export function FormDetailPage({ user }: { user?: AuthUser | null }) {
         <ArrowLeft className="w-4 h-4" /> {t('ફોર્મ યાદી પર પાછા જાઓ', 'Back to Forms')}
       </Link>
 
-      <div className="rounded-2xl border border-blue-200 bg-white p-6 md:p-8 shadow-lg">
-        <div className="flex flex-wrap items-center gap-2 text-xs font-bold mb-3">
-          <span className="rounded-full bg-brand-blue/10 text-brand-blue px-3 py-1">{form.official_form_code}</span>
-          <span className="rounded-full bg-blue-50 text-brand-blue px-3 py-1">
+      <div className="rounded-2xl border border-blue-200 bg-white p-4 sm:p-6 md:p-8 shadow-lg">
+        <div className="flex flex-wrap items-center gap-1.5 sm:gap-2 text-[11px] sm:text-xs font-bold mb-3">
+          <span className="rounded-full bg-brand-blue/10 text-brand-blue px-2.5 sm:px-3 py-1">{form.official_form_code}</span>
+          <span className="rounded-full bg-blue-50 text-brand-blue px-2.5 sm:px-3 py-1 break-words max-w-full">
             {lang === 'en' ? form.category_name_en : form.category_name_gu}
           </span>
-          <span className="rounded-full bg-slate-100 text-slate-700 px-3 py-1">
+          <span className="rounded-full bg-slate-100 text-slate-700 px-2.5 sm:px-3 py-1">
             v{form.current_version} • {form.page_count} {t('પેજ', 'Pages')}
           </span>
           {form.has_photo_box === 1 && (
-            <span className="rounded-full bg-emerald-100 text-emerald-800 px-3 py-1">
+            <span className="rounded-full bg-emerald-100 text-emerald-800 px-2.5 sm:px-3 py-1">
               {t('પાસપોર્ટ ફોટો જરૂરી', 'Passport Photo Included')}
             </span>
           )}
         </div>
 
-        <h1 className="text-2xl md:text-3xl font-extrabold text-brand-blue">
+        <h1 className="text-lg sm:text-2xl md:text-3xl font-extrabold text-brand-blue leading-snug break-words">
           {lang === 'en' ? form.title_en : form.title_gu}
         </h1>
-        <p className="text-base font-semibold text-slate-600 mt-1">
+        <p className="text-sm sm:text-base font-semibold text-slate-600 mt-1 break-words">
           {lang === 'en' ? form.title_gu : form.title_en}
         </p>
-        <p className="mt-4 text-sm text-slate-600 leading-relaxed">
+        <p className="mt-3 sm:mt-4 text-xs sm:text-sm text-slate-600 leading-relaxed break-words">
           {lang === 'en' ? form.summary_en || form.summary_gu : form.summary_gu || form.summary_en}
         </p>
 
@@ -152,11 +152,11 @@ export function FormDetailPage({ user }: { user?: AuthUser | null }) {
           />
         </div>
 
-        <div className="mt-5 flex flex-wrap gap-3">
-          <Link to={`/forms/${form.slug}/fill`}>
-            <SkewButton size="lg">
-              <FileDown className="w-4 h-4" />
-              {user ? t('ફોર્મ ભરો અને PDF બનાવો', 'Fill Form & Generate PDF') : t('PDF બનાવવા લૉગિન કરો', 'Login to Fill & Create PDF')}
+        <div className="mt-5 flex flex-col sm:flex-row sm:flex-wrap gap-2.5 sm:gap-3">
+          <Link to={`/forms/${form.slug}/fill`} className="w-full sm:w-auto">
+            <SkewButton size="lg" className="w-full sm:w-auto">
+              <FileDown className="w-4 h-4 shrink-0" />
+              <span>{user ? t('ફોર્મ ભરો અને PDF બનાવો', 'Fill Form & Generate PDF') : t('PDF બનાવવા લૉગિન કરો', 'Login to Fill & Create PDF')}</span>
             </SkewButton>
           </Link>
           <button
@@ -169,7 +169,7 @@ export function FormDetailPage({ user }: { user?: AuthUser | null }) {
               }
               window.open(apiUrl(`/api/cdn/pdfs/${form.slug}/v${form.current_version}/blank.pdf`), '_blank', 'noopener,noreferrer');
             }}
-            className="inline-flex items-center gap-1.5 rounded-[0.3rem] border border-slate-300 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50 cursor-pointer"
+            className="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 rounded-[0.3rem] border border-slate-300 bg-white px-4 py-2.5 text-xs sm:text-sm font-semibold text-slate-700 hover:bg-slate-50 cursor-pointer text-center"
           >
             {t('ખાલી ફોર્મ ડાઉનલોડ કરો', 'Download Blank PDF')}
           </button>

@@ -38,9 +38,9 @@ export function FormToggleCard({ fields, values, onToggle }: Props) {
               <span
                 className={`${
                   idx === 0
-                    ? 'text-[14.5px] sm:text-[15.5px] font-extrabold text-brand-orange'
-                    : 'text-[13.5px] sm:text-sm font-bold text-slate-700'
-                } leading-snug`}
+                    ? 'text-[13px] sm:text-[15.5px] font-extrabold text-brand-orange'
+                    : 'text-[12.5px] sm:text-sm font-bold text-slate-700'
+                } leading-snug break-words`}
               >
                 {f.label}
               </span>

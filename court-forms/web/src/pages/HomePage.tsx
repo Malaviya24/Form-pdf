@@ -169,22 +169,22 @@ export function HomePage({ user }: { user?: AuthUser | null }) {
               <Scale className="w-3.5 h-3.5 text-brand-orange" />
               <span>{t('ગુજરાત કોર્ટ, મહેસૂલ અને જનસેવા PDF પોર્ટલ', 'Gujarat Court, Revenue & Jan Seva PDF Portal')}</span>
             </div>
-            <h1 className="max-w-full text-[clamp(1.7rem,5vw,3.25rem)] font-extrabold leading-[1.22] text-brand-blue font-exo">
+            <h1 className="max-w-full text-[clamp(1.4rem,5vw,3.25rem)] font-extrabold leading-[1.24] text-brand-blue font-exo break-words">
               {t('ફોર્મ ભરો. તૈયાર PDF મેળવો.', 'Fill Forms Online. Get Ready PDFs.')}
             </h1>
-            <p className="mt-3 max-w-2xl mx-auto lg:mx-0 text-sm sm:text-base lg:text-lg font-medium text-slate-600 leading-relaxed">
+            <p className="mt-2.5 sm:mt-3 max-w-2xl mx-auto lg:mx-0 text-[13px] sm:text-base lg:text-lg font-medium text-slate-600 leading-relaxed">
               {t(
                 'રોજિંદા કોર્ટ, જનસેવા, આવક, સોગંધનામા અને જમીન સંબંધિત તમારું જરૂરી ફોર્મ પસંદ કરો, વિગતો ભરો અને તરત તૈયાર PDF તમારા જ ડિવાઇસ પર મેળવો.',
                 'Select your required Court, Jan Seva, Income, Affidavit, or Land form, enter applicant details once, and generate print-ready aligned PDFs right on your device.',
               )}
             </p>
-            <div className="mt-6 flex flex-wrap justify-center lg:justify-start gap-2.5 sm:gap-3">
+            <div className="mt-5 sm:mt-6 flex flex-wrap justify-center lg:justify-start gap-2 sm:gap-3">
               <a href="#forms">
                 <SkewButton size="lg">{t('ફોર્મ જુઓ', 'Browse Forms')}</SkewButton>
               </a>
               <Link
                 to="/tools"
-                className="inline-flex items-center gap-2 rounded-[0.3rem] border-2 border-brand-blue px-4 py-2 text-sm font-bold text-brand-blue hover:bg-brand-blue hover:text-white transition"
+                className="inline-flex items-center justify-center gap-2 rounded-[0.3rem] border-2 border-brand-blue px-3.5 py-2 text-xs sm:text-sm font-bold text-brand-blue hover:bg-brand-blue hover:text-white transition text-center"
               >
                 {t('મફત PDF અને ફોટો ટૂલ્સ', 'Free PDF & Photo Tools')}
               </Link>

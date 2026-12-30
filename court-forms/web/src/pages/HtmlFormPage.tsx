@@ -616,7 +616,7 @@ export function HtmlFormPage({
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div className="border-l-4 border-brand-orange pl-3.5 min-w-0">
             <div className="flex flex-wrap items-center gap-2">
-              <h1 className="text-lg sm:text-xl font-extrabold text-[#0a2540] leading-snug">
+              <h1 className="text-[15px] sm:text-xl font-extrabold text-[#0a2540] leading-snug break-words">
                 {form.title}
               </h1>
             </div>
@@ -1399,31 +1399,32 @@ export function HtmlFormPage({
 
             {/* Bottom Actions */}
             <div className="space-y-3">
-              <div className="flex flex-wrap items-center justify-end gap-2.5">
+              <div className="grid grid-cols-2 sm:flex sm:flex-wrap sm:items-center sm:justify-end gap-2 sm:gap-2.5">
                 <button
                   type="button"
                   disabled={downloadingBlank}
                   onClick={handleDownloadBlankPdf}
-                  className="flex-1 sm:flex-initial min-h-11 inline-flex items-center justify-center gap-1.5 rounded-xl border-2 border-brand-blue bg-white hover:bg-blue-50 text-brand-blue font-bold text-sm px-4 shadow-xs disabled:opacity-60 transition cursor-pointer"
+                  className="min-h-11 inline-flex items-center justify-center gap-1.5 rounded-xl border-2 border-brand-blue bg-white hover:bg-blue-50 text-brand-blue font-bold text-xs sm:text-sm px-2.5 sm:px-4 leading-tight text-center shadow-xs disabled:opacity-60 transition cursor-pointer"
                 >
-                  {downloadingBlank ? <Loader2 className="w-4 h-4 animate-spin" /> : <Download className="w-4 h-4" />}
-                  {downloadingBlank ? 'ખાલી PDF...' : 'ખાલી ફોર્મ ડાઉનલોડ કરો'}
+                  {downloadingBlank ? <Loader2 className="w-4 h-4 animate-spin shrink-0" /> : <Download className="w-4 h-4 shrink-0" />}
+                  <span>{downloadingBlank ? 'ખાલી PDF...' : 'ખાલી ફોર્મ ડાઉનલોડ કરો'}</span>
                 </button>
                 <button
                   type="button"
                   onClick={handleReset}
-                  className="flex-1 sm:flex-initial min-h-11 inline-flex items-center justify-center gap-1.5 rounded-xl bg-brand-orange hover:bg-[#c2410c] text-white font-bold text-sm px-5 shadow-xs transition cursor-pointer"
+                  className="min-h-11 inline-flex items-center justify-center gap-1.5 rounded-xl bg-brand-orange hover:bg-[#c2410c] text-white font-bold text-xs sm:text-sm px-2.5 sm:px-5 leading-tight text-center shadow-xs transition cursor-pointer"
                 >
-                  <RotateCcw className="w-4 h-4" /> નવું ફોર્મ ભરો
+                  <RotateCcw className="w-4 h-4 shrink-0" />
+                  <span>નવું ફોર્મ ભરો</span>
                 </button>
                 <button
                   type="button"
                   disabled={downloading}
                   onClick={handleDownloadPdf}
-                  className="flex-1 sm:flex-initial min-h-11 inline-flex items-center justify-center gap-2 rounded-xl bg-brand-blue hover:bg-blue-800 text-white font-bold text-sm px-6 shadow-sm disabled:opacity-60 transition cursor-pointer"
+                  className="col-span-2 sm:col-span-1 min-h-11 inline-flex items-center justify-center gap-2 rounded-xl bg-brand-blue hover:bg-blue-800 text-white font-bold text-xs sm:text-sm px-4 sm:px-6 leading-tight text-center shadow-sm disabled:opacity-60 transition cursor-pointer"
                 >
-                  {downloading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Download className="w-4 h-4" />}
-                  {downloading ? 'PDF બની રહી છે...' : 'PDF ડાઉનલોડ કરો'}
+                  {downloading ? <Loader2 className="w-4 h-4 animate-spin shrink-0" /> : <Download className="w-4 h-4 shrink-0" />}
+                  <span>{downloading ? 'PDF બની રહી છે...' : 'PDF ડાઉનલોડ કરો'}</span>
                 </button>
               </div>
 
