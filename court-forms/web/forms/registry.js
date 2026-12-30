@@ -130,6 +130,8 @@ import sebcSchema from './sebc-certificate-form-39/schema.js';
 import sebcTemplate from './sebc-certificate-form-39/template.js';
 import seniorSchema from './senior-citizen-certificate-form-96/schema.js';
 import seniorTemplate from './senior-citizen-certificate-form-96/template.js';
+import vahliDikriSchema from './vahli-dikri-yojana-app/schema.js';
+import vahliDikriTemplate from './vahli-dikri-yojana-app/template.js';
 
 export const forms = {
   'sc-st-certificate': {
@@ -296,6 +298,28 @@ export const forms = {
     officialSourceLabel: 'SHCIL e-Stamping Form No. 3 (Rule 21)',
     schema: eStampingSchema,
     template: eStampingTemplate,
+  },
+  'vahli-dikri-yojana-app': {
+    id: 'vahli-dikri-yojana-app',
+    formNumber: 68,
+    title: 'વહાલી દીકરી યોજના અરજી પત્રક (અનુસૂચિ-૧ અને અનુસૂચિ-૨)',
+    titleEn: 'Vahli Dikri Yojana Application Form (Annexure 1 & 2)',
+    version: '1.0.0',
+    updatedAt: '2026-12-30',
+    status: 'approved',
+    replacesSlugs: [],
+    sectionGridCols: {
+      'અરજી અને લાભાર્થી દીકરીની વિગત': 12,
+      'માતા-પિતા, આવક અને આધાર વિગત': 12,
+      'પાકું સરનામું અને સંપર્ક': 12,
+      'ખાસ કિસ્સામાં / વાલી / અનાથાશ્રમ વિગત': 12,
+      '૧૫. કુટુંબના સભ્યોની વિગત (અનુસૂચિ-૧, પાનું ૨)': 12,
+      'અનુસૂચિ-૨: હયાત બાળકોની વિગત (પાનું ૩)': 12,
+    },
+    officialSourceUrl: 'https://wcd.gujarat.gov.in/',
+    officialSourceLabel: 'Women & Child Development Dept., Gujarat — GR Dt. 20/09/2022',
+    schema: vahliDikriSchema,
+    template: vahliDikriTemplate,
   },
   'exemption-adjournment-application': {
     id: 'exemption-adjournment-application',
