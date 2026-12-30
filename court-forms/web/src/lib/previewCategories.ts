@@ -55,6 +55,13 @@ export const PREVIEW_CATEGORY_DEFS: Record<string, PreviewCategoryDef> = {
     icon_name: 'folder',
     sort_order: 2,
   },
+  'govt-aid-and-relief-fund': {
+    slug: 'govt-aid-and-relief-fund',
+    name_en: 'Govt Aid & Relief Fund',
+    name_gu: 'સરકારી સહાય અને રાહતફંડ',
+    icon_name: 'folder',
+    sort_order: 1,
+  },
   'court-forms': {
     slug: 'court-forms',
     name_en: 'Court Forms',
@@ -181,6 +188,9 @@ export const FORM_CATEGORY_MAP: Record<string, string> = {
 
   // Mamlatdar Office -> Revenue (SHCIL e-Stamping Form 3)
   'e-stamping-application-form-3': 'mamlatdar-revenue',
+
+  // Jan Seva -> Schemes -> Govt Aid & Relief Fund (Vahli Dikri Yojana)
+  'vahli-dikri-yojana-app': 'govt-aid-and-relief-fund',
 };
 
 export function resolvePreviewCategory(slug: string): PreviewCategoryDef {
