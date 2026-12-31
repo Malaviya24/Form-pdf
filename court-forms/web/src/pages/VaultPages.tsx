@@ -16,7 +16,6 @@ import { api } from '../lib/api';
 import { useLang } from '../lib/LanguageContext';
 import { downloadBlobFile } from '../lib/downloadFile';
 import { sanitizeMobileInput } from '../lib/fieldConstraints';
-import { SectionWatermark } from '../components/SectionWatermark';
 import { AccountInfoLinksCard } from '../components/AccountInfoLinksCard';
 import type { AuthUser } from '../types';
 
@@ -82,9 +81,7 @@ export function MyPdfsPage() {
   };
 
   return (
-    <div className="container-app py-8 space-y-6">
-      <SectionWatermark watermark="MY PDFs" title={t('મારી બનાવેલી PDF (સુરક્ષિત લોકલ સેવ)', 'My Created PDFs (Saved Privately on Device)')} />
-
+    <div className="container-app py-5 sm:py-8 space-y-6">
       <div className="rounded-2xl border border-slate-200 bg-white p-4 flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-wrap items-center gap-2">
           <button
@@ -243,9 +240,7 @@ export function ProfilesPage({ user, onUserChange }: ProfilesPageProps) {
   };
 
   return (
-    <div className="container-app py-6 sm:py-8 space-y-6 max-w-4xl">
-      <SectionWatermark watermark="PROFILE" title={t('પ્રોફાઇલ અને સેટિંગ્સ', 'Profile & Settings')} />
-
+    <div className="container-app py-5 sm:py-8 space-y-6 max-w-4xl">
       {user && (
         <div className="rounded-2xl border border-slate-200 bg-white p-4 sm:p-5 shadow-xs flex items-center justify-between gap-3">
           <div className="flex items-center gap-3.5 min-w-0">
