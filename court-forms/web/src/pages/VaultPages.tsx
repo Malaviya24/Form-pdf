@@ -82,26 +82,29 @@ export function MyPdfsPage() {
 
   return (
     <div className="container-app py-5 sm:py-8 space-y-6">
-      <div className="rounded-2xl border border-slate-200 bg-white p-4 flex flex-wrap items-center justify-between gap-3">
-        <div className="flex flex-wrap items-center gap-2">
+      <div className="rounded-2xl border border-slate-200 bg-white p-3.5 sm:p-4 shadow-xs flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5 sm:gap-3">
+        <div className="grid grid-cols-2 sm:flex sm:items-center gap-2.5 w-full sm:w-auto">
           <button
             type="button"
             onClick={handleBackupExport}
-            className="inline-flex items-center gap-1.5 rounded-lg bg-brand-blue px-3.5 py-2 text-xs font-bold text-white cursor-pointer hover:bg-blue-800"
+            className="inline-flex h-10 items-center justify-center gap-1.5 rounded-xl bg-brand-blue px-3 sm:px-3.5 text-xs font-bold text-white cursor-pointer hover:bg-blue-800 transition whitespace-nowrap"
           >
-            <Download className="w-3.5 h-3.5" /> {t('બેકઅપ ડાઉનલોડ કરો', 'Export Backup')}
+            <Download className="w-3.5 h-3.5 shrink-0" />
+            <span className="truncate">{t('બેકઅપ ડાઉનલોડ કરો', 'Export Backup')}</span>
           </button>
-          <label className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-slate-50 px-3.5 py-2 text-xs font-bold text-slate-700 cursor-pointer hover:bg-slate-100">
-            <Upload className="w-3.5 h-3.5" /> {t('બેકઅપ પાછું લાવો', 'Restore Backup')}
+          <label className="inline-flex h-10 items-center justify-center gap-1.5 rounded-xl border border-slate-300 bg-slate-50 px-3 sm:px-3.5 text-xs font-bold text-slate-700 cursor-pointer hover:bg-slate-100 transition whitespace-nowrap">
+            <Upload className="w-3.5 h-3.5 shrink-0" />
+            <span className="truncate">{t('બેકઅપ પાછું લાવો', 'Restore Backup')}</span>
             <input type="file" accept="application/json" onChange={handleBackupImport} className="hidden" />
           </label>
         </div>
         <button
           type="button"
           onClick={handleClearDevice}
-          className="inline-flex items-center gap-1 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-xs font-bold text-red-700 hover:bg-red-100 cursor-pointer"
+          className="w-full sm:w-auto inline-flex h-10 items-center justify-center gap-1.5 rounded-xl border border-red-200 bg-red-50 px-3.5 text-xs font-bold text-red-700 hover:bg-red-100 transition cursor-pointer whitespace-nowrap"
         >
-          <Trash2 className="w-3.5 h-3.5" /> {t('ડિવાઇસ ડેટા સાફ કરો', 'Clear Device Data')}
+          <Trash2 className="w-3.5 h-3.5 shrink-0" />
+          <span>{t('ડિવાઇસ ડેટા સાફ કરો', 'Clear Device Data')}</span>
         </button>
       </div>
 
