@@ -10,7 +10,7 @@ export default function renderAccusedExemptionBnssApp(d = {}) {
 
   return `
 ${COURT_STYLES}
-<div class="ct-page" style="line-height:1.82;font-size:10.7pt;">
+<div class="ct-page">
   <div class="ct-court-line">
     ${lineField(d.court_location, 100)} ના મહે. જ્યુડિશિયલ મેજિસ્ટ્રેટ ફર્સ્ટ ક્લાસ સાહેબની કોર્ટમાં,
     મુ :- ${lineField(d.court_place, 100)}
@@ -29,7 +29,7 @@ ${COURT_STYLES}
     બાબત : ભારતીય નાગરિક સુરક્ષા સંહિતા, ૨૦૨૩ની કલમ ૨૨૮ તથા ૩૫૫ હેઠળ આજ રોજની વ્યક્તિગત હાજરીમાંથી મુક્તિ આપવા બાબતની અરજી.
   </div>
 
-  <div class="ct-body" style="line-height:1.82;">
+  <div class="ct-body">
     <p>સવિનય સહ ઉપરોક્ત કામના તહોમતદારના વકીલશ્રી તરફથી નામદાર કોર્ટ સમક્ષ નમ્ર અરજ છે કે,</p>
     <p>સદરહુ કેસની આજ રોજ નામદાર કોર્ટ સમક્ષ મુદત રાખવામાં આવેલ છે.</p>
     <p>
@@ -52,13 +52,14 @@ ${COURT_STYLES}
     <p>નામદાર કોર્ટને જે અન્ય હુકમ ન્યાયોચિત જણાય તે કરવા મહેરબાની કરશો.</p>
   </div>
 
-  <div class="ct-footer" style="margin-top:22px;align-items:flex-start;">
+  <div class="ct-footer" style="margin-top:26px;align-items:flex-end;">
     <div class="ct-place-date">
       <div>સ્થળ : ${lineField(d.place, 110)}</div>
       <div>તારીખ : ${lineField(appDate, 110)}</div>
     </div>
-    <div class="ct-sign-box" style="text-align:left;min-width:220px;">
-      <div style="font-weight:700;margin-bottom:6px;">તહોમતદાર તરફે વકીલશ્રી</div>
+    <div class="ct-sign-box" style="text-align:left;min-width:225px;">
+      <div style="font-weight:700;">તહોમતદાર તરફે વકીલશ્રી</div>
+      <div style="height:52px;"></div>
       <div>સહી : <span class="ct-blank" style="min-width:140px"></span></div>
       <div>નામ : ${lineField(d.advocate_name, 140)}</div>
       <div>એનરોલમેન્ટ નં. : ${lineField(d.enrollment_no, 105)}</div>

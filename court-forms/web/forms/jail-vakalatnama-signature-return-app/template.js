@@ -6,7 +6,7 @@ export default function renderJailVakalatnamaSignatureReturnApp(d = {}) {
 
   return `
 ${COURT_STYLES}
-<div class="ct-page" style="font-size:10.5pt;line-height:1.76;">
+<div class="ct-page">
   <div style="border-bottom:1.2px solid #000;padding-bottom:8px;margin-bottom:10px;line-height:1.75;">
     <div><strong>એડવોકેટ (વકીલશ્રીનું નામ) :</strong> ${lineField(d.advocate_name, 220)}</div>
     <div><strong>સનદ નંબર :</strong> ${lineField(d.enrollment_no, 140)} &nbsp;|&nbsp; <strong>મોબાઇલ નંબર :</strong> ${lineField(d.advocate_mobile, 120)}</div>
@@ -24,7 +24,7 @@ ${COURT_STYLES}
     વિષય : જેલમાં રહેલા આરોપી/કેદીની વકીલાતનામામાં સહી અથવા અંગૂઠાનું નિશાન કરાવી પરત મોકલવા બાબત.
   </div>
 
-  <div class="ct-body" style="line-height:1.76;">
+  <div class="ct-body">
     <p class="ct-no-indent">માનનીય સાહેબશ્રી,</p>
     <p>
       સવિનય જણાવવાનું કે, આપની જેલમાં નીચે જણાવેલ કાયદેસરના આરોપી/કેદી ન્યાયિક કસ્ટડી હેઠળ રાખવામાં આવેલ છે.
@@ -54,14 +54,15 @@ ${COURT_STYLES}
     </p>
   </div>
 
-  <div class="ct-footer" style="margin-top:20px;align-items:flex-start;">
+  <div class="ct-footer" style="margin-top:26px;align-items:flex-end;">
     <div class="ct-place-date">
       <div><strong>સ્થળ :</strong> ${lineField(d.place, 110)}</div>
       <div><strong>તારીખ :</strong> ${lineField(appDate, 110)}</div>
     </div>
     <div class="ct-sign-box" style="text-align:left;min-width:255px;">
+      <div style="height:52px;"></div>
       <div>અરજદાર એડવોકેટની સહી :- <span class="ct-blank" style="min-width:110px"></span></div>
-      <div>એડવોકેટનું નામ : ${lineField(d.advocate_name, 150)}</div>
+      <div style="margin-top:4px;">એડવોકેટનું નામ : ${lineField(d.advocate_name, 150)}</div>
       <div>સરનામું : ${lineField(d.advocate_office_address, 185)}</div>
     </div>
   </div>

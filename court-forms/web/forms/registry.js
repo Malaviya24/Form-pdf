@@ -152,6 +152,14 @@ import jailInterviewSchema from './jail-legal-interview-app/schema.js';
 import jailInterviewTemplate from './jail-legal-interview-app/template.js';
 import jailVakalatSchema from './jail-vakalatnama-signature-return-app/schema.js';
 import jailVakalatTemplate from './jail-vakalatnama-signature-return-app/template.js';
+import noPassportAffSchema from './accused-no-passport-affidavit-bnss-333/schema.js';
+import noPassportAffTemplate from './accused-no-passport-affidavit-bnss-333/template.js';
+import suretyAddrSchema from './surety-address-pursis-bnss-486/schema.js';
+import suretyAddrTemplate from './surety-address-pursis-bnss-486/template.js';
+import suretyNoPassportSchema from './surety-accused-no-passport-pursis/schema.js';
+import suretyNoPassportTemplate from './surety-accused-no-passport-pursis/template.js';
+import warrantCancelBnssSchema from './warrant-cancellation-bnss-72-app/schema.js';
+import warrantCancelBnssTemplate from './warrant-cancellation-bnss-72-app/template.js';
 
 export const forms = {
   'sc-st-certificate': {
@@ -494,6 +502,62 @@ export const forms = {
     officialSourceLabel: 'BNSS 2023 § 340 & Constitution Art. 22(1) — Vakalatnama Return',
     schema: jailVakalatSchema,
     template: jailVakalatTemplate,
+  },
+  'accused-no-passport-affidavit-bnss-333': {
+    id: 'accused-no-passport-affidavit-bnss-333',
+    formNumber: 80,
+    title: 'આરોપીનો પાસપોર્ટ ન હોવા અંગેનું સોગંદનામું',
+    titleEn: 'Accused No-Passport Affidavit (BNSS Sec. 333)',
+    version: '1.0.0',
+    updatedAt: '2026-12-31',
+    status: 'approved',
+    replacesSlugs: [],
+    officialSourceUrl: '',
+    officialSourceLabel: 'BNSS 2023 Sec. 333 — No-Passport Affidavit',
+    schema: noPassportAffSchema,
+    template: noPassportAffTemplate,
+  },
+  'surety-address-pursis-bnss-486': {
+    id: 'surety-address-pursis-bnss-486',
+    formNumber: 81,
+    title: 'જામીનદારના સરનામા અંગેની પુરસીસ',
+    titleEn: 'Surety Address Pursis (BNSS Sec. 486)',
+    version: '1.0.0',
+    updatedAt: '2026-12-31',
+    status: 'approved',
+    replacesSlugs: [],
+    officialSourceUrl: '',
+    officialSourceLabel: 'BNSS 2023 Sec. 486 — Surety Address Pursis',
+    schema: suretyAddrSchema,
+    template: suretyAddrTemplate,
+  },
+  'surety-accused-no-passport-pursis': {
+    id: 'surety-accused-no-passport-pursis',
+    formNumber: 82,
+    title: 'તહોમતદારનો પાસપોર્ટ ન હોવા બાબતની જામીનદારની પુરસીસ',
+    titleEn: 'Surety Pursis — Accused Has No Passport (BNSS Sec. 485 & 486)',
+    version: '1.0.0',
+    updatedAt: '2026-12-31',
+    status: 'approved',
+    replacesSlugs: [],
+    officialSourceUrl: '',
+    officialSourceLabel: 'BNSS 2023 Sec. 485(1), 485(2) & 486 — Surety Pursis',
+    schema: suretyNoPassportSchema,
+    template: suretyNoPassportTemplate,
+  },
+  'warrant-cancellation-bnss-72-app': {
+    id: 'warrant-cancellation-bnss-72-app',
+    formNumber: 83,
+    title: 'વોરંટ રદ કરવાની અરજી (BNSS કલમ ૭૨(૨))',
+    titleEn: 'Warrant Cancellation Application (BNSS Sec. 72(2))',
+    version: '1.0.0',
+    updatedAt: '2026-12-31',
+    status: 'approved',
+    replacesSlugs: [],
+    officialSourceUrl: '',
+    officialSourceLabel: 'BNSS 2023 Sec. 72(2) & Tarsem Lal (2024 INSC 434)',
+    schema: warrantCancelBnssSchema,
+    template: warrantCancelBnssTemplate,
   },
   'exhibit-marking-application': {
     id: 'exhibit-marking-application',

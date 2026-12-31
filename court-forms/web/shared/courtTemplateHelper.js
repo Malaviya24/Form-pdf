@@ -86,13 +86,13 @@ export function lineField(value, minWidthPx = 120) {
 
 export const COURT_STYLES = `
 <style>
-  .ct-page {
+.ct-page {
     font-family: 'Noto Sans Gujarati', 'Noto Serif Gujarati', 'Shruti', sans-serif;
-    font-size: 11.2pt;
-    line-height: 1.95;
+    font-size: 11pt;
+    line-height: 1.9;
     color: #000;
     background: #fff;
-    padding: 8mm 10mm 6mm 10mm;
+    padding: 0;
     box-sizing: border-box;
   }
   .ct-court-line {
@@ -164,9 +164,10 @@ export const COURT_STYLES = `
     display: flex;
     justify-content: space-between;
     align-items: flex-end;
-    margin-top: 38px;
+    margin-top: 34px;
     gap: 16px;
     page-break-inside: avoid;
+    break-inside: avoid;
   }
   .ct-place-date {
     line-height: 2;
@@ -174,16 +175,16 @@ export const COURT_STYLES = `
   }
   .ct-sign-box {
     text-align: center;
-    min-width: 190px;
+    min-width: 195px;
     font-weight: 600;
   }
   .ct-sig-space {
-    height: 38px;
+    height: 52px;
   }
   .ct-adv-name {
     font-weight: 700;
     margin-bottom: 2px;
-    padding-top: 26px;
+    padding-top: 52px;
   }
 </style>
 `;
