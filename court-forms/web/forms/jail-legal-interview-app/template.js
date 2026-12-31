@@ -8,11 +8,11 @@ export default function renderJailLegalInterviewApp(d = {}) {
 ${COURT_STYLES}
 <style>
   .jli-page {
-    font-size: 10.3pt;
-    line-height: 1.72;
+    font-size: 11pt;
+    line-height: 1.88;
   }
   .jli-page p {
-    margin: 0 0 8px 0;
+    margin: 0 0 10px 0;
   }
   .jli-list {
     margin: 4px 0 8px 18px;
@@ -41,7 +41,7 @@ ${COURT_STYLES}
     વિષય : આપની જેલમાં ન્યાયિક/પૂર્વ-ન્યાયિક કસ્ટડીમાં રહેલા આરોપી/કેદી સાથે તેના કેસની કાયદાકીય ચર્ચા, બચાવની તૈયારી તથા જરૂરી કાનૂની સલાહ આપવા માટે વકીલની મુલાકાત (Legal Interview) મંજૂર કરવા બાબત.
   </div>
 
-  <div class="ct-body" style="line-height:1.72;">
+  <div class="ct-body">
     <p>સવિનય જણાવવાનું કે,</p>
     <p>
       મારા અસીલ શ્રી ${lineField(d.prisoner_name, 190)} આપની જેલમાં હાલ કેદી/આરોપી તરીકે બંધ છે.
@@ -87,13 +87,14 @@ ${COURT_STYLES}
     <p>આપશ્રી ન્યાયના હિતમાં મારી આ અરજીનો હકારાત્મક વિચાર કરી વહેલી તકે મુલાકાતની મંજૂરી આપશો તેવી નમ્ર વિનંતી છે.</p>
   </div>
 
-  <div class="ct-footer" style="margin-top:20px;align-items:flex-start;">
+  <div class="ct-footer" style="margin-top:26px;align-items:flex-end;">
     <div class="ct-place-date">
       <div>સ્થળ : ${lineField(d.place, 110)}</div>
       <div>તારીખ : ${lineField(appDate, 110)}</div>
     </div>
-    <div class="ct-sign-box" style="text-align:left;min-width:230px;">
-      <div style="font-weight:700;margin-bottom:4px;">અરજદારની સહી : <span class="ct-blank" style="min-width:110px"></span></div>
+    <div class="ct-sign-box" style="text-align:left;min-width:235px;">
+      <div style="height:52px;"></div>
+      <div style="font-weight:700;margin-bottom:6px;">અરજદારની સહી : <span class="ct-blank" style="min-width:110px"></span></div>
       <div>એડવોકેટ : ${lineField(d.advocate_name, 140)}</div>
       <div>એનરોલમેન્ટ નં. : ${lineField(d.enrollment_no, 110)}</div>
       <div>મોબાઇલ નં. : ${lineField(d.advocate_mobile, 110)}</div>

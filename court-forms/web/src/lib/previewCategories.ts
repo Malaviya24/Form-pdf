@@ -224,6 +224,10 @@ export const FORM_CATEGORY_MAP: Record<string, string> = {
   'accused-exemption-bnss-app': 'court-criminal',
   'jail-legal-interview-app': 'court-criminal',
   'jail-vakalatnama-signature-return-app': 'court-criminal',
+  'accused-no-passport-affidavit-bnss-333': 'court-criminal',
+  'surety-address-pursis-bnss-486': 'court-criminal',
+  'surety-accused-no-passport-pursis': 'court-criminal',
+  'warrant-cancellation-bnss-72-app': 'court-criminal',
 };
 
 export function resolvePreviewCategory(slug: string): PreviewCategoryDef {

@@ -612,6 +612,41 @@ describe('shared/helpers.js & new Chromium HTML forms', () => {
     }
   });
 
+  it('registers Batch 5 criminal/surety forms #80-#83 as approved with Page 2 ખરાઈ break, IDENTIFIED BY ME, blank warrant_issue_date, and 52px signing space', () => {
+    const formsMap = forms as unknown as Record<string, { id: string; status: string; template: (d?: Record<string, unknown>) => string } | undefined>;
+    const batch5Slugs = [
+      'accused-no-passport-affidavit-bnss-333',
+      'surety-address-pursis-bnss-486',
+      'surety-accused-no-passport-pursis',
+      'warrant-cancellation-bnss-72-app',
+    ];
+    for (const slug of batch5Slugs) {
+      const f = formsMap[slug];
+      expect(f, `Missing ${slug}`).toBeDefined();
+      expect(f?.status).toBe('approved');
+      expect(findApprovedHtmlFormBySlug(slug)?.id).toBe(slug);
+      const emptyHtml = f!.template({});
+      expect(emptyHtml).not.toMatch(/undefined|null/);
+      expect(emptyHtml).not.toContain('અમદાવાદ');
+      expect(emptyHtml).toContain('height:52px');
+    }
+
+    const f80 = formsMap['accused-no-passport-affidavit-bnss-333']!.template({});
+    expect(f80).toMatch(/break-before:\s*page[\s\S]*ખરાઈ/);
+
+    const f81 = formsMap['surety-address-pursis-bnss-486']!.template({});
+    expect(f81).toContain('IDENTIFIED BY ME');
+    expect(f81).not.toContain('IDENTITY BY ME');
+
+    const f82 = formsMap['surety-accused-no-passport-pursis']!.template({});
+    expect(f82).toContain('ક્રિ.પ.અ. નં.');
+    expect(f82).not.toContain('કિ.પ.અ.');
+
+    const f83 = formsMap['warrant-cancellation-bnss-72-app']!.template({ mudat_date: '2026-12-20' });
+    expect(f83).toContain('20/12/2026');
+    expect((f83.match(/20\/12\/2026/g) || []).length).toBe(2);
+  });
+
   it('registers Form #34 (gp-profession-tax-register-entry) as approved with blank GP defaults, omitted CamScanner/handwritten name, and verbatim text', () => {
     const f = forms['gp-profession-tax-register-entry'];
     expect(f).toBeDefined();
