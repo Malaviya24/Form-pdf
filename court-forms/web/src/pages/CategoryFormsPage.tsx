@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { AlertCircle, ArrowLeft, ChevronRight, FileDown, FolderOpen, LayoutGrid, RefreshCw, Search, X } from 'lucide-react';
-import { api, apiUrl, fetchWithTimeout } from '../lib/api';
+import { api, apiUrl, fetchWithTimeout, isRequestAborted } from '../lib/api';
 import { useLang } from '../lib/LanguageContext';
 import { FOLDER_TILE_ORANGE_STYLE } from '../lib/categoryAppearance';
 import type { AuthUser, Category, FormItem } from '../types';
@@ -36,6 +36,7 @@ export function CategoryFormsPage({ user }: { user?: AuthUser | null }) {
 
   useEffect(() => {
     let cancelled = false;
+    const controller = new AbortController();
     setLoading(true);
     setError('');
     const timer = window.setTimeout(() => {
@@ -48,7 +49,7 @@ export function CategoryFormsPage({ user }: { user?: AuthUser | null }) {
       sp.set('limit', '100');
       sp.set('offset', '0');
 
-      fetchWithTimeout(apiUrl(`/api/forms?${sp.toString()}`), { cache: 'no-store' })
+      fetchWithTimeout(apiUrl(`/api/forms?${sp.toString()}`), { cache: 'no-store', signal: controller.signal })
         .then(async (r) => {
           if (!r.ok) throw new Error('Could not load forms.');
           return (await r.json()) as { forms: FormItem[]; total: number };
@@ -59,7 +60,7 @@ export function CategoryFormsPage({ user }: { user?: AuthUser | null }) {
           setTotal(res.total);
         })
         .catch((err) => {
-          if (cancelled) return;
+          if (cancelled || isRequestAborted(err)) return;
           setError((err as Error).message || t('ફોર્મ લોડ કરવામાં ભૂલ આવી.', 'Could not load forms.'));
         })
         .finally(() => {
@@ -69,6 +70,7 @@ export function CategoryFormsPage({ user }: { user?: AuthUser | null }) {
 
     return () => {
       cancelled = true;
+      controller.abort();
       window.clearTimeout(timer);
     };
   }, [slug, isAll, q, retryTick, t]);

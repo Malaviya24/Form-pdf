@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { AlertCircle, ChevronRight, FileDown, LayoutGrid, RefreshCw, Search, X } from 'lucide-react';
-import { api } from '../lib/api';
+import { api, isRequestAborted } from '../lib/api';
 import { useLang } from '../lib/LanguageContext';
 import { FOLDER_TILE_ORANGE_STYLE, resolveCategoryIcon } from '../lib/categoryAppearance';
 import type { Category, FormItem } from '../types';
@@ -44,18 +44,19 @@ export function MobileCategoryFolders({
     }
 
     let cancelled = false;
+    const controller = new AbortController();
     setSearching(true);
     setSearchError('');
     const timer = window.setTimeout(() => {
       api
-        .getForms({ q: trimmed, limit: 50, offset: 0 })
+        .getForms({ q: trimmed, limit: 50, offset: 0, signal: controller.signal })
         .then((res) => {
           if (cancelled) return;
           setSearchResults(res.forms);
           setSearchTotal(res.total);
         })
         .catch((err) => {
-          if (cancelled) return;
+          if (cancelled || isRequestAborted(err)) return;
           setSearchError((err as Error).message || t('શોધવામાં ભૂલ આવી.', 'Search failed.'));
         })
         .finally(() => {
@@ -65,6 +66,7 @@ export function MobileCategoryFolders({
 
     return () => {
       cancelled = true;
+      controller.abort();
       window.clearTimeout(timer);
     };
   }, [trimmed, retryTick, t]);

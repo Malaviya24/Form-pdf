@@ -16,7 +16,7 @@ import {
   X,
   Zap,
 } from 'lucide-react';
-import { api, toUserFriendlyError } from '../lib/api';
+import { api, isRequestAborted, toUserFriendlyError } from '../lib/api';
 import { useLang } from '../lib/LanguageContext';
 import type { AuthUser, Category, FormItem, PlatformStats } from '../types';
 import { SectionWatermark } from '../components/SectionWatermark';
@@ -130,30 +130,38 @@ export function HomePage({ user }: { user?: AuthUser | null }) {
 
   useEffect(() => {
     let cancelled = false;
+    const controller = new AbortController();
     setLoading(true);
     setFormsError('');
-    api
-      .getForms({
-        q: query || undefined,
-        category: activeCat !== 'all' ? activeCat : undefined,
-        include_subfolders: activeCat !== 'all' && Boolean(query.trim() || activeFilter !== 'all') ? true : undefined,
-        filter: activeFilter !== 'all' ? activeFilter : undefined,
-        limit,
-        offset: 0,
-      })
-      .then((res) => {
-        if (cancelled) return;
-        setForms(res.forms);
-        setTotal(res.total);
-      })
-      .catch((err) => {
-        if (!cancelled) setFormsError(toUserFriendlyError(err));
-      })
-      .finally(() => {
-        if (!cancelled) setLoading(false);
-      });
+    const trimmed = query.trim();
+    const timer = window.setTimeout(() => {
+      api
+        .getForms({
+          q: trimmed || undefined,
+          category: activeCat !== 'all' ? activeCat : undefined,
+          include_subfolders: activeCat !== 'all' && Boolean(trimmed || activeFilter !== 'all') ? true : undefined,
+          filter: activeFilter !== 'all' ? activeFilter : undefined,
+          limit,
+          offset: 0,
+          signal: controller.signal,
+        })
+        .then((res) => {
+          if (cancelled) return;
+          setForms(res.forms);
+          setTotal(res.total);
+        })
+        .catch((err) => {
+          if (cancelled || isRequestAborted(err)) return;
+          setFormsError(toUserFriendlyError(err));
+        })
+        .finally(() => {
+          if (!cancelled) setLoading(false);
+        });
+    }, trimmed ? 180 : 0);
     return () => {
       cancelled = true;
+      controller.abort();
+      window.clearTimeout(timer);
     };
   }, [query, activeFilter, activeCat, limit, formsRetryTick]);
 

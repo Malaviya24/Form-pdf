@@ -4,6 +4,7 @@ import { compileFlowHtml } from '../lib/flowTemplate';
 import { validateFieldValuesConstraints } from '../lib/fieldConstraints';
 import { dedupeFormValues } from '../lib/textDedupe';
 import { collectSubtreeIds, computeNestedFolderStats, normalizeParentId, NO_CACHE_HEADERS } from '../lib/categoryFilters';
+import { buildSafeInstrClause, rankAndFilterForms } from '../lib/search';
 
 export const formsRoutes = new Hono<{ Bindings: Env }>();
 
@@ -80,9 +81,11 @@ formsRoutes.get('/tools', async (c) => {
     clauses.push('is_most_used = 1');
   }
   if (q) {
-    clauses.push('(LOWER(title_en) LIKE ? OR LOWER(title_gu) LIKE ? OR LOWER(description_en) LIKE ? OR LOWER(description_gu) LIKE ?)');
-    const like = `%${q}%`;
-    binds.push(like, like, like, like);
+    const qClause = buildSafeInstrClause(['title_en', 'title_gu', 'description_en', 'description_gu'], q, 'all');
+    if (qClause) {
+      clauses.push(qClause.sql);
+      binds.push(...qClause.binds);
+    }
   }
 
   const sql = `SELECT * FROM tools WHERE ${clauses.join(' AND ')} ORDER BY sort_order ASC`;
@@ -136,17 +139,21 @@ formsRoutes.get('/forms', async (c) => {
   }
   if (filter === 'trending') clauses.push('f.is_trending = 1');
   if (filter === 'upcoming') clauses.push('f.is_upcoming = 1');
-  if (q) {
-    clauses.push(
-      '(LOWER(f.title_en) LIKE ? OR LOWER(f.title_gu) LIKE ? OR LOWER(f.summary_en) LIKE ? OR LOWER(f.summary_gu) LIKE ? OR LOWER(f.slug) LIKE ? OR LOWER(f.official_form_code) LIKE ?)',
-    );
-    const like = `%${q}%`;
-    binds.push(like, like, like, like, like, like);
+
+  const qClause = q
+    ? buildSafeInstrClause(
+        ['f.title_en', 'f.title_gu', 'f.summary_en', 'f.summary_gu', 'f.slug', 'f.official_form_code'],
+        q,
+        'any',
+      )
+    : null;
+  if (qClause) {
+    clauses.push(qClause.sql);
+    binds.push(...qClause.binds);
   }
 
   const orderBy = filter === 'most_downloaded' ? 'f.download_count DESC, f.is_new DESC' : 'f.is_new DESC, f.download_count DESC';
-  const countSql = `SELECT COUNT(DISTINCT f.id) AS total FROM forms f WHERE ${clauses.join(' AND ')}`;
-  const listSql = `
+  const selectFields = `
     SELECT f.id, f.slug, f.category_id, f.title_en, f.title_gu, f.summary_en, f.summary_gu,
            f.required_docs_json, f.official_form_code, f.issuing_authority, f.source_url,
            f.verified_at, f.current_version, f.pdf_r2_key, f.render_mode, f.template_r2_key,
@@ -158,9 +165,35 @@ formsRoutes.get('/forms', async (c) => {
            COALESCE(c.name_gu, '') AS category_name_gu
     FROM forms f
     LEFT JOIN categories c ON c.id = f.category_id AND c.is_active = 1 AND c.deleted_at IS NULL
-    WHERE ${clauses.join(' AND ')}
-    ORDER BY ${orderBy}
-    LIMIT ? OFFSET ?`;
+    WHERE ${clauses.join(' AND ')}`;
+
+  if (qClause) {
+    const candidateSql = `${selectFields} ORDER BY ${orderBy} LIMIT 300`;
+    const { results: candidates } = await c.env.DB.prepare(candidateSql).bind(...binds).all<{
+      slug: string;
+      title_en: string;
+      title_gu: string;
+      summary_en: string;
+      summary_gu: string;
+      official_form_code: string;
+      is_new: number;
+      download_count: number;
+    }>();
+    const ranked = rankAndFilterForms(candidates, q, filter === 'most_downloaded');
+    return c.json(
+      {
+        forms: ranked.slice(offset, offset + limit),
+        total: ranked.length,
+        limit,
+        offset,
+      },
+      200,
+      NO_CACHE_HEADERS,
+    );
+  }
+
+  const countSql = `SELECT COUNT(DISTINCT f.id) AS total FROM forms f WHERE ${clauses.join(' AND ')}`;
+  const listSql = `${selectFields} ORDER BY ${orderBy} LIMIT ? OFFSET ?`;
 
   const totalRow = await c.env.DB.prepare(countSql).bind(...binds).first<{ total: number }>();
   const { results } = await c.env.DB.prepare(listSql).bind(...binds, limit, offset).all();

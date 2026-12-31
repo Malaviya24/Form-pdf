@@ -80,6 +80,9 @@ export async function fetchWithTimeout(
   try {
     return await fetch(url, { ...init, signal: controller.signal });
   } catch (err) {
+    if (callerSignal?.aborted && !timedOut) {
+      throw new DOMException('Request aborted', 'AbortError');
+    }
     if (isBrowserOffline()) {
       throw new AppNetworkError(FRIENDLY_MESSAGES.offline, 'OFFLINE');
     }
@@ -160,10 +163,14 @@ async function requestJson<T>(url: string, init?: RequestInit, timeoutMs = DEFAU
 
 const NO_STORE_INIT: RequestInit = { cache: 'no-store' };
 
+export function isRequestAborted(err: unknown): boolean {
+  return Boolean(err && typeof err === 'object' && 'name' in err && (err as { name?: string }).name === 'AbortError');
+}
+
 export const api = {
   getCategories: () => requestJson<{ categories: Category[] }>('/api/categories', NO_STORE_INIT),
   getStats: () => requestJson<{ stats: PlatformStats }>('/api/stats', NO_STORE_INIT),
-  getForms: (params?: { q?: string; category?: string; include_subfolders?: boolean; filter?: string; limit?: number; offset?: number }) => {
+  getForms: (params?: { q?: string; category?: string; include_subfolders?: boolean; filter?: string; limit?: number; offset?: number; signal?: AbortSignal }) => {
     const sp = new URLSearchParams();
     if (params?.q) sp.set('q', params.q);
     if (params?.category) sp.set('category', params.category);
@@ -171,7 +178,10 @@ export const api = {
     if (params?.filter) sp.set('filter', params.filter);
     if (params?.limit) sp.set('limit', String(params.limit));
     if (params?.offset) sp.set('offset', String(params.offset));
-    return requestJson<{ forms: FormItem[]; total: number }>(`/api/forms?${sp.toString()}`, NO_STORE_INIT);
+    return requestJson<{ forms: FormItem[]; total: number }>(`/api/forms?${sp.toString()}`, {
+      ...NO_STORE_INIT,
+      signal: params?.signal,
+    });
   },
   getFormDetail: (slug: string) => requestJson<{ form: FormItem; fields: FormField[] }>(`/api/forms/${slug}`),
   trackDownload: (slug: string) => fetch(apiUrl(`/api/forms/${slug}/track-download`), { method: 'POST' }).catch(() => undefined),

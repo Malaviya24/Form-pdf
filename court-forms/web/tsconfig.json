@@ -18,6 +18,7 @@
   "exclude": [
     "src/lib/__tests__/adminCategoryFilters.test.ts",
     "src/lib/__tests__/adminFormStudio.test.ts",
-    "src/lib/__tests__/nestedFoldersNoticeBlank.test.ts"
+    "src/lib/__tests__/nestedFoldersNoticeBlank.test.ts",
+    "src/lib/__tests__/searchSystem.test.ts"
   ]
 }

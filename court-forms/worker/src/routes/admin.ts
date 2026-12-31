@@ -4,6 +4,7 @@ import { generateTempPassword, hashPassword, sha256Hex, signJwt, verifyJwt, veri
 import { getJwtSecret } from './auth';
 import { compareDocxWithFields, inspectDocxPlaceholders } from '../lib/docxInspector';
 import { normalizeAdminFieldType } from '../lib/fieldConstraints';
+import { buildSafeInstrClause } from '../lib/search';
 import {
   NO_CACHE_HEADERS,
   computeNestedFolderStats,
@@ -136,18 +137,19 @@ adminRoutes.post('/bootstrap', async (c) => {
 adminRoutes.get('/users', async (c) => {
   const admin = await requireAdmin(c);
   if (admin instanceof Response) return admin;
-  const q = (c.req.query('q') ?? '').trim().toLowerCase();
+  const q = (c.req.query('q') ?? '').trim();
   const limit = Math.min(Math.max(Number(c.req.query('limit') ?? 50), 1), 200);
   const offset = Math.max(Number(c.req.query('offset') ?? 0), 0);
 
-  const sql = q
+  const qClause = q ? buildSafeInstrClause(['mobile', 'display_name'], q, 'all') : null;
+  const sql = qClause
     ? `SELECT id, mobile, display_name, token_version, force_password_change, failed_login_count, locked_until, is_active, created_at, last_login_at
-       FROM users WHERE mobile LIKE ? OR LOWER(display_name) LIKE ? ORDER BY created_at DESC LIMIT ? OFFSET ?`
+       FROM users WHERE ${qClause.sql} ORDER BY created_at DESC LIMIT ? OFFSET ?`
     : `SELECT id, mobile, display_name, token_version, force_password_change, failed_login_count, locked_until, is_active, created_at, last_login_at
        FROM users ORDER BY created_at DESC LIMIT ? OFFSET ?`;
 
-  const res = q
-    ? await c.env.DB.prepare(sql).bind(`%${q}%`, `%${q}%`, limit, offset).all()
+  const res = qClause
+    ? await c.env.DB.prepare(sql).bind(...qClause.binds, limit, offset).all()
     : await c.env.DB.prepare(sql).bind(limit, offset).all();
   return c.json({ users: res.results });
 });
@@ -805,22 +807,24 @@ adminRoutes.delete('/categories/:id', async (c) => {
 adminRoutes.get('/forms-with-categories', async (c) => {
   const admin = await requireAdmin(c);
   if (admin instanceof Response) return admin;
-  const q = (c.req.query('q') ?? '').trim().toLowerCase();
+  const q = (c.req.query('q') ?? '').trim();
+  const qClause = q
+    ? buildSafeInstrClause(['title_en', 'title_gu', 'slug', 'official_form_code'], q, 'all')
+    : null;
 
-  const sql = q
+  const sql = qClause
     ? `SELECT id, slug, title_en, title_gu, official_form_code, status, render_mode
        FROM forms
        WHERE status IN ('published', 'draft')
-         AND (LOWER(title_en) LIKE ? OR LOWER(title_gu) LIKE ? OR LOWER(slug) LIKE ? OR LOWER(official_form_code) LIKE ?)
+         AND ${qClause.sql}
        ORDER BY status DESC, title_gu ASC`
     : `SELECT id, slug, title_en, title_gu, official_form_code, status, render_mode
        FROM forms
        WHERE status IN ('published', 'draft')
        ORDER BY status DESC, title_gu ASC`;
 
-  const like = `%${q}%`;
-  const formRes = q
-    ? await c.env.DB.prepare(sql).bind(like, like, like, like).all<{
+  const formRes = qClause
+    ? await c.env.DB.prepare(sql).bind(...qClause.binds).all<{
         id: string;
         slug: string;
         title_en: string;
