@@ -534,7 +534,7 @@ export function HomePage({ user }: { user?: AuthUser | null }) {
               </li>
               <li className="flex items-start gap-2.5">
                 <Zap className="w-5 h-5 text-brand-orange shrink-0 mt-0.5" />
-                <span>{t('એક ક્લિક ઓટો-ફિલ: પરિવાર કે અરજદારની પ્રોફાઇલ સેવ કરો અને બધા ફોર્મમાં વાપરો.', 'One-Click Profile Autofill: Save family or client profiles locally and reuse across all forms.')}</span>
+                <span>{t('એક ક્લિક PDF ડાઉનલોડ: ફોર્મ ભરો અને તરત તૈયાર PDF તમારા ડિવાઇસ પર મેળવો.', 'One-Click PDF Download: Fill any form and save the ready-to-print PDF directly to your device.')}</span>
               </li>
               <li className="flex items-start gap-2.5">
                 <FileText className="w-5 h-5 text-green-600 shrink-0 mt-0.5" />
@@ -581,7 +581,7 @@ export function HomePage({ user }: { user?: AuthUser | null }) {
               {
                 step: '2',
                 title: t('ફોર્મ પસંદ કરી વિગતો ભરો', 'Select & Fill Your Form'),
-                desc: t('પ્રોફાઇલથી ઓટો-ફિલ કરો અને જરૂરી હોય ત્યાં પાસપોર્ટ ફોટો ઉમેરો.', 'Auto-fill from saved local profiles and upload passport photo where required.'),
+                desc: t('માહિતી ભરો અને જરૂરી હોય ત્યાં પાસપોર્ટ ફોટો ઉમેરો.', 'Enter your details and upload a passport photo where required.'),
                 icon: FileText,
               },
               {

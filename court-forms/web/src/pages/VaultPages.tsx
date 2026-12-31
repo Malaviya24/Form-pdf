@@ -1,18 +1,15 @@
 import React, { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { Download, FileKey2, Lock, LogOut, Plus, ShieldCheck, Trash2, UserCheck, UserPlus } from 'lucide-react';
+import { Download, FileKey2, Lock, LogOut, ShieldCheck, Trash2, UserCheck } from 'lucide-react';
 import {
-  activeVaultUserId,
   decryptBytesWithPassphrase,
   listCreatedPdfsForCurrentUser,
   vaultDb,
   type CreatedPdfRecord,
-  type SavedProfile,
 } from '../lib/localVault';
 import { api } from '../lib/api';
 import { useLang } from '../lib/LanguageContext';
 import { downloadBlobFile } from '../lib/downloadFile';
-import { sanitizeMobileInput } from '../lib/fieldConstraints';
 import { AccountInfoLinksCard } from '../components/AccountInfoLinksCard';
 import type { AuthUser } from '../types';
 
@@ -110,14 +107,6 @@ interface ProfilesPageProps {
 export function ProfilesPage({ user, onUserChange }: ProfilesPageProps) {
   const { t } = useLang();
   const navigate = useNavigate();
-  const [profiles, setProfiles] = useState<SavedProfile[]>([]);
-  const [label, setLabel] = useState('Self');
-  const [fullName, setFullName] = useState('');
-  const [mobile, setMobile] = useState('');
-  const [taluka, setTaluka] = useState('');
-  const [district, setDistrict] = useState('');
-  const [address, setAddress] = useState('');
-  const [mobileError, setMobileError] = useState('');
   const [loggingOut, setLoggingOut] = useState(false);
 
   const firstGrapheme = (text: string): string => {
@@ -148,42 +137,6 @@ export function ProfilesPage({ user, onUserChange }: ProfilesPageProps) {
     }
   };
 
-  const load = () => vaultDb.profiles.where('userId').equals(activeVaultUserId()).toArray().then(setProfiles);
-  useEffect(() => {
-    load();
-  }, []);
-
-  const addProfile = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!fullName.trim()) return;
-    const cleanMobile = sanitizeMobileInput(mobile);
-    if (cleanMobile && !/^\d{10}$/.test(cleanMobile)) {
-      setMobileError(t('મોબાઇલ નંબર બરાબર 10 અંકનો હોવો જોઈએ (ઉદા. 8866353250).', 'Mobile number must be exactly 10 digits (e.g. 8866353250).'));
-      return;
-    }
-    setMobileError('');
-    await vaultDb.profiles.put({
-      id: `prof_${crypto.randomUUID()}`,
-      userId: activeVaultUserId(),
-      label: label.trim() || 'Profile',
-      relation: 'self',
-      fields: {
-        'applicant.full_name': fullName.trim(),
-        'applicant.mobile': cleanMobile,
-        'applicant.taluka': taluka.trim(),
-        'applicant.district': district.trim(),
-        'applicant.address': address.trim(),
-      },
-      updatedAt: new Date().toISOString(),
-    });
-    setFullName('');
-    setMobile('');
-    setTaluka('');
-    setDistrict('');
-    setAddress('');
-    load();
-  };
-
   return (
     <div className="container-app py-5 sm:py-8 space-y-6 max-w-4xl">
       {user && (
@@ -205,57 +158,6 @@ export function ProfilesPage({ user, onUserChange }: ProfilesPageProps) {
             <UserCheck className="w-3.5 h-3.5" />
             <span>{t('લૉગિન', 'Active')}</span>
           </span>
-        </div>
-      )}
-
-      <form onSubmit={addProfile} className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs grid grid-cols-1 sm:grid-cols-2 gap-3">
-        <h2 className="sm:col-span-2 border-l-3 border-brand-blue pl-2.5 font-bold text-sm text-brand-blue flex items-center gap-1.5">
-          <UserPlus className="w-4 h-4" /> {t('નવી ઓટોફિલ પ્રોફાઈલ ઉમેરો (ફક્ત તમારા ડિવાઇસ પર સેવ)', 'Add Saved Autofill Profile (Private to Your Device)')}
-        </h2>
-        <input value={label} onChange={(e) => setLabel(e.target.value)} placeholder="Profile Label (Self / Father / Client)" className="rounded-xl border border-slate-300 px-3 py-2 text-sm" />
-        <input required value={fullName} onChange={(e) => setFullName(e.target.value)} placeholder="Applicant Full Name" className="rounded-xl border border-slate-300 px-3 py-2 text-sm" />
-        <input
-          type="text"
-          inputMode="numeric"
-          maxLength={10}
-          pattern="\d{10}"
-          value={mobile}
-          onChange={(e) => {
-            setMobile(sanitizeMobileInput(e.target.value));
-            if (mobileError) setMobileError('');
-          }}
-          placeholder={t('મોબાઇલ નંબર (10 digits)', 'Mobile Number (10 digits)')}
-          className="rounded-xl border border-slate-300 px-3 py-2 text-sm"
-        />
-        <input value={taluka} onChange={(e) => setTaluka(e.target.value)} placeholder="Taluka" className="rounded-xl border border-slate-300 px-3 py-2 text-sm" />
-        <input value={district} onChange={(e) => setDistrict(e.target.value)} placeholder="District" className="rounded-xl border border-slate-300 px-3 py-2 text-sm" />
-        <input value={address} onChange={(e) => setAddress(e.target.value)} placeholder="Full Residential Address" className="rounded-xl border border-slate-300 px-3 py-2 text-sm" />
-        {mobileError && <p className="sm:col-span-2 text-xs font-bold text-red-600">{mobileError}</p>}
-        <button type="submit" className="sm:col-span-2 inline-flex items-center justify-center gap-1.5 rounded-xl bg-brand-blue py-2.5 text-sm font-bold text-white hover:bg-blue-800 cursor-pointer">
-          <Plus className="w-4 h-4" /> Save Local Profile
-        </button>
-      </form>
-
-      {profiles.length > 0 && (
-        <div className="grid sm:grid-cols-2 gap-4">
-          {profiles.map((p) => (
-            <div key={p.id} className="rounded-2xl border border-slate-200 bg-white p-4 flex justify-between items-start gap-3">
-              <div className="text-xs space-y-1 min-w-0">
-                <span className="rounded-full bg-blue-50 px-2.5 py-0.5 font-bold text-brand-blue">{p.label}</span>
-                <p className="font-bold text-sm text-slate-800 pt-1 break-words">{p.fields['applicant.full_name']}</p>
-                <p className="text-slate-600 break-words">{p.fields['applicant.taluka']} {p.fields['applicant.district']}</p>
-                <p className="text-slate-500 break-words">{p.fields['applicant.address']}</p>
-              </div>
-              <button
-                type="button"
-                onClick={() => vaultDb.profiles.delete(p.id).then(load)}
-                className="text-red-500 hover:text-red-700 cursor-pointer shrink-0"
-                aria-label="Delete saved profile"
-              >
-                <Trash2 className="w-4 h-4" />
-              </button>
-            </div>
-          ))}
         </div>
       )}
 

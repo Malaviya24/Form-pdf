@@ -27,7 +27,7 @@ export function PrivacyPage() {
           <div>
             <p className="font-bold">Important Device Data-Loss Warning:</p>
             <p className="text-xs mt-1">
-              Because all created PDFs, saved family profiles, and drafts stay strictly on your own device and are never backed up to our server, clearing browser site data, uninstalling the app, or losing your phone deletes unexported items. Use the <strong>Backup Export</strong> option inside My PDFs to keep a personal copy.
+              Because all created PDFs and form drafts stay strictly on your own device and are never backed up to our server, clearing browser site data, uninstalling the app, or losing your phone deletes local items. Download important PDFs directly to your phone Downloads folder to keep a permanent copy.
             </p>
           </div>
         </div>
@@ -36,7 +36,7 @@ export function PrivacyPage() {
         </h2>
         <ul className="list-disc pl-5 space-y-1.5">
           <li><strong>Account Storage:</strong> Only your Full Name, 10-digit Mobile Number, and securely hashed password + published blank form templates.</li>
-          <li><strong>Never Sent to Server:</strong> Applicant form answers, Aadhaar/ration numbers typed into forms, passport photos, saved profiles, or generated PDF files.</li>
+          <li><strong>Never Sent to Server:</strong> Applicant form answers, Aadhaar/ration numbers typed into forms, passport photos, or generated PDF files.</li>
         </ul>
       </div>
     </div>

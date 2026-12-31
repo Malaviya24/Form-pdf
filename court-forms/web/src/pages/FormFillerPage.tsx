@@ -2,11 +2,11 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import * as pdfjsLib from 'pdfjs-dist';
 import pdfjsWorker from 'pdfjs-dist/build/pdf.worker.min.mjs?url';
-import { ArrowLeft, CheckCircle2, Download, ExternalLink, FileText, Image as ImageIcon, Info, Loader2, Printer, RotateCcw, UserCheck, X, Zap } from 'lucide-react';
+import { ArrowLeft, CheckCircle2, Download, ExternalLink, FileText, Image as ImageIcon, Info, Loader2, Printer, RotateCcw, X, Zap } from 'lucide-react';
 import { api, apiUrl, fetchWithTimeout, PDF_TIMEOUT_MS, toUserFriendlyError } from '../lib/api';
 import { useLang } from '../lib/LanguageContext';
 import { GUJARAT_DISTRICTS, findDistrictByTaluka, findDistrictEntry, findTalukaEntry } from '../lib/gujaratLocations';
-import { activeVaultUserId, vaultDb, saveCreatedPdfToVault, type SavedProfile } from '../lib/localVault';
+import { activeVaultUserId, vaultDb, saveCreatedPdfToVault } from '../lib/localVault';
 import { fillPdfOverlayInBrowser, generateRandomQaData, getFieldGuidance } from '../lib/pdfEngine';
 import { extractPrintedPdfHints } from '../lib/pdfDotGrid';
 import { detectNumericConstraint, sanitizeByConstraint, validateByConstraint } from '../lib/fieldConstraints';
@@ -30,7 +30,6 @@ export function FormFillerPage() {
   const [fields, setFields] = useState<FormField[]>([]);
   const [values, setValues] = useState<Record<string, string>>({});
   const [photoDataUrl, setPhotoDataUrl] = useState<string | undefined>();
-  const [profiles, setProfiles] = useState<SavedProfile[]>([]);
   const [lastPdfBytes, setLastPdfBytes] = useState<Uint8Array | null>(null);
   const [lastCompiledHtml, setLastCompiledHtml] = useState<string | null>(null);
   const [generating, setGenerating] = useState(false);
@@ -51,13 +50,11 @@ export function FormFillerPage() {
     const uid = activeVaultUserId();
     Promise.all([
       api.getFormDetail(slug),
-      vaultDb.profiles.where('userId').equals(uid).toArray(),
       vaultDb.drafts.get(`${uid}:${slug}`),
     ])
-      .then(([detail, profs, draft]) => {
+      .then(([detail, draft]) => {
         setForm(detail.form);
         setFields(detail.fields.filter((f) => (f.field_type as string) !== 'signature'));
-        setProfiles(profs);
         if (draft) {
           setValues(draft.values || {});
           setPhotoDataUrl(draft.photoDataUrl);
@@ -98,23 +95,6 @@ export function FormFillerPage() {
     }
     return Array.from(map.entries());
   }, [fields, form]);
-
-  const applyProfile = (profile: SavedProfile) => {
-    const next = { ...values };
-    for (const f of fields) {
-      const constraint = detectNumericConstraint(f);
-      if (f.profile_binding && profile.fields[f.profile_binding]) {
-        next[f.field_key] = sanitizeByConstraint(constraint, profile.fields[f.profile_binding]);
-      } else if (profile.fields[f.field_key]) {
-        next[f.field_key] = sanitizeByConstraint(constraint, profile.fields[f.field_key]);
-      }
-    }
-    if (form?.has_photo_box === 1 && profile.photoDataUrl) {
-      setPhotoDataUrl(profile.photoDataUrl);
-    }
-    setValues(next);
-    setStatusMsg(`Filled from local profile "${profile.label}"!`);
-  };
 
   const handlePhotoUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -619,24 +599,6 @@ export function FormFillerPage() {
                 <RotateCcw className="w-3.5 h-3.5 shrink-0" /> {t('નવું ફોર્મ', 'Reset')}
               </button>
             </div>
-
-            {profiles.length > 0 && (
-              <div className="px-3.5 sm:px-5 pb-3.5 pt-2.5 border-t border-slate-100 flex flex-wrap items-center gap-2">
-                <span className="text-xs font-bold text-slate-600 flex items-center gap-1">
-                  <UserCheck className="w-3.5 h-3.5 text-brand-blue" /> Fill from Saved Profile:
-                </span>
-                {profiles.map((p) => (
-                  <button
-                    key={p.id}
-                    type="button"
-                    onClick={() => applyProfile(p)}
-                    className="rounded-full bg-blue-50 border border-blue-200 px-3 py-1 text-xs font-bold text-brand-blue hover:bg-brand-blue hover:text-white transition cursor-pointer"
-                  >
-                    {p.label}
-                  </button>
-                ))}
-              </div>
-            )}
           </div>
 
           {sections.map(([sid, sec]) => {
