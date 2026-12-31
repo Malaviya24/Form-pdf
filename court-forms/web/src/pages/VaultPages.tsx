@@ -87,12 +87,12 @@ export function MyPdfsPage() {
           <button
             type="button"
             onClick={handleBackupExport}
-            className="inline-flex h-10 items-center justify-center gap-1.5 rounded-xl bg-brand-blue px-3 sm:px-3.5 text-xs font-bold text-white cursor-pointer hover:bg-blue-800 transition whitespace-nowrap"
+            className="inline-flex h-10 items-center justify-center gap-1.5 rounded-xl bg-brand-blue px-2 sm:px-3.5 text-[11px] sm:text-xs font-bold text-white cursor-pointer hover:bg-blue-800 transition whitespace-nowrap"
           >
             <Download className="w-3.5 h-3.5 shrink-0" />
-            <span className="truncate">{t('બેકઅપ ડાઉનલોડ કરો', 'Export Backup')}</span>
+            <span className="truncate">{t('બેકઅપ ડાઉનલોડ', 'Export Backup')}</span>
           </button>
-          <label className="inline-flex h-10 items-center justify-center gap-1.5 rounded-xl border border-slate-300 bg-slate-50 px-3 sm:px-3.5 text-xs font-bold text-slate-700 cursor-pointer hover:bg-slate-100 transition whitespace-nowrap">
+          <label className="inline-flex h-10 items-center justify-center gap-1.5 rounded-xl border border-slate-300 bg-slate-50 px-2 sm:px-3.5 text-[11px] sm:text-xs font-bold text-slate-700 cursor-pointer hover:bg-slate-100 transition whitespace-nowrap">
             <Upload className="w-3.5 h-3.5 shrink-0" />
             <span className="truncate">{t('બેકઅપ પાછું લાવો', 'Restore Backup')}</span>
             <input type="file" accept="application/json" onChange={handleBackupImport} className="hidden" />
