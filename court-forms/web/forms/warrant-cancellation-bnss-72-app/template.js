@@ -59,8 +59,10 @@ ${COURT_STYLES}
     <p class="ct-no-indent">
       (૯) અરજદાર કાયદાનું માન રાખનાર છે અને ન્યાયિક પ્રક્રિયામાં સંપૂર્ણ સહકાર આપવા તૈયાર છે. જેથી અરજદારની ગેરહાજરીનાં કારણો તથા સંજોગોને ધ્યાને લઈ ન્યાયના વિશાળ હિતમાં વોરંટ રદ કરવું ન્યાયોચિત છે.
     </p>
+  </div>
 
-    <div style="page-break-inside:avoid;">
+  <div class="ct-keep-together">
+    <div class="ct-body">
       <p class="ct-no-indent" style="font-weight:700;margin-top:8px;margin-bottom:4px;">પ્રાર્થના</p>
       <p class="ct-no-indent">આથી નામદાર કોર્ટને નમ્ર પ્રાર્થના છે કે,</p>
       <p class="ct-no-indent">
@@ -69,18 +71,18 @@ ${COURT_STYLES}
       <p class="ct-no-indent">(બ) અરજદારની ગેરહાજરીનાં કારણો ગ્રાહ્ય રાખી ભવિષ્યમાં નિયમિત હાજર રહેવાની બાંહેધરી સ્વીકારવા મહેરબાની કરશો.</p>
       <p class="ct-no-indent">(ક) ન્યાયના હિતમાં નામદાર કોર્ટને યોગ્ય અને વાજબી જણાય તેવો અન્ય હુકમ કરવા મહેરબાની કરશો.</p>
     </div>
-  </div>
 
-  <div class="ct-footer" style="margin-top:22px;align-items:flex-end;">
-    <div class="ct-place-date">
-      <div>સ્થળ : ${lineField(d.place, 110)}</div>
-      <div>તારીખ : ${lineField(appDate, 110)}</div>
-    </div>
-    <div class="ct-sign-box" style="text-align:center;min-width:225px;">
-      <div style="height:52px;"></div>
-      <div style="border-top:1px solid #000;padding-top:4px;">અરજદાર – તહોમતદારની સહી</div>
-      <div style="height:52px;"></div>
-      <div style="border-top:1px solid #000;padding-top:4px;">અરજદારના વકીલશ્રી</div>
+    <div class="ct-footer" style="margin-top:22px;align-items:flex-end;">
+      <div class="ct-place-date">
+        <div>સ્થળ : ${lineField(d.place, 110)}</div>
+        <div>તારીખ : ${lineField(appDate, 110)}</div>
+      </div>
+      <div class="ct-sign-box" style="text-align:center;min-width:225px;">
+        <div style="height:52px;"></div>
+        <div style="border-top:1px solid #000;padding-top:4px;">અરજદાર – તહોમતદારની સહી</div>
+        <div style="height:52px;"></div>
+        <div style="border-top:1px solid #000;padding-top:4px;">અરજદારના વકીલશ્રી</div>
+      </div>
     </div>
   </div>
 </div>

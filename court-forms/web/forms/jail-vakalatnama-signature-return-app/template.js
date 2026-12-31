@@ -46,24 +46,29 @@ ${COURT_STYLES}
     <p>
       ભારતીય નાગરિક સુરક્ષા સંહિતા, ૨૦૨૩ ની <strong>કલમ ૩૪૦</strong> મુજબ આરોપીને પોતાની પસંદગીના વકીલ મારફતે બચાવ કરવાનો કાયદેસર અધિકાર પ્રાપ્ત છે. તેમજ ભારતના બંધારણની કલમ ૨૨(૧) હેઠળ પણ કાયદાકીય સલાહ અને બચાવ માટે વકીલની મદદ મેળવવાનો અધિકાર આપવામાં આવેલ છે.
     </p>
-    <p>
-      આથી આપશ્રીને નમ્ર વિનંતી છે કે ઉપરોક્ત આરોપી/કેદીને સાથે મોકલવામાં આવેલ વકીલાતનામું બતાવી, તેમની સ્વેચ્છાથી વકીલાતનામા ઉપર સહી અથવા અંગૂઠાનું નિશાન કરાવી, જેલની સત્તાવાર પ્રક્રિયા પૂર્ણ કરી, મૂળ વકીલાતનામું નીચે જણાવેલ સરનામે પરત મોકલવા જરૂરી કાર્યવાહી કરવા મહેરબાની કરશો.
-    </p>
-    <p>
-      આપની આ કાયદેસરની કાર્યવાહીથી આરોપીને નામદાર કોર્ટ સમક્ષ પોતાના બચાવ માટે વકીલની સેવા મેળવવામાં સરળતા રહેશે.
-    </p>
   </div>
 
-  <div class="ct-footer" style="margin-top:26px;align-items:flex-end;">
-    <div class="ct-place-date">
-      <div><strong>સ્થળ :</strong> ${lineField(d.place, 110)}</div>
-      <div><strong>તારીખ :</strong> ${lineField(appDate, 110)}</div>
+  <div class="ct-keep-together">
+    <div class="ct-body">
+      <p>
+        આથી આપશ્રીને નમ્ર વિનંતી છે કે ઉપરોક્ત આરોપી/કેદીને સાથે મોકલવામાં આવેલ વકીલાતનામું બતાવી, તેમની સ્વેચ્છાથી વકીલાતનામા ઉપર સહી અથવા અંગૂઠાનું નિશાન કરાવી, જેલની સત્તાવાર પ્રક્રિયા પૂર્ણ કરી, મૂળ વકીલાતનામું નીચે જણાવેલ સરનામે પરત મોકલવા જરૂરી કાર્યવાહી કરવા મહેરબાની કરશો.
+      </p>
+      <p>
+        આપની આ કાયદેસરની કાર્યવાહીથી આરોપીને નામદાર કોર્ટ સમક્ષ પોતાના બચાવ માટે વકીલની સેવા મેળવવામાં સરળતા રહેશે.
+      </p>
     </div>
-    <div class="ct-sign-box" style="text-align:left;min-width:255px;">
-      <div style="height:52px;"></div>
-      <div>અરજદાર એડવોકેટની સહી :- <span class="ct-blank" style="min-width:110px"></span></div>
-      <div style="margin-top:4px;">એડવોકેટનું નામ : ${lineField(d.advocate_name, 150)}</div>
-      <div>સરનામું : ${lineField(d.advocate_office_address, 185)}</div>
+
+    <div class="ct-footer" style="margin-top:26px;align-items:flex-end;">
+      <div class="ct-place-date">
+        <div><strong>સ્થળ :</strong> ${lineField(d.place, 110)}</div>
+        <div><strong>તારીખ :</strong> ${lineField(appDate, 110)}</div>
+      </div>
+      <div class="ct-sign-box" style="text-align:left;min-width:255px;">
+        <div style="height:52px;"></div>
+        <div>અરજદાર એડવોકેટની સહી :- <span class="ct-blank" style="min-width:110px"></span></div>
+        <div style="margin-top:4px;">એડવોકેટનું નામ : ${lineField(d.advocate_name, 150)}</div>
+        <div>સરનામું : ${lineField(d.advocate_office_address, 185)}</div>
+      </div>
     </div>
   </div>
 

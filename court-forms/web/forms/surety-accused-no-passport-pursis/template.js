@@ -42,22 +42,27 @@ ${COURT_STYLES}
     <p class="ct-no-indent">
       ૪. સદર તહોમતદાર પાસે પાસપોર્ટ ન હોવાથી પાસપોર્ટની નકલ રજૂ કરી શકાય તેમ નથી. જેથી નામદાર કોર્ટ આ હકીકત ધ્યાને લઈ આ પુરસીસ રેકર્ડ ઉપર લેવા કૃપા કરે.
     </p>
-    <p class="ct-no-indent" style="font-weight:600;margin-top:10px;margin-bottom:4px;">જેથી નામદાર કોર્ટને નમ્ર પ્રાર્થના છે કે,</p>
-    <p class="ct-no-indent">
-      સદર પુરસીસ રેકર્ડ ઉપર લઈ, તહોમતદાર પાસે પાસપોર્ટ ન હોવાની હકીકત ધ્યાને લઈ, જામીનની શરતના અનુસંધાને યોગ્ય હુકમ કરવા વિનંતી.
-    </p>
   </div>
 
-  <div class="ct-footer" style="margin-top:26px;align-items:flex-start;">
-    <div class="ct-place-date">
-      <div>સ્થળ : ${lineField(d.place, 115)}</div>
-      <div>તારીખ : ${lineField(appDate, 115)}</div>
+  <div class="ct-keep-together">
+    <div class="ct-body">
+      <p class="ct-no-indent" style="font-weight:600;margin-top:10px;margin-bottom:4px;">જેથી નામદાર કોર્ટને નમ્ર પ્રાર્થના છે કે,</p>
+      <p class="ct-no-indent">
+        સદર પુરસીસ રેકર્ડ ઉપર લઈ, તહોમતદાર પાસે પાસપોર્ટ ન હોવાની હકીકત ધ્યાને લઈ, જામીનની શરતના અનુસંધાને યોગ્ય હુકમ કરવા વિનંતી.
+      </p>
     </div>
-    <div class="ct-sign-box" style="text-align:center;min-width:235px;">
-      <div style="height:52px;"></div>
-      <div style="border-top:1px solid #000;padding-top:4px;">જામીનદારની સહી</div>
-      <div style="margin-top:10px;text-align:left;">જામીનદારનું નામ : ${lineField(d.surety_name, 145)}</div>
-      <div style="margin-top:14px;text-align:left;">મારફતે વકીલશ્રી : ${lineField(d.advocate_name, 145)}</div>
+
+    <div class="ct-footer" style="margin-top:26px;align-items:flex-start;">
+      <div class="ct-place-date">
+        <div>સ્થળ : ${lineField(d.place, 115)}</div>
+        <div>તારીખ : ${lineField(appDate, 115)}</div>
+      </div>
+      <div class="ct-sign-box" style="text-align:center;min-width:235px;">
+        <div style="height:52px;"></div>
+        <div style="border-top:1px solid #000;padding-top:4px;">જામીનદારની સહી</div>
+        <div style="margin-top:10px;text-align:left;">જામીનદારનું નામ : ${lineField(d.surety_name, 145)}</div>
+        <div style="margin-top:14px;text-align:left;">મારફતે વકીલશ્રી : ${lineField(d.advocate_name, 145)}</div>
+      </div>
     </div>
   </div>
 </div>

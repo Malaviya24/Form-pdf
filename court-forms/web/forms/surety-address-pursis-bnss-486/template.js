@@ -49,33 +49,56 @@ ${COURT_STYLES}
     <p class="ct-no-indent">
       ૪. સદર કામના તહોમતદારને નામદાર કોર્ટના હુકમ મુજબ હાજર રાખવાની તથા જામીન બોન્ડની શરતોનું પાલન કરવાની અમારી જવાબદારી સ્વીકારીએ છીએ.
     </p>
+    ${
+      otherDetails.length > 450
+        ? `
     <p class="ct-no-indent">
       ૫. ભારતીય નાગરિક સુરક્ષા સંહિતા, ૨૦૨૩ની કલમ ૪૮૬ મુજબ અન્ય વ્યક્તિઓના જામીનદાર તરીકેની વિગતો નીચે મુજબ છે :
     </p>
     <div style="margin:2px 0 10px 18px;">
-      ${
-        otherDetails
-          ? `<div class="ct-val" style="display:inline-block;">${esc(otherDetails)}</div>`
-          : `<div class="ct-blank" style="width:100%;"></div><div class="ct-blank" style="width:100%;margin-top:6px;"></div>`
-      }
+      <div class="ct-val" style="display:inline-block;">${esc(otherDetails)}</div>
     </div>
-    <p class="ct-no-indent">
-      આમ, સદરહુ પુરસીસની વિગતો અમારી જાણ તથા માન્યતા મુજબ સાચી અને ખરી છે. સદરહુ પુરસીસ નામદાર કોર્ટના રેકર્ડ ઉપર લઈ રાખવા અમારી નમ્ર વિનંતી છે.
-    </p>
+    `
+        : ''
+    }
   </div>
 
-  <div class="ct-footer" style="margin-top:22px;align-items:flex-start;">
-    <div class="ct-place-date">
-      <div>સ્થળ :- ${lineField(d.place, 110)}</div>
-      <div>તારીખ :- ${lineField(appDate, 110)}</div>
-      <div style="margin-top:18px;font-weight:700;">IDENTIFIED BY ME</div>
-      <div style="height:52px;"></div>
-      <div style="border-top:1px solid #000;padding-top:4px;min-width:200px;">વકીલશ્રીની સહી</div>
+  <div class="ct-keep-together">
+    <div class="ct-body">
+      ${
+        otherDetails.length <= 450
+          ? `
+      <p class="ct-no-indent">
+        ૫. ભારતીય નાગરિક સુરક્ષા સંહિતા, ૨૦૨૩ની કલમ ૪૮૬ મુજબ અન્ય વ્યક્તિઓના જામીનદાર તરીકેની વિગતો નીચે મુજબ છે :
+      </p>
+      <div style="margin:2px 0 10px 18px;">
+        ${
+          otherDetails
+            ? `<div class="ct-val" style="display:inline-block;">${esc(otherDetails)}</div>`
+            : `<div class="ct-blank" style="width:100%;"></div><div class="ct-blank" style="width:100%;margin-top:6px;"></div>`
+        }
+      </div>
+      `
+          : ''
+      }
+      <p class="ct-no-indent">
+        આમ, સદરહુ પુરસીસની વિગતો અમારી જાણ તથા માન્યતા મુજબ સાચી અને ખરી છે. સદરહુ પુરસીસ નામદાર કોર્ટના રેકર્ડ ઉપર લઈ રાખવા અમારી નમ્ર વિનંતી છે.
+      </p>
     </div>
-    <div class="ct-sign-box" style="text-align:center;min-width:230px;">
-      <div style="height:52px;"></div>
-      <div style="border-top:1px solid #000;padding-top:4px;">જામીનદારની સહી</div>
-      <div style="margin-top:10px;text-align:left;">જામીનદારનું નામ :- ${lineField(d.surety_name, 140)}</div>
+
+    <div class="ct-footer" style="margin-top:22px;align-items:flex-start;">
+      <div class="ct-place-date">
+        <div>સ્થળ :- ${lineField(d.place, 110)}</div>
+        <div>તારીખ :- ${lineField(appDate, 110)}</div>
+        <div style="margin-top:18px;font-weight:700;">IDENTIFIED BY ME</div>
+        <div style="height:52px;"></div>
+        <div style="border-top:1px solid #000;padding-top:4px;min-width:200px;">વકીલશ્રીની સહી</div>
+      </div>
+      <div class="ct-sign-box" style="text-align:center;min-width:230px;">
+        <div style="height:52px;"></div>
+        <div style="border-top:1px solid #000;padding-top:4px;">જામીનદારની સહી</div>
+        <div style="margin-top:10px;text-align:left;">જામીનદારનું નામ :- ${lineField(d.surety_name, 140)}</div>
+      </div>
     </div>
   </div>
 </div>

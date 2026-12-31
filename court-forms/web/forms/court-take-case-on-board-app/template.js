@@ -19,13 +19,17 @@ ${COURT_STYLES}
     <p>
       અમો આ કામના ${lineField(party, 120)} તરફે આપ નામદાર કોર્ટને માનસર અરજ છે કે,
     </p>
-    <p>
-      સદર કામની મુદત તારીખ ${lineField(mudatDate, 120)} ના રોજ છે. પરંતુ સદર કામમાં આજરોજ
-      ${reason ? `<span class="ct-val">${esc(reason)}</span>` : 'જરૂરી અરજી'} આપવાની હોવાથી
-      સદર કામ આજરોજ બોર્ડ ઉપર લેવા હુકમ કરવા મે. કરશોજી.
-    </p>
   </div>
-  ${renderCourtFooter(d)}
+  <div class="ct-keep-together">
+    <div class="ct-body">
+      <p>
+        સદર કામની મુદત તારીખ ${lineField(mudatDate, 120)} ના રોજ છે. પરંતુ સદર કામમાં આજરોજ
+        ${reason ? `<span class="ct-val">${esc(reason)}</span>` : 'જરૂરી અરજી'} આપવાની હોવાથી
+        સદર કામ આજરોજ બોર્ડ ઉપર લેવા હુકમ કરવા મે. કરશોજી.
+      </p>
+    </div>
+    ${renderCourtFooter(d)}
+  </div>
 </div>
 `;
 }

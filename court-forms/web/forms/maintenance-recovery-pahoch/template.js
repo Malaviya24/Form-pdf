@@ -22,19 +22,24 @@ ${COURT_STYLES}
       રૂા. ${lineField(d.amount, 95)}, અંકે રૂપિયા ${lineField(d.amount_words, 200)} પુરા
       ${lineField(paidTo, 180)} ને રોકડા ભારતીય ચલણમાં ચૂકવેલ છે. જે મેળવી ગણી સ્વીકારી આ પહોંચ આખરે સહી મતુ કરેલ છે.
     </p>
-    <p>
-      જે બદલ આ પહોંચ લખી આપેલ છે જે ખરી અને બરાબર છે.
-    </p>
   </div>
 
-  <div class="ct-footer" style="margin-top:44px;">
-    <div class="ct-place-date">
-      <div>મુ. :- ${lineField(d.place, 120)}</div>
-      <div>તા. :- ${lineField(appDate, 120)}</div>
+  <div class="ct-keep-together">
+    <div class="ct-body">
+      <p>
+        જે બદલ આ પહોંચ લખી આપેલ છે જે ખરી અને બરાબર છે.
+      </p>
     </div>
-    <div class="ct-sign-box">
-      <div class="ct-sig-space"></div>
-      <div>( પહોંચ લખી આપનારની સહી )</div>
+
+    <div class="ct-footer" style="margin-top:44px;">
+      <div class="ct-place-date">
+        <div>મુ. :- ${lineField(d.place, 120)}</div>
+        <div>તા. :- ${lineField(appDate, 120)}</div>
+      </div>
+      <div class="ct-sign-box">
+        <div class="ct-sig-space"></div>
+        <div>( પહોંચ લખી આપનારની સહી )</div>
+      </div>
     </div>
   </div>
 </div>

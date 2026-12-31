@@ -160,6 +160,10 @@ export const COURT_STYLES = `
     height: 1.05em;
     vertical-align: baseline;
   }
+  .ct-keep-together {
+    page-break-inside: avoid;
+    break-inside: avoid;
+  }
   .ct-footer {
     display: flex;
     justify-content: space-between;

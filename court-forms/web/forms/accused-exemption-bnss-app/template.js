@@ -45,24 +45,29 @@ ${COURT_STYLES}
     <p>
       વધુમાં, નામદાર કોર્ટ જ્યારે પણ રૂબરૂ હાજર રહેવા આદેશ કરશે ત્યારે તહોમતદાર અચૂક હાજર રહેશે તેવી ખાતરી અને બાંહેધરી આપવામાં આવે છે.
     </p>
-    <p class="ct-no-indent" style="font-weight:700;margin-top:8px;margin-bottom:4px;">પ્રાર્થના</p>
-    <p>
-      આથી નામદાર કોર્ટને નમ્ર પ્રાર્થના છે કે, ભારતીય નાગરિક સુરક્ષા સંહિતા, ૨૦૨૩ની કલમ ૨૨૮ તથા ૩૫૫ હેઠળ તહોમતદારની આજ રોજ પૂરતી વ્યક્તિગત ગેરહાજરી માફ કરી, તેમના વકીલ મારફતે હાજરી માન્ય રાખવા તથા હાજરી મુક્તિની અરજી મંજૂર કરવા હુકમ ફરમાવશો.
-    </p>
-    <p>નામદાર કોર્ટને જે અન્ય હુકમ ન્યાયોચિત જણાય તે કરવા મહેરબાની કરશો.</p>
   </div>
 
-  <div class="ct-footer" style="margin-top:26px;align-items:flex-end;">
-    <div class="ct-place-date">
-      <div>સ્થળ : ${lineField(d.place, 110)}</div>
-      <div>તારીખ : ${lineField(appDate, 110)}</div>
+  <div class="ct-keep-together">
+    <div class="ct-body">
+      <p class="ct-no-indent" style="font-weight:700;margin-top:8px;margin-bottom:4px;">પ્રાર્થના</p>
+      <p>
+        આથી નામદાર કોર્ટને નમ્ર પ્રાર્થના છે કે, ભારતીય નાગરિક સુરક્ષા સંહિતા, ૨૦૨૩ની કલમ ૨૨૮ તથા ૩૫૫ હેઠળ તહોમતદારની આજ રોજ પૂરતી વ્યક્તિગત ગેરહાજરી માફ કરી, તેમના વકીલ મારફતે હાજરી માન્ય રાખવા તથા હાજરી મુક્તિની અરજી મંજૂર કરવા હુકમ ફરમાવશો.
+      </p>
+      <p>નામદાર કોર્ટને જે અન્ય હુકમ ન્યાયોચિત જણાય તે કરવા મહેરબાની કરશો.</p>
     </div>
-    <div class="ct-sign-box" style="text-align:left;min-width:225px;">
-      <div style="font-weight:700;">તહોમતદાર તરફે વકીલશ્રી</div>
-      <div style="height:52px;"></div>
-      <div>સહી : <span class="ct-blank" style="min-width:140px"></span></div>
-      <div>નામ : ${lineField(d.advocate_name, 140)}</div>
-      <div>એનરોલમેન્ટ નં. : ${lineField(d.enrollment_no, 105)}</div>
+
+    <div class="ct-footer" style="margin-top:26px;align-items:flex-end;">
+      <div class="ct-place-date">
+        <div>સ્થળ : ${lineField(d.place, 110)}</div>
+        <div>તારીખ : ${lineField(appDate, 110)}</div>
+      </div>
+      <div class="ct-sign-box" style="text-align:left;min-width:225px;">
+        <div style="font-weight:700;">તહોમતદાર તરફે વકીલશ્રી</div>
+        <div style="height:52px;"></div>
+        <div>સહી : <span class="ct-blank" style="min-width:140px"></span></div>
+        <div>નામ : ${lineField(d.advocate_name, 140)}</div>
+        <div>એનરોલમેન્ટ નં. : ${lineField(d.enrollment_no, 105)}</div>
+      </div>
     </div>
   </div>
 </div>

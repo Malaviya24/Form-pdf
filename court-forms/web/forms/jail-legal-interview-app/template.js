@@ -83,21 +83,25 @@ ${COURT_STYLES}
       <div>(4) મુલાકાત માટે જરૂરી નોંધણી, ઓળખપત્ર તથા અન્ય ઔપચારિકતાઓ પૂર્ણ કરવા માટેની કાર્યવાહી કરવાની તક આપવામાં આવે.</div>
       <div>(5) જો કોઈ કાયદાકીય અથવા વહીવટી કારણસર મુલાકાતની મંજૂરી આપવામાં ન આવતી હોય તો તે અંગેનું ચોક્કસ કારણ લેખિતમાં જણાવવામાં આવે.</div>
     </div>
-
-    <p>આપશ્રી ન્યાયના હિતમાં મારી આ અરજીનો હકારાત્મક વિચાર કરી વહેલી તકે મુલાકાતની મંજૂરી આપશો તેવી નમ્ર વિનંતી છે.</p>
   </div>
 
-  <div class="ct-footer" style="margin-top:26px;align-items:flex-end;">
-    <div class="ct-place-date">
-      <div>સ્થળ : ${lineField(d.place, 110)}</div>
-      <div>તારીખ : ${lineField(appDate, 110)}</div>
+  <div class="ct-keep-together">
+    <div class="ct-body">
+      <p>આપશ્રી ન્યાયના હિતમાં મારી આ અરજીનો હકારાત્મક વિચાર કરી વહેલી તકે મુલાકાતની મંજૂરી આપશો તેવી નમ્ર વિનંતી છે.</p>
     </div>
-    <div class="ct-sign-box" style="text-align:left;min-width:235px;">
-      <div style="height:52px;"></div>
-      <div style="font-weight:700;margin-bottom:6px;">અરજદારની સહી : <span class="ct-blank" style="min-width:110px"></span></div>
-      <div>એડવોકેટ : ${lineField(d.advocate_name, 140)}</div>
-      <div>એનરોલમેન્ટ નં. : ${lineField(d.enrollment_no, 110)}</div>
-      <div>મોબાઇલ નં. : ${lineField(d.advocate_mobile, 110)}</div>
+
+    <div class="ct-footer" style="margin-top:26px;align-items:flex-end;">
+      <div class="ct-place-date">
+        <div>સ્થળ : ${lineField(d.place, 110)}</div>
+        <div>તારીખ : ${lineField(appDate, 110)}</div>
+      </div>
+      <div class="ct-sign-box" style="text-align:left;min-width:235px;">
+        <div style="height:52px;"></div>
+        <div style="font-weight:700;margin-bottom:6px;">અરજદારની સહી : <span class="ct-blank" style="min-width:110px"></span></div>
+        <div>એડવોકેટ : ${lineField(d.advocate_name, 140)}</div>
+        <div>એનરોલમેન્ટ નં. : ${lineField(d.enrollment_no, 110)}</div>
+        <div>મોબાઇલ નં. : ${lineField(d.advocate_mobile, 110)}</div>
+      </div>
     </div>
   </div>
 

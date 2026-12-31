@@ -23,12 +23,16 @@ ${COURT_STYLES}
       સદર કામમાંથી અમારે ${lineField(d.exhibit_mark, 190)} આંકની સર્ટિફાઈડ ઝેરોક્ષ નકલ અમારે
       ${lineField(purpose, 180)} કામે જરૂર હોઈ અમોને તાકીદે કાઢી આપવા મે. કરશોજી.
     </p>
-    <p>
-      નકલ ફી પેટે રૂા. ${lineField(d.copy_fee_amount, 75)} અંકે રૂા. ${lineField(d.copy_fee_words, 180)}
-      સાથે રજુ કરેલ છે. વધઘટ થશે તો ભરપાઈ કરવા રાજીખુશી છીએ.
-    </p>
   </div>
-  ${renderCourtFooter(d)}
+  <div class="ct-keep-together">
+    <div class="ct-body">
+      <p>
+        નકલ ફી પેટે રૂા. ${lineField(d.copy_fee_amount, 75)} અંકે રૂા. ${lineField(d.copy_fee_words, 180)}
+        સાથે રજુ કરેલ છે. વધઘટ થશે તો ભરપાઈ કરવા રાજીખુશી છીએ.
+      </p>
+    </div>
+    ${renderCourtFooter(d)}
+  </div>
 </div>
 `;
 }
