@@ -164,6 +164,8 @@ import bailCertCopySchema from './bail-order-certified-copy-app/schema.js';
 import bailCertCopyTemplate from './bail-order-certified-copy-app/template.js';
 import bailOperativeHandSchema from './bail-operative-order-by-hand-app/schema.js';
 import bailOperativeHandTemplate from './bail-operative-order-by-hand-app/template.js';
+import specialBailiffSchema from './special-bailiff-summons-service-app/schema.js';
+import specialBailiffTemplate from './special-bailiff-summons-service-app/template.js';
 
 export const forms = {
   'sc-st-certificate': {
@@ -590,6 +592,20 @@ export const forms = {
     officialSourceLabel: 'BNSS 2023 Sec. 485 & 487(1) — Bail Operative Order By Hand',
     schema: bailOperativeHandSchema,
     template: bailOperativeHandTemplate,
+  },
+  'special-bailiff-summons-service-app': {
+    id: 'special-bailiff-summons-service-app',
+    formNumber: 86,
+    title: 'સ્પેશિયલ બેલીફ (Special Bailiff) ની નિમણૂક કરી સમન્સની બજવણી કરાવવા પરવાનગી મેળવવા બાબતની અરજી',
+    titleEn: 'Special Bailiff Appointment Application for Summons Service (BNSS Sec. 63 & 64)',
+    version: '1.0.0',
+    updatedAt: '2026-12-31',
+    status: 'approved',
+    replacesSlugs: [],
+    officialSourceUrl: '',
+    officialSourceLabel: 'BNSS 2023 Sec. 63 & 64 / Gujarat Service of Summons Rules, 2017',
+    schema: specialBailiffSchema,
+    template: specialBailiffTemplate,
   },
   'exhibit-marking-application': {
     id: 'exhibit-marking-application',

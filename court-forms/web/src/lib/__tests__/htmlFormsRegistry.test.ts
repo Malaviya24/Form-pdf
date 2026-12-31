@@ -1767,5 +1767,28 @@ describe('shared/helpers.js & new Chromium HTML forms', () => {
     expect(filled85).toContain('31/12/2026');
     expect(filled85).toContain('કાયમી');
     expect(filled85).toContain('એ. બી. પરમાર');
+
+    const f86 = forms['special-bailiff-summons-service-app'];
+    expect(f86).toBeDefined();
+    expect(f86.formNumber).toBe(86);
+    const empty86 = f86.template({});
+    expect(empty86).toContain('સ્પેશિયલ બેલીફ (Special Bailiff)');
+    expect(empty86).toContain('કલમ 63 તથા 64');
+    expect(empty86).toContain('ફરિયાદી તરફે વકીલશ્રીની સહી');
+    expect(empty86).toContain('ct-keep-together');
+    expect(empty86).not.toMatch(/undefined|null/);
+    const filled86 = f86.template({
+      court_location: 'સુરત',
+      court_place: 'સુરત',
+      criminal_case_no: '૧૨૫/૨૦૨૬',
+      mudat_date: '2027-01-15',
+      complainant_name: 'રમેશભાઈ મગનભાઈ પટેલ',
+      accused_name: 'મહેશભાઈ કનુભાઈ પટેલ',
+      place: 'સુરત',
+      date: '2026-12-31',
+    });
+    expect(filled86).toContain('15/01/2027');
+    expect(filled86).toContain('31/12/2026');
+    expect(filled86).toContain('૧૨૫/૨૦૨૬');
   });
 });

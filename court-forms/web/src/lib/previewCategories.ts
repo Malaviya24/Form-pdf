@@ -251,6 +251,7 @@ export const FORM_CATEGORY_MAP: Record<string, string> = {
   'warrant-cancellation-bnss-72-app': 'court-criminal',
   'bail-order-certified-copy-app': 'court-criminal',
   'bail-operative-order-by-hand-app': 'court-criminal',
+  'special-bailiff-summons-service-app': 'court-criminal',
 };
 
 export function resolvePreviewCategory(slug: string): PreviewCategoryDef {
