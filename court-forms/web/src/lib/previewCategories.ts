@@ -97,6 +97,20 @@ export const PREVIEW_CATEGORY_DEFS: Record<string, PreviewCategoryDef> = {
     icon_name: 'folder',
     sort_order: 9,
   },
+  'rti-general': {
+    slug: 'rti-general',
+    name_en: 'RTI General',
+    name_gu: '(૧૦) જનરલ',
+    icon_name: 'folder',
+    sort_order: 10,
+  },
+  'travel-and-voucher': {
+    slug: 'travel-and-voucher',
+    name_en: 'Travel & Vouchers',
+    name_gu: 'મુસાફરી અને વાઉચર',
+    icon_name: 'folder',
+    sort_order: 2,
+  },
   'rti-maahiti': {
     slug: 'rti-maahiti',
     name_en: 'RTI / Right to Information',
@@ -137,8 +151,8 @@ export const PREVIEW_CATEGORY_DEFS: Record<string, PreviewCategoryDef> = {
 };
 
 export const FORM_CATEGORY_MAP: Record<string, string> = {
-  // RTI / Right to Information
-  'rti-application-form-k': 'rti-maahiti',
+  // RTI / Right to Information -> General child folder
+  'rti-application-form-k': 'rti-general',
 
   // Marriage Registration (existing D1 category)
   'marriage-list-forwarding-app': 'marriage-registration',
@@ -192,14 +206,14 @@ export const FORM_CATEGORY_MAP: Record<string, string> = {
   // Jan Seva (Permanent Fireworks Sale License)
   'fireworks-permanent-license-app': 'janseva',
 
-  // Jan Seva (GSRTC Wedding Bus Concession)
-  'gsrtc-wedding-bus-concession-app': 'janseva',
+  // Jan Seva -> Schemes -> Travel & Vouchers
+  'gsrtc-wedding-bus-concession-app': 'travel-and-voucher',
 
   // Jan Seva (Temporary Fireworks Sale License)
   'firecrackers-temporary-license-app': 'janseva',
 
-  // Jan Seva (General Transaction Voucher)
-  'general-transaction-voucher': 'janseva',
+  // Jan Seva -> Schemes -> Travel & Vouchers
+  'general-transaction-voucher': 'travel-and-voucher',
 
   // Jan Seva (CM Relief Fund Medical Aid)
   'cm-relief-fund-medical-aid-app': 'janseva',

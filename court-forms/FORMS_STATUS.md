@@ -184,3 +184,4 @@ Each form is converted one by one from `source-forms/` / `r2-seed/pdfs/` as clea
 - **Nested Folder Rules & New `ફેમીલી અદાલત` Folder:**
   - Added `ફેમીલી અદાલત` (`cat-court-family`, `court-family`, `Family Court`) inside `(3) કોર્ટ ફોર્મ` (`cat-court`).
   - Updated `CategoryFormsPage.tsx`, `AllFormsPage.tsx`, and `HomePage.tsx` so browsing any parent folder with child folders shows ONLY its subfolders + direct forms (not `include_subfolders=1`), preventing child-folder forms from appearing outside child folders on the parent page; `include_subfolders=1` remains enabled when typing a search query.
+  - **Permanent Folder Rule (No Forms Directly Inside Parent Folders):** Never place forms directly inside a folder that has child folders — always move/add them to a leaf child folder (`cat-rti` → `cat-rti-general` `(૧૦) જનરલ`, `cat-js-certs` → `cat-js-other-certs` `આવક, રહેઠાણ અને અન્ય દાખલા`, `cat-js-schemes` → `cat-js-travel-voucher` `મુસાફરી અને વાઉચર`).
