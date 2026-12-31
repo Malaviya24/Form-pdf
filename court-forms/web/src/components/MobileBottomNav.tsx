@@ -1,10 +1,60 @@
+import { useEffect, useRef, useState } from 'react';
 import { NavLink } from 'react-router-dom';
 import { FileCheck2, FileText, Home, UserCheck, Wrench } from 'lucide-react';
 import { useLang } from '../lib/LanguageContext';
 import type { AuthUser } from '../types';
 
+function isTextInputElement(el: Element | null): boolean {
+  if (!el) return false;
+  if (el instanceof HTMLTextAreaElement) return !el.readOnly && !el.disabled;
+  if (el instanceof HTMLInputElement) {
+    const t = (el.type || 'text').toLowerCase();
+    return !['checkbox', 'radio', 'button', 'submit', 'reset', 'file', 'range', 'color', 'hidden'].includes(t) && !el.readOnly && !el.disabled;
+  }
+  return (el as HTMLElement).isContentEditable === true;
+}
+
 export function MobileBottomNav({ user }: { user: AuthUser | null }) {
   const { t } = useLang();
+  const [keyboardOpen, setKeyboardOpen] = useState(false);
+  const maxHeightRef = useRef<number>(typeof window !== 'undefined' ? window.innerHeight : 0);
+
+  useEffect(() => {
+    let blurTimer: number | undefined;
+
+    const updateState = () => {
+      const currentH = window.visualViewport?.height ?? window.innerHeight;
+      if (window.innerHeight > maxHeightRef.current) {
+        maxHeightRef.current = window.innerHeight;
+      }
+      const viewportShrunk = maxHeightRef.current - currentH > 130;
+      const focused = isTextInputElement(document.activeElement);
+      setKeyboardOpen(focused || viewportShrunk);
+    };
+
+    const onFocusIn = () => {
+      if (blurTimer) window.clearTimeout(blurTimer);
+      updateState();
+    };
+
+    const onFocusOut = () => {
+      if (blurTimer) window.clearTimeout(blurTimer);
+      blurTimer = window.setTimeout(updateState, 80);
+    };
+
+    document.addEventListener('focusin', onFocusIn);
+    document.addEventListener('focusout', onFocusOut);
+    window.addEventListener('resize', updateState);
+    window.visualViewport?.addEventListener('resize', updateState);
+
+    return () => {
+      if (blurTimer) window.clearTimeout(blurTimer);
+      document.removeEventListener('focusin', onFocusIn);
+      document.removeEventListener('focusout', onFocusOut);
+      window.removeEventListener('resize', updateState);
+      window.visualViewport?.removeEventListener('resize', updateState);
+    };
+  }, []);
 
   const tabs = user
     ? [
@@ -20,6 +70,10 @@ export function MobileBottomNav({ user }: { user: AuthUser | null }) {
         { to: '/my-pdfs', label: t('મારી PDF', 'My PDFs'), icon: FileCheck2, end: false },
         { to: '/login', label: t('પ્રોફાઇલ', 'Profile'), icon: UserCheck, end: false },
       ];
+
+  if (keyboardOpen) {
+    return null;
+  }
 
   return (
     <div

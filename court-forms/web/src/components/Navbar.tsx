@@ -15,19 +15,13 @@ function BrandMark({ compact = false }: { compact?: boolean }) {
     <span className="inline-flex items-center gap-2 min-w-0">
       <svg viewBox="0 0 48 48" className="h-8 w-8 sm:h-9 sm:w-9 shrink-0" aria-hidden="true">
         <rect x="2" y="2" width="44" height="44" rx="11" fill="#0f4ba1" />
-        <path d="M15 10h13l6 6v20a2.5 2.5 0 0 1-2.5 2.5H15A2.5 2.5 0 0 1 12.5 36V12.5A2.5 2.5 0 0 1 15 10Z" fill="#ffffff" />
-        <path d="M28 10v4.5A1.5 1.5 0 0 0 29.5 16H34l-6-6Z" fill="#dce5f2" />
-        <line x1="16" y1="15.5" x2="24" y2="15.5" stroke="#cbd5e1" strokeWidth="1.4" strokeLinecap="round" />
-        <line x1="16" y1="18.5" x2="29" y2="18.5" stroke="#cbd5e1" strokeWidth="1.4" strokeLinecap="round" />
-        <line x1="23.2" y1="21.5" x2="23.2" y2="32.5" stroke="#0f4ba1" strokeWidth="1.7" strokeLinecap="round" />
-        <line x1="18.5" y1="32.5" x2="28" y2="32.5" stroke="#0f4ba1" strokeWidth="1.9" strokeLinecap="round" />
-        <line x1="16.2" y1="24" x2="30.2" y2="24" stroke="#ea580c" strokeWidth="1.7" strokeLinecap="round" />
-        <path d="M17 24l-2.3 5.2h4.6L17 24Z" stroke="#0f4ba1" strokeWidth="1.1" strokeLinejoin="round" fill="none" />
-        <path d="M14.4 29.2a2.6 2.6 0 0 0 5.2 0h-5.2Z" fill="#0f4ba1" />
-        <path d="M29.5 24l-2.3 5.2h4.6L29.5 24Z" stroke="#0f4ba1" strokeWidth="1.1" strokeLinejoin="round" fill="none" />
-        <path d="M26.9 29.2a2.6 2.6 0 0 0 5.2 0h-5.2Z" fill="#0f4ba1" />
-        <circle cx="34.5" cy="35.5" r="5" fill="#ea580c" stroke="#0f4ba1" strokeWidth="1.2" />
-        <path d="M32.3 35.5l1.5 1.5 3-3.1" stroke="#ffffff" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" fill="none" />
+        <path d="M15 9h12.5L34 15.5V36a2.5 2.5 0 0 1-2.5 2.5H15a2.5 2.5 0 0 1-2.5-2.5V11.5A2.5 2.5 0 0 1 15 9Z" fill="#ffffff" />
+        <path d="M27.5 9v5a1.5 1.5 0 0 0 1.5 1.5h5L27.5 9Z" fill="#ea580c" />
+        <path d="M19.2 20h4.6l-1.1 2h-3.3c-.9 0-1.3.4-1.3 1.3v3.4c0 .9.4 1.3 1.3 1.3h4.4v2h-4.6c-2.1 0-3.3-1.1-3.3-3.2v-3.6c0-2.1 1.2-3.2 3.3-3.2Z" fill="#0f4ba1" />
+        <path d="M26.2 20h7.3l-1.2 2h-3.9v2.2h3.8l-1.2 1.9h-2.6V30h-2.2V20Z" fill="#0f4ba1" />
+        <path d="M34 29.8v2.7l-2.1 2.1-2-2 2.8-2.8H34Z" fill="#ea580c" />
+        <path d="M29.4 33.1l2 2-1.5 2.3-4.9 1 1-4.8 3.4-.5Z" fill="#ea580c" />
+        <circle cx="28.3" cy="35.2" r="0.8" fill="#ffffff" />
       </svg>
       <span className="flex flex-col leading-tight min-w-0">
         <span className="font-exo font-extrabold text-[15px] sm:text-lg tracking-tight text-brand-blue whitespace-nowrap">
