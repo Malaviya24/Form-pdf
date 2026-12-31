@@ -143,7 +143,7 @@ function AppShell({ user, setUser }: { user: AuthUser | null; setUser: React.Dis
     <div className="min-h-screen flex flex-col bg-app-bg overflow-x-hidden">
       <Navbar user={user} onUserChange={setUser} drawerOpen={drawerOpen} onDrawerChange={setDrawerOpen} />
       <NetworkStatusBanner />
-      <main className={`flex-1 flex flex-col ${!isWorkspaceRunner ? 'pb-20 md:pb-0' : ''}`}>
+      <main className={`flex-1 flex flex-col ${!isWorkspaceRunner ? 'pb-24 md:pb-0' : ''}`}>
         <Routes>
           <Route path="/" element={user ? <Navigate to="/all-forms" replace /> : <HomePage user={null} />} />
           <Route path="/all-forms" element={<AllFormsPage user={user} />} />

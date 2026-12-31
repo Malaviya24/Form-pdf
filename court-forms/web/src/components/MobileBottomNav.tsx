@@ -22,40 +22,47 @@ export function MobileBottomNav({ user }: { user: AuthUser | null }) {
       ];
 
   return (
-    <nav
-      aria-label="Mobile bottom navigation"
-      className="md:hidden fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur-md border-t border-slate-200 shadow-[0_-4px_18px_rgba(15,23,42,0.07)] safe-bottom"
+    <div
+      className="md:hidden fixed inset-x-0 bottom-0 z-40 pointer-events-none px-3"
+      style={{ paddingBottom: 'max(0.75rem, env(safe-area-inset-bottom))' }}
     >
-      <div className={`grid ${user ? 'grid-cols-4' : 'grid-cols-5'} h-14`}>
-        {tabs.map((item) => {
-          const Icon = item.icon;
-          return (
-            <NavLink
-              key={item.to}
-              to={item.to}
-              end={item.end}
-              className={({ isActive }) =>
-                `flex flex-col items-center justify-center gap-0.5 text-[11px] font-bold transition-colors ${
-                  isActive ? 'text-[#c2410c]' : 'text-slate-600 hover:text-brand-blue'
-                }`
-              }
-            >
-              {({ isActive }) => (
-                <>
-                  <span
-                    className={`flex items-center justify-center rounded-full px-3 py-0.5 transition ${
-                      isActive ? 'bg-orange-50 text-[#ea580c]' : ''
-                    }`}
-                  >
-                    <Icon className="w-4.5 h-4.5" />
-                  </span>
-                  <span className="truncate max-w-full px-1">{item.label}</span>
-                </>
-              )}
-            </NavLink>
-          );
-        })}
-      </div>
-    </nav>
+      <nav
+        aria-label="Mobile bottom navigation"
+        className="pointer-events-auto mx-auto max-w-[420px] rounded-full bg-white/75 backdrop-blur-2xl backdrop-saturate-[180%] border border-white/80 ring-1 ring-slate-900/[0.06] shadow-[0_12px_34px_rgba(15,23,42,0.16),0_2px_8px_rgba(15,23,42,0.06),inset_0_1px_0_rgba(255,255,255,0.95)] p-1.5"
+      >
+        <div className={`grid ${user ? 'grid-cols-4' : 'grid-cols-5'} gap-0.5 h-[50px]`}>
+          {tabs.map((item) => {
+            const Icon = item.icon;
+            return (
+              <NavLink
+                key={item.to}
+                to={item.to}
+                end={item.end}
+                className={({ isActive }) =>
+                  `relative flex flex-col items-center justify-center gap-0.5 rounded-full text-[10px] leading-none font-bold transition-all duration-200 ease-out active:scale-95 min-w-0 px-1 ${
+                    isActive
+                      ? 'bg-white text-[#0f4ba1] shadow-[0_2px_10px_rgba(15,23,42,0.12),inset_0_1px_0_rgba(255,255,255,1)] ring-1 ring-slate-900/[0.05]'
+                      : 'text-slate-600 hover:text-brand-blue hover:bg-white/40'
+                  }`
+                }
+              >
+                {({ isActive }) => (
+                  <>
+                    <Icon
+                      className={`w-[19px] h-[19px] shrink-0 transition-transform duration-200 ${
+                        isActive ? 'text-[#ea580c] stroke-[2.4] -translate-y-[0.5px]' : 'stroke-[1.9]'
+                      }`}
+                    />
+                    <span className={`truncate max-w-full tracking-[-0.01em] ${isActive ? 'font-extrabold' : 'font-semibold'}`}>
+                      {item.label}
+                    </span>
+                  </>
+                )}
+              </NavLink>
+            );
+          })}
+        </div>
+      </nav>
+    </div>
   );
 }
