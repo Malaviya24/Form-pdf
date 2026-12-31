@@ -4,28 +4,57 @@
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
+    <!-- White document sheet with folded top-right corner (fits inside 66dp adaptive safe zone) -->
     <path
-        android:strokeColor="#4DFFFFFF"
-        android:strokeWidth="2"
-        android:pathData="M54,18a36,36 0 1,1 0,72a36,36 0 1,1 0,-72" />
+        android:fillColor="#FFFFFF"
+        android:pathData="M34,26 L64,26 L74,36 L74,78 C74,80.2 72.2,82 70,82 L34,82 C31.8,82 30,80.2 30,78 L30,30 C30,27.8 31.8,26 34,26 Z" />
+    <!-- Folded corner -->
     <path
-        android:strokeColor="#FFFFFF"
-        android:strokeWidth="4"
+        android:fillColor="#DCE5F2"
+        android:pathData="M64,26 L64,34 C64,35.1 64.9,36 66,36 L74,36 Z" />
+    <!-- Form lines -->
+    <path
+        android:strokeColor="#CBD5E1"
+        android:strokeWidth="2.4"
         android:strokeLineCap="round"
-        android:pathData="M54,30 L54,76 M40,76 L68,76" />
+        android:pathData="M37,37 L57,37 M37,43 L65,43 M37,49 L62,49" />
+    <!-- Scales of justice inside document -->
     <path
-        android:strokeColor="#FF6200"
-        android:strokeWidth="4"
+        android:strokeColor="#0F4BA1"
+        android:strokeWidth="2.6"
         android:strokeLineCap="round"
-        android:pathData="M31,40 L77,40" />
+        android:pathData="M52,54 L52,74 M44,74 L60,74" />
+    <path
+        android:strokeColor="#EA580C"
+        android:strokeWidth="2.6"
+        android:strokeLineCap="round"
+        android:pathData="M39,58 L65,58" />
+    <path
+        android:strokeColor="#0F4BA1"
+        android:strokeWidth="1.8"
+        android:strokeLineJoin="round"
+        android:pathData="M40,58 L36,67 L44,67 Z" />
+    <path
+        android:fillColor="#0F4BA1"
+        android:pathData="M35.5,67 C35.5,69.6 37.5,71.2 40,71.2 C42.5,71.2 44.5,69.6 44.5,67 Z" />
+    <path
+        android:strokeColor="#0F4BA1"
+        android:strokeWidth="1.8"
+        android:strokeLineJoin="round"
+        android:pathData="M64,58 L60,67 L68,67 Z" />
+    <path
+        android:fillColor="#0F4BA1"
+        android:pathData="M59.5,67 C59.5,69.6 61.5,71.2 64,71.2 C66.5,71.2 68.5,69.6 68.5,67 Z" />
+    <!-- Orange circular checkmark seal badge -->
+    <path
+        android:fillColor="#EA580C"
+        android:strokeColor="#0F4BA1"
+        android:strokeWidth="1.8"
+        android:pathData="M73,70 a8.5,8.5 0 1,0 0.01,0 Z" />
     <path
         android:strokeColor="#FFFFFF"
-        android:strokeWidth="2.5"
+        android:strokeWidth="2.2"
+        android:strokeLineCap="round"
         android:strokeLineJoin="round"
-        android:pathData="M32,40 L25,57 L39,57 Z M25,57 C25,62 28,65 32,65 C36,65 39,62 39,57" />
-    <path
-        android:strokeColor="#FFFFFF"
-        android:strokeWidth="2.5"
-        android:strokeLineJoin="round"
-        android:pathData="M76,40 L69,57 L83,57 Z M69,57 C69,62 72,65 76,65 C80,65 83,62 83,57" />
+        android:pathData="M69.2,78.5 L71.8,81.1 L77.2,75.5" />
 </vector>

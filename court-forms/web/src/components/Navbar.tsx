@@ -14,15 +14,20 @@ function BrandMark({ compact = false }: { compact?: boolean }) {
   return (
     <span className="inline-flex items-center gap-2 min-w-0">
       <svg viewBox="0 0 48 48" className="h-8 w-8 sm:h-9 sm:w-9 shrink-0" aria-hidden="true">
-        <circle cx="24" cy="24" r="22" fill="#0f4ba1" />
-        <circle cx="24" cy="24" r="18.5" stroke="#ffffff" strokeOpacity="0.35" strokeWidth="1.1" fill="none" />
-        <line x1="24" y1="11" x2="24" y2="35" stroke="#ffffff" strokeWidth="2.2" strokeLinecap="round" />
-        <line x1="17" y1="35" x2="31" y2="35" stroke="#ffffff" strokeWidth="2.4" strokeLinecap="round" />
-        <line x1="12" y1="15.5" x2="36" y2="15.5" stroke="#fb923c" strokeWidth="2.2" strokeLinecap="round" />
-        <path d="M13 15.5l-3.8 8.5h7.6L13 15.5Z" stroke="#ffffff" strokeWidth="1.4" strokeLinejoin="round" fill="none" />
-        <path d="M9.2 24c0 2.2 1.7 3.5 3.8 3.5s3.8-1.3 3.8-3.5" stroke="#ffffff" strokeWidth="1.5" fill="none" />
-        <path d="M35 15.5l-3.8 8.5h7.6L35 15.5Z" stroke="#ffffff" strokeWidth="1.4" strokeLinejoin="round" fill="none" />
-        <path d="M31.2 24c0 2.2 1.7 3.5 3.8 3.5s3.8-1.3 3.8-3.5" stroke="#ffffff" strokeWidth="1.5" fill="none" />
+        <rect x="2" y="2" width="44" height="44" rx="11" fill="#0f4ba1" />
+        <path d="M15 10h13l6 6v20a2.5 2.5 0 0 1-2.5 2.5H15A2.5 2.5 0 0 1 12.5 36V12.5A2.5 2.5 0 0 1 15 10Z" fill="#ffffff" />
+        <path d="M28 10v4.5A1.5 1.5 0 0 0 29.5 16H34l-6-6Z" fill="#dce5f2" />
+        <line x1="16" y1="15.5" x2="24" y2="15.5" stroke="#cbd5e1" strokeWidth="1.4" strokeLinecap="round" />
+        <line x1="16" y1="18.5" x2="29" y2="18.5" stroke="#cbd5e1" strokeWidth="1.4" strokeLinecap="round" />
+        <line x1="23.2" y1="21.5" x2="23.2" y2="32.5" stroke="#0f4ba1" strokeWidth="1.7" strokeLinecap="round" />
+        <line x1="18.5" y1="32.5" x2="28" y2="32.5" stroke="#0f4ba1" strokeWidth="1.9" strokeLinecap="round" />
+        <line x1="16.2" y1="24" x2="30.2" y2="24" stroke="#ea580c" strokeWidth="1.7" strokeLinecap="round" />
+        <path d="M17 24l-2.3 5.2h4.6L17 24Z" stroke="#0f4ba1" strokeWidth="1.1" strokeLinejoin="round" fill="none" />
+        <path d="M14.4 29.2a2.6 2.6 0 0 0 5.2 0h-5.2Z" fill="#0f4ba1" />
+        <path d="M29.5 24l-2.3 5.2h4.6L29.5 24Z" stroke="#0f4ba1" strokeWidth="1.1" strokeLinejoin="round" fill="none" />
+        <path d="M26.9 29.2a2.6 2.6 0 0 0 5.2 0h-5.2Z" fill="#0f4ba1" />
+        <circle cx="34.5" cy="35.5" r="5" fill="#ea580c" stroke="#0f4ba1" strokeWidth="1.2" />
+        <path d="M32.3 35.5l1.5 1.5 3-3.1" stroke="#ffffff" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" fill="none" />
       </svg>
       <span className="flex flex-col leading-tight min-w-0">
         <span className="font-exo font-extrabold text-[15px] sm:text-lg tracking-tight text-brand-blue whitespace-nowrap">

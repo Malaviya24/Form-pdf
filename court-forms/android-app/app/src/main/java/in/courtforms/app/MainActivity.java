@@ -148,7 +148,7 @@ public class MainActivity extends Activity {
         ws.setSupportZoom(true);
         ws.setBuiltInZoomControls(true);
         ws.setDisplayZoomControls(false);
-        ws.setUserAgentString(ws.getUserAgentString() + " CourtFormsAPK/1.2.0");
+        ws.setUserAgentString(ws.getUserAgentString() + " CourtFormsAPK/1.2.1");
 
         CookieManager.getInstance().setAcceptCookie(true);
         CookieManager.getInstance().setAcceptThirdPartyCookies(webView, true);
