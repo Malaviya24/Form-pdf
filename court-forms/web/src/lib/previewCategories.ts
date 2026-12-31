@@ -212,17 +212,15 @@ export const FORM_CATEGORY_MAP: Record<string, string> = {
   // Jan Seva -> Schemes -> Govt Aid & Relief Fund (Vahli Dikri Yojana)
   'vahli-dikri-yojana-app': 'govt-aid-and-relief-fund',
 
-  // Court Forms -> General (#69-#74) & Criminal (#75)
-  'court-certified-copy-application': 'court-general',
-  'court-common-application-pursis': 'court-general',
-  'court-take-case-on-board-app': 'court-general',
-  'court-mudat-adjournment-app': 'court-general',
-  'court-document-permission-app': 'court-general',
-  'court-transfer-pursis': 'court-general',
+  // Court Forms -> Criminal (#69-#79)
+  'court-certified-copy-application': 'court-criminal',
+  'court-common-application-pursis': 'court-criminal',
+  'court-take-case-on-board-app': 'court-criminal',
+  'court-mudat-adjournment-app': 'court-criminal',
+  'court-document-permission-app': 'court-criminal',
+  'court-transfer-pursis': 'court-criminal',
   'court-warrant-cancellation-app': 'court-criminal',
-
-  // Court Forms -> Civil (#76) & Criminal (#77-#79)
-  'maintenance-recovery-pahoch': 'court-civil',
+  'maintenance-recovery-pahoch': 'court-criminal',
   'accused-exemption-bnss-app': 'court-criminal',
   'jail-legal-interview-app': 'court-criminal',
   'jail-vakalatnama-signature-return-app': 'court-criminal',
