@@ -129,11 +129,6 @@ function SmartFormFillerRoute() {
 
 function AppShell({ user, setUser }: { user: AuthUser | null; setUser: React.Dispatch<React.SetStateAction<AuthUser | null>> }) {
   const location = useLocation();
-  const [drawerOpen, setDrawerOpen] = useState(false);
-
-  useEffect(() => {
-    setDrawerOpen(false);
-  }, [location.pathname]);
   const isToolRunner = /^\/tools\/[^/]+$/.test(location.pathname);
   const isFormFiller = /^\/forms\/[^/]+\/fill$/.test(location.pathname) || /^\/v2\/forms\/[^/]+$/.test(location.pathname);
   const isAdminRoute = location.pathname.startsWith(SECRET_ADMIN_PATH);
@@ -141,7 +136,7 @@ function AppShell({ user, setUser }: { user: AuthUser | null; setUser: React.Dis
 
   return (
     <div className="min-h-screen flex flex-col bg-app-bg overflow-x-hidden">
-      <Navbar user={user} onUserChange={setUser} drawerOpen={drawerOpen} onDrawerChange={setDrawerOpen} />
+      <Navbar user={user} onUserChange={setUser} />
       <NetworkStatusBanner />
       <main className={`flex-1 flex flex-col ${!isWorkspaceRunner ? 'pb-24 md:pb-0' : ''}`}>
         <Routes>
@@ -178,7 +173,7 @@ function AppShell({ user, setUser }: { user: AuthUser | null; setUser: React.Dis
             path="/profiles"
             element={
               <RequireAuth user={user}>
-                <ProfilesPage />
+                <ProfilesPage user={user} onUserChange={setUser} />
               </RequireAuth>
             }
           />
@@ -214,7 +209,7 @@ function AppShell({ user, setUser }: { user: AuthUser | null; setUser: React.Dis
           <Footer />
         </div>
       )}
-      {!isWorkspaceRunner && !drawerOpen && <MobileBottomNav user={user} />}
+      {!isWorkspaceRunner && <MobileBottomNav user={user} />}
     </div>
   );
 }

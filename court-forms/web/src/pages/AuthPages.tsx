@@ -4,6 +4,7 @@ import { ArrowRight, Eye, EyeOff, Key, Lock, Phone, ShieldAlert, User } from 'lu
 import { api, setAuthSession } from '../lib/api';
 import { sanitizeMobileInput } from '../lib/fieldConstraints';
 import { useLang } from '../lib/LanguageContext';
+import { AccountInfoLinksCard } from '../components/AccountInfoLinksCard';
 import type { AuthUser } from '../types';
 
 interface AuthProps {
@@ -114,6 +115,10 @@ export function LoginPage({ onAuth }: AuthProps) {
             </div>
           </div>
         </div>
+      </div>
+
+      <div className="mt-6 mx-auto max-w-5xl lg:hidden">
+        <AccountInfoLinksCard />
       </div>
     </div>
   );

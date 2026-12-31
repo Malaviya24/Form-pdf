@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
-import { Download, FileKey2, Lock, Plus, ShieldCheck, Trash2, Upload, UserPlus } from 'lucide-react';
+import { Link, useNavigate } from 'react-router-dom';
+import { Download, FileKey2, Lock, LogOut, Plus, ShieldCheck, Trash2, Upload, UserCheck, UserPlus } from 'lucide-react';
 import {
   activeVaultUserId,
   clearAllLocalDataForUser,
@@ -12,10 +12,13 @@ import {
   type CreatedPdfRecord,
   type SavedProfile,
 } from '../lib/localVault';
+import { api } from '../lib/api';
 import { useLang } from '../lib/LanguageContext';
 import { downloadBlobFile } from '../lib/downloadFile';
 import { sanitizeMobileInput } from '../lib/fieldConstraints';
 import { SectionWatermark } from '../components/SectionWatermark';
+import { AccountInfoLinksCard } from '../components/AccountInfoLinksCard';
+import type { AuthUser } from '../types';
 
 export function MyPdfsPage() {
   const { t } = useLang();
@@ -157,8 +160,14 @@ export function MyPdfsPage() {
   );
 }
 
-export function ProfilesPage() {
+interface ProfilesPageProps {
+  user?: AuthUser | null;
+  onUserChange?: (u: AuthUser | null) => void;
+}
+
+export function ProfilesPage({ user, onUserChange }: ProfilesPageProps) {
   const { t } = useLang();
+  const navigate = useNavigate();
   const [profiles, setProfiles] = useState<SavedProfile[]>([]);
   const [label, setLabel] = useState('Self');
   const [fullName, setFullName] = useState('');
@@ -167,6 +176,35 @@ export function ProfilesPage() {
   const [district, setDistrict] = useState('');
   const [address, setAddress] = useState('');
   const [mobileError, setMobileError] = useState('');
+  const [loggingOut, setLoggingOut] = useState(false);
+
+  const firstGrapheme = (text: string): string => {
+    const seg = (Intl as unknown as { Segmenter?: new (loc: string, opts: { granularity: 'grapheme' }) => { segment: (s: string) => Iterable<{ segment: string }> } }).Segmenter;
+    if (seg) {
+      const iter = new seg('gu', { granularity: 'grapheme' }).segment(text);
+      const first = iter[Symbol.iterator]().next();
+      if (!first.done) return first.value.segment;
+    }
+    return Array.from(text)[0] || '';
+  };
+
+  const initials = (user?.display_name || 'U')
+    .trim()
+    .split(/\s+/)
+    .slice(0, 2)
+    .map((part) => firstGrapheme(part).toUpperCase())
+    .join('');
+
+  const handleLogout = async () => {
+    setLoggingOut(true);
+    try {
+      await api.logout();
+      onUserChange?.(null);
+      navigate('/');
+    } finally {
+      setLoggingOut(false);
+    }
+  };
 
   const load = () => vaultDb.profiles.where('userId').equals(activeVaultUserId()).toArray().then(setProfiles);
   useEffect(() => {
@@ -205,10 +243,32 @@ export function ProfilesPage() {
   };
 
   return (
-    <div className="container-app py-8 space-y-6 max-w-4xl">
-      <SectionWatermark watermark="PROFILES" title={t('સાચવેલા અરજદાર અને કુટુંબ પ્રોફાઈલ', 'Saved Family & Applicant Profiles')} />
+    <div className="container-app py-6 sm:py-8 space-y-6 max-w-4xl">
+      <SectionWatermark watermark="PROFILE" title={t('પ્રોફાઇલ અને સેટિંગ્સ', 'Profile & Settings')} />
 
-      <form onSubmit={addProfile} className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm grid grid-cols-1 sm:grid-cols-2 gap-3">
+      {user && (
+        <div className="rounded-2xl border border-slate-200 bg-white p-4 sm:p-5 shadow-xs flex items-center justify-between gap-3">
+          <div className="flex items-center gap-3.5 min-w-0">
+            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-[#0f4ba1] to-[#1d64cc] text-base font-extrabold text-white shadow-sm">
+              {initials || 'U'}
+            </div>
+            <div className="min-w-0">
+              <p className="text-base font-extrabold text-slate-900 leading-snug truncate">
+                {user.display_name}
+              </p>
+              <p className="text-xs font-medium text-slate-500 leading-snug truncate">
+                {user.mobile}
+              </p>
+            </div>
+          </div>
+          <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 border border-emerald-200 px-2.5 py-1 text-[11px] font-bold text-emerald-700 shrink-0">
+            <UserCheck className="w-3.5 h-3.5" />
+            <span>{t('લૉગિન', 'Active')}</span>
+          </span>
+        </div>
+      )}
+
+      <form onSubmit={addProfile} className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs grid grid-cols-1 sm:grid-cols-2 gap-3">
         <h2 className="sm:col-span-2 border-l-3 border-brand-blue pl-2.5 font-bold text-sm text-brand-blue flex items-center gap-1.5">
           <UserPlus className="w-4 h-4" /> {t('નવી ઓટોફિલ પ્રોફાઈલ ઉમેરો (ફક્ત તમારા ડિવાઇસ પર સેવ)', 'Add Saved Autofill Profile (Private to Your Device)')}
         </h2>
@@ -236,25 +296,42 @@ export function ProfilesPage() {
         </button>
       </form>
 
-      <div className="grid sm:grid-cols-2 gap-4">
-        {profiles.map((p) => (
-          <div key={p.id} className="rounded-2xl border border-slate-200 bg-white p-4 flex justify-between items-start gap-3">
-            <div className="text-xs space-y-1">
-              <span className="rounded-full bg-blue-50 px-2.5 py-0.5 font-bold text-brand-blue">{p.label}</span>
-              <p className="font-bold text-sm text-slate-800 pt-1">{p.fields['applicant.full_name']}</p>
-              <p className="text-slate-600">{p.fields['applicant.taluka']} {p.fields['applicant.district']}</p>
-              <p className="text-slate-500">{p.fields['applicant.address']}</p>
+      {profiles.length > 0 && (
+        <div className="grid sm:grid-cols-2 gap-4">
+          {profiles.map((p) => (
+            <div key={p.id} className="rounded-2xl border border-slate-200 bg-white p-4 flex justify-between items-start gap-3">
+              <div className="text-xs space-y-1 min-w-0">
+                <span className="rounded-full bg-blue-50 px-2.5 py-0.5 font-bold text-brand-blue">{p.label}</span>
+                <p className="font-bold text-sm text-slate-800 pt-1 break-words">{p.fields['applicant.full_name']}</p>
+                <p className="text-slate-600 break-words">{p.fields['applicant.taluka']} {p.fields['applicant.district']}</p>
+                <p className="text-slate-500 break-words">{p.fields['applicant.address']}</p>
+              </div>
+              <button
+                type="button"
+                onClick={() => vaultDb.profiles.delete(p.id).then(load)}
+                className="text-red-500 hover:text-red-700 cursor-pointer shrink-0"
+                aria-label="Delete saved profile"
+              >
+                <Trash2 className="w-4 h-4" />
+              </button>
             </div>
-            <button
-              type="button"
-              onClick={() => vaultDb.profiles.delete(p.id).then(load)}
-              className="text-red-500 hover:text-red-700 cursor-pointer"
-            >
-              <Trash2 className="w-4 h-4" />
-            </button>
-          </div>
-        ))}
-      </div>
+          ))}
+        </div>
+      )}
+
+      <AccountInfoLinksCard showLanguageRow />
+
+      {user && (
+        <button
+          type="button"
+          onClick={handleLogout}
+          disabled={loggingOut}
+          className="w-full inline-flex items-center justify-center gap-2 rounded-2xl border border-red-200 bg-white py-3 text-sm font-bold text-red-600 shadow-xs hover:bg-red-50 active:bg-red-100 transition cursor-pointer disabled:opacity-60"
+        >
+          <LogOut className="w-4 h-4" />
+          <span>{loggingOut ? t('લૉગઆઉટ થઈ રહ્યું છે...', 'Logging out...') : t('લૉગઆઉટ', 'Logout')}</span>
+        </button>
+      )}
     </div>
   );
 }
