@@ -1,5 +1,5 @@
 import { NavLink } from 'react-router-dom';
-import { FileCheck2, FileText, Home, LogIn, UserCheck, Wrench } from 'lucide-react';
+import { FileCheck2, FileText, Home, UserCheck, Wrench } from 'lucide-react';
 import { useLang } from '../lib/LanguageContext';
 import type { AuthUser } from '../types';
 
@@ -18,7 +18,7 @@ export function MobileBottomNav({ user }: { user: AuthUser | null }) {
         { to: '/all-forms', label: t('ફોર્મ્સ', 'Forms'), icon: FileText, end: false },
         { to: '/tools', label: t('ટૂલ્સ', 'Tools'), icon: Wrench, end: false },
         { to: '/my-pdfs', label: t('મારી PDF', 'My PDFs'), icon: FileCheck2, end: false },
-        { to: '/login', label: t('લૉગિન', 'Login'), icon: LogIn, end: false },
+        { to: '/login', label: t('પ્રોફાઇલ', 'Profile'), icon: UserCheck, end: false },
       ];
 
   return (

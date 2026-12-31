@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Link, NavLink, useNavigate } from 'react-router-dom';
+import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
 import { ChevronRight, Download, FileCheck2, FileText, Home, Info, LogOut, Menu, Phone, Share2, Smartphone, UserCheck, Wrench, X } from 'lucide-react';
 import { SkewButton } from './SkewButton';
 import type { AuthUser } from '../types';
@@ -54,6 +54,11 @@ export function Navbar({ user, onUserChange, drawerOpen, onDrawerChange }: Navba
   const { lang, setLang, t } = useLang();
   const { isApk } = useAppMode();
   const navigate = useNavigate();
+  const location = useLocation();
+  const isProfilePage =
+    location.pathname === '/profiles' ||
+    location.pathname.startsWith('/profiles/') ||
+    (!user && location.pathname === '/login');
 
   const handleGoHome = () => {
     setMobileOpen(false);
@@ -219,15 +224,17 @@ export function Navbar({ user, onUserChange, drawerOpen, onDrawerChange }: Navba
             )}
           </div>
 
-          <button
-            type="button"
-            onClick={() => setMobileOpen((v) => !v)}
-            className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-700 hover:border-brand-blue hover:text-brand-blue transition cursor-pointer"
-            aria-label="Open Navigation Menu"
-            aria-expanded={mobileOpen}
-          >
-            {mobileOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
-          </button>
+          {isProfilePage && (
+            <button
+              type="button"
+              onClick={() => setMobileOpen((v) => !v)}
+              className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-700 hover:border-brand-blue hover:text-brand-blue transition cursor-pointer"
+              aria-label="Open Navigation Menu"
+              aria-expanded={mobileOpen}
+            >
+              {mobileOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+            </button>
+          )}
         </div>
       </div>
       </header>
