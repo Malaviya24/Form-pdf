@@ -90,6 +90,13 @@ export const PREVIEW_CATEGORY_DEFS: Record<string, PreviewCategoryDef> = {
     icon_name: 'folder',
     sort_order: 2,
   },
+  'court-family': {
+    slug: 'court-family',
+    name_en: 'Family Court',
+    name_gu: 'ફેમીલી અદાલત',
+    icon_name: 'folder',
+    sort_order: 9,
+  },
   'rti-maahiti': {
     slug: 'rti-maahiti',
     name_en: 'RTI / Right to Information',
@@ -228,6 +235,8 @@ export const FORM_CATEGORY_MAP: Record<string, string> = {
   'surety-address-pursis-bnss-486': 'court-criminal',
   'surety-accused-no-passport-pursis': 'court-criminal',
   'warrant-cancellation-bnss-72-app': 'court-criminal',
+  'bail-order-certified-copy-app': 'court-criminal',
+  'bail-operative-order-by-hand-app': 'court-criminal',
 };
 
 export function resolvePreviewCategory(slug: string): PreviewCategoryDef {

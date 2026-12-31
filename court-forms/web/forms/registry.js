@@ -160,6 +160,10 @@ import suretyNoPassportSchema from './surety-accused-no-passport-pursis/schema.j
 import suretyNoPassportTemplate from './surety-accused-no-passport-pursis/template.js';
 import warrantCancelBnssSchema from './warrant-cancellation-bnss-72-app/schema.js';
 import warrantCancelBnssTemplate from './warrant-cancellation-bnss-72-app/template.js';
+import bailCertCopySchema from './bail-order-certified-copy-app/schema.js';
+import bailCertCopyTemplate from './bail-order-certified-copy-app/template.js';
+import bailOperativeHandSchema from './bail-operative-order-by-hand-app/schema.js';
+import bailOperativeHandTemplate from './bail-operative-order-by-hand-app/template.js';
 
 export const forms = {
   'sc-st-certificate': {
@@ -558,6 +562,34 @@ export const forms = {
     officialSourceLabel: 'BNSS 2023 Sec. 72(2) & Tarsem Lal (2024 INSC 434)',
     schema: warrantCancelBnssSchema,
     template: warrantCancelBnssTemplate,
+  },
+  'bail-order-certified-copy-app': {
+    id: 'bail-order-certified-copy-app',
+    formNumber: 84,
+    title: 'જામીન અરજી તથા તેના પર થયેલ હુકમની સહી-સિક્કાવાળી પ્રમાણિત નકલ તાત્કાલિક મેળવી આપવા બાબત',
+    titleEn: 'Urgent Certified Copy Application — Bail Application & Rejection Order',
+    version: '1.0.0',
+    updatedAt: '2026-12-31',
+    status: 'approved',
+    replacesSlugs: [],
+    officialSourceUrl: '',
+    officialSourceLabel: 'Gujarat Criminal Manual, 1977 Rule 377 — Certified Bail Order Application',
+    schema: bailCertCopySchema,
+    template: bailCertCopyTemplate,
+  },
+  'bail-operative-order-by-hand-app': {
+    id: 'bail-operative-order-by-hand-app',
+    formNumber: 85,
+    title: 'જામીનનો હુકમ-ઓપરેટિવ બીડો હાથોહાથ આપવા બાબતની અરજી',
+    titleEn: 'Bail Operative Order Hand-Delivery Application (BNSS Sec. 485 & 487(1))',
+    version: '1.0.0',
+    updatedAt: '2026-12-31',
+    status: 'approved',
+    replacesSlugs: [],
+    officialSourceUrl: '',
+    officialSourceLabel: 'BNSS 2023 Sec. 485 & 487(1) — Bail Operative Order By Hand',
+    schema: bailOperativeHandSchema,
+    template: bailOperativeHandTemplate,
   },
   'exhibit-marking-application': {
     id: 'exhibit-marking-application',

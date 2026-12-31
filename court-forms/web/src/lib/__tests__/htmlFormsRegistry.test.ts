@@ -1712,4 +1712,60 @@ describe('shared/helpers.js & new Chromium HTML forms', () => {
     const numOnlyHtml = f.template({ amount: '200000' });
     expect(numOnlyHtml).not.toContain('બે લાખ');
   });
+
+  it('renders #84 bail-order-certified-copy-app & #85 bail-operative-order-by-hand-app cleanly', () => {
+    const f84 = forms['bail-order-certified-copy-app'];
+    expect(f84).toBeDefined();
+    expect(f84.formNumber).toBe(84);
+    const empty84 = f84.template({});
+    expect(empty84).toContain('ના મહે. જ્યુડિશિયલ મેજિસ્ટ્રેટ ફર્સ્ટ ક્લાસ સાહેબની કોર્ટમાં');
+    expect(empty84).toContain('ગુજરાત ક્રિમિનલ મેન્યુઅલ, ૧૯૭૭ના નિયમ ૩૭૭');
+    expect(empty84).toContain('અરજદાર તરફે વકીલશ્રીની સહી');
+    expect(empty84).toContain('ct-keep-together');
+    expect(empty84).not.toMatch(/undefined|null/);
+    const filled84 = f84.template({
+      court_location: 'સુરત',
+      court_place: 'સુરત',
+      cri_misc_app_no: '૧૨૫',
+      app_year: '૨૦૨૬',
+      applicant_name: 'રાકેશભાઈ મનસુખભાઈ પટેલ',
+      rejection_court_name: 'એડિશનલ સેશન્સ જજ સાહેબ, સુરત',
+      rejection_date: '2026-12-20',
+      higher_court_name: 'ગુજરાત હાઇકોર્ટ',
+      copy_fee_amount: '100',
+      place: 'સુરત',
+      date: '2026-12-31',
+    });
+    expect(filled84).toContain('20/12/2026');
+    expect(filled84).toContain('31/12/2026');
+    expect(filled84).toContain('૧૨૫');
+    expect(filled84).toContain('૨૦૨૬');
+
+    const f85 = forms['bail-operative-order-by-hand-app'];
+    expect(f85).toBeDefined();
+    expect(f85.formNumber).toBe(85);
+    const empty85 = f85.template({});
+    expect(empty85).toContain('કલમ 485 તથા 487(1)');
+    expect(empty85).toContain('કાયમી / આગોતરા');
+    expect(empty85).not.toContain('અમદાવાદ');
+    expect(empty85).toContain('ct-keep-together');
+    expect(empty85).not.toMatch(/undefined|null/);
+    const filled85 = f85.template({
+      court_location: 'સુરત',
+      court_place: 'સુરત',
+      cri_misc_app_no: '૧૨૫',
+      app_year: '2026',
+      applicant_name: 'રાકેશભાઈ મનસુખભાઈ પટેલ',
+      sessions_judge_name: 'એડિશનલ સેશન્સ જજ, સુરત',
+      bail_order_date: '2026-12-28',
+      bail_type: 'કાયમી',
+      advocate_name: 'એ. બી. પરમાર',
+      place: 'સુરત',
+      date: '2026-12-31',
+    });
+    expect(filled85).toContain('28/12/2026');
+    expect(filled85).toContain('31/12/2026');
+    expect(filled85).toContain('કાયમી');
+    expect(filled85).toContain('એ. બી. પરમાર');
+  });
 });

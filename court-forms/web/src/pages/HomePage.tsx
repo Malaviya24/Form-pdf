@@ -7,6 +7,7 @@ import {
   FileDown,
   FileText,
   Flame,
+  FolderOpen,
   Lock,
   Scale,
   Search,
@@ -135,7 +136,7 @@ export function HomePage({ user }: { user?: AuthUser | null }) {
       .getForms({
         q: query || undefined,
         category: activeCat !== 'all' ? activeCat : undefined,
-        include_subfolders: activeCat !== 'all' ? true : undefined,
+        include_subfolders: activeCat !== 'all' && Boolean(query.trim() || activeFilter !== 'all') ? true : undefined,
         filter: activeFilter !== 'all' ? activeFilter : undefined,
         limit,
         offset: 0,
@@ -157,6 +158,23 @@ export function HomePage({ user }: { user?: AuthUser | null }) {
   }, [query, activeFilter, activeCat, limit, formsRetryTick]);
 
   const displayCategories = categories;
+  const rootCategories = displayCategories.filter((c) => !c.parent_id);
+  const catById = new Map(displayCategories.map((c) => [c.id, c]));
+  const activeCatObj = activeCat === 'all' ? null : displayCategories.find((c) => c.slug === activeCat) || null;
+  const activeChain: Category[] = [];
+  if (activeCatObj) {
+    const seen = new Set<string>();
+    let cur: Category | undefined = activeCatObj;
+    while (cur && !seen.has(cur.id)) {
+      seen.add(cur.id);
+      activeChain.unshift(cur);
+      cur = cur.parent_id ? catById.get(cur.parent_id) : undefined;
+    }
+  }
+  const activeRootId = activeChain[0]?.id ?? null;
+  const directChildFolders = activeCatObj
+    ? displayCategories.filter((c) => c.parent_id === activeCatObj.id)
+    : [];
   const displayAvailableForms = stats.available_forms;
 
   return (
@@ -347,20 +365,23 @@ export function HomePage({ user }: { user?: AuthUser | null }) {
               >
                 {t('બધી શ્રેણીઓ', 'All Categories')} ({displayAvailableForms})
               </button>
-              {displayCategories.map((cat) => (
-                <button
-                  key={cat.id}
-                  type="button"
-                  onClick={() => setActiveCat(cat.slug)}
-                  className={`shrink-0 whitespace-nowrap snap-start rounded-full px-3.5 py-1.5 text-xs font-bold border transition cursor-pointer ${
-                    activeCat === cat.slug
-                      ? 'bg-brand-blue text-white border-brand-blue shadow-xs'
-                      : 'bg-white text-slate-700 border-slate-200 hover:border-brand-blue'
-                  }`}
-                >
-                  {lang === 'en' ? cat.name_en : cat.name_gu} ({cat.form_count ?? 0})
-                </button>
-              ))}
+              {rootCategories.map((cat) => {
+                const isSelected = activeCat === cat.slug || activeRootId === cat.id;
+                return (
+                  <button
+                    key={cat.id}
+                    type="button"
+                    onClick={() => setActiveCat(cat.slug)}
+                    className={`shrink-0 whitespace-nowrap snap-start rounded-full px-3.5 py-1.5 text-xs font-bold border transition cursor-pointer ${
+                      isSelected
+                        ? 'bg-brand-blue text-white border-brand-blue shadow-xs'
+                        : 'bg-white text-slate-700 border-slate-200 hover:border-brand-blue'
+                    }`}
+                  >
+                    {lang === 'en' ? cat.name_en : cat.name_gu} ({cat.form_count ?? 0})
+                  </button>
+                );
+              })}
             </div>
             {canScrollRight && (
               <div
@@ -381,7 +402,59 @@ export function HomePage({ user }: { user?: AuthUser | null }) {
           )}
         </div>
 
+        {/* Subfolder drilldown chips & breadcrumbs when a parent folder is selected on Desktop */}
+        {activeCatObj && !query.trim() && activeFilter === 'all' && (activeChain.length > 1 || directChildFolders.length > 0) && (
+          <div className="mt-3 rounded-2xl border border-slate-200 bg-white p-3.5 shadow-xs space-y-2.5">
+            {activeChain.length > 0 && (
+              <div className="flex flex-wrap items-center gap-1.5 text-xs font-semibold text-slate-600">
+                <button
+                  type="button"
+                  onClick={() => setActiveCat('all')}
+                  className="hover:text-brand-blue cursor-pointer"
+                >
+                  {t('બધી શ્રેણીઓ', 'All')}
+                </button>
+                {activeChain.map((bc, idx) => (
+                  <span key={bc.id} className="inline-flex items-center gap-1.5">
+                    <ChevronRight className="w-3.5 h-3.5 text-slate-400" />
+                    <button
+                      type="button"
+                      onClick={() => setActiveCat(bc.slug)}
+                      className={`cursor-pointer ${
+                        idx === activeChain.length - 1 ? 'font-extrabold text-[#c2410c]' : 'hover:text-brand-blue'
+                      }`}
+                    >
+                      {lang === 'en' ? bc.name_en || bc.name_gu : bc.name_gu}
+                    </button>
+                  </span>
+                ))}
+              </div>
+            )}
+            {directChildFolders.length > 0 && (
+              <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-2">
+                {directChildFolders.map((sub) => (
+                  <button
+                    key={sub.id}
+                    type="button"
+                    onClick={() => setActiveCat(sub.slug)}
+                    className="flex items-center justify-between gap-2 rounded-xl border border-orange-200 bg-orange-50/40 px-3 py-2 text-left text-xs font-bold text-slate-900 hover:border-brand-blue hover:bg-blue-50/40 transition cursor-pointer"
+                  >
+                    <span className="flex items-center gap-2 min-w-0">
+                      <FolderOpen className="w-4 h-4 text-[#ea580c] shrink-0" />
+                      <span className="truncate">{lang === 'en' ? sub.name_en || sub.name_gu : sub.name_gu}</span>
+                    </span>
+                    <span className="rounded-full bg-white border border-orange-200 px-1.5 py-0.5 text-[10.5px] font-bold text-[#c2410c] shrink-0">
+                      {sub.form_count ?? 0}
+                    </span>
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
+        )}
+
         {/* Royal Blue & Action Orange Bordered Table */}
+        {(forms.length > 0 || loading || Boolean(formsError) || directChildFolders.length === 0 || Boolean(query.trim()) || activeFilter !== 'all') && (
         <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm my-6">
           <div className="overflow-x-auto">
             <table className="w-full text-left">
@@ -482,6 +555,7 @@ export function HomePage({ user }: { user?: AuthUser | null }) {
             </table>
           </div>
         </div>
+        )}
 
         {forms.length < total && (
           <div className="flex justify-center items-center">

@@ -7,6 +7,7 @@ import {
   ChevronRight,
   ChevronUp,
   FileDown,
+  FolderOpen,
   LayoutGrid,
   RotateCcw,
   Search,
@@ -80,7 +81,7 @@ export function AllFormsPage({ user }: { user?: AuthUser | null }) {
       .getForms({
         q: q.trim() || undefined,
         category: cat !== 'all' ? cat : undefined,
-        include_subfolders: cat !== 'all' ? true : undefined,
+        include_subfolders: cat !== 'all' && Boolean(q.trim() || tab !== 'all') ? true : undefined,
         filter: tab !== 'all' ? tab : undefined,
         limit: PAGE_SIZE,
         offset: (page - 1) * PAGE_SIZE,
@@ -125,6 +126,21 @@ export function AllFormsPage({ user }: { user?: AuthUser | null }) {
     () => displayCategories.find((c) => c.slug === cat) || null,
     [displayCategories, cat],
   );
+
+  const childFolders = useMemo(() => {
+    if (!activeCategoryObj) return [];
+    return displayCategories.filter((c) => c.parent_id === activeCategoryObj.id);
+  }, [displayCategories, activeCategoryObj]);
+
+  useEffect(() => {
+    if (!activeCategoryObj) return;
+    setExpandedFolderIds((prev) => {
+      if (prev.has(activeCategoryObj.id)) return prev;
+      const next = new Set(prev);
+      next.add(activeCategoryObj.id);
+      return next;
+    });
+  }, [activeCategoryObj]);
 
   const activeCategoryLabel = activeCategoryObj
     ? `${lang === 'en' ? activeCategoryObj.name_en : activeCategoryObj.name_gu} (${activeCategoryObj.form_count ?? 0})`
@@ -360,7 +376,9 @@ export function AllFormsPage({ user }: { user?: AuthUser | null }) {
                       : t('All forms', 'All forms')}
                   </h1>
                   <span className="rounded-lg bg-blue-50 border border-blue-100 px-2.5 py-0.5 text-xs font-bold text-brand-blue shrink-0">
-                    {total} {t('forms', 'forms')}
+                    {childFolders.length > 0 && !q.trim() && tab === 'all'
+                      ? `${childFolders.length} ${t('ફોલ્ડર', 'folders')} • ${activeCategoryObj?.form_count ?? total} ${t('ફોર્મ', 'forms')}`
+                      : `${total} ${t('forms', 'forms')}`}
                   </span>
                 </div>
 
@@ -438,7 +456,52 @@ export function AllFormsPage({ user }: { user?: AuthUser | null }) {
               </div>
             </div>
 
+            {/* Nested Subfolders Grid when browsing a parent folder directly */}
+            {!q.trim() && tab === 'all' && childFolders.length > 0 && (
+              <div className="space-y-2">
+                <h2 className="text-xs font-extrabold uppercase tracking-wide text-slate-500 px-0.5">
+                  {t('ફોલ્ડર', 'Subfolders')} ({childFolders.length})
+                </h2>
+                <div className="grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-2.5">
+                  {childFolders.map((sub) => {
+                    const count = sub.form_count ?? 0;
+                    const subCount = sub.child_folder_count ?? 0;
+                    return (
+                      <button
+                        key={sub.id}
+                        type="button"
+                        onClick={() => setCat(sub.slug)}
+                        className={`text-left min-h-[86px] min-w-0 rounded-2xl border ${FOLDER_TILE_ORANGE_STYLE.tileBg} ${FOLDER_TILE_ORANGE_STYLE.tileBorder} p-3 shadow-[0_1px_3px_rgba(15,23,42,0.05)] hover:border-brand-blue/50 active:scale-[0.98] transition flex flex-col justify-between gap-2 cursor-pointer`}
+                      >
+                        <div className="flex items-start justify-between gap-1.5">
+                          <span className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 ${FOLDER_TILE_ORANGE_STYLE.iconBg} ${FOLDER_TILE_ORANGE_STYLE.iconText}`}>
+                            <FolderOpen className="w-5 h-5 stroke-[2]" />
+                          </span>
+                          <span className={`rounded-full px-2 py-0.5 text-[11px] font-bold shrink-0 ${FOLDER_TILE_ORANGE_STYLE.countBg} ${FOLDER_TILE_ORANGE_STYLE.countText}`}>
+                            {count}
+                          </span>
+                        </div>
+                        <div className="min-w-0">
+                          <span className="block text-[13.5px] font-bold leading-snug text-slate-900 line-clamp-2 break-words">
+                            {lang === 'en' ? sub.name_en || sub.name_gu : sub.name_gu}
+                          </span>
+                          <span className="block text-[11px] font-medium text-slate-500 mt-0.5 leading-tight">
+                            {subCount > 0
+                              ? t(`${subCount} ફોલ્ડર • ${count} ફોર્મ`, `${subCount} folders • ${count} forms`)
+                              : count === 0
+                                ? t('ટૂંક સમયમાં ઉપલબ્ધ', 'Coming soon')
+                                : `${count} ${t('ફોર્મ', count === 1 ? 'form' : 'forms')}`}
+                          </span>
+                        </div>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
+
             {/* Royal Blue & Action Orange Table */}
+            {(forms.length > 0 || loading || Boolean(formsError) || childFolders.length === 0 || Boolean(q.trim()) || tab !== 'all') && (
             <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
               <div className="overflow-x-auto">
                 <table className="w-full text-left">
@@ -538,6 +601,7 @@ export function AllFormsPage({ user }: { user?: AuthUser | null }) {
                 </table>
               </div>
             </div>
+            )}
 
             {/* Numbered Pagination Footer Card */}
             {total > 0 && (

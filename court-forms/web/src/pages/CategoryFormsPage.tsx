@@ -42,7 +42,7 @@ export function CategoryFormsPage({ user }: { user?: AuthUser | null }) {
       const sp = new URLSearchParams();
       if (!isAll) {
         sp.set('category', slug);
-        sp.set('include_subfolders', '1');
+        if (q.trim()) sp.set('include_subfolders', '1');
       }
       if (q.trim()) sp.set('q', q.trim());
       sp.set('limit', '100');
@@ -151,7 +151,10 @@ export function CategoryFormsPage({ user }: { user?: AuthUser | null }) {
               {!loading && !error && (
                 <p className="text-[11px] sm:text-xs font-semibold text-slate-500">
                   {childFolders.length > 0 && !q.trim()
-                    ? t(`${childFolders.length} ફોલ્ડર • ${total} ફોર્મ`, `${childFolders.length} folders • ${total} forms`)
+                    ? t(
+                        `${childFolders.length} ફોલ્ડર • ${activeCategory?.form_count ?? total} ફોર્મ`,
+                        `${childFolders.length} folders • ${activeCategory?.form_count ?? total} forms`,
+                      )
                     : `${total} ${t('ફોર્મ', total === 1 ? 'form' : 'forms')}`}
                 </p>
               )}
@@ -305,7 +308,7 @@ export function CategoryFormsPage({ user }: { user?: AuthUser | null }) {
               </button>
             </div>
           </div>
-        ) : (
+        ) : forms.length > 0 ? (
           <>
             {/* Mobile compact cards */}
             <div className="md:hidden space-y-2.5">
@@ -386,7 +389,7 @@ export function CategoryFormsPage({ user }: { user?: AuthUser | null }) {
               </table>
             </div>
           </>
-        )}
+        ) : null}
       </div>
     </div>
   );
