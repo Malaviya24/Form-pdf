@@ -8,7 +8,7 @@ export default [
     type: 'textarea',
     required: false,
     section: 'દસ્તાવેજની વિગત',
-    placeholder: 'ઉદા. મેડિકલ સર્ટિફિકેટ, ઓળખપત્ર તથા અન્ય આધાર પુરાવાઓની નકલ',
+    example: 'ઉદા. મેડિકલ સર્ટિફિકેટ, ઓળખપત્ર તથા અન્ય આધાર પુરાવાઓની નકલ',
   },
   ...COURT_FOOTER_FIELDS,
 ];

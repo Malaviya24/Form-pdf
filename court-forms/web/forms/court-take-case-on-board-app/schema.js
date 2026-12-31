@@ -22,7 +22,7 @@ export default [
     type: 'text',
     required: false,
     section: 'બોર્ડ ઉપર લેવાની વિગત',
-    placeholder: 'ઉદા. જામીન અરજી / વોરંટ રદ અરજી',
+    example: 'ઉદા. જામીન અરજી / વોરંટ રદ અરજી',
   },
   ...COURT_FOOTER_FIELDS,
 ];

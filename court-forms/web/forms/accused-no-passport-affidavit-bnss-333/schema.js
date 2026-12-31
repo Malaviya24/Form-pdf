@@ -5,7 +5,7 @@ export default [
     type: 'text',
     required: true,
     section: 'કોર્ટ અને કેસની વિગત',
-    placeholder: 'ઉદા. સુરત',
+    example: 'ઉદા. સુરત',
   },
   {
     id: 'court_place',
@@ -13,7 +13,7 @@ export default [
     type: 'text',
     required: true,
     section: 'કોર્ટ અને કેસની વિગત',
-    placeholder: 'ઉદા. સુરત',
+    example: 'ઉદા. સુરત',
   },
   {
     id: 'mudat_date',
@@ -28,7 +28,7 @@ export default [
     type: 'text',
     required: true,
     section: 'કોર્ટ અને કેસની વિગત',
-    placeholder: 'ઉદા. વરાછા પોલીસ સ્ટેશન',
+    example: 'ઉદા. વરાછા પોલીસ સ્ટેશન',
   },
   {
     id: 'fir_no',
@@ -36,7 +36,7 @@ export default [
     type: 'text',
     required: true,
     section: 'કોર્ટ અને કેસની વિગત',
-    placeholder: 'ઉદા. 11210060260123/2026',
+    example: 'ઉદા. 11210060260123/2026',
   },
   {
     id: 'criminal_case_no',
@@ -44,7 +44,7 @@ export default [
     type: 'text',
     required: false,
     section: 'કોર્ટ અને કેસની વિગત',
-    placeholder: 'ઉદા. ૩૧૨/૨૦૨૬',
+    example: 'ઉદા. ૩૧૨/૨૦૨૬',
   },
   {
     id: 'complainant_name',
@@ -53,7 +53,7 @@ export default [
     required: true,
     default: 'શ્રી સરકાર',
     section: 'પક્ષકારોની વિગત',
-    placeholder: 'ઉદા. શ્રી સરકાર',
+    example: 'ઉદા. શ્રી સરકાર',
   },
   {
     id: 'accused_name',
@@ -61,7 +61,7 @@ export default [
     type: 'text',
     required: true,
     section: 'પક્ષકારોની વિગત',
-    placeholder: 'ઉદા. રાકેશભાઈ મનસુખભાઈ પટેલ',
+    example: 'ઉદા. રાકેશભાઈ મનસુખભાઈ પટેલ',
   },
   {
     id: 'deponent_name',
@@ -69,7 +69,7 @@ export default [
     type: 'text',
     required: true,
     section: 'સોગંદનામું કરનારની વિગત',
-    placeholder: 'ઉદા. રાકેશભાઈ મનસુખભાઈ પટેલ',
+    example: 'ઉદા. રાકેશભાઈ મનસુખભાઈ પટેલ',
   },
   {
     id: 'deponent_age',
@@ -77,7 +77,7 @@ export default [
     type: 'number',
     required: true,
     section: 'સોગંદનામું કરનારની વિગત',
-    placeholder: 'ઉદા. 32',
+    example: 'ઉદા. 32',
   },
   {
     id: 'deponent_occupation',
@@ -85,7 +85,7 @@ export default [
     type: 'text',
     required: true,
     section: 'સોગંદનામું કરનારની વિગત',
-    placeholder: 'ઉદા. મજૂરી / વેપાર',
+    example: 'ઉદા. મજૂરી / વેપાર',
   },
   {
     id: 'deponent_religion',
@@ -93,7 +93,7 @@ export default [
     type: 'text',
     required: false,
     section: 'સોગંદનામું કરનારની વિગત',
-    placeholder: 'ઉદા. હિન્દુ',
+    example: 'ઉદા. હિન્દુ',
   },
   {
     id: 'deponent_address',
@@ -101,7 +101,7 @@ export default [
     type: 'textarea',
     required: true,
     section: 'સોગંદનામું કરનારની વિગત',
-    placeholder: 'ઉદા. ૨૫, શાંતિનગર સોસાયટી, વરાછા રોડ, સુરત',
+    example: 'ઉદા. ૨૫, શાંતિનગર સોસાયટી, વરાછા રોડ, સુરત',
   },
   {
     id: 'place',
@@ -109,7 +109,7 @@ export default [
     type: 'text',
     required: false,
     section: 'સ્થળ અને તારીખ',
-    placeholder: 'ઉદા. સુરત',
+    example: 'ઉદા. સુરત',
   },
   {
     id: 'date',

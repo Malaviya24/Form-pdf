@@ -5,7 +5,7 @@ export default [
     type: 'text',
     required: true,
     section: 'કોર્ટ અને કેસની વિગત',
-    placeholder: 'ઉદા. સુરત',
+    example: 'ઉદા. સુરત',
   },
   {
     id: 'court_place',
@@ -13,7 +13,7 @@ export default [
     type: 'text',
     required: true,
     section: 'કોર્ટ અને કેસની વિગત',
-    placeholder: 'ઉદા. સુરત',
+    example: 'ઉદા. સુરત',
   },
   {
     id: 'court_no',
@@ -21,7 +21,7 @@ export default [
     type: 'text',
     required: false,
     section: 'કોર્ટ અને કેસની વિગત',
-    placeholder: 'ઉદા. ૩',
+    example: 'ઉદા. ૩',
   },
   {
     id: 'police_station_name',
@@ -29,7 +29,7 @@ export default [
     type: 'text',
     required: true,
     section: 'કોર્ટ અને કેસની વિગત',
-    placeholder: 'ઉદા. વરાછા પોલીસ સ્ટેશન',
+    example: 'ઉદા. વરાછા પોલીસ સ્ટેશન',
   },
   {
     id: 'fir_no',
@@ -37,7 +37,7 @@ export default [
     type: 'text',
     required: true,
     section: 'કોર્ટ અને કેસની વિગત',
-    placeholder: 'ઉદા. 11210060260123/2026',
+    example: 'ઉદા. 11210060260123/2026',
   },
   {
     id: 'cri_misc_app_no',
@@ -45,7 +45,7 @@ export default [
     type: 'text',
     required: false,
     section: 'કોર્ટ અને કેસની વિગત',
-    placeholder: 'ઉદા. ૪૫/૨૦૨૬',
+    example: 'ઉદા. ૪૫/૨૦૨૬',
   },
   {
     id: 'mudat_date',
@@ -61,7 +61,7 @@ export default [
     required: true,
     default: 'શ્રી સરકાર',
     section: 'પક્ષકાર અને જામીનદારની વિગત',
-    placeholder: 'ઉદા. શ્રી સરકાર',
+    example: 'ઉદા. શ્રી સરકાર',
   },
   {
     id: 'accused_name',
@@ -69,7 +69,7 @@ export default [
     type: 'text',
     required: true,
     section: 'પક્ષકાર અને જામીનદારની વિગત',
-    placeholder: 'ઉદા. રાકેશભાઈ મનસુખભાઈ પટેલ',
+    example: 'ઉદા. રાકેશભાઈ મનસુખભાઈ પટેલ',
   },
   {
     id: 'surety_name',
@@ -77,7 +77,7 @@ export default [
     type: 'text',
     required: true,
     section: 'પક્ષકાર અને જામીનદારની વિગત',
-    placeholder: 'ઉદા. મગનભાઈ ભીખાભાઈ ચૌહાણ',
+    example: 'ઉદા. મગનભાઈ ભીખાભાઈ ચૌહાણ',
   },
   {
     id: 'surety_address',
@@ -85,7 +85,7 @@ export default [
     type: 'textarea',
     required: true,
     section: 'પક્ષકાર અને જામીનદારની વિગત',
-    placeholder: 'ઉદા. ૧૨, પટેલ નગર, કડોદરા રોડ',
+    example: 'ઉદા. ૧૨, પટેલ નગર, કડોદરા રોડ',
   },
   {
     id: 'surety_district',
@@ -110,7 +110,7 @@ export default [
     type: 'textarea',
     required: false,
     section: 'અન્ય જામીનદારીની વિગત',
-    placeholder: "અન્ય કોઈ વ્યક્તિના જામીનદાર ન હો તો 'કોઈ નહીં' લખો",
+    example: "અન્ય કોઈ વ્યક્તિના જામીનદાર ન હો તો 'કોઈ નહીં' લખો",
   },
   {
     id: 'place',
@@ -118,7 +118,7 @@ export default [
     type: 'text',
     required: false,
     section: 'સ્થળ અને તારીખ',
-    placeholder: 'ઉદા. સુરત',
+    example: 'ઉદા. સુરત',
   },
   {
     id: 'date',

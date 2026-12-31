@@ -16,7 +16,7 @@ export default [
     type: 'text',
     required: false,
     section: 'અરજીની વિગત',
-    placeholder: 'ઉદા. અરજી / પુરસીસ',
+    example: 'ઉદા. અરજી / પુરસીસ',
   },
   {
     id: 'application_body',
@@ -24,7 +24,7 @@ export default [
     type: 'textarea',
     required: true,
     section: 'અરજીની વિગત',
-    placeholder: 'અહીં નામદાર કોર્ટ સમક્ષ રજૂ કરવાની વિગત લખો...',
+    example: 'અહીં નામદાર કોર્ટ સમક્ષ રજૂ કરવાની વિગત લખો...',
   },
   ...COURT_FOOTER_FIELDS,
 ];

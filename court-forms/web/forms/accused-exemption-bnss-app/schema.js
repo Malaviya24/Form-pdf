@@ -5,7 +5,7 @@ export default [
     type: 'text',
     required: true,
     section: 'કોર્ટ અને કેસની વિગત',
-    placeholder: 'ઉદા. સુરત',
+    example: 'ઉદા. સુરત',
   },
   {
     id: 'court_place',
@@ -13,7 +13,7 @@ export default [
     type: 'text',
     required: true,
     section: 'કોર્ટ અને કેસની વિગત',
-    placeholder: 'ઉદા. સુરત',
+    example: 'ઉદા. સુરત',
   },
   {
     id: 'criminal_case_no',
@@ -21,7 +21,7 @@ export default [
     type: 'text',
     required: true,
     section: 'કોર્ટ અને કેસની વિગત',
-    placeholder: 'ઉદા. ૧૨૫',
+    example: 'ઉદા. ૧૨૫',
   },
   {
     id: 'criminal_case_year',
@@ -29,7 +29,7 @@ export default [
     type: 'text',
     required: false,
     section: 'કોર્ટ અને કેસની વિગત',
-    placeholder: 'ઉદા. ૨૦૨૬',
+    example: 'ઉદા. ૨૦૨૬',
   },
   {
     id: 'mudat_date',
@@ -44,7 +44,7 @@ export default [
     type: 'text',
     required: true,
     section: 'પક્ષકાર અને ગેરહાજરીની વિગત',
-    placeholder: 'ઉદા. શ્રી સરકાર',
+    example: 'ઉદા. શ્રી સરકાર',
   },
   {
     id: 'accused_name',
@@ -52,7 +52,7 @@ export default [
     type: 'text',
     required: true,
     section: 'પક્ષકાર અને ગેરહાજરીની વિગત',
-    placeholder: 'ઉદા. રમેશભાઈ મગનભાઈ પટેલ',
+    example: 'ઉદા. રમેશભાઈ મગનભાઈ પટેલ',
   },
   {
     id: 'absence_reason',
@@ -74,7 +74,7 @@ export default [
     type: 'text',
     required: true,
     section: 'પક્ષકાર અને ગેરહાજરીની વિગત',
-    placeholder: 'ઉદા. નોકરી / વ્યવસાયના અનિવાર્ય સંજોગોસર',
+    example: 'ઉદા. નોકરી / વ્યવસાયના અનિવાર્ય સંજોગોસર',
     showWhen: { field: 'absence_reason', equals: 'અન્ય' },
   },
   {
@@ -83,7 +83,7 @@ export default [
     type: 'text',
     required: false,
     section: 'સ્થળ, તારીખ અને વકીલની વિગત',
-    placeholder: 'ઉદા. સુરત',
+    example: 'ઉદા. સુરત',
   },
   {
     id: 'date',
@@ -98,7 +98,7 @@ export default [
     type: 'text',
     required: false,
     section: 'સ્થળ, તારીખ અને વકીલની વિગત',
-    placeholder: 'ઉદા. એ. બી. પરમાર',
+    example: 'ઉદા. એ. બી. પરમાર',
   },
   {
     id: 'enrollment_no',
@@ -106,6 +106,6 @@ export default [
     type: 'text',
     required: false,
     section: 'સ્થળ, તારીખ અને વકીલની વિગત',
-    placeholder: 'ઉદા. G/1234/2026',
+    example: 'ઉદા. G/1234/2026',
   },
 ];

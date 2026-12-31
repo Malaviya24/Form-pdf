@@ -5,7 +5,7 @@ export default [
     type: 'text',
     required: true,
     section: 'વકીલશ્રીની વિગત',
-    placeholder: 'ઉદા. એ. બી. પરમાર',
+    example: 'ઉદા. એ. બી. પરમાર',
   },
   {
     id: 'enrollment_no',
@@ -13,7 +13,7 @@ export default [
     type: 'text',
     required: true,
     section: 'વકીલશ્રીની વિગત',
-    placeholder: 'ઉદા. G/1234/2026',
+    example: 'ઉદા. G/1234/2026',
   },
   {
     id: 'advocate_mobile',
@@ -21,7 +21,7 @@ export default [
     type: 'tel',
     required: true,
     section: 'વકીલશ્રીની વિગત',
-    placeholder: 'ઉદા. 9876543210',
+    example: 'ઉદા. 9876543210',
   },
   {
     id: 'advocate_office_address',
@@ -29,7 +29,7 @@ export default [
     type: 'textarea',
     required: true,
     section: 'વકીલશ્રીની વિગત',
-    placeholder: 'ઉદા. ૨૦૪, ન્યાય કોમ્પ્લેક્સ, કોર્ટ રોડ, સુરત',
+    example: 'ઉદા. ૨૦૪, ન્યાય કોમ્પ્લેક્સ, કોર્ટ રોડ, સુરત',
   },
   {
     id: 'jail_name',
@@ -37,7 +37,7 @@ export default [
     type: 'text',
     required: true,
     section: 'જેલની વિગત',
-    placeholder: 'ઉદા. લાજપોર મધ્યસ્થ જેલ',
+    example: 'ઉદા. લાજપોર મધ્યસ્થ જેલ',
   },
   {
     id: 'jail_village',
@@ -45,7 +45,7 @@ export default [
     type: 'text',
     required: true,
     section: 'જેલની વિગત',
-    placeholder: 'ઉદા. લાજપોર',
+    example: 'ઉદા. લાજપોર',
   },
   {
     id: 'jail_taluka',
@@ -53,7 +53,7 @@ export default [
     type: 'text',
     required: true,
     section: 'જેલની વિગત',
-    placeholder: 'ઉદા. ચોર્યાસી',
+    example: 'ઉદા. ચોર્યાસી',
   },
   {
     id: 'jail_district',
@@ -61,7 +61,7 @@ export default [
     type: 'text',
     required: true,
     section: 'જેલની વિગત',
-    placeholder: 'ઉદા. સુરત',
+    example: 'ઉદા. સુરત',
   },
   {
     id: 'prisoner_name',
@@ -69,7 +69,7 @@ export default [
     type: 'text',
     required: true,
     section: 'કેદીની વિગત',
-    placeholder: 'ઉદા. રાકેશભાઈ મનસુખભાઈ પટેલ',
+    example: 'ઉદા. રાકેશભાઈ મનસુખભાઈ પટેલ',
   },
   {
     id: 'prisoner_father_name',
@@ -77,7 +77,7 @@ export default [
     type: 'text',
     required: true,
     section: 'કેદીની વિગત',
-    placeholder: 'ઉદા. મનસુખભાઈ ભીખાભાઈ પટેલ',
+    example: 'ઉદા. મનસુખભાઈ ભીખાભાઈ પટેલ',
   },
   {
     id: 'jail_admission_details',
@@ -85,7 +85,7 @@ export default [
     type: 'text',
     required: false,
     section: 'કેદીની વિગત',
-    placeholder: 'ઉદા. તા. ૨૫/૧૨/૨૦૨૬, બેરેક નં. ૪',
+    example: 'ઉદા. તા. ૨૫/૧૨/૨૦૨૬, બેરેક નં. ૪',
   },
   {
     id: 'police_station_name',
@@ -93,7 +93,7 @@ export default [
     type: 'text',
     required: true,
     section: 'કેદીની વિગત',
-    placeholder: 'ઉદા. વરાછા પોલીસ સ્ટેશન',
+    example: 'ઉદા. વરાછા પોલીસ સ્ટેશન',
   },
   {
     id: 'fir_no',
@@ -101,7 +101,7 @@ export default [
     type: 'text',
     required: true,
     section: 'કેદીની વિગત',
-    placeholder: 'ઉદા. 11210060260123/2026',
+    example: 'ઉદા. 11210060260123/2026',
   },
   {
     id: 'applied_sections',
@@ -109,7 +109,7 @@ export default [
     type: 'text',
     required: true,
     section: 'કેદીની વિગત',
-    placeholder: 'ઉદા. BNS કલમ ૩૦૩(૨), ૩૧૬(૨)',
+    example: 'ઉદા. BNS કલમ ૩૦૩(૨), ૩૧૬(૨)',
   },
   {
     id: 'court_name',
@@ -117,7 +117,7 @@ export default [
     type: 'text',
     required: true,
     section: 'કેદીની વિગત',
-    placeholder: 'ઉદા. મે. જ્યુડિશિયલ મેજિસ્ટ્રેટ ફર્સ્ટ ક્લાસ કોર્ટ, સુરત',
+    example: 'ઉદા. મે. જ્યુડિશિયલ મેજિસ્ટ્રેટ ફર્સ્ટ ક્લાસ કોર્ટ, સુરત',
   },
   {
     id: 'place',
@@ -125,7 +125,7 @@ export default [
     type: 'text',
     required: false,
     section: 'સ્થળ અને તારીખ',
-    placeholder: 'ઉદા. સુરત',
+    example: 'ઉદા. સુરત',
   },
   {
     id: 'date',

@@ -54,6 +54,7 @@ type SchemaField = {
   label: string;
   labelFn?: (values: Record<string, string>) => string;
   example?: string;
+  placeholder?: string;
   type: 'text' | 'textarea' | 'date' | 'tel' | 'number' | 'select' | 'photo_upload' | 'checkbox' | 'radio_checkbox' | 'radio_cards' | 'dynamic_table';
   defaultValue?: string;
   uncheckedValue?: string;
@@ -72,6 +73,7 @@ type SchemaField = {
     key: string;
     label: string;
     example?: string;
+    placeholder?: string;
     type?: 'text' | 'number';
     width?: string;
     required?: boolean;
@@ -894,7 +896,7 @@ export function HtmlFormPage({
                                             type={cellField.type === 'number' ? 'text' : cellField.type}
                                             inputMode={cellField.type === 'number' ? 'numeric' : undefined}
                                             value={values[cellField.id] ?? ''}
-                                            placeholder={cellField.example || ''}
+                                            placeholder={cellField.example || cellField.placeholder || ''}
                                             onChange={(e) => handleChange(cellField.id, e.target.value)}
                                             className={`w-full min-h-10 rounded-lg border px-3 py-2 text-sm text-slate-900 bg-white focus:outline-none focus:ring-2 focus:ring-brand-blue/20 focus:border-brand-blue ${
                                               cellErr ? 'border-red-500 bg-red-50/40' : 'border-slate-300'
@@ -957,7 +959,7 @@ export function HtmlFormPage({
                                                     type={cellField.type === 'number' ? 'text' : cellField.type}
                                                     inputMode={cellField.type === 'number' ? 'numeric' : undefined}
                                                     value={values[cellField.id] ?? ''}
-                                                    placeholder={cellField.example || ''}
+                                                    placeholder={cellField.example || cellField.placeholder || ''}
                                                     aria-label={`${rowNum}. ${colKey}`}
                                                     onChange={(e) => handleChange(cellField.id, e.target.value)}
                                                     className={`w-full min-h-10 rounded-lg border px-3 py-2 text-sm text-slate-900 bg-white focus:outline-none focus:ring-2 focus:ring-brand-blue/20 focus:border-brand-blue ${
@@ -1153,7 +1155,7 @@ export function HtmlFormPage({
                                             type={col.type === 'number' ? 'text' : 'text'}
                                             inputMode={col.type === 'number' ? 'numeric' : undefined}
                                             value={row[col.key] ?? ''}
-                                            placeholder={col.example || ''}
+                                            placeholder={col.example || col.placeholder || ''}
                                             onChange={(e) => updateCell(rIdx, col.key, e.target.value)}
                                             className="w-full min-h-10 rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-brand-blue/20 focus:border-brand-blue"
                                           />
@@ -1198,7 +1200,7 @@ export function HtmlFormPage({
                                                 type="text"
                                                 inputMode={col.type === 'number' ? 'numeric' : undefined}
                                                 value={row[col.key] ?? ''}
-                                                placeholder={col.example || ''}
+                                                placeholder={col.example || col.placeholder || ''}
                                                 aria-label={`${rIdx + 1}. ${col.label}`}
                                                 onChange={(e) => updateCell(rIdx, col.key, e.target.value)}
                                                 className="w-full min-h-10 rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-brand-blue/20 focus:border-brand-blue"
@@ -1365,7 +1367,7 @@ export function HtmlFormPage({
                             rows={3}
                             value={val}
                             maxLength={f.maxLength}
-                            placeholder={f.example || ''}
+                            placeholder={f.example || f.placeholder || ''}
                             onChange={(e) => {
                               const next = f.autoUppercase ? e.target.value.toUpperCase() : e.target.value;
                               handleChange(f.id, next);
@@ -1407,7 +1409,7 @@ export function HtmlFormPage({
                             required={resolveFieldRequired(f, values)}
                             lang="gu"
                             label={resolveFieldLabel(f, values)}
-                            placeholder={f.example || 'તારીખ પસંદ કરો (DD/MM/YYYY)'}
+                            placeholder={f.example || f.placeholder || 'તારીખ પસંદ કરો (DD/MM/YYYY)'}
                             outputFormat="YYYY-MM-DD"
                             inputClassName={`${inputCls} pr-16 caret-transparent cursor-pointer`}
                           />
@@ -1418,7 +1420,7 @@ export function HtmlFormPage({
                             inputMode={f.type === 'tel' ? 'tel' : f.type === 'number' ? 'numeric' : undefined}
                             value={val}
                             maxLength={f.maxLength}
-                            placeholder={f.example || ''}
+                            placeholder={f.example || f.placeholder || ''}
                             onChange={(e) => {
                               const next = f.autoUppercase ? e.target.value.toUpperCase() : e.target.value;
                               handleChange(f.id, next);

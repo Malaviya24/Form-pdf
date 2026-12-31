@@ -16,7 +16,7 @@ export const COURT_HEADER_FIELDS = [
     type: 'text',
     required: true,
     section: 'કોર્ટ અને કેસની વિગત',
-    placeholder: 'ઉદા. પ્રિન્સિપાલ સિનિયર સિવિલ જજ અને જ્યુ.મે.ફ.ક.',
+    example: 'ઉદા. પ્રિન્સિપાલ સિનિયર સિવિલ જજ અને જ્યુ.મે.ફ.ક.',
   },
   {
     id: 'case_no',
@@ -24,7 +24,7 @@ export const COURT_HEADER_FIELDS = [
     type: 'text',
     required: true,
     section: 'કોર્ટ અને કેસની વિગત',
-    placeholder: 'ઉદા. ક્રિ.કે.નં. ૧૨૫/૨૦૨૬',
+    example: 'ઉદા. ક્રિ.કે.નં. ૧૨૫/૨૦૨૬',
   },
   {
     id: 'complainant_name',
@@ -32,7 +32,7 @@ export const COURT_HEADER_FIELDS = [
     type: 'text',
     required: true,
     section: 'પક્ષકારોની વિગત',
-    placeholder: 'ઉદા. રમેશભાઈ મોહનભાઈ પટેલ',
+    example: 'ઉદા. રમેશભાઈ મોહનભાઈ પટેલ',
   },
   {
     id: 'accused_name',
@@ -40,7 +40,7 @@ export const COURT_HEADER_FIELDS = [
     type: 'text',
     required: true,
     section: 'પક્ષકારોની વિગત',
-    placeholder: 'ઉદા. મહેશભાઈ કનુભાઈ પટેલ વિગેરે',
+    example: 'ઉદા. મહેશભાઈ કનુભાઈ પટેલ વિગેરે',
   },
   {
     id: 'represented_party',
@@ -59,7 +59,7 @@ export const COURT_FOOTER_FIELDS = [
     type: 'text',
     required: false,
     section: 'સ્થળ, તારીખ અને વકીલની વિગત',
-    placeholder: 'ઉદા. એ. બી. પરમાર (એડવોકેટ)',
+    example: 'ઉદા. એ. બી. પરમાર (એડવોકેટ)',
   },
   {
     id: 'place',
@@ -67,7 +67,7 @@ export const COURT_FOOTER_FIELDS = [
     type: 'text',
     required: false,
     section: 'સ્થળ, તારીખ અને વકીલની વિગત',
-    placeholder: 'ઉદા. સુરત',
+    example: 'ઉદા. સુરત',
   },
   {
     id: 'date',

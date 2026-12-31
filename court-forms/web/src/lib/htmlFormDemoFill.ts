@@ -4,6 +4,7 @@ type DemoSchemaField = {
   id: string;
   label?: string;
   example?: string;
+  placeholder?: string;
   type: string;
   defaultValue?: string;
   options?: string[];
@@ -153,8 +154,8 @@ export function buildRandomHtmlFormData(schema: readonly DemoSchemaField[]): Rec
       continue;
     }
 
-    const cleanedExample = String(f.example || '')
-      .replace(/^દા\.ત\.\s*/u, '')
+    const cleanedExample = String(f.example || f.placeholder || '')
+      .replace(/^(?:દા\.ત\.|ઉદા\.|ઉદાહરણ:)\s*/u, '')
       .replace(/\s*\(વૈકલ્પિક\)\s*$/u, '')
       .trim();
 

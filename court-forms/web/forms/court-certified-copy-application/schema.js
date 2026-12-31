@@ -15,7 +15,7 @@ export default [
     type: 'text',
     required: true,
     section: 'નકલની વિગત',
-    placeholder: 'ઉદા. આંક ૧ થી ૧૦ તથા ચાર્જશીટ',
+    example: 'ઉદા. આંક ૧ થી ૧૦ તથા ચાર્જશીટ',
   },
   {
     id: 'copy_purpose',
@@ -31,7 +31,7 @@ export default [
     type: 'text',
     required: true,
     section: 'નકલની વિગત',
-    placeholder: 'ઉદા. ઉપલી કોર્ટમાં અપીલ દાખલ કરવાના કામે',
+    example: 'ઉદા. ઉપલી કોર્ટમાં અપીલ દાખલ કરવાના કામે',
     showWhen: { field: 'copy_purpose', equals: 'અન્ય' },
   },
   {
@@ -40,7 +40,7 @@ export default [
     type: 'number',
     required: false,
     section: 'નકલની વિગત',
-    placeholder: 'ઉદા. ૧૦૦',
+    example: 'ઉદા. ૧૦૦',
   },
   {
     id: 'copy_fee_words',
@@ -48,7 +48,7 @@ export default [
     type: 'text',
     required: false,
     section: 'નકલની વિગત',
-    placeholder: 'ઉદા. એકસો પુરા',
+    example: 'ઉદા. એકસો પુરા',
   },
   ...COURT_FOOTER_FIELDS,
 ];

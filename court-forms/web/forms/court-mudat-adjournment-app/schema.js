@@ -21,7 +21,7 @@ export default [
     type: 'text',
     required: true,
     section: 'મુદતની વિગત',
-    placeholder: 'ઉદા. બીમારી / અન્ય અનિવાર્ય સંજોગોને કારણે',
+    example: 'ઉદા. બીમારી / અન્ય અનિવાર્ય સંજોગોને કારણે',
     showWhen: { field: 'mudat_reason', equals: 'અન્ય' },
   },
   ...COURT_FOOTER_FIELDS,

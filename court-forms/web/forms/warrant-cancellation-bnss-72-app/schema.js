@@ -5,7 +5,7 @@ export default [
     type: 'text',
     required: true,
     section: 'કોર્ટ અને કેસની વિગત',
-    placeholder: 'ઉદા. સુરત',
+    example: 'ઉદા. સુરત',
   },
   {
     id: 'court_place',
@@ -13,7 +13,7 @@ export default [
     type: 'text',
     required: true,
     section: 'કોર્ટ અને કેસની વિગત',
-    placeholder: 'ઉદા. સુરત',
+    example: 'ઉદા. સુરત',
   },
   {
     id: 'criminal_case_no',
@@ -21,7 +21,7 @@ export default [
     type: 'text',
     required: true,
     section: 'કોર્ટ અને કેસની વિગત',
-    placeholder: 'ઉદા. ૧૨૫',
+    example: 'ઉદા. ૧૨૫',
   },
   {
     id: 'case_year',
@@ -29,7 +29,7 @@ export default [
     type: 'text',
     required: false,
     section: 'કોર્ટ અને કેસની વિગત',
-    placeholder: 'ઉદા. 2026',
+    example: 'ઉદા. 2026',
   },
   {
     id: 'mudat_date',
@@ -45,7 +45,7 @@ export default [
     required: true,
     default: 'શ્રી સરકાર',
     section: 'પક્ષકાર અને ગેરહાજરીની વિગત',
-    placeholder: 'ઉદા. શ્રી સરકાર',
+    example: 'ઉદા. શ્રી સરકાર',
   },
   {
     id: 'accused_name',
@@ -53,7 +53,7 @@ export default [
     type: 'text',
     required: true,
     section: 'પક્ષકાર અને ગેરહાજરીની વિગત',
-    placeholder: 'ઉદા. રાકેશભાઈ મનસુખભાઈ પટેલ',
+    example: 'ઉદા. રાકેશભાઈ મનસુખભાઈ પટેલ',
   },
   {
     id: 'absence_reason',
@@ -61,7 +61,7 @@ export default [
     type: 'textarea',
     required: true,
     section: 'પક્ષકાર અને ગેરહાજરીની વિગત',
-    placeholder: 'ઉદા. અરજદાર અચાનક બીમાર પડેલ હોવાથી હોસ્પિટલમાં સારવાર હેઠળ હતા...',
+    example: 'ઉદા. અરજદાર અચાનક બીમાર પડેલ હોવાથી હોસ્પિટલમાં સારવાર હેઠળ હતા...',
   },
   {
     id: 'warrant_issue_date',
@@ -76,7 +76,7 @@ export default [
     type: 'text',
     required: false,
     section: 'સ્થળ અને તારીખ',
-    placeholder: 'ઉદા. સુરત',
+    example: 'ઉદા. સુરત',
   },
   {
     id: 'date',

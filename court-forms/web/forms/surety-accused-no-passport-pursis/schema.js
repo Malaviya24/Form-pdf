@@ -5,7 +5,7 @@ export default [
     type: 'text',
     required: true,
     section: 'કોર્ટ અને કેસની વિગત',
-    placeholder: 'ઉદા. સુરત',
+    example: 'ઉદા. સુરત',
   },
   {
     id: 'court_place',
@@ -13,7 +13,7 @@ export default [
     type: 'text',
     required: true,
     section: 'કોર્ટ અને કેસની વિગત',
-    placeholder: 'ઉદા. સુરત',
+    example: 'ઉદા. સુરત',
   },
   {
     id: 'mudat_date',
@@ -28,7 +28,7 @@ export default [
     type: 'text',
     required: true,
     section: 'કોર્ટ અને કેસની વિગત',
-    placeholder: 'ઉદા. વરાછા પોલીસ સ્ટેશન',
+    example: 'ઉદા. વરાછા પોલીસ સ્ટેશન',
   },
   {
     id: 'fir_no',
@@ -36,7 +36,7 @@ export default [
     type: 'text',
     required: true,
     section: 'કોર્ટ અને કેસની વિગત',
-    placeholder: 'ઉદા. 11210060260123/2026',
+    example: 'ઉદા. 11210060260123/2026',
   },
   {
     id: 'cri_misc_app_no',
@@ -44,7 +44,7 @@ export default [
     type: 'text',
     required: false,
     section: 'કોર્ટ અને કેસની વિગત',
-    placeholder: 'ઉદા. ૪૫/૨૦૨૬',
+    example: 'ઉદા. ૪૫/૨૦૨૬',
   },
   {
     id: 'complainant_name',
@@ -53,7 +53,7 @@ export default [
     required: true,
     default: 'શ્રી સરકાર',
     section: 'પક્ષકાર અને જામીનદારની વિગત',
-    placeholder: 'ઉદા. શ્રી સરકાર',
+    example: 'ઉદા. શ્રી સરકાર',
   },
   {
     id: 'accused_name',
@@ -61,7 +61,7 @@ export default [
     type: 'text',
     required: true,
     section: 'પક્ષકાર અને જામીનદારની વિગત',
-    placeholder: 'ઉદા. રાકેશભાઈ મનસુખભાઈ પટેલ',
+    example: 'ઉદા. રાકેશભાઈ મનસુખભાઈ પટેલ',
   },
   {
     id: 'surety_name',
@@ -69,7 +69,7 @@ export default [
     type: 'text',
     required: true,
     section: 'પક્ષકાર અને જામીનદારની વિગત',
-    placeholder: 'ઉદા. મગનભાઈ ભીખાભાઈ ચૌહાણ',
+    example: 'ઉદા. મગનભાઈ ભીખાભાઈ ચૌહાણ',
   },
   {
     id: 'advocate_name',
@@ -77,7 +77,7 @@ export default [
     type: 'text',
     required: false,
     section: 'સ્થળ, તારીખ અને વકીલની વિગત',
-    placeholder: 'ઉદા. એ. બી. પરમાર (એડવોકેટ)',
+    example: 'ઉદા. એ. બી. પરમાર (એડવોકેટ)',
   },
   {
     id: 'place',
@@ -85,7 +85,7 @@ export default [
     type: 'text',
     required: false,
     section: 'સ્થળ, તારીખ અને વકીલની વિગત',
-    placeholder: 'ઉદા. સુરત',
+    example: 'ઉદા. સુરત',
   },
   {
     id: 'date',

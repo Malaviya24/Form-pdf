@@ -16,7 +16,7 @@ export default [
     type: 'text',
     required: true,
     section: 'ટ્રાન્સફર પુરસીસની વિગત',
-    placeholder: 'ઉદા. અનિવાર્ય કૌટુંબિક કારણસર',
+    example: 'ઉદા. અનિવાર્ય કૌટુંબિક કારણસર',
     showWhen: { field: 'transfer_reason', equals: 'અન્ય' },
   },
   {
@@ -25,7 +25,7 @@ export default [
     type: 'text',
     required: true,
     section: 'ટ્રાન્સફર પુરસીસની વિગત',
-    placeholder: 'ઉદા. સી. ડી. પટેલ (એડવોકેટ)',
+    example: 'ઉદા. સી. ડી. પટેલ (એડવોકેટ)',
   },
   ...COURT_FOOTER_FIELDS,
 ];

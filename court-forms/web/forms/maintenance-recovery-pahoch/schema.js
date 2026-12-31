@@ -5,7 +5,7 @@ export default [
     type: 'text',
     required: true,
     section: 'પહોંચ લખી આપનારની વિગત',
-    placeholder: 'ઉદા. ગીતાબેન રમેશભાઈ પટેલ',
+    example: 'ઉદા. ગીતાબેન રમેશભાઈ પટેલ',
   },
   {
     id: 'giver_village',
@@ -13,7 +13,7 @@ export default [
     type: 'text',
     required: true,
     section: 'પહોંચ લખી આપનારની વિગત',
-    placeholder: 'ઉદા. રામપુર',
+    example: 'ઉદા. રામપુર',
   },
   {
     id: 'giver_taluka',
@@ -21,7 +21,7 @@ export default [
     type: 'text',
     required: true,
     section: 'પહોંચ લખી આપનારની વિગત',
-    placeholder: 'ઉદા. ઓલપાડ',
+    example: 'ઉદા. ઓલપાડ',
   },
   {
     id: 'giver_district',
@@ -29,7 +29,7 @@ export default [
     type: 'text',
     required: true,
     section: 'પહોંચ લખી આપનારની વિગત',
-    placeholder: 'ઉદા. સુરત',
+    example: 'ઉદા. સુરત',
   },
   {
     id: 'receiver_name',
@@ -37,7 +37,7 @@ export default [
     type: 'text',
     required: true,
     section: 'પહોંચ લખાવી લેનારની વિગત',
-    placeholder: 'ઉદા. મહેશભાઈ કનુભાઈ પટેલ',
+    example: 'ઉદા. મહેશભાઈ કનુભાઈ પટેલ',
   },
   {
     id: 'receiver_village',
@@ -45,7 +45,7 @@ export default [
     type: 'text',
     required: true,
     section: 'પહોંચ લખાવી લેનારની વિગત',
-    placeholder: 'ઉદા. કડોદરા',
+    example: 'ઉદા. કડોદરા',
   },
   {
     id: 'receiver_taluka',
@@ -53,7 +53,7 @@ export default [
     type: 'text',
     required: true,
     section: 'પહોંચ લખાવી લેનારની વિગત',
-    placeholder: 'ઉદા. પલસાણા',
+    example: 'ઉદા. પલસાણા',
   },
   {
     id: 'receiver_district',
@@ -61,7 +61,7 @@ export default [
     type: 'text',
     required: true,
     section: 'પહોંચ લખાવી લેનારની વિગત',
-    placeholder: 'ઉદા. સુરત',
+    example: 'ઉદા. સુરત',
   },
   {
     id: 'civil_court_name',
@@ -69,7 +69,7 @@ export default [
     type: 'text',
     required: true,
     section: 'કોર્ટ અને રકમની વિગત',
-    placeholder: 'ઉદા. સુરત',
+    example: 'ઉદા. સુરત',
   },
   {
     id: 'cri_misc_app_no',
@@ -77,7 +77,7 @@ export default [
     type: 'text',
     required: true,
     section: 'કોર્ટ અને રકમની વિગત',
-    placeholder: 'ઉદા. ૪૫/૨૦૨૬',
+    example: 'ઉદા. ૪૫/૨૦૨૬',
   },
   {
     id: 'amount',
@@ -85,7 +85,7 @@ export default [
     type: 'number',
     required: true,
     section: 'કોર્ટ અને રકમની વિગત',
-    placeholder: 'ઉદા. 15000',
+    example: 'ઉદા. 15000',
   },
   {
     id: 'amount_words',
@@ -93,7 +93,7 @@ export default [
     type: 'text',
     required: true,
     section: 'કોર્ટ અને રકમની વિગત',
-    placeholder: 'ઉદા. પંદર હજાર',
+    example: 'ઉદા. પંદર હજાર',
   },
   {
     id: 'paid_to',
@@ -109,7 +109,7 @@ export default [
     type: 'text',
     required: false,
     section: 'સ્થળ અને તારીખ',
-    placeholder: 'ઉદા. સુરત',
+    example: 'ઉદા. સુરત',
   },
   {
     id: 'date',
