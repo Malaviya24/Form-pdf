@@ -1,12 +1,9 @@
 import React, { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { Download, FileKey2, Lock, LogOut, Plus, ShieldCheck, Trash2, Upload, UserCheck, UserPlus } from 'lucide-react';
+import { Download, FileKey2, Lock, LogOut, Plus, ShieldCheck, Trash2, UserCheck, UserPlus } from 'lucide-react';
 import {
   activeVaultUserId,
-  clearAllLocalDataForUser,
   decryptBytesWithPassphrase,
-  exportLocalBackupJson,
-  importLocalBackupJson,
   listCreatedPdfsForCurrentUser,
   vaultDb,
   type CreatedPdfRecord,
@@ -51,63 +48,8 @@ export function MyPdfsPage() {
     load();
   };
 
-  const handleBackupExport = async () => {
-    const json = await exportLocalBackupJson(activeVaultUserId());
-    await downloadBlobFile(
-      new Blob([json], { type: 'application/json' }),
-      `court-forms-backup-${new Date().toISOString().slice(0, 10)}.json`,
-      'application/json',
-    );
-    setMsg(t('બેકઅપ ફાઈલ ડાઉનલોડ થઈ ગઈ છે.', 'Backup file downloaded safely to your device.'));
-  };
-
-  const handleBackupImport = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-    try {
-      const text = await file.text();
-      const res = await importLocalBackupJson(text);
-      setMsg(t(`${res.profiles} પ્રોફાઈલ અને ${res.drafts} ડ્રાફ્ટ પુનઃસ્થાપિત થયા.`, `Restored ${res.profiles} profiles and ${res.drafts} drafts on this device.`));
-    } catch {
-      setMsg(t('બેકઅપ ફાઇલ વાંચી શકાઈ નથી. કૃપા કરીને સાચી બેકઅપ ફાઇલ પસંદ કરો.', 'Could not read this backup file. Please choose a valid backup file.'));
-    }
-  };
-
-  const handleClearDevice = async () => {
-    if (!window.confirm(t('શું તમે આ ડિવાઇસ પરથી બધી બનાવેલી PDF, પ્રોફાઈલ અને ડ્રાફ્ટ દૂર કરવા માંગો છો?', 'Remove all saved PDFs, profiles, and drafts from this device?'))) return;
-    await clearAllLocalDataForUser();
-    load();
-    setMsg(t('આ એકાઉન્ટનો ડિવાઇસ ડેટા સાફ થઈ ગયો છે.', 'Device data cleared for this account.'));
-  };
-
   return (
     <div className="container-app py-5 sm:py-8 space-y-6">
-      <div className="rounded-2xl border border-slate-200 bg-white p-3.5 sm:p-4 shadow-xs flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5 sm:gap-3">
-        <div className="grid grid-cols-2 sm:flex sm:items-center gap-2.5 w-full sm:w-auto">
-          <button
-            type="button"
-            onClick={handleBackupExport}
-            className="inline-flex h-10 items-center justify-center gap-1.5 rounded-xl bg-brand-blue px-2 sm:px-3.5 text-[11px] sm:text-xs font-bold text-white cursor-pointer hover:bg-blue-800 transition whitespace-nowrap"
-          >
-            <Download className="w-3.5 h-3.5 shrink-0" />
-            <span className="truncate">{t('બેકઅપ ડાઉનલોડ', 'Export Backup')}</span>
-          </button>
-          <label className="inline-flex h-10 items-center justify-center gap-1.5 rounded-xl border border-slate-300 bg-slate-50 px-2 sm:px-3.5 text-[11px] sm:text-xs font-bold text-slate-700 cursor-pointer hover:bg-slate-100 transition whitespace-nowrap">
-            <Upload className="w-3.5 h-3.5 shrink-0" />
-            <span className="truncate">{t('બેકઅપ પાછું લાવો', 'Restore Backup')}</span>
-            <input type="file" accept="application/json" onChange={handleBackupImport} className="hidden" />
-          </label>
-        </div>
-        <button
-          type="button"
-          onClick={handleClearDevice}
-          className="w-full sm:w-auto inline-flex h-10 items-center justify-center gap-1.5 rounded-xl border border-red-200 bg-red-50 px-3.5 text-xs font-bold text-red-700 hover:bg-red-100 transition cursor-pointer whitespace-nowrap"
-        >
-          <Trash2 className="w-3.5 h-3.5 shrink-0" />
-          <span>{t('ડિવાઇસ ડેટા સાફ કરો', 'Clear Device Data')}</span>
-        </button>
-      </div>
-
       {msg && <p className="text-xs font-bold text-brand-blue">{msg}</p>}
 
       {records.length === 0 ? (
