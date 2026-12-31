@@ -578,9 +578,9 @@ export function FormFillerPage() {
                 <button
                   type="button"
                   onClick={resetForm}
-                  className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-600 hover:border-slate-400 cursor-pointer"
+                  className="inline-flex min-h-9 items-center gap-1.5 rounded-full bg-brand-orange hover:bg-[#c2410c] text-white px-3.5 text-xs font-bold shadow-xs transition cursor-pointer whitespace-nowrap"
                 >
-                  <RotateCcw className="w-3.5 h-3.5" /> {t('નવું ફોર્મ ભરો', 'Reset')}
+                  <RotateCcw className="w-3.5 h-3.5 shrink-0" /> {t('નવું ફોર્મ ભરો', 'Reset')}
                 </button>
                 <button
                   type="button"
@@ -1003,25 +1003,17 @@ export function FormFillerPage() {
                 <CheckCircle2 className="w-4 h-4 shrink-0" /> {statusMsg}
               </p>
             )}
-            <div className="grid grid-cols-2 sm:flex sm:flex-wrap gap-2 sm:gap-3 pt-1">
+            <div className="grid grid-cols-1 sm:flex sm:flex-wrap sm:justify-end gap-2.5 pt-1">
               <button
                 type="button"
                 disabled={downloadingBlank}
                 onClick={handleDownloadBlankPdf}
-                className="inline-flex min-h-10 items-center justify-center gap-1.5 rounded-[0.3rem] border-2 border-brand-blue bg-white px-2.5 sm:px-4 py-2 text-xs sm:text-sm font-bold text-brand-blue hover:bg-blue-50 disabled:opacity-60 cursor-pointer text-center leading-tight"
+                className="order-2 sm:order-1 min-h-12 w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-xl border-2 border-brand-blue bg-white px-5 py-2 text-sm font-bold text-brand-blue hover:bg-blue-50 disabled:opacity-60 cursor-pointer whitespace-nowrap"
               >
                 {downloadingBlank ? <Loader2 className="w-4 h-4 animate-spin shrink-0" /> : <Download className="w-4 h-4 shrink-0" />}
                 <span>{downloadingBlank ? t('ખાલી PDF...', 'Loading...') : t('ખાલી ફોર્મ ડાઉનલોડ કરો', 'Download Blank Form')}</span>
               </button>
-              <button
-                type="button"
-                onClick={resetForm}
-                className="inline-flex min-h-10 items-center justify-center gap-1.5 rounded-[0.3rem] border border-slate-300 bg-slate-50 px-2.5 sm:px-4 py-2 text-xs sm:text-sm font-bold text-slate-700 hover:bg-slate-100 cursor-pointer text-center leading-tight"
-              >
-                <RotateCcw className="w-4 h-4 shrink-0" />
-                <span>{t('નવું ફોર્મ ભરો', 'Start Fresh')}</span>
-              </button>
-              <SkewButton type="submit" size="lg" disabled={generating} className="col-span-2 sm:col-span-1 w-full sm:w-auto">
+              <SkewButton type="submit" size="lg" disabled={generating} className="order-1 sm:order-2 min-h-12 w-full sm:w-auto rounded-xl">
                 {generating ? <Loader2 className="w-4 h-4 animate-spin shrink-0" /> : <FileText className="w-4 h-4 shrink-0" />}
                 <span>{generating ? t('PDF બની રહી છે...', 'Generating PDF...') : t('PDF બનાવો અને ડાઉનલોડ કરો', 'Generate & Download PDF')}</span>
               </SkewButton>
