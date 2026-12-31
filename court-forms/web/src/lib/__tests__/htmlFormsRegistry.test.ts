@@ -581,27 +581,35 @@ describe('shared/helpers.js & new Chromium HTML forms', () => {
     expect((filledHtml.match(/આરોપી/g) || []).length).toBeGreaterThanOrEqual(3); // label + 2 reused blanks
   });
 
-  it('registers Form #33 (exemption-adjournment-application) as approved with verbatim DOCX typos and exempted_party fallback', () => {
-    const f = forms['exemption-adjournment-application'];
-    expect(f).toBeDefined();
-    expect(f.status).toBe('approved');
-    expect(findApprovedHtmlFormBySlug('exemption-adjournment-application')?.id).toBe('exemption-adjournment-application');
-    expect(f.schema.find((x) => x.id === 'exempted_party')?.required).toBe(false);
+  it('removes Form #33 (exemption-adjournment-application) and registers Batch 4 court/jail forms #69-#79 as approved', () => {
+    const formsMap = forms as unknown as Record<string, { id: string; status: string; template: (d?: Record<string, unknown>) => string } | undefined>;
+    expect(formsMap['exemption-adjournment-application']).toBeUndefined();
+    expect(findApprovedHtmlFormBySlug('exemption-adjournment-application')?.id).toBe('accused-exemption-bnss-app');
 
-    const emptyHtml = f.template({});
-    expect(emptyHtml).toContain('એકઝમ્પશન અરજી.');
-    expect(emptyHtml).toContain('હાજરી ઘણી');
-    expect(emptyHtml).toContain('મે મેં.કરશોજી.');
-    expect(emptyHtml).toContain('મહે.કરશોજી.');
-    expect(emptyHtml).not.toMatch(/undefined|null|—/);
-
-    // Override test: exempted_party fills all 3 line-11 blanks while represented_party fills lines 9 & 14
-    const overrideHtml = f.template({ represented_party: 'આરોપી', exempted_party: 'આરોપી નં. ૨' });
-    expect((overrideHtml.match(/આરોપી નં\. ૨/g) || []).length).toBe(3);
-
-    // Fallback test: when exempted_party is blank, represented_party fills all 5 blanks
-    const fallbackHtml = f.template({ represented_party: 'આરોપી' });
-    expect((fallbackHtml.match(/>આરોપી</g) || []).length).toBe(5);
+    const batch4Slugs = [
+      'court-certified-copy-application',
+      'court-common-application-pursis',
+      'court-take-case-on-board-app',
+      'court-mudat-adjournment-app',
+      'court-document-permission-app',
+      'court-transfer-pursis',
+      'court-warrant-cancellation-app',
+      'maintenance-recovery-pahoch',
+      'accused-exemption-bnss-app',
+      'jail-legal-interview-app',
+      'jail-vakalatnama-signature-return-app',
+    ];
+    for (const slug of batch4Slugs) {
+      const f = formsMap[slug];
+      expect(f, `Missing ${slug}`).toBeDefined();
+      expect(f?.status).toBe('approved');
+      expect(findApprovedHtmlFormBySlug(slug)?.id).toBe(slug);
+      const emptyHtml = f!.template({});
+      expect(emptyHtml).not.toMatch(/undefined|null/);
+      expect(emptyHtml).not.toContain('જે.એસ.શેખ');
+      expect(emptyHtml).not.toContain('બાલાસિનોર');
+      expect(emptyHtml).not.toContain('સેવાલીયા');
+    }
   });
 
   it('registers Form #34 (gp-profession-tax-register-entry) as approved with blank GP defaults, omitted CamScanner/handwritten name, and verbatim text', () => {

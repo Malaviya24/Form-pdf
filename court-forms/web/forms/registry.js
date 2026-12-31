@@ -36,8 +36,6 @@ import fireworksLicSchema from './fireworks-permanent-license-app/schema.js';
 import fireworksLicTemplate from './fireworks-permanent-license-app/template.js';
 import firecrackersTempSchema from './firecrackers-temporary-license-app/schema.js';
 import firecrackersTempTemplate from './firecrackers-temporary-license-app/template.js';
-import exemptionAdjSchema from './exemption-adjournment-application/schema.js';
-import exemptionAdjTemplate from './exemption-adjournment-application/template.js';
 import exhibitMarkingSchema from './exhibit-marking-application/schema.js';
 import exhibitMarkingTemplate from './exhibit-marking-application/template.js';
 import generalVoucherSchema from './general-transaction-voucher/schema.js';
@@ -132,6 +130,28 @@ import seniorSchema from './senior-citizen-certificate-form-96/schema.js';
 import seniorTemplate from './senior-citizen-certificate-form-96/template.js';
 import vahliDikriSchema from './vahli-dikri-yojana-app/schema.js';
 import vahliDikriTemplate from './vahli-dikri-yojana-app/template.js';
+import certCopySchema from './court-certified-copy-application/schema.js';
+import certCopyTemplate from './court-certified-copy-application/template.js';
+import commonAppSchema from './court-common-application-pursis/schema.js';
+import commonAppTemplate from './court-common-application-pursis/template.js';
+import takeBoardSchema from './court-take-case-on-board-app/schema.js';
+import takeBoardTemplate from './court-take-case-on-board-app/template.js';
+import mudatAppSchema from './court-mudat-adjournment-app/schema.js';
+import mudatAppTemplate from './court-mudat-adjournment-app/template.js';
+import docPermSchema from './court-document-permission-app/schema.js';
+import docPermTemplate from './court-document-permission-app/template.js';
+import transferPursisSchema from './court-transfer-pursis/schema.js';
+import transferPursisTemplate from './court-transfer-pursis/template.js';
+import warrantCancelSchema from './court-warrant-cancellation-app/schema.js';
+import warrantCancelTemplate from './court-warrant-cancellation-app/template.js';
+import pahochSchema from './maintenance-recovery-pahoch/schema.js';
+import pahochTemplate from './maintenance-recovery-pahoch/template.js';
+import bnssExemptionSchema from './accused-exemption-bnss-app/schema.js';
+import bnssExemptionTemplate from './accused-exemption-bnss-app/template.js';
+import jailInterviewSchema from './jail-legal-interview-app/schema.js';
+import jailInterviewTemplate from './jail-legal-interview-app/template.js';
+import jailVakalatSchema from './jail-vakalatnama-signature-return-app/schema.js';
+import jailVakalatTemplate from './jail-vakalatnama-signature-return-app/template.js';
 
 export const forms = {
   'sc-st-certificate': {
@@ -321,19 +341,159 @@ export const forms = {
     schema: vahliDikriSchema,
     template: vahliDikriTemplate,
   },
-  'exemption-adjournment-application': {
-    id: 'exemption-adjournment-application',
-    formNumber: 33,
-    title: 'એકઝમ્પશન અરજી. / મુદ્દત અરજી (કોર્ટ ફોર્મ)',
-    titleEn: 'Exemption / Adjournment Application (Court Form)',
+  'court-certified-copy-application': {
+    id: 'court-certified-copy-application',
+    formNumber: 69,
+    title: 'સર્ટિફાઈડ નકલ મેળવવાની અરજી',
+    titleEn: 'Certified Copy Application (Court)',
     version: '1.0.0',
-    updatedAt: '2026-12-21',
+    updatedAt: '2026-12-31',
     status: 'approved',
     replacesSlugs: [],
-    officialSourceUrl: 'https://gujarathighcourt.nic.in/',
-    officialSourceLabel: 'Standard Gujarat Court Template (Exemption / Adjournment Application)',
-    schema: exemptionAdjSchema,
-    template: exemptionAdjTemplate,
+    officialSourceUrl: '',
+    officialSourceLabel: 'Gujarat Court Practice Template (Certified Copy Application)',
+    schema: certCopySchema,
+    template: certCopyTemplate,
+  },
+  'court-common-application-pursis': {
+    id: 'court-common-application-pursis',
+    formNumber: 70,
+    title: 'કોર્ટ સામાન્ય અરજી / પુરસીસ',
+    titleEn: 'Common Court Application / Pursis',
+    version: '1.0.0',
+    updatedAt: '2026-12-31',
+    status: 'approved',
+    replacesSlugs: [],
+    officialSourceUrl: '',
+    officialSourceLabel: 'Gujarat Court Practice Template (Common Application / Pursis)',
+    schema: commonAppSchema,
+    template: commonAppTemplate,
+  },
+  'court-take-case-on-board-app': {
+    id: 'court-take-case-on-board-app',
+    formNumber: 71,
+    title: 'કામ બોર્ડ ઉપર લેવાની અરજી',
+    titleEn: 'Application to Take Case on Board',
+    version: '1.0.0',
+    updatedAt: '2026-12-31',
+    status: 'approved',
+    replacesSlugs: [],
+    officialSourceUrl: '',
+    officialSourceLabel: 'Gujarat Court Practice Template (Take Case on Board)',
+    schema: takeBoardSchema,
+    template: takeBoardTemplate,
+  },
+  'court-mudat-adjournment-app': {
+    id: 'court-mudat-adjournment-app',
+    formNumber: 72,
+    title: 'મુદત અરજી / પુરસીસ',
+    titleEn: 'Mudat / Adjournment Application (Court)',
+    version: '1.0.0',
+    updatedAt: '2026-12-31',
+    status: 'approved',
+    replacesSlugs: [],
+    officialSourceUrl: '',
+    officialSourceLabel: 'Gujarat Court Practice Template (Mudat Application)',
+    schema: mudatAppSchema,
+    template: mudatAppTemplate,
+  },
+  'court-document-permission-app': {
+    id: 'court-document-permission-app',
+    formNumber: 73,
+    title: 'દસ્તાવેજો રજૂ કરવાની પરવાનગી અરજી',
+    titleEn: 'Document Production Permission Application (Court)',
+    version: '1.0.0',
+    updatedAt: '2026-12-31',
+    status: 'approved',
+    replacesSlugs: [],
+    officialSourceUrl: '',
+    officialSourceLabel: 'Gujarat Court Practice Template (Document Permission)',
+    schema: docPermSchema,
+    template: docPermTemplate,
+  },
+  'court-transfer-pursis': {
+    id: 'court-transfer-pursis',
+    formNumber: 74,
+    title: 'ટ્રાન્સફર પુરસીસ',
+    titleEn: 'Advocate Transfer Pursis (Court)',
+    version: '1.0.0',
+    updatedAt: '2026-12-31',
+    status: 'approved',
+    replacesSlugs: [],
+    officialSourceUrl: '',
+    officialSourceLabel: 'Gujarat Court Practice Template (Transfer Pursis)',
+    schema: transferPursisSchema,
+    template: transferPursisTemplate,
+  },
+  'court-warrant-cancellation-app': {
+    id: 'court-warrant-cancellation-app',
+    formNumber: 75,
+    title: 'વોરંટ રદ કરવાની અરજી / પુરસીસ',
+    titleEn: 'Warrant Cancellation Application / Pursis (Criminal)',
+    version: '1.0.0',
+    updatedAt: '2026-12-31',
+    status: 'approved',
+    replacesSlugs: [],
+    officialSourceUrl: '',
+    officialSourceLabel: 'Gujarat Court Practice Template (Warrant Cancellation)',
+    schema: warrantCancelSchema,
+    template: warrantCancelTemplate,
+  },
+  'maintenance-recovery-pahoch': {
+    id: 'maintenance-recovery-pahoch',
+    formNumber: 76,
+    title: 'ભરણપોષણ રકમ વસુલાતની પહોંચ',
+    titleEn: 'Maintenance Recovery Receipt (Pahoch)',
+    version: '1.0.0',
+    updatedAt: '2026-12-31',
+    status: 'approved',
+    replacesSlugs: [],
+    officialSourceUrl: '',
+    officialSourceLabel: 'Gujarat Court Practice Template (Maintenance Recovery Pahoch)',
+    schema: pahochSchema,
+    template: pahochTemplate,
+  },
+  'accused-exemption-bnss-app': {
+    id: 'accused-exemption-bnss-app',
+    formNumber: 77,
+    title: 'આરોપીની વ્યક્તિગત હાજરીમાંથી મુક્તિ મેળવવા માટેની અરજી (BNSS કલમ ૨૨૮ તથા ૩૫૫)',
+    titleEn: 'Accused Personal Exemption Application (BNSS Sec. 228 & 355)',
+    version: '1.0.0',
+    updatedAt: '2026-12-31',
+    status: 'approved',
+    replacesSlugs: ['exemption-adjournment-application'],
+    officialSourceUrl: '',
+    officialSourceLabel: 'BNSS 2023 Sec. 228 & 355 — Exemption Application',
+    schema: bnssExemptionSchema,
+    template: bnssExemptionTemplate,
+  },
+  'jail-legal-interview-app': {
+    id: 'jail-legal-interview-app',
+    formNumber: 78,
+    title: 'જેલમાં કેદી સાથે વકીલની મુલાકાત માટેની કાયદેસરની અરજી',
+    titleEn: 'Advocate Jail Legal Interview Application',
+    version: '1.0.0',
+    updatedAt: '2026-12-31',
+    status: 'approved',
+    replacesSlugs: [],
+    officialSourceUrl: '',
+    officialSourceLabel: 'Prisons Act 1894 § 40 / Gujarat Prisons Rules 1973 / BNSS 2023 § 38',
+    schema: jailInterviewSchema,
+    template: jailInterviewTemplate,
+  },
+  'jail-vakalatnama-signature-return-app': {
+    id: 'jail-vakalatnama-signature-return-app',
+    formNumber: 79,
+    title: 'જેલમાં રહેલા કેદીની વકીલાતનામામાં સહી કરાવી પરત મોકલવા બાબતની અરજી',
+    titleEn: 'Jail Prisoner Vakalatnama Signature & Return Application',
+    version: '1.0.0',
+    updatedAt: '2026-12-31',
+    status: 'approved',
+    replacesSlugs: [],
+    officialSourceUrl: '',
+    officialSourceLabel: 'BNSS 2023 § 340 & Constitution Art. 22(1) — Vakalatnama Return',
+    schema: jailVakalatSchema,
+    template: jailVakalatTemplate,
   },
   'exhibit-marking-application': {
     id: 'exhibit-marking-application',
