@@ -209,7 +209,11 @@ function AppShell({ user, setUser }: { user: AuthUser | null; setUser: React.Dis
           <Route path="*" element={<Navigate to={user ? '/all-forms' : '/'} replace />} />
         </Routes>
       </main>
-      {!isWorkspaceRunner && <Footer />}
+      {!isWorkspaceRunner && (
+        <div className={!user && location.pathname === '/' ? '' : 'hidden md:block'}>
+          <Footer />
+        </div>
+      )}
       {!isWorkspaceRunner && !drawerOpen && <MobileBottomNav user={user} />}
     </div>
   );
