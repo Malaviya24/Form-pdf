@@ -69,6 +69,27 @@ export const PREVIEW_CATEGORY_DEFS: Record<string, PreviewCategoryDef> = {
     icon_name: 'folder',
     sort_order: 5,
   },
+  'court-general': {
+    slug: 'court-general',
+    name_en: 'General',
+    name_gu: 'જનરલ',
+    icon_name: 'folder',
+    sort_order: 1,
+  },
+  'court-criminal': {
+    slug: 'court-criminal',
+    name_en: 'Criminal',
+    name_gu: 'ક્રિમિનલ',
+    icon_name: 'folder',
+    sort_order: 3,
+  },
+  'court-civil': {
+    slug: 'court-civil',
+    name_en: 'Civil',
+    name_gu: 'સિવિલ',
+    icon_name: 'folder',
+    sort_order: 2,
+  },
   'rti-maahiti': {
     slug: 'rti-maahiti',
     name_en: 'RTI / Right to Information',
@@ -121,7 +142,6 @@ export const FORM_CATEGORY_MAP: Record<string, string> = {
   'delayed-birth-registration-court-app': 'court-forms',
   'delayed-death-registration-court-app': 'court-forms',
   'exhibit-marking-application': 'court-forms',
-  'exemption-adjournment-application': 'court-forms',
 
   // Panchayat (new filter matching gujaratforms.com)
   'gp-profession-tax-register-entry': 'panchayat',
@@ -191,6 +211,21 @@ export const FORM_CATEGORY_MAP: Record<string, string> = {
 
   // Jan Seva -> Schemes -> Govt Aid & Relief Fund (Vahli Dikri Yojana)
   'vahli-dikri-yojana-app': 'govt-aid-and-relief-fund',
+
+  // Court Forms -> General (#69-#74) & Criminal (#75)
+  'court-certified-copy-application': 'court-general',
+  'court-common-application-pursis': 'court-general',
+  'court-take-case-on-board-app': 'court-general',
+  'court-mudat-adjournment-app': 'court-general',
+  'court-document-permission-app': 'court-general',
+  'court-transfer-pursis': 'court-general',
+  'court-warrant-cancellation-app': 'court-criminal',
+
+  // Court Forms -> Civil (#76) & Criminal (#77-#79)
+  'maintenance-recovery-pahoch': 'court-civil',
+  'accused-exemption-bnss-app': 'court-criminal',
+  'jail-legal-interview-app': 'court-criminal',
+  'jail-vakalatnama-signature-return-app': 'court-criminal',
 };
 
 export function resolvePreviewCategory(slug: string): PreviewCategoryDef {
