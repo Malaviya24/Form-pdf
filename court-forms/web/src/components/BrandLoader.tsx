@@ -15,14 +15,13 @@ export function BrandLoader({ label, sublabel, fullScreen = false }: BrandLoader
         <div className="absolute inset-0 rounded-full border-[3.5px] border-slate-200 border-t-brand-orange border-r-brand-blue animate-spin" />
         <svg viewBox="0 0 48 48" className="h-13 w-13" aria-hidden="true">
           <circle cx="24" cy="24" r="22" fill="#0f4ba1" />
-          <circle cx="24" cy="24" r="18.5" stroke="#ffffff" strokeOpacity="0.35" strokeWidth="1.1" fill="none" />
-          <line x1="24" y1="11" x2="24" y2="35" stroke="#ffffff" strokeWidth="2.2" strokeLinecap="round" />
-          <line x1="17" y1="35" x2="31" y2="35" stroke="#ffffff" strokeWidth="2.4" strokeLinecap="round" />
-          <line x1="12" y1="15.5" x2="36" y2="15.5" stroke="#fb923c" strokeWidth="2.2" strokeLinecap="round" />
-          <path d="M13 15.5l-3.8 8.5h7.6L13 15.5Z" stroke="#ffffff" strokeWidth="1.4" strokeLinejoin="round" fill="none" />
-          <path d="M9.2 24c0 2.2 1.7 3.5 3.8 3.5s3.8-1.3 3.8-3.5" stroke="#ffffff" strokeWidth="1.5" fill="none" />
-          <path d="M35 15.5l-3.8 8.5h7.6L35 15.5Z" stroke="#ffffff" strokeWidth="1.4" strokeLinejoin="round" fill="none" />
-          <path d="M31.2 24c0 2.2 1.7 3.5 3.8 3.5s3.8-1.3 3.8-3.5" stroke="#ffffff" strokeWidth="1.5" fill="none" />
+          <path d="M15 9h12.5L34 15.5V36a2.5 2.5 0 0 1-2.5 2.5H15a2.5 2.5 0 0 1-2.5-2.5V11.5A2.5 2.5 0 0 1 15 9Z" fill="#ffffff" />
+          <path d="M27.5 9v5a1.5 1.5 0 0 0 1.5 1.5h5L27.5 9Z" fill="#ea580c" />
+          <path d="M19.2 20h4.6l-1.1 2h-3.3c-.9 0-1.3.4-1.3 1.3v3.4c0 .9.4 1.3 1.3 1.3h4.4v2h-4.6c-2.1 0-3.3-1.1-3.3-3.2v-3.6c0-2.1 1.2-3.2 3.3-3.2Z" fill="#0f4ba1" />
+          <path d="M26.2 20h7.3l-1.2 2h-3.9v2.2h3.8l-1.2 1.9h-2.6V30h-2.2V20Z" fill="#0f4ba1" />
+          <path d="M34 29.8v2.7l-2.1 2.1-2-2 2.8-2.8H34Z" fill="#ea580c" />
+          <path d="M29.4 33.1l2 2-1.5 2.3-4.9 1 1-4.8 3.4-.5Z" fill="#ea580c" />
+          <circle cx="28.3" cy="35.2" r="0.8" fill="#ffffff" />
         </svg>
       </div>
 
