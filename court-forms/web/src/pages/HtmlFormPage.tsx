@@ -612,45 +612,91 @@ export function HtmlFormPage({
       )}
 
       <div className="container-app py-5 sm:py-6 max-w-7xl space-y-4 font-sans">
-        {/* Form Title Header (royal orange left bar + blue Back + orange Info icon) */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div className="border-l-4 border-brand-orange pl-3.5 min-w-0">
-            <div className="flex flex-wrap items-center gap-2">
-              <h1 className="text-[15px] sm:text-xl font-extrabold text-[#0a2540] leading-snug break-words">
-                {form.title}
-              </h1>
+        {/* Designer Form Header Card (accent stripe + Back + Info + Demo Fill + Reset) */}
+        <div className="overflow-hidden rounded-2xl border border-slate-200/90 bg-white shadow-xs">
+          <div className="h-1 w-full bg-gradient-to-r from-brand-blue via-brand-blue to-brand-orange" />
+
+          <div className="p-3.5 sm:px-5 sm:py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            {/* Title row with inline Back pill on mobile */}
+            <div className="flex items-start gap-2.5 sm:gap-3 min-w-0">
+              <Link
+                to="/all-forms"
+                aria-label="Back to forms"
+                className="mt-0.5 inline-flex h-9 w-9 sm:w-auto sm:px-3 shrink-0 items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50 text-brand-blue hover:border-brand-blue hover:bg-blue-50 text-xs font-bold transition whitespace-nowrap"
+              >
+                <ArrowLeft className="w-4 h-4 shrink-0" />
+                <span className="hidden sm:inline">પાછા</span>
+              </Link>
+
+              <div className="min-w-0 flex-1">
+                <h1 className="text-[15px] sm:text-xl font-extrabold text-[#0a2540] leading-snug break-words">
+                  {form.title}
+                </h1>
+                {form.titleEn && (
+                  <p className="text-[11px] sm:text-xs font-medium text-slate-500 mt-0.5 leading-snug break-words">
+                    {form.titleEn}
+                  </p>
+                )}
+              </div>
             </div>
-            <p className="text-xs text-slate-600 mt-0.5">{form.titleEn}</p>
+
+            {/* Desktop inline utility controls */}
+            <div className="hidden sm:flex items-center gap-2 shrink-0">
+              <button
+                type="button"
+                aria-label="Form source and info"
+                onClick={() => setShowInfoModal(true)}
+                className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-blue-200/80 bg-blue-50 px-3 text-xs font-bold text-brand-blue hover:bg-blue-100 transition cursor-pointer whitespace-nowrap"
+              >
+                <Info className="w-3.5 h-3.5 shrink-0" />
+                <span>માહિતી</span>
+              </button>
+              <button
+                type="button"
+                onClick={handleDemoFill}
+                className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 text-xs font-bold text-slate-700 hover:border-brand-blue hover:text-brand-blue transition cursor-pointer whitespace-nowrap"
+              >
+                <Zap className="w-3.5 h-3.5 text-brand-orange shrink-0" />
+                <span>ડેમો ભરો</span>
+              </button>
+              <button
+                type="button"
+                onClick={handleReset}
+                className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-orange-200/90 bg-orange-50 px-3 text-xs font-bold text-[#c2410c] hover:bg-orange-100 transition cursor-pointer whitespace-nowrap"
+              >
+                <RotateCcw className="w-3.5 h-3.5 shrink-0" />
+                <span>નવું ફોર્મ ભરો</span>
+              </button>
+            </div>
           </div>
 
-          <div className="flex flex-wrap items-center justify-start sm:justify-end gap-2 shrink-0">
-            <Link
-              to="/all-forms"
-              className="inline-flex min-h-9 items-center gap-1.5 rounded-full border border-slate-300 bg-white px-3.5 text-xs sm:text-sm font-bold text-brand-blue hover:border-brand-blue hover:bg-blue-50 transition whitespace-nowrap"
-            >
-              <ArrowLeft className="w-4 h-4 shrink-0" /> Back
-            </Link>
+          {/* Mobile balanced 3-segment action strip (zero ugly wrapping!) */}
+          <div className="sm:hidden border-t border-slate-100 bg-slate-50/80 px-2.5 py-2 grid grid-cols-3 gap-1.5">
             <button
               type="button"
               aria-label="Form source and info"
               onClick={() => setShowInfoModal(true)}
-              className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-brand-orange text-white hover:bg-[#c2410c] shadow-xs transition cursor-pointer"
+              className="inline-flex min-h-9.5 items-center justify-center gap-1 rounded-xl border border-blue-200/80 bg-blue-50/90 px-1.5 text-[11.5px] font-bold text-brand-blue active:bg-blue-100 transition cursor-pointer whitespace-nowrap"
             >
-              <Info className="w-4.5 h-4.5" />
+              <Info className="w-3.5 h-3.5 shrink-0" />
+              <span>માહિતી</span>
             </button>
             <button
               type="button"
               onClick={handleDemoFill}
-              className="inline-flex min-h-9 items-center gap-1.5 rounded-full border border-slate-300 bg-white px-3 text-xs font-bold text-slate-700 hover:border-brand-orange hover:text-[#c2410c] transition cursor-pointer whitespace-nowrap"
+              className="inline-flex min-h-9.5 items-center justify-center gap-1 rounded-xl border border-slate-200 bg-white px-1.5 text-[11.5px] font-bold text-slate-700 active:bg-slate-100 transition cursor-pointer whitespace-nowrap"
             >
-              <Zap className="w-3.5 h-3.5 text-brand-orange shrink-0" /> ડેમો ભરો
+              <Zap className="w-3.5 h-3.5 text-brand-orange shrink-0" />
+              <span>ડેમો ભરો</span>
             </button>
             <button
               type="button"
               onClick={handleReset}
-              className="inline-flex min-h-9 items-center gap-1.5 rounded-full bg-brand-orange hover:bg-[#c2410c] text-white px-3.5 text-xs font-bold shadow-xs transition cursor-pointer whitespace-nowrap"
+              aria-label="નવું ફોર્મ ભરો"
+              className="inline-flex min-h-9.5 items-center justify-center gap-1 rounded-xl border border-orange-200/90 bg-orange-50/90 px-1.5 text-[11.5px] font-bold text-[#c2410c] active:bg-orange-100 transition cursor-pointer whitespace-nowrap"
             >
-              <RotateCcw className="w-3.5 h-3.5 shrink-0" /> નવું ફોર્મ ભરો
+              <RotateCcw className="w-3.5 h-3.5 shrink-0" />
+              <span>નવું ફોર્મ</span>
             </button>
           </div>
         </div>
