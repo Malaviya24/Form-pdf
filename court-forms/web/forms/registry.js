@@ -166,6 +166,10 @@ import bailOperativeHandSchema from './bail-operative-order-by-hand-app/schema.j
 import bailOperativeHandTemplate from './bail-operative-order-by-hand-app/template.js';
 import specialBailiffSchema from './special-bailiff-summons-service-app/schema.js';
 import specialBailiffTemplate from './special-bailiff-summons-service-app/template.js';
+import warrantDischargeSchema from './warrant-case-discharge-bnss-262-app/schema.js';
+import warrantDischargeTemplate from './warrant-case-discharge-bnss-262-app/template.js';
+import summonsDischargeSchema from './summons-case-discharge-bnss-274-app/schema.js';
+import summonsDischargeTemplate from './summons-case-discharge-bnss-274-app/template.js';
 
 export const forms = {
   'sc-st-certificate': {
@@ -606,6 +610,34 @@ export const forms = {
     officialSourceLabel: 'BNSS 2023 Sec. 63 & 64 / Gujarat Service of Summons Rules, 2017',
     schema: specialBailiffSchema,
     template: specialBailiffTemplate,
+  },
+  'warrant-case-discharge-bnss-262-app': {
+    id: 'warrant-case-discharge-bnss-262-app',
+    formNumber: 87,
+    title: 'વોરંટ કેસની ડિસ્ચાર્જ અરજી (BNSS કલમ ૨૬૨)',
+    titleEn: 'Warrant Case Discharge Application (BNSS Sec. 262)',
+    version: '1.0.0',
+    updatedAt: '2027-01-02',
+    status: 'approved',
+    replacesSlugs: [],
+    officialSourceUrl: '',
+    officialSourceLabel: 'BNSS 2023 Sec. 262 — Warrant Case Discharge Application',
+    schema: warrantDischargeSchema,
+    template: warrantDischargeTemplate,
+  },
+  'summons-case-discharge-bnss-274-app': {
+    id: 'summons-case-discharge-bnss-274-app',
+    formNumber: 88,
+    title: 'સમન્સ કેસ – ડિસ્ચાર્જ અરજી (BNSS કલમ ૨૭૪)',
+    titleEn: 'Summons Case Discharge Application (BNSS Sec. 274 Proviso)',
+    version: '1.0.0',
+    updatedAt: '2027-01-02',
+    status: 'approved',
+    replacesSlugs: [],
+    officialSourceUrl: '',
+    officialSourceLabel: 'BNSS 2023 Sec. 274 Proviso — Summons Case Discharge Application',
+    schema: summonsDischargeSchema,
+    template: summonsDischargeTemplate,
   },
   'exhibit-marking-application': {
     id: 'exhibit-marking-application',

@@ -252,6 +252,8 @@ export const FORM_CATEGORY_MAP: Record<string, string> = {
   'bail-order-certified-copy-app': 'court-criminal',
   'bail-operative-order-by-hand-app': 'court-criminal',
   'special-bailiff-summons-service-app': 'court-criminal',
+  'warrant-case-discharge-bnss-262-app': 'court-criminal',
+  'summons-case-discharge-bnss-274-app': 'court-criminal',
 };
 
 export function resolvePreviewCategory(slug: string): PreviewCategoryDef {

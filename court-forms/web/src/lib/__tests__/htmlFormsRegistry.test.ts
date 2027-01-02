@@ -1790,5 +1790,72 @@ describe('shared/helpers.js & new Chromium HTML forms', () => {
     expect(filled86).toContain('15/01/2027');
     expect(filled86).toContain('31/12/2026');
     expect(filled86).toContain('૧૨૫/૨૦૨૬');
+
+    const f87 = forms['warrant-case-discharge-bnss-262-app'];
+    expect(f87).toBeDefined();
+    expect(f87.formNumber).toBe(87);
+    const empty87 = f87.template({});
+    expect(empty87).toContain('BNSS, ૨૦૨૩ની કલમ ૨૬૨');
+    expect(empty87).toContain('૬૦ દિવસની અંદર');
+    expect(empty87).toContain('ct-keep-together');
+    expect(empty87).not.toContain('(લાગુ પડતાં કારણો જ રાખવાં');
+    expect(empty87).not.toMatch(/undefined|null/);
+    const filled87 = f87.template({
+      court_location: 'સુરત',
+      court_place: 'સુરત',
+      criminal_case_no: '૧૨૫',
+      case_year: '૨૦૨૬',
+      accused_name: 'રાકેશભાઈ મનસુખભાઈ પટેલ',
+      accused_age: '32',
+      accused_occupation: 'વેપાર',
+      accused_address: 'વરાછા રોડ, સુરત',
+      police_station_name: 'વરાછા',
+      fir_no: '11210060260123/2026',
+      applied_sections: 'BNS ૩૧૬(૨)',
+      incident_date: '2026-10-15',
+      incident_facts: 'ખોટી ફરિયાદ દાખલ કરેલ છે',
+      chargesheet_copy_date: '2026-12-01',
+      ground_6: 'false',
+      extra_grounds: 'વિશેષ કારણ રજૂ કરેલ છે.',
+      place: 'સુરત',
+      date: '2027-01-02',
+    });
+    expect(filled87).toContain('15/10/2026');
+    expect(filled87).toContain('01/12/2026');
+    expect(filled87).toContain('02/01/2027');
+    expect(filled87).not.toContain('દીવાની પ્રકારની છે');
+    expect(filled87).toContain('વિશેષ કારણ રજૂ કરેલ છે.');
+
+    const f88 = forms['summons-case-discharge-bnss-274-app'];
+    expect(f88).toBeDefined();
+    expect(f88.formNumber).toBe(88);
+    const empty88 = f88.template({});
+    expect(empty88).toContain('કલમ ૨૭૪ ના પરંતુક હેઠળ');
+    expect(empty88).toContain('ct-keep-together');
+    expect(empty88).not.toContain('(લાગુ પડતાં કારણો જ રાખવાં.)');
+    expect(empty88).not.toMatch(/undefined|null/);
+    const filled88 = f88.template({
+      court_location: 'સુરત',
+      court_place: 'સુરત',
+      criminal_case_no: '૨૧૦',
+      complainant_name: 'રમેશભાઈ પટેલ',
+      accused_name: 'રાકેશભાઈ પટેલ',
+      accused_age: '35',
+      accused_occupation: 'વેપાર',
+      accused_address: 'વરાછા, સુરત',
+      applied_sections: 'NI Act 138',
+      allegation_date: '2026-09-10',
+      allegation_facts: 'સમયમર્યાદા બહાર ફરિયાદ છે',
+      appearance_date: '2026-12-15',
+      ground_2: 'false',
+      limitation_or_condition_details: '૧૪૨ મુજબ વિલંબિત ફરિયાદ',
+      place: 'સુરત',
+      date: '2027-01-02',
+    });
+    expect(filled88).toContain('10/09/2026');
+    expect(filled88).toContain('15/12/2026');
+    expect(filled88).toContain('02/01/2027');
+    expect(filled88).not.toContain('અરજદારની કોઈ ચોક્કસ ભૂમિકા દર્શાવેલ નથી');
+    expect(filled88).toContain('૧૪૨ મુજબ વિલંબિત ફરિયાદ');
   });
 });
